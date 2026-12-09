@@ -6,7 +6,10 @@ import { useSessao } from '../../conta/servico';
 import { aceitarConvite, listarViagens, sairDaViagem, type Viagem } from '../../lib/viagens';
 import { supabase } from '../../lib/supabase';
 import { Abas } from '../../ui/abas';
-import { FotoLugar } from '../../ui/foto';
+import DESTINOS from '../../dados/destinos.json';
+import { destinoPorNome } from '../../lib/lugares';
+import { DESTINOS_COM_FOTO, FotoDestino, FotoLugar } from '../../ui/foto';
+import { Info } from '../../ui/info';
 import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
 import { periodo, Rotulo } from './comum';
 
@@ -63,22 +66,7 @@ export function Viagens() {
     if (sessao) carregar();
   }, [sessao]);
 
-  if (sessao === null) {
-    return (
-      <main className="tela" data-tela="viagens" data-real="viagens">
-        <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Viagens</div>
-          <h1 style={titulo}>Planeje com a sua conta.</h1>
-          <p style={{ fontSize: '16px', lineHeight: '24px' }}>Roteiro, orçamento e amigos num lugar só.</p>
-        </div>
-        <div className="rodape" style={{ padding: '10px 20px', borderTop: '1px solid var(--linha)', background: 'var(--fundo)', bottom: 'calc(64px + env(safe-area-inset-bottom))' }}>
-          <BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta</BotaoPrincipal>
-          <div style={{ marginTop: '8px' }}><BotaoContorno onClick={() => navegar('/entrar')}>Já tenho conta · Entrar</BotaoContorno></div>
-        </div>
-        <Abas ativa="viagem" logoAbaixoDoRodape />
-      </main>
-    );
-  }
+  if (sessao === null) return <ViagensSemConta />;
 
   const situacao = (v: Viagem): { texto: string; cor: string } => {
     const hoje = hojeLocal();
@@ -228,3 +216,48 @@ function Andamento({ a, feita }: { a?: { paradas: number; hosp: boolean; pct: nu
 }
 
 const titulo = { margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' } as const;
+
+/**
+ * Sem conta: em vez de só pedir cadastro, mostra destinos com foto real que abrem a Nova viagem.
+ * A Nova viagem funciona sem conta (guarda o rascunho e pede a conta só ao salvar).
+ */
+const COM_FOTO = (DESTINOS as { destinos: { nome: string; pais: string; foto?: string | null }[] }).destinos
+  .filter((d) => d.foto && DESTINOS_COM_FOTO.includes(d.foto));
+
+function ViagensSemConta() {
+  const navegar = useNavigate();
+  const comecar = async (nome: string) => {
+    const achado = await destinoPorNome(nome);
+    navegar(achado ? `/viagens/nova?d=${achado.id}` : '/viagens/nova');
+  };
+  return (
+    <main className="tela" data-tela="viagens" data-real="viagens">
+      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
+        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Viagens</div>
+        <h1 style={titulo}>Para onde vai a próxima viagem?</h1>
+        <p style={{ fontSize: '16px', lineHeight: '24px', margin: '6px 0 0' }}>Escolha um destino e monte tudo. A conta fica para o fim.</p>
+        <div role="list" aria-label="Destinos para começar" className="viagens-destinos">
+          {COM_FOTO.slice(0, 12).map((d) => (
+            <div role="listitem" key={d.nome} style={{ display: 'contents' }}>
+              <button type="button" className="r-btn" onClick={() => void comecar(d.nome)} aria-label={`Planejar viagem para ${d.nome}`}
+                style={{ position: 'relative', width: '100%', aspectRatio: '4 / 5', overflow: 'hidden', borderRadius: '16px', background: 'var(--cartao-2)' }}>
+                <FotoDestino nome={d.foto ?? d.nome} credito={false} />
+                <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '36px 12px 12px', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.82))', color: '#fff', textAlign: 'left' }}>
+                  <b style={{ display: 'block', font: "600 18px/22px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{d.nome}</b>
+                  <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>{d.pais}</span>
+                </span>
+              </button>
+            </div>
+          ))}
+        </div>
+        <Info rotulo="Fonte das fotos" style={{ marginTop: '8px' }}>Fotos: Wikimedia Commons, com autor e licença em cada foto.</Info>
+        <button type="button" className="r-btn" onClick={() => navegar('/viagens/nova')} style={{ minHeight: '44px', marginTop: '6px', color: 'var(--azul)', fontWeight: 600 }}>Outro destino</button>
+      </div>
+      <div className="rodape" style={{ padding: '10px 20px', borderTop: '1px solid var(--linha)', background: 'var(--fundo)', bottom: 'calc(64px + env(safe-area-inset-bottom))' }}>
+        <BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta</BotaoPrincipal>
+        <div style={{ marginTop: '8px' }}><BotaoContorno onClick={() => navegar('/entrar')}>Já tenho conta · Entrar</BotaoContorno></div>
+      </div>
+      <Abas ativa="viagem" logoAbaixoDoRodape />
+    </main>
+  );
+}

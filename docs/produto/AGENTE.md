@@ -91,3 +91,19 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
   duas larguras, casos de borda, teste novo) e proibição de publicar na main o que não foi visto funcionando.
 - Achado: avisos prometidos na tela 1.5 não são enviados (entrou em "O que falta").
 - Pendente: senha das contas de teste (para auditar a jornada com conta).
+
+### 09/12/2026 (rotina das 10:17)
+- Supabase certo (iunrivtuhwaytmwclmui); erros do app nas últimas 24 h: nenhum.
+- Revisão sem conta, 11 telas em 390 e 1366 px, sem erro no console. Dois problemas:
+  1. Computador: no Início e em Viagens, o rodapé "Criar conta / Entrar" ficava 64 px acima da borda (espaço das
+     abas do celular) e cobria o texto dos cartões de destino.
+  2. Viagens sem conta era uma tela vazia ("Planeje com a sua conta.") que não dava vontade de nada.
+- Plano (escrito antes): corrigir o rodapé no computador e trocar a tela vazia por destinos com foto que abrem a
+  Nova viagem (que já funciona sem conta). Pronto = visto nas duas larguras, clique leva à Nova viagem com o destino,
+  rodapé encosta na borda, teste novo, visual dentro de 2%.
+- Feito: `telas/viagens/Viagens.tsx` (ViagensSemConta: 12 destinos com foto, "Outro destino", fonte das fotos no
+  ⓘ), `styles/tela.css` (grade 2 colunas no celular, 4 no computador), `styles/base.css` (rodapé com bottom 0 quando
+  as abas viram menu lateral). Com conta: nada muda nesta tela.
+- Testes: `tools/e2e/viagens-sem-conta.mjs` (novo, 14/14); vitest 123 + 49; node --test 15; visual todas abaixo de 2%;
+  e2e e segurança sem conta (ver resultado abaixo). Os que exigem conta não rodaram (falta a senha, item 0.1).
+- Próximo: planejar os avisos locais (prazos e dias da viagem) com validação real no celular.
