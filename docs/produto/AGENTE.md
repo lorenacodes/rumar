@@ -56,10 +56,22 @@ Um modo "agente monta, viajante acompanha" pode virar parceria B2B2C. Recomendo 
 | Crítico | Voltar a testar jornadas com conta (senha das contas de teste) | fundadora autoriza | pendente |
 | Alto | Preço real de hotel e passagem (afiliados grátis) | fundadora cria contas | pendente |
 | Alto | Auditoria da jornada completa com conta (cadastro → viagem → durante → depois) | agente | depende da senha |
-| Alto | Durante a viagem: "quanto posso gastar hoje" (Dinheiro → Na viagem) | agente | **feito 09/12**; cálculo testado (6 testes); tela falta validar com conta |
+| Alto | Durante a viagem: "quanto posso gastar hoje" (Dinheiro → Na viagem) | agente | **em validação**: cálculo testado (6 testes); tela não vista com conta (já foi para a main antes da regra nova) |
 | Médio | Função de foto do Google responde erro quando desligada (ruído no console) | agente | **feito 09/12** |
 | Médio | Fotos de quem foi: convite no momento certo (depois da visita) | agente | a avaliar |
 | Baixo | Ajustes visuais pontuais | agente | quando surgir |
+
+## 3.1 O que falta (revisão contínua, com evidência)
+
+Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto o que foi visto funcionando.
+
+| Nível | O que falta | Evidência | Situação |
+|---|---|---|---|
+| Crítico | Testar jornadas com conta | senha das contas de teste perdida na troca de ambiente | depende da fundadora (checklist 0.1) |
+| Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
+| Alto | Validar na tela o "quanto posso gastar hoje" | feito sem conta para testar | depende da senha de teste |
+| Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
+| Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | depende da senha de teste |
 
 ## 4. Diário
 
@@ -75,4 +87,7 @@ Um modo "agente monta, viajante acompanha" pode virar parceria B2B2C. Recomendo 
 - "Quanto posso gastar hoje" (Dinheiro → Na viagem): sobra do planejado para comida, passeios e transporte ÷ dias
   que faltam; avisa quando passa do limite e diz o de amanhã. `lib/limiteDoDia.ts` + 6 testes. Falta ver na tela com
   conta (depende da senha de teste).
+- Fundadora pediu qualidade acima de quantidade: rotina reescrita com definição de pronto (ver no app, dois caminhos,
+  duas larguras, casos de borda, teste novo) e proibição de publicar na main o que não foi visto funcionando.
+- Achado: avisos prometidos na tela 1.5 não são enviados (entrou em "O que falta").
 - Pendente: senha das contas de teste (para auditar a jornada com conta).
