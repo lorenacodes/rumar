@@ -11,6 +11,7 @@ import { Aviso, BotaoContorno } from '../../ui/pecas';
 import { botaoTexto, campo, Rotulo, Segmentos } from './comum';
 import { compartilhar } from './Etapas';
 import { hojeISO, type Jornada } from './jornada';
+import { CATEGORIAS_DO_DIA, limiteDoDia } from '../../lib/limiteDoDia';
 
 type Sub = 'resumo' | 'economia' | 'levar' | 'viagem';
 const CAT: Record<string, string> = { passagem: 'Passagem', hospedagem: 'Hospedagem', alimentacao: 'Alimentação', lazer: 'Lazer e passeios', transporte: 'Transporte', compras: 'Compras', documentos: 'Documentos', outros: 'Outros' };
@@ -305,6 +306,7 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
 
   return (
     <div style={{ marginTop: '12px' }}>
+      <LimiteHoje v={v} j={j} orc={orc} />
       <PlanejadoReal v={v} j={j} orc={orc} />
       {pode ? (
         <>
@@ -364,6 +366,39 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
         </div>
       )) : <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Nenhum gasto anotado ainda.</div>}
     </div>
+  );
+}
+
+/** "Quanto posso gastar hoje" (09/12): sobra do dia a dia planejado ÷ dias que faltam. Só durante a viagem. */
+function LimiteHoje({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcamento }) {
+  const hoje = hojeISO();
+  const r = planejadoReal(v, j, orc);
+  const doDia = new Set<string>(CATEGORIAS_DO_DIA);
+  const plano = r.linhas.filter((l) => doDia.has(l.id)).reduce((s, l) => s + l.plan, 0);
+  let antes = 0; let hojeGasto = 0;
+  for (const g of v.gastosReais) {
+    if (!doDia.has(g.categoria)) continue;
+    const valor = g.moeda_ref === j.moedaPlano ? g.valor_ref_centavos : converter(g.valor_centavos, taxa(g.moeda, j.moedaPlano));
+    if (valor === null) continue;
+    if (g.data === hoje) hojeGasto += valor; else if (g.data < hoje) antes += valor;
+  }
+  const l = limiteDoDia({ planoDiaADia: plano, gastoDiaADiaAntes: antes, gastoHoje: hojeGasto, dataIda: v.viagem.data_ida, noites: v.viagem.noites, hoje });
+  if (!l) return null;
+  const f = (c: number) => dinheiro(c, j.moedaPlano, 0);
+  const passou = l.restanteHoje < 0;
+  return (
+    <section aria-label="Quanto posso gastar hoje" style={{ marginBottom: '14px', padding: '14px 16px', borderRadius: '16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
+      <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--amarelo)' }}>Hoje · comida, passeios e transporte</div>
+      <div style={{ font: "600 26px/32px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '2px' }}>
+        {passou ? `Passou ${f(-l.restanteHoje)} do limite` : `Pode gastar ${f(l.restanteHoje)}`}
+      </div>
+      <div style={{ fontSize: '14px', lineHeight: '20px', opacity: 0.9, marginTop: '2px' }}>
+        {passou
+          ? (l.limiteAmanha !== null ? `Amanhã o limite fica ${f(l.limiteAmanha)}.` : 'É o último dia da viagem.')
+          : `Já gastou ${f(l.gastoHoje)} de ${f(l.limiteHoje)} hoje.`}
+      </div>
+      <Info rotulo="Como calculamos" style={{ marginTop: '6px', color: '#fff' }}>O que sobra do planejado para comida, passeios e transporte, dividido pelos {l.diasRestantes} {l.diasRestantes === 1 ? 'dia que falta' : 'dias que faltam'} (contando hoje). Passagem e hospedagem ficam de fora. Anote os gastos para a conta ficar certa.</Info>
+    </section>
   );
 }
 

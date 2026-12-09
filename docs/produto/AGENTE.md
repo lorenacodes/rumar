@@ -56,7 +56,7 @@ Um modo "agente monta, viajante acompanha" pode virar parceria B2B2C. Recomendo 
 | Crítico | Voltar a testar jornadas com conta (senha das contas de teste) | fundadora autoriza | pendente |
 | Alto | Preço real de hotel e passagem (afiliados grátis) | fundadora cria contas | pendente |
 | Alto | Auditoria da jornada completa com conta (cadastro → viagem → durante → depois) | agente | depende da senha |
-| Alto | Durante a viagem: gasto do dia contra o plano, aviso ao passar do limite | agente | a avaliar |
+| Alto | Durante a viagem: "quanto posso gastar hoje" (Dinheiro → Na viagem) | agente | **feito 09/12**; cálculo testado (6 testes); tela falta validar com conta |
 | Médio | Função de foto do Google responde erro quando desligada (ruído no console) | agente | **feito 09/12** |
 | Médio | Fotos de quem foi: convite no momento certo (depois da visita) | agente | a avaliar |
 | Baixo | Ajustes visuais pontuais | agente | quando surgir |
@@ -72,4 +72,7 @@ Um modo "agente monta, viajante acompanha" pode virar parceria B2B2C. Recomendo 
   (rascunho guardado, leva para criar a conta e volta preenchido). Teste `tools/e2e/rascunho-viagem.mjs` (6/6).
 - Função foto-google publicada: sem chave responde "sem foto" (200); página do lugar sem erro no console.
 - Rotina diária reconfigurada (trigger "Agente de produto (diário)", 10:17 de Brasília, nesta conversa).
+- "Quanto posso gastar hoje" (Dinheiro → Na viagem): sobra do planejado para comida, passeios e transporte ÷ dias
+  que faltam; avisa quando passa do limite e diz o de amanhã. `lib/limiteDoDia.ts` + 6 testes. Falta ver na tela com
+  conta (depende da senha de teste).
 - Pendente: senha das contas de teste (para auditar a jornada com conta).
