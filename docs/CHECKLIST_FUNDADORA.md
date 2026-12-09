@@ -8,6 +8,12 @@
 
 ---
 
+## 0. Responder quando puder (sem pressa, depois da prova)
+
+- [ ] **0.1 (Prioridade, 1 resposta) Autorizar redefinir a senha das contas de teste** (e2e.ana, e2e.bia etc., só de teste).
+      A senha ficava no ambiente antigo e se perdeu; sem ela não testo as jornadas com conta. Eu gero uma nova e a guardo
+      como segredo no GitHub (`E2E_SENHA`) para não se perder de novo. Responda "pode" ou "não".
+
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por

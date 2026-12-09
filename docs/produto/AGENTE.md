@@ -1,0 +1,75 @@
+# Agente de produto: estado, plano e diário
+
+> Registro permanente do trabalho autônomo (pedido da fundadora em 09/12/2026).
+> Toda rodada diária lê este arquivo primeiro e escreve no "Diário" no fim. Pendências da fundadora ficam
+> em `docs/CHECKLIST_FUNDADORA.md`; decisões de produto em `docs/produto/DECISOES.md`.
+
+## 1. Onde estamos (auditoria de 09/12/2026)
+
+**Técnico.** Compila sem erro; 117 testes automáticos passam; ~45 testes de jornada (`tools/e2e`), segurança
+(`tools/seguranca`) e comparação visual com o design (`npm run visual`, limite 2%). APK Android sai pelo CI a
+cada push na `main`; versão web em lorenacodes.github.io/rumar. Banco Supabase com RLS. Abertura leve
+(mapa, cidades e telas do design só carregam quando usados). Nenhum erro do app registrado nas últimas 24 h.
+
+**O que já existe (resumo):** conta e perfil; jeito de viajar; Descobrir com 57 mil lugares do Brasil
+(OpenStreetMap), 2.510 restaurantes com CNPJ no Recife, experiências pesquisadas e "gasto de quem foi"
+(avaliações reais); roteiro automático dia a dia; mapa com rota pelas ruas e atalho para o Google Maps;
+hospedagem; custo total honesto (IOF 3,5% com fonte oficial, câmbio do Banco Central); plano de poupança;
+etapas e documentos; grupo e divisão de gastos; álbum e fotos; perfil com viagens vividas; seguir roteiro de
+outra pessoa; idiomas (5 línguas, 105 aulas); lugares curiosos; cadastro de restaurante pelo usuário;
+site com página de apresentação; app no computador com menu lateral.
+
+**Lacunas que pesam (não dependem de código):**
+- Preços de passagem e hotel são anotados pela pessoa: faltam contas de afiliado grátis (Travelpayouts,
+  LiteAPI). É também a primeira fonte de receita.
+- Testes de jornada com conta parados: a senha das contas de teste ficava no ambiente antigo e se perdeu.
+- Fotos: a busca gratuita acabou (2.939 lugares com foto). Daqui em diante, fotos de quem foi.
+
+## 2. Mercado e concorrentes (pesquisa de 09/12/2026)
+
+- **BeFly** (BeFly Travel, Vai Voando, Flytour): rede de franquias de agências com agente humano, tarifas
+  negociadas e pacotes; ferramentas digitais são para o agente (Quê-bai, Fly Guru), não para o viajante.
+  Fraquezas públicas (Reclame Aqui): cancelamento sem aviso, reembolso atrasado, dificuldade de contato.
+  O viajante não tem um app para acompanhar a viagem, os prazos e o dinheiro.
+- **Decolar, 123milhas, MaxMilhas:** vendem passagem/hotel; confiança abalada no setor (crise da 123milhas).
+- **Wanderlog, TripIt, Mindtrip:** ótimos para roteiro e reservas, em inglês, sem reais, IOF, poupança,
+  documentos brasileiros ou "quanto vou gastar de verdade".
+- **Dor medida:** 52% dos brasileiros estouraram o orçamento na última viagem (pesquisa de jun/2026, Brasilturis
+  24/11/2026). Perder documento e não ter a documentação certa estão entre os maiores medos (Booking, 2025).
+
+**Por que alguém usaria o nosso app (resposta de produto):**
+1. Saber quanto a viagem custa de verdade antes de ir (tudo somado, com IOF e câmbio oficiais) e quanto guardar
+   por mês até lá: ninguém faz isso em reais para o brasileiro.
+2. Não estourar o orçamento durante a viagem (gasto do dia contra o plano).
+3. Não perder prazo nem documento (etapas com datas).
+4. Roteiro com o que só existe naquela cidade, com gasto real de quem foi, não lista genérica.
+5. Transparência total: tudo com fonte; nada inventado.
+
+**Oportunidade estratégica (decisão da fundadora):** o viajante das agências (como as da BeFly) não tem app.
+Um modo "agente monta, viajante acompanha" pode virar parceria B2B2C. Recomendo validar depois do lançamento.
+
+## 3. Plano priorizado
+
+| Nível | Item | Quem | Situação |
+|---|---|---|---|
+| Crítico | Nova viagem sem conta dava "erro de internet" e perdia tudo | agente | **feito 09/12** |
+| Crítico | Voltar a testar jornadas com conta (senha das contas de teste) | fundadora autoriza | pendente |
+| Alto | Preço real de hotel e passagem (afiliados grátis) | fundadora cria contas | pendente |
+| Alto | Auditoria da jornada completa com conta (cadastro → viagem → durante → depois) | agente | depende da senha |
+| Alto | Durante a viagem: gasto do dia contra o plano, aviso ao passar do limite | agente | a avaliar |
+| Médio | Função de foto do Google responde erro quando desligada (ruído no console) | agente | **feito 09/12** |
+| Médio | Fotos de quem foi: convite no momento certo (depois da visita) | agente | a avaliar |
+| Baixo | Ajustes visuais pontuais | agente | quando surgir |
+
+## 4. Diário
+
+### 09/12/2026
+- Retomada: projeto atualizado, dependências reinstaladas no ambiente novo; Supabase religado ao projeto certo.
+- Corrigidos acentos de 2.510 restaurantes e refeitos os bairros pelo mapa oficial; 4 lugares pesquisados
+  enviados para localização.
+- Pesquisa: BeFly, apps de roteiro, dores do viajante brasileiro (seção 2). IOF conferido: 3,5% está certo.
+- Auditoria sem conta: nenhuma tela com erro; achado e corrigido o funil da Nova viagem sem conta
+  (rascunho guardado, leva para criar a conta e volta preenchido). Teste `tools/e2e/rascunho-viagem.mjs` (6/6).
+- Função foto-google publicada: sem chave responde "sem foto" (200); página do lugar sem erro no console.
+- Rotina diária reconfigurada (trigger "Agente de produto (diário)", 10:17 de Brasília, nesta conversa).
+- Pendente: senha das contas de teste (para auditar a jornada com conta).

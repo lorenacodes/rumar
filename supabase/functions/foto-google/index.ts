@@ -1,5 +1,5 @@
 // Foto do Google Places para a PÁGINA de um lugar (D-034). Opcional: sem o segredo
-// GOOGLE_PLACES_KEY no Supabase, responde 503 e o app segue sem ela.
+// GOOGLE_PLACES_KEY no Supabase, responde "sem foto" (200, sem erro no console) e o app segue sem ela.
 //
 // Custo controlado: (1) achar o lugar no Google usa a busca "só IDs" (sem cobrança, segundo a
 // tabela do Google) e o id fica guardado (os termos permitem guardar o place id); (2) pedir a lista
@@ -19,7 +19,7 @@ const API = 'https://places.googleapis.com/v1';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const chave = Deno.env.get('GOOGLE_PLACES_KEY');
-  if (!chave) return json({ erro: 'nao_configurado' }, 503);
+  if (!chave) return json({ url: null, motivo: 'nao_configurado' });
   let lugar = '';
   try { lugar = String((await req.json()).lugar ?? ''); } catch { return json({ erro: 'entrada' }, 400); }
   if (!/^osm-[a-z0-9_-]{1,80}$/.test(lugar)) return json({ erro: 'entrada' }, 400);
