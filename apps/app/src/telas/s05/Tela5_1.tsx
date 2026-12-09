@@ -1,3 +1,4 @@
+import { tomarDepoisDaConta } from '../../lib/rascunhoViagem';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -26,7 +27,8 @@ export async function destinoDepoisDeEntrar(): Promise<string> {
   const { data } = await supabase.auth.getUser();
   const temPlanoLocal = usePlano.getState().mensal > 0;
   if (data.user && temPlanoLocal && !(await contaTemPlano(data.user.id))) await guardarPlanoNaConta(data.user.id);
-  return '/inicio';
+  // Quem começou uma viagem sem conta volta para ela (rascunho guardado na Nova viagem).
+  return tomarDepoisDaConta() ?? '/inicio';
 }
 
 /** 5.1 Entrar (com o estado de senha incorreta da 5.2). */

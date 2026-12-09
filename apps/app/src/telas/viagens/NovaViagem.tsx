@@ -8,6 +8,8 @@ import { useDestinoAtual } from '../../state/destino';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { adicionarGasto, criarViagem, listarViagens } from '../../lib/viagens';
+import { apagarRascunho, guardarDepoisDaConta, guardarRascunho, lerRascunho } from '../../lib/rascunhoViagem';
+import { useSessao } from '../../conta/servico';
 import { seguirRoteiro } from '../../lib/seguirRoteiro';
 import { textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
 import { nivelDoOrcamento, NOME_NIVEL } from '../../lib/nivel';
@@ -50,6 +52,17 @@ export function NovaViagem() {
   const [minhas, setMinhas] = useState<Periodo[]>([]);
   useEffect(() => { void listarViagens().then((l) => setMinhas(l.minhas as unknown as Periodo[])); }, []);
   const conflitos = viagensNoMesmoPeriodo({ data_ida: dataIda, noites }, minhas.filter((v) => !v.registrada));
+  // Rascunho (09/12): quem preencheu sem conta ou sem perfil volta e encontra tudo como deixou.
+  const sessao = useSessao();
+  const [recuperado, setRecuperado] = useState(false);
+  useEffect(() => {
+    const r = lerRascunho();
+    if (!r) return;
+    setDataIda(r.dataIda >= hoje() ? r.dataIda : hoje(60)); setNoites(r.noites); setViajantes(r.viajantes); setOrcamento(r.orcamento);
+    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal);
+    if (r.destinoId && !params.get('d')) void destinoPorId(r.destinoId).then((d) => d && setDestino(d));
+    setRecuperado(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const d = params.get('d');
     const n = Number(params.get('noites'));
@@ -81,7 +94,10 @@ export function NovaViagem() {
     if (dataIda < hoje()) return setErro('Escolha uma data a partir de hoje.');
     const fechada = conflitos.find((c) => c.data_definida !== false);
     if (definida === 'sim' && fechada && !window.confirm(`Você já tem ${textoConflito(fechada)} com data fechada nesses dias. Criar mesmo assim?`)) return;
-    if (!preferencias) return navegar('/perfil-viajante');
+    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal });
+    // Sem conta: guarda o que foi preenchido e volta aqui depois de criar a conta (antes dava erro de internet e perdia tudo).
+    if (!sessao) { rascunho(); guardarDepoisDaConta(`/viagens/nova?d=${destino.id}`); return navegar('/conta/criar'); }
+    if (!preferencias) { rascunho(); return navegar('/perfil-viajante'); }
     setCriando(true);
     const valor = custo || num(orcamento);
     const id = await criarViagem({
@@ -90,6 +106,7 @@ export function NovaViagem() {
     }, preferencias);
     setCriando(false);
     if (!id) return setErro('Não conseguimos criar a viagem. Confira a internet e tente de novo.');
+    apagarRascunho();
     // As partes informadas entram no custo da viagem (selo "informado por você").
     if (!sabeTotal) {
       if (custoPassagem) await adicionarGasto(id, { categoria: 'passagem', descricao: `Passagem ida e volta (${viajantes} ${viajantes === 1 ? 'pessoa' : 'pessoas'})`, valor: custoPassagem });
@@ -118,6 +135,7 @@ export function NovaViagem() {
         <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Nova viagem</div>
         <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Para onde e quando?</h1>
         {params.get('roteiro') ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>Sua viagem já nasce com os mesmos lugares, dia a dia.</p> : null}
+        {recuperado ? <p role="status" style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Guardamos o que você tinha preenchido.</p> : null}
         <Rotulo>Destino</Rotulo>
         {destino ? (
           <div style={{ position: 'relative', height: '170px', borderRadius: '18px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
@@ -232,7 +250,7 @@ export function NovaViagem() {
         <div style={{ height: '16px' }} />
       </div>
       <Rodape>
-        <BotaoPrincipal onClick={() => void criar()} disabled={criando}>{criando ? 'Montando o roteiro…' : preferencias ? 'Criar viagem' : 'Responder meu jeito de viajar'}</BotaoPrincipal>
+        <BotaoPrincipal onClick={() => void criar()} disabled={criando}>{criando ? 'Montando o roteiro…' : sessao === null ? 'Criar conta grátis e salvar' : preferencias ? 'Criar viagem' : 'Responder meu jeito de viajar'}</BotaoPrincipal>
       </Rodape>
     </main>
   );

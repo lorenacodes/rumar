@@ -30,6 +30,7 @@ import { Inicio } from './telas/s25/Inicio';
 import { Capacitor } from '@capacitor/core';
 import { useSessao } from './conta/servico';
 import { PainelConta, Site } from './telas/site/Site';
+import { temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
@@ -43,6 +44,14 @@ function Raiz() {
   useEffect(() => {
     document.documentElement.classList.toggle('modo-conta', telaDeConta);
   }, [telaDeConta]);
+  // Depois de criar a conta (o fluxo termina no Início), volta para a viagem que a pessoa começou sem conta.
+  const sessaoRaiz = useSessao();
+  useEffect(() => {
+    if (sessaoRaiz && pathname === '/inicio' && temDepoisDaConta()) {
+      const rota = tomarDepoisDaConta();
+      if (rota) navegar(rota, { replace: true });
+    }
+  }, [sessaoRaiz, pathname, navegar]);
   useEffect(() => ouvirLinks(navegar), [navegar]);
   // Regra 16.6: o voltar do Android faz o mesmo que a seta ← e nunca fecha o app sem querer.
   useEffect(() => {

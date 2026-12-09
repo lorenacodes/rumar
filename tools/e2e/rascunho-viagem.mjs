@@ -1,0 +1,22 @@
+/** Nova viagem sem conta (09/12): o que a pessoa preencheu não se perde; vai criar a conta e volta com tudo preenchido. */
+import { chromium } from 'playwright';
+const URL = process.env.URL ?? 'http://localhost:8793/';
+const erros = []; const confere = (r, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${r}`); if (!ok) erros.push(r); };
+const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+p.on('pageerror', (e) => erros.push(e.message));
+await p.goto(URL + '#/descobrir?d=br-2611606'); await p.waitForTimeout(3500);
+await p.getByRole('button', { name: /Montar meu roteiro/ }).click(); await p.waitForTimeout(3000);
+confere('Descobrir leva à Nova viagem com o destino', /viagens\/nova/.test(p.url()) && /Recife/.test(await p.locator('main').innerText()));
+const passagem = p.getByLabel(/passagem/i).first();
+await passagem.fill('1200');
+const botao = p.getByRole('button', { name: 'Criar conta grátis e salvar' });
+confere('sem conta, o botão diz que vai criar a conta', await botao.isVisible());
+await botao.click(); await p.waitForTimeout(1500);
+confere('vai para criar conta (não mostra erro de internet)', /conta\/criar/.test(p.url()) && !/Confira a internet/.test(await p.locator('body').innerText()));
+confere('guardou o rascunho e para onde voltar', await p.evaluate(() => Boolean(localStorage.getItem('bovair.rascunhoViagem')) && /viagens\/nova/.test(localStorage.getItem('bovair.depoisDaConta') ?? '')));
+await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000);
+confere('ao voltar, avisa que guardou', await p.getByText('Guardamos o que você tinha preenchido.').isVisible());
+confere('o valor da passagem voltou preenchido', (await p.getByLabel(/passagem/i).first().inputValue()).replace(/\D/g, '') === '1200');
+console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');
+await b.close(); process.exit(erros.length ? 1 : 0);
