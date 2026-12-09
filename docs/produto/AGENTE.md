@@ -113,3 +113,16 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
   a compensação manual da 25.2 saiu. Visual: todas as telas a 0% de diferença nesses grupos. Falha minha: não
   conferi o CI depois das publicações.
 - Próximo: planejar os avisos locais (prazos e dias da viagem) com validação real no celular.
+
+### 09/12/2026 (noite: senha de teste autorizada)
+- Fundadora autorizou (checklist 0.1). Nova senha gerada no ambiente; ao banco foi só o hash, nas 5 contas e2e.*;
+  login conferido nas 5. O GitHub bloqueia gravar o segredo `E2E_SENHA` a partir daqui (403); pergunta 0.2 no checklist.
+- "Quanto posso gastar hoje" VALIDADO com conta: viagem que começa hoje, limite R$ 429; gasto de R$ 858 mostra
+  "Passou R$ 429" e "Amanhã o limite fica R$ 343" (confere: (2.574 − 858) ÷ 5). 390 e 1366 px, sem erro no console.
+  Achado nos prints e corrigido: "Como calculamos" cinza ilegível no fundo escuro → `Info escuro` (ui/info.tsx).
+  Teste novo `tools/e2e/limite-do-dia.mjs` (10/10, cria e apaga a viagem).
+- Bateria com conta: 36 de 39 passam de primeira, incluindo segurança (ataque, concorrência, xss) e palavras.
+  - offline: desatualizado (escolhia viagem já passada, que tem outras abas) → passa a preferir viagem futura; 5/5.
+  - feed: instável (mural aleatório às vezes com 2 cidades); passou 2 de 2 depois. Baixa prioridade.
+  - clima-mala: falha porque a rede deste ambiente bloqueia open-meteo (não é defeito do app).
+  - cadastro: exige preparar no banco um usuário não confirmado com código fixo; não preparado hoje.

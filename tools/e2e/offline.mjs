@@ -12,9 +12,13 @@ const alvo = await p.evaluate(async () => {
   const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token'));
   const s = JSON.parse(localStorage.getItem(k)); const base = `https://${k.slice(3, -11)}.supabase.co/rest/v1`;
   const H = { apikey: 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG', Authorization: `Bearer ${s.access_token}` };
-  const vs = await (await fetch(`${base}/v_minhas_viagens?select=id,destino&status=eq.ativo`, { headers: H })).json();
+  const vs = await (await fetch(`${base}/v_minhas_viagens?select=id,destino,data_ida,noites&status=eq.ativo`, { headers: H })).json();
   const itens = await (await fetch(`${base}/trip_items?select=trip_id&trip_id=in.(${vs.map((v) => v.id).join(',')})`, { headers: H })).json();
-  return vs.find((v) => itens.some((i) => i.trip_id === v.id)) ?? null;
+  // Prefere viagem que ainda não acabou: viagem passada mostra outras abas (Lugares em vez de Roteiro).
+  const hoje = new Date().toISOString().slice(0, 10);
+  const fim = (v) => new Date(Date.parse(`${v.data_ida}T12:00:00Z`) + v.noites * 86_400_000).toISOString().slice(0, 10);
+  const comRoteiro = vs.filter((v) => itens.some((i) => i.trip_id === v.id));
+  return comRoteiro.find((v) => fim(v) >= hoje) ?? comRoteiro[0] ?? null;
 });
 if (!alvo) { console.log('   ✗ conta e2e.tempo sem viagem com roteiro'); process.exit(1); }
 const nomeDestino = new RegExp(alvo.destino.split(/[,(]/)[0].trim());
