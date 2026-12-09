@@ -67,9 +67,8 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 | Nível | O que falta | Evidência | Situação |
 |---|---|---|---|
-| Crítico | Testar jornadas com conta | senha das contas de teste perdida na troca de ambiente | depende da fundadora (checklist 0.1) |
+| Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | pedir à fundadora para redefinir sempre que sumir (checklist 0.2) |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
-| Alto | Validar na tela o "quanto posso gastar hoje" | feito sem conta para testar | depende da senha de teste |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
 | Médio | Nomes do CNPJ sem cedilha: "Restaurante Espaco Moe" (deveria ser Espaço) | Descobrir → Recife → Restaurantes, busca "Paço" (09/12) | corrigir no mapa de acentos (`tools/dados/cnpj-regras.mjs`) e no banco |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | depende da senha de teste |

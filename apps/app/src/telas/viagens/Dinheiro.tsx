@@ -397,7 +397,7 @@ function LimiteHoje({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcamen
           ? (l.limiteAmanha !== null ? `Amanhã o limite fica ${f(l.limiteAmanha)}.` : 'É o último dia da viagem.')
           : `Já gastou ${f(l.gastoHoje)} de ${f(l.limiteHoje)} hoje.`}
       </div>
-      <Info rotulo="Como calculamos" style={{ marginTop: '6px', color: '#fff' }}>O que sobra do planejado para comida, passeios e transporte, dividido pelos {l.diasRestantes} {l.diasRestantes === 1 ? 'dia que falta' : 'dias que faltam'} (contando hoje). Passagem e hospedagem ficam de fora. Anote os gastos para a conta ficar certa.</Info>
+      <Info rotulo="Como calculamos" escuro style={{ marginTop: '6px', color: '#fff' }}>O que sobra do planejado para comida, passeios e transporte, dividido pelos {l.diasRestantes} {l.diasRestantes === 1 ? 'dia que falta' : 'dias que faltam'} (contando hoje). Passagem e hospedagem ficam de fora. Anote os gastos para a conta ficar certa.</Info>
     </section>
   );
 }

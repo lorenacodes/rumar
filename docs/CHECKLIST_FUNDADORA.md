@@ -10,9 +10,9 @@
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
-- [ ] **0.1 (Prioridade, 1 resposta) Autorizar redefinir a senha das contas de teste** (e2e.ana, e2e.bia etc., só de teste).
-      A senha ficava no ambiente antigo e se perdeu; sem ela não testo as jornadas com conta. Eu gero uma nova e a guardo
-      como segredo no GitHub (`E2E_SENHA`) para não se perder de novo. Responda "pode" ou "não".
+- [ ] **0.2 (1 resposta, sem pressa) Posso redefinir de novo a senha das contas de teste sempre que o ambiente for trocado?**
+      O GitHub bloqueia, a partir daqui, guardar segredos (`E2E_SENHA`); então a senha some quando o ambiente muda.
+      Proposta: quando ela sumir, eu gero outra (só o hash vai ao banco; só as 5 contas e2e.*). Responda "pode" ou "não".
 
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
@@ -147,6 +147,8 @@
 - **Senha das contas de teste:** fica fora do repositório. Numa conversa nova, eu gero outra se precisar rodar os testes.
 
 ## Já feito
+
+- [x] 0.1 Autorizada a nova senha das contas de teste (09/12). Feita só para as 5 contas e2e.*; login conferido.
 
 - [x] 5.1 Chave do YouTube salva no Supabase (22/11); aulas com vídeos escolhidos a dedo.
 - [x] Nome "Bo Vair" livre no INPI (15/11).
