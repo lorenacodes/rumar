@@ -23,7 +23,8 @@ confere('cozinha japonesa filtra', jap.length > 0 && jap.every((t) => /japon|sus
 await p.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: 'Limpar' }).click(); await p.waitForTimeout(500);
 await p.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver / }).click(); await p.waitForTimeout(300);
 confere('filtro fecha e some da tela', (await p.getByRole('dialog', { name: 'Filtros' }).count()) === 0);
-await p.locator('#busca-lugar').fill('Paço'); await p.waitForTimeout(3000);
+// "Paço" sozinho agora acha restaurantes do CNPJ ("Espaco ..."); o nome completo não.
+await p.locator('#busca-lugar').fill('Paço do Frevo'); await p.waitForTimeout(3000);
 confere('em Restaurantes, oferece "Buscar em tudo"', await p.getByRole('button', { name: 'Buscar em tudo' }).isVisible());
 await p.getByRole('button', { name: 'Buscar em tudo' }).click(); await p.waitForTimeout(3000);
 confere('busca por nome acha o Paço do Frevo', /Paço do Frevo/.test(await p.locator('main').innerText()));

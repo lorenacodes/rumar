@@ -71,6 +71,7 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
 | Alto | Validar na tela o "quanto posso gastar hoje" | feito sem conta para testar | depende da senha de teste |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
+| Médio | Nomes do CNPJ sem cedilha: "Restaurante Espaco Moe" (deveria ser Espaço) | Descobrir → Recife → Restaurantes, busca "Paço" (09/12) | corrigir no mapa de acentos (`tools/dados/cnpj-regras.mjs`) e no banco |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | depende da senha de teste |
 
 ## 4. Diário
@@ -105,5 +106,7 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
   ⓘ), `styles/tela.css` (grade 2 colunas no celular, 4 no computador), `styles/base.css` (rodapé com bottom 0 quando
   as abas viram menu lateral). Com conta: nada muda nesta tela.
 - Testes: `tools/e2e/viagens-sem-conta.mjs` (novo, 14/14); vitest 123 + 49; node --test 15; visual todas abaixo de 2%;
-  e2e e segurança sem conta (ver resultado abaixo). Os que exigem conta não rodaram (falta a senha, item 0.1).
+  e2e sem conta: busca, criar-conta, experiencias, pesquisa-lugares, rascunho-viagem passam. `busca.mjs` estava
+  desatualizado ("Paço" agora acha restaurantes do CNPJ "Espaco ..."); passou a buscar "Paço do Frevo".
+  Não rodaram por falta da senha (item 0.1): palavras, segurança (ataque, concorrência, xss) e os e2e com conta.
 - Próximo: planejar os avisos locais (prazos e dias da viagem) com validação real no celular.
