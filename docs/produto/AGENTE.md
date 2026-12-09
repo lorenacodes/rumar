@@ -109,4 +109,8 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
   e2e sem conta: busca, criar-conta, experiencias, pesquisa-lugares, rascunho-viagem passam. `busca.mjs` estava
   desatualizado ("Paço" agora acha restaurantes do CNPJ "Espaco ..."); passou a buscar "Paço do Frevo".
   Não rodaram por falta da senha (item 0.1): palavras, segurança (ataque, concorrência, xss) e os e2e com conta.
+- Achado e corrigido: o CI do GitHub estava vermelho desde 22/11 (telas 18.2 e 24.3 a 2,03%). Causa: tiramos a
+  seta das telas, mas o comparador não a tirava do design. Agora tira (como já fazia com os outros símbolos, D-037) e
+  a compensação manual da 25.2 saiu. Visual: todas as telas a 0% de diferença nesses grupos. Falha minha: não
+  conferi o CI depois das publicações.
 - Próximo: planejar os avisos locais (prazos e dias da viagem) com validação real no celular.

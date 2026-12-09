@@ -124,7 +124,7 @@ export function Tela25_2() {
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               jul de 2027 · 6 noites
             </div>
-            <div style={{ font: "600 14px 'Open Sans'", color: "var(--azul)", marginTop: "2px", minHeight: "38px" }}>
+            <div style={{ font: "600 14px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
               Compartilhar com a marca Bo Vair
             </div>
           </div>

@@ -153,7 +153,8 @@ for (const id of ids) {
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const t = n.nodeValue ?? '';
-      if (/[\u2713\u2708\u2661\u2715\u2315]/.test(t)) n.nodeValue = t.replace(/\u2713 ?/g, '').replace(/\u2708/g, '→').replace(/\u2661 ?/g, '').replace(/\u2315/g, '').replace(/\u2715/g, '×');
+      // ↗ (\u2197) saiu de todas as telas a pedido da fundadora em 22/11 (vira emoji em alguns aparelhos).
+      if (/[\u2713\u2708\u2661\u2715\u2315\u2197]/.test(t)) n.nodeValue = t.replace(/\u2713 ?/g, '').replace(/\u2708/g, '→').replace(/\u2661 ?/g, '').replace(/\u2315/g, '').replace(/\u2715/g, '×').replace(/ ?\u2197/g, '');
     }
   });
   const pngDesign = await el.screenshot();
