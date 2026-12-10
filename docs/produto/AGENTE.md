@@ -69,13 +69,30 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 |---|---|---|---|
 | Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | autorizado (10/12): redefinir só pelo hash quando /root/.e2e_senha faltar; receita em docs/produto/SENHA_TESTE.md |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
-| Alto | Computador: parece celular esticado. Coluna estreita, botões gigantes, carrosséis cortados na borda, logo repetido no Início, Nova viagem sem menu e com o rodapé cobrindo o texto, listas de 1 por linha com caixas vazias | prints 1366 px (10/12), pedido da fundadora | plano: layout próprio de computador (grades de 3, botões de tamanho normal, sem cortes) |
+| Alto | Computador: parece celular esticado. Coluna estreita, botões gigantes, carrosséis cortados na borda, logo repetido no Início, Nova viagem sem menu e com o rodapé cobrindo o texto, listas de 1 por linha com caixas vazias | prints 1366 px (10/12), pedido da fundadora | **feito 10/12** (barra no topo, grades, Descobrir em 3 colunas); falta: Viagem por dentro e Perfil público |
 | Alto | Fotos: só ~1% de restaurantes, cafés e bares têm foto (2 de 2.006 do CNPJ); atrações ~30%, museus ~54% | banco 10/12 | caminho grátis esgotado; depende de fotos de quem foi ou Google Places (checklist 5.3, pago) |
 | Médio | Fotos dos lugares passam por 2 redirecionamentos (Special:FilePath): mais lento no celular | 7.817 de 7.859 | trocar pelo endereço direto do CDN; NÃO dá para ver daqui (a Wikimedia bloqueia o IP deste ambiente, erro 429 "robot policy"); validar no aparelho da fundadora |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | senha ok; a fazer |
 
 ## 4. Diário
+
+### 10/12/2026 (noite: layout próprio do computador)
+- Pedido da fundadora: "no computador tá muito ruim" e "o menu lateral fica terrível". Autorizou o layout próprio.
+- Feito (só a partir de 1100 px; celular igual): menu lateral virou barra no topo (marca à esquerda, 4 seções à
+  direita); Início/Descobrir numa coluna de 1180 px, demais telas em 760 px; carrosséis viram grades (destaques 3,
+  demais 4, sem cartão cortado); faixa "Sua viagem inteira" e "Seu roteiro fica pronto" com botão de tamanho normal;
+  Descobrir em grade de 3 postais; cidades/categorias quebram linha; experiências em 2 colunas; telas sem abas
+  (nova viagem, lugar) com a faixa da marca; logo repetido sumiu. Experiência sem foto não mostra mais ícone quebrado.
+- Achado no caminho: a sombra sólida de 120 px da barra (feita para o Android) cobria o topo do conteúdo no
+  computador; tirada só no computador.
+- Validado: prints em 1100, 1366 e 1920 px, sem conta e com conta, e 390 px (igual a antes). Fotos trocadas por
+  foto de teste nos prints porque a Wikimedia bloqueia este ambiente (429). Teste novo `tools/e2e/computador.mjs`
+  21/21. tsc ok; npm test 123 + 49; visual 0 acima do limite; viagens-sem-conta, limite-do-dia, nomes-acentos,
+  menu-fixo, telas-pequenas, inicio-logado, busca, fluxos, jornada, acessibilidade, palavras, criar-conta,
+  rascunho-viagem, experiencias, perfil-vitrine ok. feed e curiosos falham aqui só pelas fotos bloqueadas
+  (comparado: com foto de teste, 12 curiosos; sem, 0).
+- Próximo: Viagem por dentro (abas Roteiro/Dinheiro) e Perfil público no computador.
 
 ### 10/12/2026 (rotina das 10:17)
 - Preparo: projeto certo no Supabase; erros_app vazio em 24 h; senha de teste presente (não precisou refazer).

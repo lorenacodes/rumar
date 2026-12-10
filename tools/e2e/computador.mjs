@@ -1,0 +1,78 @@
+/**
+ * Layout próprio do computador (10/12/2026, pedido da fundadora): barra de navegação no topo (não mais menu lateral),
+ * carrosséis viram grades sem nada cortado na borda, Descobrir em grade de 3, telas sem abas com a faixa da marca.
+ * Confere 1366 px (sem conta e com conta) e que o celular (390 px) continua com as abas embaixo.
+ * As fotos da Wikimedia são trocadas por uma foto de teste (este ambiente é bloqueado pela Wikimedia).
+ */
+import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+const URL = process.env.URL ?? 'http://localhost:8793/';
+const SENHA = process.env.E2E_SENHA;
+const jpg = readFileSync('tools/e2e/foto-teste.jpg');
+const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
+const falhas = [];
+const confere = (r, ok) => { console.log(`   ${ok ? 'ok' : 'FALHOU'} ${r}`); if (!ok) falhas.push(r); };
+
+async function abrir(largura, comConta) {
+  const p = await (await b.newContext({ viewport: { width: largura, height: 900 } })).newPage();
+  await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: jpg }));
+  p.erros = [];
+  p.on('console', (m) => m.type() === 'error' && !/tiles|glyph|sprite|ERR_|open-meteo|routing/.test(m.text()) && p.erros.push(m.text().slice(0, 140)));
+  p.on('pageerror', (e) => p.erros.push(e.message.slice(0, 140)));
+  await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1200);
+  if (comConta) {
+    await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.cidades@bovair.com.br'); await p.locator('#senha').fill(SENHA);
+    await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
+  }
+  return p;
+}
+const ir = async (p, rota) => { await p.goto(URL + '#' + rota); await p.waitForTimeout(4500); };
+
+async function computador(comConta) {
+  console.log(`1366px ${comConta ? 'com conta' : 'sem conta'}`);
+  const p = await abrir(1366, comConta);
+  await ir(p, '/inicio');
+  const barra = await p.evaluate(() => { const r = document.querySelector('nav.abas').getBoundingClientRect(); return { top: r.top, h: r.height, w: r.width }; });
+  confere(`barra no topo, larga (top ${barra.top}, ${barra.h}x${Math.round(barra.w)})`, barra.top === 0 && barra.h <= 72 && barra.w >= 1300);
+  const cortes = await p.evaluate(() => {
+    const col = document.querySelector('.tela > div').getBoundingClientRect();
+    return [...document.querySelectorAll('.fileira > [role=listitem] > *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > col.right + 1).length;
+  });
+  confere('nenhum cartão cortado na borda do Início', cortes === 0);
+  const colunas = await p.evaluate(() => getComputedStyle(document.querySelector('.fileira-destaques')).gridTemplateColumns.split(' ').length);
+  confere(`destaques em grade de 3 (${colunas})`, colunas === 3);
+  const coberto = await p.evaluate(() => { const e = document.elementFromPoint(683, 150); return Boolean(e && e.closest('.tela > div')); });
+  confere('conteúdo logo abaixo da barra está visível', coberto);
+  await p.screenshot({ path: `tools/e2e/out/computador-inicio${comConta ? '-conta' : ''}.png` });
+
+  await ir(p, '/descobrir');
+  const grade = await p.evaluate(() => { const g = document.querySelector('.mural-grade'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0; });
+  confere(`Descobrir em grade de 3 (${grade})`, grade === 3);
+  const sobra = await p.evaluate(() => document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth);
+  confere('Descobrir sem rolagem para o lado', sobra <= 1);
+  await ir(p, '/descobrir?d=br-2611606');
+  const chips = await p.evaluate(() => { const c = document.querySelector('[role=tablist][aria-label=Categorias]'); return c.scrollWidth <= c.clientWidth + 1; });
+  confere('categorias de Recife quebram linha (nada escondido)', chips);
+
+  await ir(p, '/viagens/nova?d=br-2611606');
+  const marca = await p.evaluate(() => getComputedStyle(document.querySelector('.tela'), '::before').content);
+  confere('Nova viagem com a faixa da marca no topo', /bo vair/.test(marca));
+  confere('sem erro no console', p.erros.length === 0);
+  if (p.erros.length) console.log('     ', p.erros.join(' | '));
+  await p.context().close();
+}
+
+await computador(false);
+if (SENHA) await computador(true); else console.log('   (sem E2E_SENHA: caminho com conta não rodou)');
+
+console.log('390px (celular continua igual)');
+const m = await abrir(390, false);
+await ir(m, '/inicio');
+const abas = await m.evaluate(() => { const r = document.querySelector('nav.abas').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+confere(`abas embaixo no celular (top ${Math.round(abas.top)})`, abas.top > 700);
+const rola = await m.evaluate(() => { const f = document.querySelector('.fileira'); return getComputedStyle(f).overflowX; });
+confere('carrossel continua deslizando no celular', rola === 'auto');
+confere('sem erro no console (celular)', m.erros.length === 0);
+
+console.log(falhas.length ? `FALHAS: ${falhas.join(' | ')}` : 'Tudo certo.');
+await b.close(); process.exit(falhas.length ? 1 : 0);

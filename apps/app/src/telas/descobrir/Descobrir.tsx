@@ -74,10 +74,10 @@ function ConviteRoteiro({ destinoId, cidade, lugares }: { destinoId: string; cid
   useEffect(() => { void experienciasPerto({ id: destinoId }).then((l) => setUnicas(l.filter((e) => !e.bateVolta).length)); }, [destinoId]);
   const dados = [lugares ? `${lugares.toLocaleString('pt-BR')} lugares` : null, unicas ? `${unicas} ${unicas === 1 ? 'experiência que só existe aqui' : 'experiências que só existem aqui'}` : null].filter(Boolean);
   return (
-    <div style={{ marginTop: '12px', padding: '14px 16px', borderRadius: '18px', background: 'var(--fundo-escuro)', color: '#fff' }}>
+    <div className="convite-roteiro" style={{ marginTop: '12px', padding: '14px 16px', borderRadius: '18px', background: 'var(--fundo-escuro)', color: '#fff' }}>
       <b style={{ display: 'block', font: "600 18px/23px 'Lexend Exa'", letterSpacing: '-0.01em' }}>Seu roteiro fica pronto em 1 minuto.</b>
       {dados.length ? <span style={{ display: 'block', marginTop: '4px', fontSize: '14px', color: 'var(--sobre-escuro-sec)' }}>{dados.join(' · ')}</span> : null}
-      <button type="button" className="r-btn" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)}
+      <button type="button" className="r-btn botao-largo" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)}
         style={{ width: '100%', minHeight: '48px', marginTop: '12px', borderRadius: '24px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 16px 'Open Sans'" }}>Montar meu roteiro para {cidade}</button>
     </div>
   );
@@ -222,7 +222,7 @@ export function Descobrir() {
         ) : null}
         {!destino && !trocando ? (
           <>
-            <div role="group" aria-label="Cidades" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '12px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
+            <div role="group" aria-label="Cidades" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '12px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
               <button type="button" className="r-btn" onClick={() => setTrocando(true)} style={{ flex: 'none', height: '42px', padding: '0 14px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 14px 'Open Sans'", whiteSpace: 'nowrap' }}>Escolher cidade</button>
               {[...(guardado ? [{ destino_id: guardado.id, nome: guardado.nome }] : []), ...cidades].filter((c, i, a) => a.findIndex((x) => x.destino_id === c.destino_id) === i).slice(0, 16).map((c) => (
                 <button key={c.destino_id} type="button" className="r-btn" onClick={() => void destinoPorId(c.destino_id).then((d) => d && irParaCidade(d))}
@@ -251,7 +251,7 @@ export function Descobrir() {
                 Filtros{nFiltros ? ` (${nFiltros})` : ''}
               </button>
             </div>
-            <div role="tablist" aria-label="Categorias" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '10px -20px 0', padding: '0 20px 4px', scrollbarWidth: 'none' }}>
+            <div role="tablist" aria-label="Categorias" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '10px -20px 0', padding: '0 20px 4px', scrollbarWidth: 'none' }}>
               {chips.map((c) => {
                 const ativo = filtro === c.id;
                 return (

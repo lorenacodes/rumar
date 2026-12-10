@@ -223,7 +223,9 @@ export function FeedLugares({ destino, aoAbrir, viagem }: { destino: Destino; ao
           );
         })}
       </div>
-      {posts.map((p) => <Postal key={p.id} p={p} cidade={destino.nome} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={viagemDoDestino} />)}
+      <div className="mural-grade">
+        {posts.map((p) => <Postal key={p.id} p={p} cidade={destino.nome} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={viagemDoDestino} />)}
+      </div>
       {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />
       {fim && !carregando ? (
@@ -298,10 +300,12 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
           </button>
         ))}
       </div>
+      <div className="mural-grade">
       {posts.map((p) => {
         const destinoId = (basePorId(p.id)?.destino_id) ?? '';
         return <Postal key={p.id} p={p} cidade={nome.get(destinoId) ?? ''} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={null} />;
       })}
+      </div>
       {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />
       {fim && !carregando ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', textAlign: 'center', margin: '16px 0 0' }}>{posts.length ? 'Você viu tudo por aqui.' : 'Nada nesta categoria ainda.'}</p> : null}

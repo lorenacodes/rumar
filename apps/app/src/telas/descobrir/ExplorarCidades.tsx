@@ -48,7 +48,7 @@ export function ExplorarCidades({ aoEscolher }: { aoEscolher: (d: Destino) => vo
           {UFS.map((u) => <option key={u} value={u}>{NOME_UF[u]}</option>)}
         </select>
       </div>
-      <div role="group" aria-label="Tipo de viagem" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '8px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
+      <div role="group" aria-label="Tipo de viagem" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '8px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
         {Object.entries(TIPOS_CIDADE).map(([id, nome]) => <button key={id} type="button" className="r-btn" aria-pressed={tipo === id} onClick={() => setTipo(tipo === id ? null : id)} style={chip(tipo === id)}>{nome}</button>)}
       </div>
       {lista === null ? null : !lista.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Nenhuma cidade com esses filtros.</p> : (

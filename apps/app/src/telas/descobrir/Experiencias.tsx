@@ -44,10 +44,10 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
     <section aria-label={titulo} style={{ margin: '18px 0' }}>
       <h2 style={{ margin: 0, font: "600 20px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{titulo}</h2>
       <p style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: '2px 0 0' }}>{preferencias ? 'Pesquisadas por nós, na ordem do seu jeito.' : `O que viver em ${cidade}, pesquisado por nós.`}</p>
-      <div style={{ display: 'grid', gap: '10px', marginTop: '10px' }}>
+      <div className="experiencias-grade" style={{ display: 'grid', gap: '10px', marginTop: '10px' }}>
         {vistas.map((e) => (
           <article key={e.id} aria-label={e.titulo} style={{ padding: fotos.get(e.id) ? '0 16px 14px' : '14px 16px', borderRadius: '16px', background: 'var(--cartao-2)', overflow: 'hidden' }}>
-            {fotos.get(e.id) ? <img src={fotos.get(e.id)} alt="" loading="lazy" style={{ display: 'block', width: 'calc(100% + 32px)', margin: '0 -16px 12px', aspectRatio: '16 / 9', objectFit: 'cover' }} /> : null}
+            {fotos.get(e.id) ? <img src={fotos.get(e.id)} alt="" loading="lazy" onError={() => setFotos((m) => { const n = new Map(m); n.delete(e.id); return n; })} style={{ display: 'block', width: 'calc(100% + 32px)', margin: '0 -16px 12px', aspectRatio: '16 / 9', objectFit: 'cover' }} /> : null}
             <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>
               {[NOME_TIPO[e.tipo] ?? 'Experiência', e.bateVolta ? `Bate-volta · ${e.bateVolta}, ${e.km} km` : null].filter(Boolean).join(' · ')}
             </div>

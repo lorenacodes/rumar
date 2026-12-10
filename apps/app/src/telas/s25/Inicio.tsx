@@ -96,7 +96,7 @@ function AmigosEstiveram() {
   return (
     <>
       <Rot t="Onde seus amigos estiveram" />
-      <div role="list" aria-label="Onde seus amigos estiveram" style={fileira}>
+      <div role="list" aria-label="Onde seus amigos estiveram" className="fileira" style={fileira}>
         {itens.map((c, i) => (
           <div role="listitem" key={`${c.tipo}-${c.trip_id ?? c.place_id}-${c.user_id}`} style={{ display: 'contents' }}>
             <button type="button" className="r-btn" onClick={() => navegar(c.trip_id ? `/viagem/${c.trip_id}` : `/lugar/${c.place_id}`)}
@@ -135,7 +135,7 @@ function ViagensDaGalera() {
         <Rot t="Viagens da galera" />
         <button type="button" className="r-btn" onClick={() => navegar('/viagens/galera')} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Ver todas</button>
       </div>
-      <div role="list" aria-label="Viagens da galera" style={fileira}>
+      <div role="list" aria-label="Viagens da galera" className="fileira" style={fileira}>
         {itens.map((c, i) => (
           <div role="listitem" key={c.trip_id} style={{ display: 'contents' }}>
             <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${c.trip_id}?aba=roteiro`)} aria-label={`Viagem de ${c.nome} para ${c.destino}`}
@@ -180,7 +180,7 @@ function Curiosos() {
         <Rot t="Lugares curiosos" />
         <button type="button" className="r-btn alvo-toque" onClick={() => navegar('/curiosos')} style={{ color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Ver todos ›</button>
       </div>
-      <div role="list" aria-label="Lugares curiosos" style={fileira}>
+      <div role="list" aria-label="Lugares curiosos" className="fileira" style={fileira}>
         {itens.map((c, i) => (
           <div role="listitem" key={c.id} style={{ display: 'contents' }}>
             <button type="button" className="r-btn" onClick={() => navegar(c.mundo ? `/curiosos?c=${c.id}` : `/lugar/${c.id}`)}
@@ -240,7 +240,7 @@ function OQueFaz() {
     ['Com amigos', 'planejem juntos e dividam os custos'],
   ];
   return (
-    <section aria-label="O que o Bo Vair faz" style={{ marginTop: '14px', padding: '18px 16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
+    <section aria-label="O que o Bo Vair faz" className="oquefaz" style={{ marginTop: '14px', padding: '18px 16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
       <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--amarelo)' }}>Como uma agência, no seu bolso</div>
       <div style={{ font: "600 24px/29px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>Sua viagem inteira num lugar só.</div>
       <ul style={{ listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 12px' }}>
@@ -248,7 +248,7 @@ function OQueFaz() {
           <li key={t}><b style={{ display: 'block', fontSize: '15px' }}>{t}</b><span style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--sobre-escuro-sec)' }}>{d}</span></li>
         ))}
       </ul>
-      <button type="button" className="r-btn" onClick={() => navegar('/viagens/nova')} style={{ width: '100%', height: '50px', marginTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 16px 'Open Sans'" }}>Planejar uma viagem</button>
+      <button type="button" className="r-btn botao-largo" onClick={() => navegar('/viagens/nova')} style={{ width: '100%', height: '50px', marginTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 16px 'Open Sans'" }}>Planejar uma viagem</button>
     </section>
   );
 }
@@ -344,7 +344,7 @@ export function Inicio() {
     <main className="tela" data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>bo vair</div>
+          <div className="logo-na-tela" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>bo vair</div>
           {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
         </div>
         {exclusao ? (
@@ -397,7 +397,7 @@ export function Inicio() {
         ) : null}
 
         {/* Remonta quando a ordem muda (favoritos chegam depois): senão o deslize fica preso no meio. */}
-        <div key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" style={{ ...fileira, marginTop: '14px' }}>
+        <div key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>
           {destaques.slice(0, 10).map((d, i, l) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoGrande d={d} favorito={favs.some((f) => f.nome === d.nome)} i={i} total={l.length} /></div>)}
         </div>
         <Info rotulo="Fonte das fotos" style={{ marginTop: '4px' }}>Fotos: Wikimedia Commons, com autor e licença em cada foto.</Info>
@@ -407,12 +407,12 @@ export function Inicio() {
         ) : null}
 
         <Rot t="No Brasil" />
-        <div role="list" aria-label="Destinos no Brasil" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div>
+        <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div>
         {sessao ? <ViagensDaGalera /> : null}
         {sessao ? <AmigosEstiveram /> : null}
         <Curiosos />
         <Rot t="Lá fora" />
-        <div role="list" aria-label="Destinos no exterior" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div>
+        <div role="list" aria-label="Destinos no exterior" className="fileira" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div>
 
         {/* Favoritos agora ficam no coração do topo; aqui fica só a busca para quem não entrou. */}
         {!sessao ? (

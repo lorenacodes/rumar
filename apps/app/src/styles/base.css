@@ -115,22 +115,68 @@ input {
   }
 }
 
-/* Computador (1100 px ou mais): o app usa a tela toda. Abas viram menu lateral; o conteúdo fica numa coluna
-   larga e centralizada (como redes sociais no computador). No celular nada muda. */
+/* Computador (1100 px ou mais), refeito em 10/12 a pedido da fundadora ("parece celular esticado" e "menu lateral
+   terrível"): barra de navegação no topo, como nos sites de viagem; conteúdo numa coluna central (760 px) e as telas
+   de vitrine (Início, Descobrir, Viagens) numa coluna larga (1180 px), com os carrosséis virando grades. No celular
+   nada muda. */
 @media (min-width: 1100px) {
-  html:not(.modo-site):not(.modo-conta) .tela:has(> .abas) { padding-left: 240px; box-sizing: border-box; }
-  .gabinete-topo { left: 240px !important; }
-  html:not(.modo-site):not(.modo-conta) .tela > :not(.abas) { width: 100%; max-width: 820px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  html:not(.modo-site):not(.modo-conta) { --topo-pc: 68px; }
+  .gabinete-topo { top: var(--topo-pc, 0) !important; }
+  html:not(.modo-site):not(.modo-conta) .tela > :not(.abas) { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  html:not(.modo-site):not(.modo-conta) .tela:is([data-tela='inicio'], [data-tela^='descobrir']) > :not(.abas) { max-width: 1180px; padding-left: 32px; padding-right: 32px; }
   html:not(.modo-site):not(.modo-conta) .tela > .rodape { margin-top: auto; }
-  /* No celular o rodapé fica acima das abas (bottom 64px); com o menu lateral ele desce até a borda. */
   html:not(.modo-site):not(.modo-conta) .tela:has(> .abas) > .rodape { bottom: 0 !important; }
+
+  /* Barra do topo: marca à esquerda, as 4 seções à direita (ícone ao lado do nome). */
   .abas {
-    position: fixed !important; left: 0; top: 0; bottom: 0 !important; width: 240px; height: auto !important;
-    display: flex !important; flex-direction: column; gap: 4px; padding: 88px 16px 24px !important;
-    border-top: none !important; border-right: 1px solid var(--linha); font-size: 16px !important;
+    /* sticky (e não fixed) dentro da tela que rola: fixed dentro do contêiner com rolagem deixava uma faixa sem pintar. */
+    position: sticky !important; top: 0; bottom: auto !important; order: -1; margin-top: 0 !important; flex: none; height: var(--topo-pc, 68px) !important;
+    display: flex !important; align-items: center; justify-content: flex-end; gap: 4px;
+    padding: 0 max(32px, calc((100vw - 1180px) / 2 + 32px)) !important;
+    border-top: none !important; border-bottom: 1px solid var(--linha); font-size: 15px !important; box-sizing: border-box;
   }
-  .abas::before { content: 'bo vair'; position: absolute; top: 28px; left: 28px; font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto); }
-  .abas > button { justify-content: flex-start !important; min-height: 52px; padding: 0 12px !important; border-radius: 14px; }
+  /* A sombra sólida de 120 px (visual.css, D-081) é para a faixa do Android embaixo; no topo ela cobria o conteúdo. */
+  html:not(.modo-design) nav.abas[aria-label='Abas'] { box-shadow: none; }
+  .abas::before { content: 'bo vair'; margin-right: auto; font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto); }
+  .abas > button { flex: none; height: 44px; padding: 0 14px 0 6px !important; border-radius: 22px; }
   .abas > button:hover { background: var(--cartao-2); }
-  .abas .aba-conteudo { flex-direction: row !important; gap: 14px; font-size: 16px; }
+  .abas .aba-conteudo { flex-direction: row !important; align-items: center; gap: 6px; font-size: 15px; }
+  .abas .aba-indicador { width: 40px; height: 32px; }
+  .logo-na-tela { visibility: hidden; }
+
+  /* Carrosséis viram grades: nada cortado na borda. */
+  .fileira { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; scroll-snap-type: none !important; }
+  .fileira > [role='listitem'] > * { width: auto !important; max-width: none !important; }
+  .fileira > :nth-child(n + 9) { display: none !important; }
+  .fileira-destaques { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fileira-destaques > [role='listitem'] > * { aspect-ratio: 4 / 3 !important; }
+  .fileira-destaques > :nth-child(n + 7) { display: none !important; }
+
+  /* Faixa "Sua viagem inteira num lugar só": itens numa linha e botão de tamanho normal. */
+  .oquefaz { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 32px; padding: 28px 32px !important; border-radius: 16px; }
+  .oquefaz > ul { grid-column: 1; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .oquefaz > .botao-largo { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 280px !important; border-radius: 25px; }
+
+  /* Descobrir: cartões-postais em grade de 3 (antes: um por linha, com foto do tamanho da tela). */
+  .mural-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; align-items: start; margin-top: 8px; }
+  html:not(.modo-design) .mural-grade > .postal { margin: 0 !important; border-radius: 16px; overflow: hidden; background: var(--cartao-1); }
+  html:not(.modo-design) .mural-grade .postal-verso, html:not(.modo-design) .mural-grade .postal-acoes { padding-left: 14px; padding-right: 14px; }
+  html:not(.modo-design) .mural-grade .postal-verso { padding-top: 10px; }
+  .mural-grade .postal-frente:has(.postal-sem-foto) { margin: 0 !important; }
+  .mural-selos { flex-wrap: wrap; gap: 6px !important; row-gap: 14px !important; overflow: visible !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .mural-grade .postal-verso { grid-template-columns: 1fr; }
+  .mural-grade .postal-verso > i, .mural-grade .postal-endereco { display: none; }
+  /* Fileiras de botões (cidades, categorias, tipos): quebram linha em vez de sumir na borda. */
+  .fileira-chips { flex-wrap: wrap; overflow: visible !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .experiencias-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px !important; align-items: start; }
+  /* Convite "Seu roteiro fica pronto": texto à esquerda, botão à direita. */
+  .convite-roteiro { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-items: center; padding: 22px 28px !important; }
+  .convite-roteiro > .botao-largo { grid-column: 2; grid-row: 1 / span 2; width: auto !important; margin-top: 0 !important; padding: 0 28px; }
+  html:not(.modo-design) .tela .convite-curiosidades { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; border-radius: 16px; overflow: hidden; }
+  /* Telas sem as abas (nova viagem, lugar, viagem...): a mesma faixa do topo com a marca, para não parecer outro site. */
+  html:not(.modo-site):not(.modo-conta) .tela:not(:has(> .abas))::before {
+    content: 'bo vair'; position: sticky; top: 0; order: -1; z-index: 5; flex: none; display: flex; align-items: center; box-sizing: border-box;
+    height: var(--topo-pc, 68px); padding: 0 max(32px, calc((100vw - 1180px) / 2 + 32px)); background: var(--fundo); border-bottom: 1px solid var(--linha);
+    font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto);
+  }
 }
