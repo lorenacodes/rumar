@@ -53,10 +53,10 @@ Um modo "agente monta, viajante acompanha" pode virar parceria B2B2C. Recomendo 
 | Nível | Item | Quem | Situação |
 |---|---|---|---|
 | Crítico | Nova viagem sem conta dava "erro de internet" e perdia tudo | agente | **feito 09/12** |
-| Crítico | Voltar a testar jornadas com conta (senha das contas de teste) | fundadora autoriza | pendente |
+| Crítico | Voltar a testar jornadas com conta (senha das contas de teste) | fundadora autoriza | **feito 09/12** (36 de 39 de primeira) |
 | Alto | Preço real de hotel e passagem (afiliados grátis) | fundadora cria contas | pendente |
-| Alto | Auditoria da jornada completa com conta (cadastro → viagem → durante → depois) | agente | depende da senha |
-| Alto | Durante a viagem: "quanto posso gastar hoje" (Dinheiro → Na viagem) | agente | **em validação**: cálculo testado (6 testes); tela não vista com conta (já foi para a main antes da regra nova) |
+| Alto | Auditoria da jornada completa com conta (cadastro → viagem → durante → depois) | agente | pendente (senha ok desde 09/12) |
+| Alto | Durante a viagem: "quanto posso gastar hoje" (Dinheiro → Na viagem) | agente | **feito 09/12**: validado com conta, 390 e 1366 px |
 | Médio | Função de foto do Google responde erro quando desligada (ruído no console) | agente | **feito 09/12** |
 | Médio | Fotos de quem foi: convite no momento certo (depois da visita) | agente | a avaliar |
 | Baixo | Ajustes visuais pontuais | agente | quando surgir |
@@ -70,10 +70,23 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 | Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | autorizado (10/12): redefinir só pelo hash quando /root/.e2e_senha faltar; receita em docs/produto/SENHA_TESTE.md |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
-| Médio | Nomes do CNPJ sem cedilha: "Restaurante Espaco Moe" (deveria ser Espaço) | Descobrir → Recife → Restaurantes, busca "Paço" (09/12) | corrigir no mapa de acentos (`tools/dados/cnpj-regras.mjs`) e no banco |
-| Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | depende da senha de teste |
+| Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | senha ok; a fazer |
 
 ## 4. Diário
+
+### 10/12/2026 (rotina das 10:17)
+- Preparo: projeto certo no Supabase; erros_app vazio em 24 h; senha de teste presente (não precisou refazer).
+- Escolha: nomes do CNPJ sem acento ("Espaco Moe", "Refeicoes", "Praca"). Por quê: aparece em toda busca de comida
+  no Recife e parece descuido. Avisos locais (Alto) ficaram para depois: não dá para ver um aviso chegar num celular
+  de verdade daqui; vou planejar a parte que dá para validar (agenda dos avisos e a tela) antes de começar.
+  Pronto quando: a busca mostrar "Espaço Moe" com e sem acento, sem conta e com conta, 390 e 1366 px.
+- Feito: +120 palavras no mapa de acentos (`tools/dados/cnpj-regras.mjs`), tiradas da lista real dos 2.510 nomes.
+  Tirei "chao" e "mao": a prévia mostrou "Iang Chao" (nome chinês) virando "Chão". Banco: 258 nomes corrigidos
+  por UPDATE só em fonte='cnpj', campo nome (a coluna busca segue sem acento, então buscar "espaco" ainda acha).
+- Testes: teste novo em cnpj-regras.test.mjs (16/16); e2e novo `tools/e2e/nomes-acentos.mjs` 18/18 (390 e 1366
+  sem conta, 390 com conta, sem erro no console; prints conferidos). npm test 123 + 49; tsc ok; visual 0 acima do
+  limite; busca, pesquisa-lugares, comida, cadastrar-lugar, palavras, inicio-favoritos ok. O código do app não mudou.
+- Próximo: plano dos avisos locais (o que dá para validar aqui e o que só no celular).
 
 ### 09/12/2026
 - Retomada: projeto atualizado, dependências reinstaladas no ambiente novo; Supabase religado ao projeto certo.

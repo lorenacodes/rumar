@@ -39,6 +39,29 @@ const ACENTOS = { cafe: 'café', cafes: 'cafés', acai: 'açaí', sao: 'são', p
   tradicao: 'tradição', estacao: 'estação', esquina: 'esquina', petisco: 'petisco', cozinha: 'cozinha', culinaria: 'culinária', gastronomica: 'gastronômica',
   gastronomico: 'gastronômico', japones: 'japonês', japonesa: 'japonesa', arabe: 'árabe', mexico: 'méxico', grao: 'grão', limao: 'limão', mae: 'mãe',
   armazem: 'armazém', sabores: 'sabores', lanchonete: 'lanchonete', rotisseria: 'rotisseria', delicias: 'delícias', sitio: 'sítio', alem: 'além', tambem: 'também' };
+// 10/12: palavras sem acento achadas nos 2.510 nomes gravados (a Receita tira todos os acentos).
+const ACENTOS_2 = { alemao: 'alemão', alimentacao: 'alimentação', alimenticio: 'alimentício', antiquario: 'antiquário', antonio: 'antônio',
+  artistica: 'artística', artisticos: 'artísticos', atlantico: 'atlântico', barao: 'barão', brasilia: 'brasília', cachacaria: 'cachaçaria',
+  cachorrao: 'cachorrão', camaroes: 'camarões', capitao: 'capitão', chines: 'chinês', colegio: 'colégio', conceicao: 'conceição',
+  conveniencia: 'conveniência', coracao: 'coração', cristovao: 'cristóvão', damiao: 'damião', delicia: 'delícia', diversoes: 'diversões',
+  docaria: 'doçaria', economico: 'econômico', emporio: 'empório', escritorio: 'escritório', espaco: 'espaço', estancia: 'estância',
+  estudio: 'estúdio', experiencia: 'experiência', fabrica: 'fábrica', facil: 'fácil', falcao: 'falcão', fogao: 'fogão', galpao: 'galpão',
+  geracao: 'geração', gostosao: 'gostosão', historica: 'histórica', imperio: 'império', industria: 'indústria', irmao: 'irmão',
+  lampiao: 'lampião', leao: 'leão', linguica: 'linguiça', linhaca: 'linhaça', magico: 'mágico', maranhao: 'maranhão',
+  mediterranea: 'mediterrânea', obrigatoria: 'obrigatória', opcao: 'opção', operacao: 'operação', pacifico: 'pacífico',
+  panificacao: 'panificação', pasteis: 'pastéis', patio: 'pátio', pedaco: 'pedaço', petropolis: 'petrópolis', portugues: 'português',
+  praca: 'praça', pratica: 'prática', promocoes: 'promoções', raca: 'raça', raizes: 'raízes', recepcoes: 'recepções', refeicoes: 'refeições',
+  refrigeracao: 'refrigeração', republica: 'república', rodoviaria: 'rodoviária', rosario: 'rosário', saudaveis: 'saudáveis',
+  saudavel: 'saudável', selecao: 'seleção', servicos: 'serviços', suica: 'suíça', tentacao: 'tentação', tentacoes: 'tentações',
+  terraco: 'terraço', tipico: 'típico', torrefacao: 'torrefação', uniao: 'união', universitario: 'universitário', varejao: 'varejão',
+  vicio: 'vício', vitoria: 'vitória', sorvetao: 'sorvetão', hamburgao: 'hamburgão', multipaes: 'multipães', fundicao: 'fundição',
+  distribuicao: 'distribuição', automacao: 'automação', administracao: 'administração', guimaraes: 'guimarães', magalhaes: 'magalhães',
+  brandao: 'brandão', jordao: 'jordão', torreao: 'torreão', telao: 'telão', torroes: 'torrões', mario: 'mário', flavio: 'flávio',
+  marcia: 'márcia', monica: 'mônica', patricia: 'patrícia', cecilia: 'cecília', celia: 'célia', julia: 'júlia', tania: 'tânia',
+  cassia: 'cássia', edesio: 'edésio', emidio: 'emídio', benicio: 'benício', americo: 'américo', armenio: 'armênio', acaiteria: 'açaiteria' };
+Object.assign(ACENTOS, ACENTOS_2);
+/** Para corrigir o que já está no banco (gera o mapa da migração). */
+export const MAPA_ACENTOS = ACENTOS;
 export function nomeBonito(s) {
   const limpo = String(s).replace(/\b(LTDA|EIRELI|ME|EPP|S\/?A|S\.A\.?|MEI)\b\.?/gi, '').replace(/[-–\s]+$/, '').replace(/\s{2,}/g, ' ').trim();
   return limpo.toLowerCase().split(' ').map((w0, i) => {

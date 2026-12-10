@@ -45,5 +45,12 @@ test('nome: devolve acentos das palavras comuns', async () => {
   const { nomeBonito } = await import('./cnpj-regras.mjs');
   assert.equal(nomeBonito('CAFE DO JOAO LTDA'), 'Café do João');
   assert.equal(nomeBonito('GARD COZINHA CONTEMPORNEA'), 'Gard Cozinha Contemporânea');
-  assert.equal(nomeBonito('ACAI DA PRACA'), 'Açaí da Praca');
+  assert.equal(nomeBonito('ACAI DA PRACA'), 'Açaí da Praça');
+});
+
+test('nomes com cedilha e til voltam ao normal (10/12)', () => {
+  assert.equal(nomeBonito('ESPACO MOE LTDA'), 'Espaço Moe');
+  assert.equal(nomeBonito('REFEICOES DA PRACA'), 'Refeições da Praça');
+  assert.equal(nomeBonito('CONVENIENCIA SAO JOAO'), 'Conveniência São João');
+  assert.equal(nomeBonito('BAR DO ANTONIO'), 'Bar do Antônio');
 });
