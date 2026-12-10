@@ -77,6 +77,13 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 ## 4. Diário
 
+### 10/12/2026 (noite: cidades do topo do Descobrir)
+- Fundadora: "esse tanto de nome de cidade em Lugares para conhecer" sem relação com a pessoa só ocupa espaço.
+- Feito: os botões de cidade do topo mostram só as cidades da pessoa (próximas viagens, favoritas e a última que
+  abriu), no máximo 8. Sem nenhuma: só "Escolher cidade". O mural abaixo continua com lugares de várias cidades.
+- Validado: prints 1366 (sem conta: só o botão; com conta: Salvador, Bonito, Lisboa) e 390. feed.mjs atualizado e
+  com FOTO_TESTE=1 (foto de teste no lugar da Wikimedia bloqueada): tudo certo. cidades, computador, visual ok.
+
 ### 10/12/2026 (noite: layout próprio do computador)
 - Pedido da fundadora: "no computador tá muito ruim" e "o menu lateral fica terrível". Autorizou o layout próprio.
 - Feito (só a partir de 1100 px; celular igual): menu lateral virou barra no topo (marca à esquerda, 4 seções à

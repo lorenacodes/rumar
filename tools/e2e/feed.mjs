@@ -14,6 +14,8 @@ const erros = [];
 const confere = (rotulo, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${rotulo}`); if (!ok) erros.push(`FALHOU: ${rotulo}`); };
 async function pagina() {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+  // FOTO_TESTE=1: troca as fotos da Wikimedia por uma foto de teste (ambientes que a Wikimedia bloqueia com 429).
+  if (process.env.FOTO_TESTE) { const jpg = (await import('node:fs')).readFileSync('tools/e2e/foto-teste.jpg'); await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: jpg })); }
   p.on('response', (r) => r.url().includes('supabase.co') && r.status() >= 400 && !r.url().includes('/functions/') && erros.push(`${r.status()} ${r.url().split('?')[0].split('.co')[1]}`));
   p.on('pageerror', (e) => erros.push(`JS: ${e.message.slice(0, 160)}`));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click();
@@ -38,10 +40,14 @@ await p.goto(URL + '#/inicio'); await p.waitForTimeout(4000);
 confere('Início tem a faixa "Lugares curiosos"', (await p.getByRole('list', { name: 'Lugares curiosos' }).getByRole('button').count()) >= 4);
 await p.getByRole('list', { name: 'Lugares curiosos' }).scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/00c-inicio-curiosos.png` });
 await p.goto(URL + '#/descobrir'); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1000);
-await p.getByRole('group', { name: 'Cidades' }).getByRole('button', { name: 'Salvador', exact: true }).click(); await p.waitForTimeout(3000);
-confere('chip de cidade abre a cidade', /d=br-2927408/.test(p.url()) && (await p.getByRole('heading', { name: /Salvador/ }).count()) === 1);
+// Fundadora (10/12): sem cidades aleatórias no topo; só as da pessoa (viagens, favoritas, a última aberta).
+const chips = await p.getByRole('group', { name: 'Cidades' }).getByRole('button').allInnerTexts();
+confere(`sem conta: no topo só "Escolher cidade" e a cidade já aberta (${chips.join(', ')})`, chips[0] === 'Escolher cidade' && chips.slice(1).every((c) => c === 'Paris'));
+await p.goto(URL + '#/descobrir?d=br-2927408'); await p.getByRole('heading', { name: /Salvador/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(1500);
 await p.getByRole('button', { name: /Todas as cidades/ }).click(); await p.waitForTimeout(2500);
 confere('"Todas as cidades" volta ao mural geral', !/d=/.test(p.url()) && (await p.getByRole('heading', { name: 'Lugares para conhecer.' }).count()) === 1);
+await p.getByRole('group', { name: 'Cidades' }).getByRole('button', { name: 'Salvador', exact: true }).click(); await p.waitForTimeout(3000);
+confere('a cidade que a pessoa abriu vira atalho e abre a cidade', /d=br-2927408/.test(p.url()) && (await p.getByRole('heading', { name: /Salvador/ }).count()) === 1);
 await p.goto(URL + '#/descobrir?d=br-3304557'); await p.getByRole('heading', { name: /O que viver em Rio/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(4000);
 const posts = p.locator('article.postal');
 confere(`feed aparece por padrão (${await posts.count()} posts)`, (await posts.count()) >= 8);

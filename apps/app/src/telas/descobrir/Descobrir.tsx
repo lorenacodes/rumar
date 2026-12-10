@@ -92,6 +92,8 @@ export function Descobrir() {
   // Sem cidade na URL, o Descobrir abre no mural de várias cidades (D-036); escolher cidade é opcional.
   const [destino, setDestino] = useState<Destino | null>(params.get('d') && guardado?.id === params.get('d') ? guardado : null);
   const [cidades, setCidades] = useState<{ destino_id: string; nome: string }[]>([]);
+  // Botões de cidade no topo: só as da pessoa (próximas viagens e favoritas). Nada aleatório (fundadora, 10/12).
+  const [minhasCidades, setMinhasCidades] = useState<{ destino_id: string; nome: string }[]>([]);
   const [trocando, setTrocando] = useState(false);
   const filtro = (params.get('ver') ?? 'para-voce') as Filtro;
   const lista = params.get('modo') === 'lista';
@@ -130,6 +132,7 @@ export function Descobrir() {
         ...viagens.minhas.filter((v) => v.destino_id && v.data_ida >= hoje).map((v) => ({ destino_id: v.destino_id!, nome: v.destino })),
         ...favs.filter((f) => f.destino_id).map((f) => ({ destino_id: f.destino_id!, nome: f.nome })),
       ];
+      setMinhasCidades(minhas.filter((c, i) => minhas.findIndex((x) => x.destino_id === c.destino_id) === i).slice(0, 8));
       const lista = [...minhas, ...destaque];
       setCidades(lista.filter((c, i) => lista.findIndex((x) => x.destino_id === c.destino_id) === i).slice(0, 24));
     })();
@@ -224,7 +227,7 @@ export function Descobrir() {
           <>
             <div role="group" aria-label="Cidades" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '12px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
               <button type="button" className="r-btn" onClick={() => setTrocando(true)} style={{ flex: 'none', height: '42px', padding: '0 14px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 14px 'Open Sans'", whiteSpace: 'nowrap' }}>Escolher cidade</button>
-              {[...(guardado ? [{ destino_id: guardado.id, nome: guardado.nome }] : []), ...cidades].filter((c, i, a) => a.findIndex((x) => x.destino_id === c.destino_id) === i).slice(0, 16).map((c) => (
+              {[...(guardado ? [{ destino_id: guardado.id, nome: guardado.nome }] : []), ...minhasCidades].filter((c, i, a) => a.findIndex((x) => x.destino_id === c.destino_id) === i).slice(0, 8).map((c) => (
                 <button key={c.destino_id} type="button" className="r-btn" onClick={() => void destinoPorId(c.destino_id).then((d) => d && irParaCidade(d))}
                   style={{ flex: 'none', height: '42px', padding: '0 14px', border: '1px solid var(--linha)', font: "500 14px 'Open Sans'", whiteSpace: 'nowrap' }}>{c.nome}</button>
               ))}
