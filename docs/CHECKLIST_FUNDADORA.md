@@ -10,9 +10,7 @@
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
-- [ ] **0.2 (1 resposta, sem pressa) Posso redefinir de novo a senha das contas de teste sempre que o ambiente for trocado?**
-      O GitHub bloqueia, a partir daqui, guardar segredos (`E2E_SENHA`); então a senha some quando o ambiente muda.
-      Proposta: quando ela sumir, eu gero outra (só o hash vai ao banco; só as 5 contas e2e.*). Responda "pode" ou "não".
+- Nada pendente aqui.
 
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
@@ -148,6 +146,7 @@
 
 ## Já feito
 
+- [x] 0.2 Autorizado redefinir a senha das contas de teste sempre que sumir na troca de ambiente (10/12). Só o hash vai ao banco; só as 5 contas e2e.*.
 - [x] 0.1 Autorizada a nova senha das contas de teste (09/12). Feita só para as 5 contas e2e.*; login conferido.
 
 - [x] 5.1 Chave do YouTube salva no Supabase (22/11); aulas com vídeos escolhidos a dedo.

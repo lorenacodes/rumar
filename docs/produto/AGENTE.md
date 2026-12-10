@@ -67,7 +67,7 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 | Nível | O que falta | Evidência | Situação |
 |---|---|---|---|
-| Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | pedir à fundadora para redefinir sempre que sumir (checklist 0.2) |
+| Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | autorizado (10/12): redefinir só pelo hash quando /root/.e2e_senha faltar; receita em docs/produto/SENHA_TESTE.md |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
 | Médio | Nomes do CNPJ sem cedilha: "Restaurante Espaco Moe" (deveria ser Espaço) | Descobrir → Recife → Restaurantes, busca "Paço" (09/12) | corrigir no mapa de acentos (`tools/dados/cnpj-regras.mjs`) e no banco |
@@ -113,6 +113,10 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
   a compensação manual da 25.2 saiu. Visual: todas as telas a 0% de diferença nesses grupos. Falha minha: não
   conferi o CI depois das publicações.
 - Próximo: planejar os avisos locais (prazos e dias da viagem) com validação real no celular.
+
+### 10/12/2026
+- Fundadora respondeu "Sim" à 0.2: quando a senha de teste sumir na troca de ambiente, o agente gera outra
+  (só o hash vai ao banco; só as 5 contas e2e.*). Receita: docs/produto/SENHA_TESTE.md.
 
 ### 09/12/2026 (noite: senha de teste autorizada)
 - Fundadora autorizou (checklist 0.1). Nova senha gerada no ambiente; ao banco foi só o hash, nas 5 contas e2e.*;
