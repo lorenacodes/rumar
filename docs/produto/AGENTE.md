@@ -69,6 +69,9 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 |---|---|---|---|
 | Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | autorizado (10/12): redefinir só pelo hash quando /root/.e2e_senha faltar; receita em docs/produto/SENHA_TESTE.md |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
+| Alto | Computador: parece celular esticado. Coluna estreita, botões gigantes, carrosséis cortados na borda, logo repetido no Início, Nova viagem sem menu e com o rodapé cobrindo o texto, listas de 1 por linha com caixas vazias | prints 1366 px (10/12), pedido da fundadora | plano: layout próprio de computador (grades de 3, botões de tamanho normal, sem cortes) |
+| Alto | Fotos: só ~1% de restaurantes, cafés e bares têm foto (2 de 2.006 do CNPJ); atrações ~30%, museus ~54% | banco 10/12 | caminho grátis esgotado; depende de fotos de quem foi ou Google Places (checklist 5.3, pago) |
+| Médio | Fotos dos lugares passam por 2 redirecionamentos (Special:FilePath): mais lento no celular | 7.817 de 7.859 | trocar pelo endereço direto do CDN; NÃO dá para ver daqui (a Wikimedia bloqueia o IP deste ambiente, erro 429 "robot policy"); validar no aparelho da fundadora |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | senha ok; a fazer |
 
