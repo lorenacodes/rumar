@@ -77,6 +77,13 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 ## 4. Diário
 
+### 10/12/2026 (noite: jogo de imagens no computador)
+- Pedido: "não tem nenhum jogo de imagens", moderno, passar organização.
+- Feito (só ≥1100 px; celular segue o design): faixa de boas-vindas com colagem de 3 fotos embutidas (Florianópolis, Barcelona, Foz);
+  "Para onde você quer ir?" virou mosaico (1 grande 2×2 + 4 menores); fotos aproximam no mouse; Descobrir com 1 postal largo a cada 7, linhas alinhadas.
+- Teste: `computador.mjs` 27/27 (mosaico, colagem, postal largo, colagem some no celular).
+- Pergunta aberta à fundadora: levar o mosaico ao celular (foge do design-fonte).
+
 ### 10/12/2026 (noite: cidades do topo do Descobrir)
 - Fundadora: "esse tanto de nome de cidade em Lugares para conhecer" sem relação com a pessoa só ocupa espaço.
 - Feito: os botões de cidade do topo mostram só as cidades da pessoa (próximas viagens, favoritas e a última que

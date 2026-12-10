@@ -40,7 +40,16 @@ async function computador(comConta) {
   });
   confere('nenhum cartão cortado na borda do Início', cortes === 0);
   const colunas = await p.evaluate(() => getComputedStyle(document.querySelector('.fileira-destaques')).gridTemplateColumns.split(' ').length);
-  confere(`destaques em grade de 3 (${colunas})`, colunas === 3);
+  confere(`destaques em mosaico de 4 colunas (${colunas})`, colunas === 4);
+  const mosaico = await p.evaluate(() => {
+    const [a, b] = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].map((e) => e.getBoundingClientRect());
+    return { largo: a.width / b.width, alto: a.height / b.height };
+  });
+  confere(`primeiro destino é o grande do mosaico (${mosaico.largo.toFixed(1)}x, ${mosaico.alto.toFixed(1)}x)`, mosaico.largo > 1.9 && mosaico.alto > 1.9);
+  if (!comConta) {
+    const colagem = await p.evaluate(() => [...document.querySelectorAll('.oquefaz-colagem .colagem-foto')].filter((e) => e.getBoundingClientRect().width > 150 && e.querySelector('img')).length);
+    confere(`colagem de fotos na faixa de boas-vindas (${colagem})`, colagem === 3);
+  }
   const coberto = await p.evaluate(() => { const e = document.elementFromPoint(683, 150); return Boolean(e && e.closest('.tela > div')); });
   confere('conteúdo logo abaixo da barra está visível', coberto);
   await p.screenshot({ path: `tools/e2e/out/computador-inicio${comConta ? '-conta' : ''}.png` });
@@ -48,6 +57,8 @@ async function computador(comConta) {
   await ir(p, '/descobrir');
   const grade = await p.evaluate(() => { const g = document.querySelector('.mural-grade'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0; });
   confere(`Descobrir em grade de 3 (${grade})`, grade === 3);
+  const ritmo = await p.evaluate(() => { const c = document.querySelector('.mural-grade > .postal'); const g = document.querySelector('.mural-grade'); return c.getBoundingClientRect().width / g.getBoundingClientRect().width; });
+  confere(`primeiro postal ocupa duas colunas (${ritmo.toFixed(2)})`, ritmo > 0.6);
   const sobra = await p.evaluate(() => document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth);
   confere('Descobrir sem rolagem para o lado', sobra <= 1);
   await ir(p, '/descobrir?d=br-2611606');
@@ -72,6 +83,8 @@ const abas = await m.evaluate(() => { const r = document.querySelector('nav.abas
 confere(`abas embaixo no celular (top ${Math.round(abas.top)})`, abas.top > 700);
 const rola = await m.evaluate(() => { const f = document.querySelector('.fileira'); return getComputedStyle(f).overflowX; });
 confere('carrossel continua deslizando no celular', rola === 'auto');
+const semColagem = await m.evaluate(() => { const c = document.querySelector('.oquefaz-colagem'); return !c || getComputedStyle(c).display === 'none'; });
+confere('colagem não aparece no celular', semColagem);
 confere('sem erro no console (celular)', m.erros.length === 0);
 
 console.log(falhas.length ? `FALHAS: ${falhas.join(' | ')}` : 'Tudo certo.');

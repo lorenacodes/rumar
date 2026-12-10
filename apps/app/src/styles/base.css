@@ -115,6 +115,12 @@ input {
   }
 }
 
+/* Colagem de fotos da faixa "O que o Bo Vair faz": só no computador (ver bloco acima). */
+.oquefaz-texto { display: contents; }
+.oquefaz-colagem { display: none; }
+@keyframes colagem-entra { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .colagem-foto { animation: none !important; } .fileira button img, .colagem-foto img, .mural-grade .postal-frente > img { transition: none !important; } }
+
 /* Computador (1100 px ou mais), refeito em 10/12 a pedido da fundadora ("parece celular esticado" e "menu lateral
    terrível"): barra de navegação no topo, como nos sites de viagem; conteúdo numa coluna central (760 px) e as telas
    de vitrine (Início, Descobrir, Viagens) numa coluna larga (1180 px), com os carrosséis virando grades. No celular
@@ -148,21 +154,46 @@ input {
   .fileira { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; scroll-snap-type: none !important; }
   .fileira > [role='listitem'] > * { width: auto !important; max-width: none !important; }
   .fileira > :nth-child(n + 9) { display: none !important; }
-  .fileira-destaques { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .fileira-destaques > [role='listitem'] > * { aspect-ratio: 4 / 3 !important; }
-  .fileira-destaques > :nth-child(n + 7) { display: none !important; }
 
-  /* Faixa "Sua viagem inteira num lugar só": itens numa linha e botão de tamanho normal. */
-  .oquefaz { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 32px; padding: 28px 32px !important; border-radius: 16px; }
-  .oquefaz > ul { grid-column: 1; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-  .oquefaz > .botao-largo { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 280px !important; border-radius: 25px; }
+  /* Faixa "Sua viagem inteira num lugar só": texto à esquerda, colagem de fotos à direita. */
+  .oquefaz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; column-gap: 40px; padding: 36px 36px 36px 40px !important; border-radius: 24px; min-height: 380px; box-sizing: border-box; }
+  .oquefaz-texto { display: flex; flex-direction: column; justify-content: center; }
+  .oquefaz-texto > :nth-child(2) { font-size: 34px !important; line-height: 40px !important; }
+  .oquefaz-texto > ul { gap: 16px 20px !important; margin-top: 22px !important; }
+  .oquefaz-texto > .botao-largo { width: 280px !important; border-radius: 25px; margin-top: 26px !important; }
+  .oquefaz-colagem { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 12px; min-height: 320px; }
+  .colagem-foto { position: relative; overflow: hidden; border-radius: 16px; background: var(--marinho); animation: colagem-entra 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .colagem-foto:nth-child(1) { grid-row: 1 / span 3; }
+  .colagem-foto:nth-child(2) { grid-row: 1 / span 2; animation-delay: 0.08s; }
+  .colagem-foto:nth-child(3) { grid-row: 3; animation-delay: 0.16s; }
+  .colagem-foto:nth-child(n + 4) { display: none; }
+  .colagem-foto::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.6) 100%); }
+  .colagem-nome { position: absolute; left: 14px; bottom: 12px; z-index: 2; color: #fff; font: 600 14px 'Open Sans'; }
+
+  /* "Para onde você quer ir?": mosaico (um destaque grande e quatro menores), não uma fila de iguais. */
+  .inicio-titulo { margin-top: 44px !important; font-size: 32px !important; line-height: 38px !important; }
+  .fileira-destaques { margin-top: 20px !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: 210px; }
+  .fileira-destaques > [role='listitem'] > * { aspect-ratio: auto !important; height: 100%; border-radius: 20px !important; }
+  .fileira-destaques > :first-child > * { grid-column: span 2; grid-row: span 2; }
+  .fileira-destaques > :not(:first-child) > * span[style*='Lexend'] { font-size: 20px !important; line-height: 24px !important; }
+  .fileira-destaques > :nth-child(n + 6) { display: none !important; }
+
+  /* Fotos respondem ao mouse: a imagem aproxima e o cartão sobe um pouco. */
+  .fileira > [role='listitem'] > button, .oquefaz-colagem > *, .mural-grade .postal-frente { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s; }
+  .fileira button img, .colagem-foto img, .mural-grade .postal-frente > img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .fileira > [role='listitem'] > button:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.45); }
+  .fileira button:hover img, .colagem-foto:hover img, .mural-grade .postal-frente:hover > img { transform: scale(1.05); }
 
   /* Descobrir: cartões-postais em grade de 3 (antes: um por linha, com foto do tamanho da tela). */
-  .mural-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; align-items: start; margin-top: 8px; }
-  html:not(.modo-design) .mural-grade > .postal { margin: 0 !important; border-radius: 16px; overflow: hidden; background: var(--cartao-1); }
+  .mural-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; align-items: stretch; margin-top: 8px; }
+  html:not(.modo-design) .mural-grade > .postal { margin: 0 !important; border-radius: 16px; overflow: hidden; background: var(--cartao-1); display: flex; flex-direction: column; }
+  html:not(.modo-design) .mural-grade > .postal > .postal-acoes { margin-top: auto; }
   html:not(.modo-design) .mural-grade .postal-verso, html:not(.modo-design) .mural-grade .postal-acoes { padding-left: 14px; padding-right: 14px; }
   html:not(.modo-design) .mural-grade .postal-verso { padding-top: 10px; }
   .mural-grade .postal-frente:has(.postal-sem-foto) { margin: 0 !important; }
+  /* Ritmo: a cada 7 postais, um ocupa duas colunas com foto panorâmica. */
+  .mural-grade > .postal:nth-child(7n + 1):has(.postal-frente > img) { grid-column: span 2; }
+  html:not(.modo-design) .mural-grade > .postal:nth-child(7n + 1) .postal-frente:has(> img) { aspect-ratio: 16 / 9 !important; }
   .mural-selos { flex-wrap: wrap; gap: 6px !important; row-gap: 14px !important; overflow: visible !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
   .mural-grade .postal-verso { grid-template-columns: 1fr; }
   .mural-grade .postal-verso > i, .mural-grade .postal-endereco { display: none; }
@@ -180,3 +211,4 @@ input {
     font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto);
   }
 }
+
