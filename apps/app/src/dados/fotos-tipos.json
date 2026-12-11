@@ -55,22 +55,6 @@
   "licencaUrl": "https://creativecommons.org/licenses/by/2.5",
   "pagina": "https://commons.wikimedia.org/wiki/File:Flaming_cocktails.jpg"
  },
- "bar-2": {
-  "arquivo": "fotos/tipo-bar-2.jpg",
-  "titulo": "File:Caipirinha Top qualitée.jpg",
-  "autor": "Everton FIORESI",
-  "licenca": "CC BY-SA 4.0",
-  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Caipirinha_Top_qualit%C3%A9e.jpg"
- },
- "bar-3": {
-  "arquivo": "fotos/tipo-bar-3.jpg",
-  "titulo": "File:El Guamache Bay, Margarita island.jpg",
-  "autor": "Wilfredo Rodríguez (Wilfredor)",
-  "licenca": "CC0",
-  "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "pagina": "https://commons.wikimedia.org/wiki/File:El_Guamache_Bay,_Margarita_island.jpg"
- },
  "brasileira": {
   "arquivo": "fotos/tipo-brasileira.jpg",
   "titulo": "File:Feijoada à brasileira 1.jpg",
@@ -95,14 +79,6 @@
   "licencaUrl": null,
   "pagina": "https://commons.wikimedia.org/wiki/File:Espresso_BW_1.jpg"
  },
- "cafe-3": {
-  "arquivo": "fotos/tipo-cafe-3.jpg",
-  "titulo": "File:Applesauce walnut coffee cake.jpg",
-  "autor": "megan.chromik from Somerville, MA",
-  "licenca": "CC BY-SA 2.0",
-  "licencaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Applesauce_walnut_coffee_cake.jpg"
- },
  "cafe-da-manha": {
   "arquivo": "fotos/tipo-cafe-da-manha.jpg",
   "titulo": "File:Easter breakfast in Serbia (close-up).jpg",
@@ -118,14 +94,6 @@
   "licenca": "CC BY 2.0",
   "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Beer_and_pizza_on_display_in_a_restaurant_on_a_rustic_table_with_focus_on_the_glass_of_beer.jpg"
- },
- "cerveja-2": {
-  "arquivo": "fotos/tipo-cerveja-2.jpg",
-  "titulo": "File:Craft beer display.jpg",
-  "autor": "Secretlondon",
-  "licenca": "CC BY-SA 4.0",
-  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Craft_beer_display.jpg"
  },
  "cha": {
   "arquivo": "fotos/tipo-cha.jpg",
@@ -215,14 +183,6 @@
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Beefburger_-_A114_Whips_Cross_Road_caf%C3%A9_hut_-_Waltham_Forest_London_England.jpg"
  },
- "hamburguer-2": {
-  "arquivo": "fotos/tipo-hamburguer-2.jpg",
-  "titulo": "File:Apple light burger.jpg",
-  "autor": "Wilfredo Rodríguez (Wilfredor)",
-  "licenca": "CC BY-SA 4.0",
-  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Apple_light_burger.jpg"
- },
  "indiana": {
   "arquivo": "fotos/tipo-indiana.jpg",
   "titulo": "File:Spicy Anda Curry.jpg",
@@ -254,14 +214,6 @@
   "licenca": "CC BY-SA 4.0",
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Sashimi_of_S%C3%A3o_Paulo.jpg"
- },
- "japonesa-2": {
-  "arquivo": "fotos/tipo-japonesa-2.jpg",
-  "titulo": "File:Kona Sushi, Windsor, Ontario, 2025-06-23.jpg",
-  "autor": "Chris Woodrich",
-  "licenca": "CC BY-SA 4.0",
-  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Kona_Sushi,_Windsor,_Ontario,_2025-06-23.jpg"
  },
  "kebab": {
   "arquivo": "fotos/tipo-kebab.jpg",
@@ -366,14 +318,6 @@
   "licenca": "CC BY-SA 4.0",
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Moqueca.jpg"
- },
- "regional-2": {
-  "arquivo": "fotos/tipo-regional-2.jpg",
-  "titulo": "File:Acarajé - A baiana do Acarajé Claudia Baiana.jpg",
-  "autor": "Fonseca001",
-  "licenca": "Public domain",
-  "licencaUrl": null,
-  "pagina": "https://commons.wikimedia.org/wiki/File:Acaraj%C3%A9_-_A_baiana_do_Acaraj%C3%A9_Claudia_Baiana.jpg"
  },
  "salada": {
   "arquivo": "fotos/tipo-salada.jpg",

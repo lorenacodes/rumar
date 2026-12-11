@@ -1,6 +1,7 @@
 import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
+import { fotoIlustrativa } from '../../lib/ilustrativa';
 import { Check } from '../../ui/check';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,6 +31,8 @@ interface Post {
   gratuito: boolean;
   horario: string | null;
   cozinha: string | null;
+  /** Restaurante, café ou bar sem foto: foto ilustrativa do tipo (D-093). */
+  ilustrativa?: string | null;
   lat?: number;
   lon?: number;
   lugar: Lugar | null;
@@ -38,6 +41,7 @@ interface Post {
 const deBase = (b: LugarBase): Post => ({
   id: b.id, nome: b.nome, tipo: nomeTipo(b.tipo), bairro: b.bairro, foto: b.foto, fotoPagina: b.foto_pagina, curioso: b.curioso ?? null, curadoria: false, categoria: b.categoria,
   gratuito: b.gratuito === true, horario: b.horario, cozinha: b.cozinha, lat: b.lat, lon: b.lon, lugar: paraLugar(b),
+  ilustrativa: b.foto ? null : (fotoIlustrativa(b)?.arquivo ?? null),
 });
 const deCuradoria = (l: Lugar): Post => ({
   id: l.id, nome: l.nome, tipo: NOME_CATEGORIA[l.categoria], bairro: l.area || null, foto: null, fotoPagina: null, curadoria: true, categoria: null,
@@ -82,11 +86,17 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino }: { p: Post; cidade: stri
   return (
     <article className="postal" aria-label={p.nome}>
       <div className="postal-frente" role="button" tabIndex={0} aria-label={`${p.nome}: toque para ver, dois toques para marcar Quero ir`} onClick={tocar} onKeyDown={(e) => e.key === 'Enter' && aoAbrir()}
-        style={temImagem ? undefined : { aspectRatio: '16 / 9' }}>
+        style={temImagem || p.ilustrativa ? undefined : { aspectRatio: '16 / 9' }}>
         {temImagem ? (
           <>
             {p.curadoria ? <FotoLugar id={p.id} proporcao="4 / 3" credito={false} /> : <img src={p.foto!} alt={`Foto de ${p.nome}`} loading="lazy" draggable={false} onError={() => setFotoFalhou(true)} />}
             <div className="postal-legenda"><small>{cidade} · {p.curioso ? (/^curios/i.test(p.curioso) ? 'Curioso' : `Curioso · ${p.curioso}`) : p.tipo}</small><b>{p.nome}</b></div>
+            <span className="postal-selo" aria-hidden="true"><span><i>{selo[0]}</i>{selo}</span></span>
+          </>
+        ) : p.ilustrativa ? (
+          <>
+            <img src={`${import.meta.env.BASE_URL}${p.ilustrativa}`} alt="Foto ilustrativa do tipo de comida" loading="lazy" draggable={false} />
+            <div className="postal-legenda"><small>{cidade} · {p.tipo} · foto ilustrativa</small><b>{p.nome}</b></div>
             <span className="postal-selo" aria-hidden="true"><span><i>{selo[0]}</i>{selo}</span></span>
           </>
         ) : (

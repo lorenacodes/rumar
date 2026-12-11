@@ -3,18 +3,21 @@ import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
 import { linkSeguro } from '../../lib/seguro';
+import { fotoIlustrativa } from '../../lib/ilustrativa';
+import { basePorId } from '../../lib/lugares';
+import { FotoLugar } from '../../ui/foto';
 import { denunciar } from '../../lib/avaliacoes';
 import { apagarMinhaFoto, enviarFoto, fotoGoogle, fotosAprovadas, minhasFotos, type FotoEnviada, type FotoGoogle } from '../../lib/fotosEnviadas';
 
-/** Capa da página do lugar quando não há foto livre: 1º foto aprovada de quem foi, 2º Google (se ligado). */
+/** Capa da página do lugar quando não há foto livre: 1º foto aprovada de quem foi, 2º Google (se ligado), 3º ilustrativa. */
 export function CapaAlternativa({ placeId, nome }: { placeId: string; nome: string }) {
   const [enviada, setEnviada] = useState<FotoEnviada | null | undefined>(undefined);
-  const [g, setG] = useState<FotoGoogle | null>(null);
+  const [g, setG] = useState<FotoGoogle | null | undefined>(undefined);
   useEffect(() => {
     void fotosAprovadas([placeId]).then((m) => {
       const f = m.get(placeId)?.find((x) => x.tipo !== 'video') ?? null;
       setEnviada(f);
-      if (!f) void fotoGoogle(placeId).then(setG);
+      if (!f) void fotoGoogle(placeId).then((x) => setG(x ?? null)).catch(() => setG(null));
     });
   }, [placeId]);
   if (enviada) {
@@ -35,6 +38,9 @@ export function CapaAlternativa({ placeId, nome }: { placeId: string; nome: stri
       </figure>
     );
   }
+  // 3º restaurante, café ou bar: foto ilustrativa do tipo de comida, marcada (D-093).
+  const base = enviada === null && g === null ? basePorId(placeId) : null;
+  if (base && fotoIlustrativa(base)) return <FotoLugar id={placeId} proporcao="4 / 3" />;
   return null;
 }
 

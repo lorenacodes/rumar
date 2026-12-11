@@ -77,6 +77,13 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 ## 4. Diário
 
+### 11/12/2026 (fotos ilustrativas: favoritos e recomendações com imagem)
+- Pedido: "quando a pessoa ir colocando favoritos é bom que tenha imagens; recomendações também".
+- Feito (D-093): restaurantes, cafés e bares sem foto mostram foto do tipo de comida, marcada "Foto ilustrativa".
+  45 fotos do Commons revisadas uma a uma (3 rodadas de recusa); vale em listas, "Quero ir", Descobrir, página do lugar e roteiro.
+- Teste: `tools/e2e/fotos-ilustrativas.mjs` (com e sem conta) e `lib/ilustrativa.test.ts`.
+- Falta: atrações, parques e hotéis sem foto continuam sem (foto genérica enganaria); caminho é foto de quem foi ou Google.
+
 ### 11/12/2026 (acabamento pedido: "dá pra melhorar tudo ainda mais")
 - Coração dos favoritos foi para a barra do topo no computador (antes ficava sozinho numa linha).
 - "bo vair" não aparece mais duas vezes nas telas 1.1, 1.3, 1.4 e 3.1 no computador.

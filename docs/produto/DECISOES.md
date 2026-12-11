@@ -1036,3 +1036,13 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
 - Descobrir: no computador, um postal largo a cada 7; no celular, alturas alternadas (normal, alta, panorâmica).
 - Celular: a fundadora aprovou em 11/12 sair do arquivo de design nesses pontos. O teste visual continua
   comparando o modo design (sem essas mudanças); `tools/e2e/computador.mjs` confere o mosaico e a colagem.
+
+## D-093 — Foto ilustrativa para restaurantes, cafés e bares sem foto (11/12, pedido da fundadora)
+- Só 0,6% dos restaurantes e ~1% de cafés e bares tinham foto; a lista era um quadrado com letra.
+- Sem foto conferida, o lugar mostra a foto do tipo de comida ou bebida (pizza, sushi, café, moqueca…),
+  escolhida pela cozinha; o tipo da loja vence (sorveteria, chocolateria, padaria, pub). Tipos comuns têm 2 fotos.
+- Marcada "Foto ilustrativa" na foto grande (página do lugar e Descobrir); na miniatura, no texto alternativo.
+- Nunca para praia, museu, hotel, parque ou atração: foto genérica ali enganaria.
+- Fotos: Wikimedia Commons (Featured/Quality images, licença livre), escolhidas por `tools/dados/ilustrativas.mjs`
+  (workflow "Fotos ilustrativas") e revisadas uma a uma; 45 fotos, 2,6 MB. Ordem da capa: foto livre do lugar,
+  foto de quem foi, Google (se ligado), ilustrativa.

@@ -9,7 +9,7 @@
  *  - só jpg, horizontal (largura ≥ 1,2 × altura), com 1.200 px ou mais e licença livre (CC ou domínio público);
  *  - por fim, qualquer foto da busca com 1.600 px ou mais;
  *  - o título precisa nomear o prato; recusa marca, cardápio, placa ou pessoas; não repete foto entre tipos.
- * Baixa 720 px para apps/app/public/fotos/tipo-<chave>.jpg e guarda autor, licença e página em
+ * Baixa 640 px para apps/app/public/fotos/tipo-<chave>.jpg e guarda autor, licença e página em
  * apps/app/src/dados/fotos-tipos.json. Tipo sem foto aprovada fica sem (o app volta ao aviso de hoje).
  * Argumentos opcionais: chaves a refazer (ex.: pizza cafe) ou --todas; "-sem File:X.jpg" recusa um arquivo.
  */
@@ -104,7 +104,7 @@ async function pedir(params) {
 }
 
 async function candidatos(chave, busca, categoria) {
-  const d = await pedir({ action: 'query', generator: 'search', gsrsearch: `${busca} filetype:bitmap${categoria ? ` incategory:${categoria}` : ''}`, gsrnamespace: '6', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '720' });
+  const d = await pedir({ action: 'query', generator: 'search', gsrsearch: `${busca} filetype:bitmap${categoria ? ` incategory:${categoria}` : ''}`, gsrnamespace: '6', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '640' });
   return Object.values(d?.query?.pages ?? {})
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
     .map((p) => ({ titulo: p.title, ii: p.imageinfo?.[0] }))

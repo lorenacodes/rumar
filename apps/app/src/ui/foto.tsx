@@ -4,6 +4,7 @@ import FOTOS_EMBUTIDAS from '../dados/fotos.json';
 import { useDemo } from '../dev/demo';
 import { supabase } from '../lib/supabase';
 import { basePorId } from '../lib/lugares';
+import { fotoIlustrativa, type FotoTipo } from '../lib/ilustrativa';
 
 /**
  * Fotos dos destinos e lugares (Wikimedia Commons, com autor e licença).
@@ -105,6 +106,8 @@ export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto =
   const tem = temFoto(id);
   const base = !tem ? basePorId(id) : null;
   if (base?.foto) return <FotoDaBase url={base.foto} pagina={base.foto_pagina} creditoTexto={base.foto_credito ?? null} nome={base.nome} proporcao={proporcao} credito={credito} />;
+  const ilustrativa = !tem && base ? fotoIlustrativa(base) : null;
+  if (ilustrativa) return <FotoIlustrativa foto={ilustrativa} proporcao={proporcao} compacto={compacto} />;
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: tem ? 'linear-gradient(155deg,#1F4FD8,#8FB0F5 55%,var(--amarelo))' : 'var(--cartao-2)' }}>
       {tem ? (
@@ -121,6 +124,22 @@ export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto =
           </span>
         )
       )}
+    </div>
+  );
+}
+
+/**
+ * Restaurante, café ou bar sem foto conferida (D-093): foto do tipo de comida ou bebida, sempre marcada.
+ * Em miniatura a marca fica no texto alternativo (não cabe na imagem); na foto grande, aparece escrita.
+ */
+function FotoIlustrativa({ foto, proporcao, compacto }: { foto: FotoTipo & { chave: string }; proporcao: string; compacto: boolean }) {
+  const [falhou, setFalhou] = useState(false);
+  return (
+    <div className="foto-ilustrativa" data-chave={foto.chave} style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: 'var(--cartao-2)' }}>
+      {!falhou ? <img src={`${import.meta.env.BASE_URL}${foto.arquivo}`} alt="Foto ilustrativa do tipo de comida" loading="lazy" onError={() => setFalhou(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.1)' }} /> : null}
+      {!compacto && !falhou ? (
+        <a href={foto.pagina} target="_blank" rel="noreferrer" title={`${foto.autor} · ${foto.licenca}`} style={{ position: 'absolute', left: 8, bottom: 8, padding: '3px 8px', borderRadius: '10px', background: 'rgba(0,0,0,.6)', color: '#fff', font: "600 12px 'Open Sans'" }}>Foto ilustrativa</a>
+      ) : null}
     </div>
   );
 }
