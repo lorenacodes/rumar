@@ -55,6 +55,22 @@
   "licencaUrl": "https://creativecommons.org/licenses/by/2.5",
   "pagina": "https://commons.wikimedia.org/wiki/File:Flaming_cocktails.jpg"
  },
+ "bar-2": {
+  "arquivo": "fotos/tipo-bar-2.jpg",
+  "titulo": "File:Caipirinha Top qualitée.jpg",
+  "autor": "Everton FIORESI",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Caipirinha_Top_qualit%C3%A9e.jpg"
+ },
+ "bar-3": {
+  "arquivo": "fotos/tipo-bar-3.jpg",
+  "titulo": "File:El Guamache Bay, Margarita island.jpg",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "licenca": "CC0",
+  "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "pagina": "https://commons.wikimedia.org/wiki/File:El_Guamache_Bay,_Margarita_island.jpg"
+ },
  "brasileira": {
   "arquivo": "fotos/tipo-brasileira.jpg",
   "titulo": "File:Feijoada à brasileira 1.jpg",
@@ -71,6 +87,22 @@
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:A_cup_of_coffee_in_Mohk.jpg"
  },
+ "cafe-2": {
+  "arquivo": "fotos/tipo-cafe-2.jpg",
+  "titulo": "File:Espresso BW 1.jpg",
+  "autor": "Berthold Werner",
+  "licenca": "Public domain",
+  "licencaUrl": null,
+  "pagina": "https://commons.wikimedia.org/wiki/File:Espresso_BW_1.jpg"
+ },
+ "cafe-3": {
+  "arquivo": "fotos/tipo-cafe-3.jpg",
+  "titulo": "File:Applesauce walnut coffee cake.jpg",
+  "autor": "megan.chromik from Somerville, MA",
+  "licenca": "CC BY-SA 2.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Applesauce_walnut_coffee_cake.jpg"
+ },
  "cafe-da-manha": {
   "arquivo": "fotos/tipo-cafe-da-manha.jpg",
   "titulo": "File:Easter breakfast in Serbia (close-up).jpg",
@@ -86,6 +118,14 @@
   "licenca": "CC BY 2.0",
   "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Beer_and_pizza_on_display_in_a_restaurant_on_a_rustic_table_with_focus_on_the_glass_of_beer.jpg"
+ },
+ "cerveja-2": {
+  "arquivo": "fotos/tipo-cerveja-2.jpg",
+  "titulo": "File:Craft beer display.jpg",
+  "autor": "Secretlondon",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Craft_beer_display.jpg"
  },
  "cha": {
   "arquivo": "fotos/tipo-cha.jpg",
@@ -118,6 +158,14 @@
   "licenca": "CC0",
   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "pagina": "https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg"
+ },
+ "doces-2": {
+  "arquivo": "fotos/tipo-doces-2.jpg",
+  "titulo": "File:St. Honoré cake with chocolate (DSCF4539).jpg",
+  "autor": "Trougnouf",
+  "licenca": "CC BY 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:St._Honor%C3%A9_cake_with_chocolate_(DSCF4539).jpg"
  },
  "espanhola": {
   "arquivo": "fotos/tipo-espanhola.jpg",
@@ -167,6 +215,14 @@
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Beefburger_-_A114_Whips_Cross_Road_caf%C3%A9_hut_-_Waltham_Forest_London_England.jpg"
  },
+ "hamburguer-2": {
+  "arquivo": "fotos/tipo-hamburguer-2.jpg",
+  "titulo": "File:Apple light burger.jpg",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Apple_light_burger.jpg"
+ },
  "indiana": {
   "arquivo": "fotos/tipo-indiana.jpg",
   "titulo": "File:Spicy Anda Curry.jpg",
@@ -183,6 +239,14 @@
   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "pagina": "https://commons.wikimedia.org/wiki/File:Japanese-style_spaghetti_in_Shirokane.jpg"
  },
+ "italiana-2": {
+  "arquivo": "fotos/tipo-italiana-2.jpg",
+  "titulo": "File:Eggplant Lasagna (Vegitarian) (6 of 6).jpg",
+  "autor": "Wheeler Cowperthwaite",
+  "licenca": "CC BY 2.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Eggplant_Lasagna_(Vegitarian)_(6_of_6).jpg"
+ },
  "japonesa": {
   "arquivo": "fotos/tipo-japonesa.jpg",
   "titulo": "File:Sashimi of São Paulo.jpg",
@@ -190,6 +254,14 @@
   "licenca": "CC BY-SA 4.0",
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Sashimi_of_S%C3%A3o_Paulo.jpg"
+ },
+ "japonesa-2": {
+  "arquivo": "fotos/tipo-japonesa-2.jpg",
+  "titulo": "File:Kona Sushi, Windsor, Ontario, 2025-06-23.jpg",
+  "autor": "Chris Woodrich",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Kona_Sushi,_Windsor,_Ontario,_2025-06-23.jpg"
  },
  "kebab": {
   "arquivo": "fotos/tipo-kebab.jpg",
@@ -215,6 +287,14 @@
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Home_made_sour_dough_bread.jpg"
  },
+ "padaria-2": {
+  "arquivo": "fotos/tipo-padaria-2.jpg",
+  "titulo": "File:Ham baguette at Black Horse Inn, Nuthurst, West Sussex England.jpg",
+  "autor": "Acabashi",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ham_baguette_at_Black_Horse_Inn,_Nuthurst,_West_Sussex_England.jpg"
+ },
  "pastel": {
   "arquivo": "fotos/tipo-pastel.jpg",
   "titulo": "File:Brazilian pastel.jpg",
@@ -239,6 +319,14 @@
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Vegetarian_Pizza.jpg"
  },
+ "pizza-2": {
+  "arquivo": "fotos/tipo-pizza-2.jpg",
+  "titulo": "File:Pizza Tradición Napolitana.jpg",
+  "autor": "Rjcastillo",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pizza_Tradici%C3%B3n_Napolitana.jpg"
+ },
  "portuguesa": {
   "arquivo": "fotos/tipo-portuguesa.jpg",
   "titulo": "File:Pastéis de nata (Dec.2022) 01.jpg",
@@ -255,6 +343,22 @@
   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "pagina": "https://commons.wikimedia.org/wiki/File:Risotto_de_gambas,_restaurant_Danieli_(Vienne,_Autriche).jpg"
  },
+ "prato-2": {
+  "arquivo": "fotos/tipo-prato-2.jpg",
+  "titulo": "File:Grilled fish with side dish.jpg",
+  "autor": "Geoffreyrabbit",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Grilled_fish_with_side_dish.jpg"
+ },
+ "prato-3": {
+  "arquivo": "fotos/tipo-prato-3.jpg",
+  "titulo": "File:Sunday roast vegetable side dish at The Stag, Little Easton, Essex, England.jpg",
+  "autor": "Acabashi",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sunday_roast_vegetable_side_dish_at_The_Stag,_Little_Easton,_Essex,_England.jpg"
+ },
  "regional": {
   "arquivo": "fotos/tipo-regional.jpg",
   "titulo": "File:Moqueca.jpg",
@@ -262,6 +366,14 @@
   "licenca": "CC BY-SA 4.0",
   "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "pagina": "https://commons.wikimedia.org/wiki/File:Moqueca.jpg"
+ },
+ "regional-2": {
+  "arquivo": "fotos/tipo-regional-2.jpg",
+  "titulo": "File:Acarajé - A baiana do Acarajé Claudia Baiana.jpg",
+  "autor": "Fonseca001",
+  "licenca": "Public domain",
+  "licencaUrl": null,
+  "pagina": "https://commons.wikimedia.org/wiki/File:Acaraj%C3%A9_-_A_baiana_do_Acaraj%C3%A9_Claudia_Baiana.jpg"
  },
  "salada": {
   "arquivo": "fotos/tipo-salada.jpg",
@@ -286,6 +398,14 @@
   "licenca": "CC0",
   "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "pagina": "https://commons.wikimedia.org/wiki/File:2_ice_cream_cones_2025-05-02.jpg"
+ },
+ "sorvete-2": {
+  "arquivo": "fotos/tipo-sorvete-2.jpg",
+  "titulo": "File:Mango gelato (9368461646).jpg",
+  "autor": "Ruth Hartnup from Vancouver, Canada",
+  "licenca": "CC BY 2.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mango_gelato_(9368461646).jpg"
  },
  "suco": {
   "arquivo": "fotos/tipo-suco.jpg",
