@@ -1,0 +1,42 @@
+name: Fotos ilustrativas
+
+# Fotos por tipo de comida e bebida (D-093), do Wikimedia Commons (Featured > Quality images).
+# Manual: argumentos separados por |, ex.: "pizza|cafe|-sem|File:X y.jpg". Vazio = só as que faltam.
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'Separados por | (ex.: pizza|-sem|File:X y.jpg). Vazio = só as que faltam.'
+        default: ''
+  push:
+    branches: [fase-0-base]
+    paths:
+      - tools/dados/ilustrativas.mjs
+
+permissions:
+  contents: write
+
+jobs:
+  ilustrativas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fase-0-base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Escolher fotos
+        env:
+          ARGS: ${{ inputs.args }}
+        run: |
+          IFS='|' read -ra A <<< "$ARGS"
+          node tools/dados/ilustrativas.mjs "${A[@]}"
+      - name: Guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/app/public/fotos apps/app/src/dados/fotos-tipos.json
+          git diff --cached --quiet || git commit -m "Fotos ilustrativas por tipo (Wikimedia Commons)"
+          git pull --rebase origin fase-0-base
+          git push
