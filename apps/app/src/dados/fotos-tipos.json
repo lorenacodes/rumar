@@ -1,0 +1,274 @@
+{
+ "acai": {
+  "arquivo": "fotos/tipo-acai.jpg",
+  "titulo": "File:Euterpe oleracea MHNT.BOT.2008.1.39.jpg",
+  "autor": "Roger Culos",
+  "licenca": "CC BY-SA 3.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Euterpe_oleracea_MHNT.BOT.2008.1.39.jpg"
+ },
+ "alema": {
+  "arquivo": "fotos/tipo-alema.jpg",
+  "titulo": "File:Embutidos en una carniceria del Mercado Municipal de Sao Paulo.jpg",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Embutidos_en_una_carniceria_del_Mercado_Municipal_de_Sao_Paulo.jpg"
+ },
+ "americana": {
+  "arquivo": "fotos/tipo-americana.jpg",
+  "titulo": "File:PancakeRocks MC.jpg",
+  "autor": "Christian Mehlführer",
+  "licenca": "CC BY-SA 3.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:PancakeRocks_MC.jpg"
+ },
+ "arabe": {
+  "arquivo": "fotos/tipo-arabe.jpg",
+  "titulo": "File:Christmas table (Serbian cuisine).jpg",
+  "autor": "Petar Milošević",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Christmas_table_(Serbian_cuisine).jpg"
+ },
+ "argentina": {
+  "arquivo": "fotos/tipo-argentina.jpg",
+  "titulo": "File:Empanada de Vigan.jpg",
+  "autor": "Jessartcam",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Empanada_de_Vigan.jpg"
+ },
+ "asiatica": {
+  "arquivo": "fotos/tipo-asiatica.jpg",
+  "titulo": "File:Schenna (IT), Vorlandweg 2 -- 2026 -- 4026.jpg",
+  "autor": "Dietmar Rabich",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Schenna_(IT),_Vorlandweg_2_--_2026_--_4026.jpg"
+ },
+ "bar": {
+  "arquivo": "fotos/tipo-bar.jpg",
+  "titulo": "File:Flaming cocktails.jpg",
+  "autor": "Nik Frey (niksan)",
+  "licenca": "CC BY 2.5",
+  "licencaUrl": "https://creativecommons.org/licenses/by/2.5",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Flaming_cocktails.jpg"
+ },
+ "cafe": {
+  "arquivo": "fotos/tipo-cafe.jpg",
+  "titulo": "File:Coulommiers lait cru.jpg",
+  "autor": "Myrabella",
+  "licenca": "CC BY-SA 3.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Coulommiers_lait_cru.jpg"
+ },
+ "cafe-da-manha": {
+  "arquivo": "fotos/tipo-cafe-da-manha.jpg",
+  "titulo": "File:Easter breakfast in Serbia (close-up).jpg",
+  "autor": "Petar Milošević",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Easter_breakfast_in_Serbia_(close-up).jpg"
+ },
+ "cerveja": {
+  "arquivo": "fotos/tipo-cerveja.jpg",
+  "titulo": "File:Pilsen beer crates-0107.jpg",
+  "autor": "Isiwal",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pilsen_beer_crates-0107.jpg"
+ },
+ "cha": {
+  "arquivo": "fotos/tipo-cha.jpg",
+  "titulo": "File:Slow Life in A Tea House 01 edited.jpg",
+  "autor": "Original: Liming Huang Derivative work: Radomianin",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Slow_Life_in_A_Tea_House_01_edited.jpg"
+ },
+ "chinesa": {
+  "arquivo": "fotos/tipo-chinesa.jpg",
+  "titulo": "File:Yuyuan Garden 3.jpg",
+  "autor": "kallerna",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Yuyuan_Garden_3.jpg"
+ },
+ "churrasco": {
+  "arquivo": "fotos/tipo-churrasco.jpg",
+  "titulo": "File:Älvdalens Camping - Grillplats.jpg",
+  "autor": "LG Nyqvist",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:%C3%84lvdalens_Camping_-_Grillplats.jpg"
+ },
+ "doces": {
+  "arquivo": "fotos/tipo-doces.jpg",
+  "titulo": "File:Piece of chocolate cake on a white plate decorated with chocolate sauce.jpg",
+  "autor": "Daria YakovlevaMinor edits made by Subsidiary account",
+  "licenca": "CC0",
+  "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg"
+ },
+ "espanhola": {
+  "arquivo": "fotos/tipo-espanhola.jpg",
+  "titulo": "File:Oxbow Bend outlook in the Grand Teton National Park.jpg",
+  "autor": "Michael Gäbler",
+  "licenca": "CC BY 3.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Oxbow_Bend_outlook_in_the_Grand_Teton_National_Park.jpg"
+ },
+ "francesa": {
+  "arquivo": "fotos/tipo-francesa.jpg",
+  "titulo": "File:Peppers in water.jpg",
+  "autor": "ulleo",
+  "licenca": "CC0",
+  "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Peppers_in_water.jpg"
+ },
+ "frango": {
+  "arquivo": "fotos/tipo-frango.jpg",
+  "titulo": "File:A Brazilian family in Rio de Janeiro by Jean-Baptiste Debret 1839.jpg",
+  "autor": "Jean-Baptiste Debret",
+  "licenca": "Public domain",
+  "licencaUrl": null,
+  "pagina": "https://commons.wikimedia.org/wiki/File:A_Brazilian_family_in_Rio_de_Janeiro_by_Jean-Baptiste_Debret_1839.jpg"
+ },
+ "fritas": {
+  "arquivo": "fotos/tipo-fritas.jpg",
+  "titulo": "File:Cajun fries from Popeyes Louisiana Kitchen, Stratford, Ontario, 2025-08-04.jpg",
+  "autor": "Chris Woodrich",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cajun_fries_from_Popeyes_Louisiana_Kitchen,_Stratford,_Ontario,_2025-08-04.jpg"
+ },
+ "frutos-do-mar": {
+  "arquivo": "fotos/tipo-frutos-do-mar.jpg",
+  "titulo": "File:140531 Forellen auf dem Grill.jpg",
+  "autor": "Ansgar Koreng",
+  "licenca": "CC BY-SA 3.0 de",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "pagina": "https://commons.wikimedia.org/wiki/File:140531_Forellen_auf_dem_Grill.jpg"
+ },
+ "hamburguer": {
+  "arquivo": "fotos/tipo-hamburguer.jpg",
+  "titulo": "File:Hamburg, Speicherstadt, Block P -- 2016 -- 3330-6.jpg",
+  "autor": "Dietmar Rabich",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Hamburg,_Speicherstadt,_Block_P_--_2016_--_3330-6.jpg"
+ },
+ "indiana": {
+  "arquivo": "fotos/tipo-indiana.jpg",
+  "titulo": "File:Spicy Anda Curry.jpg",
+  "autor": "https://onlybestrecipes.com/egg-curry-recipeegg-curry-recipe/",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Spicy_Anda_Curry.jpg"
+ },
+ "italiana": {
+  "arquivo": "fotos/tipo-italiana.jpg",
+  "titulo": "File:Jane M. Byrne Interchange 4-1-22.jpg",
+  "autor": "Sea Cow",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Jane_M._Byrne_Interchange_4-1-22.jpg"
+ },
+ "japonesa": {
+  "arquivo": "fotos/tipo-japonesa.jpg",
+  "titulo": "File:Sashimi of São Paulo.jpg",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sashimi_of_S%C3%A3o_Paulo.jpg"
+ },
+ "kebab": {
+  "arquivo": "fotos/tipo-kebab.jpg",
+  "titulo": "File:Donner Lake as seen from Donner Pass.jpg",
+  "autor": "Frank Schulenburg",
+  "licenca": "CC BY-SA 3.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Donner_Lake_as_seen_from_Donner_Pass.jpg"
+ },
+ "mexicana": {
+  "arquivo": "fotos/tipo-mexicana.jpg",
+  "titulo": "File:Taco Bell, Huron Church Road, Windsor, Ontario, 2026-05-08.jpg",
+  "autor": "Chris Woodrich",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Taco_Bell,_Huron_Church_Road,_Windsor,_Ontario,_2026-05-08.jpg"
+ },
+ "padaria": {
+  "arquivo": "fotos/tipo-padaria.jpg",
+  "titulo": "File:Pearl crescent (30350).jpg",
+  "autor": "Rhododendrites",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pearl_crescent_(30350).jpg"
+ },
+ "pastel": {
+  "arquivo": "fotos/tipo-pastel.jpg",
+  "titulo": "File:Cucurbita 2011 G1.jpg",
+  "autor": "George Chernilevsky",
+  "licenca": "Public domain",
+  "licencaUrl": null,
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cucurbita_2011_G1.jpg"
+ },
+ "pizza": {
+  "arquivo": "fotos/tipo-pizza.jpg",
+  "titulo": "File:Vegetarian Pizza.jpg",
+  "autor": "Petar Milošević",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Vegetarian_Pizza.jpg"
+ },
+ "portuguesa": {
+  "arquivo": "fotos/tipo-portuguesa.jpg",
+  "titulo": "File:Mont de Seuc y l Saslong da Cod dal Fil.jpg",
+  "autor": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a ",
+  "licenca": "CC BY-SA 3.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mont_de_Seuc_y_l_Saslong_da_Cod_dal_Fil.jpg"
+ },
+ "regional": {
+  "arquivo": "fotos/tipo-regional.jpg",
+  "titulo": "File:VitorJubini Gastronomia Anchieta ES (39080737410).jpg",
+  "autor": "MTur Destinos",
+  "licenca": "Public domain",
+  "licencaUrl": null,
+  "pagina": "https://commons.wikimedia.org/wiki/File:VitorJubini_Gastronomia_Anchieta_ES_(39080737410).jpg"
+ },
+ "salada": {
+  "arquivo": "fotos/tipo-salada.jpg",
+  "titulo": "File:Serbian Christmas meal.jpg",
+  "autor": "Petar Milošević",
+  "licenca": "CC BY-SA 3.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Serbian_Christmas_meal.jpg"
+ },
+ "sanduiche": {
+  "arquivo": "fotos/tipo-sanduiche.jpg",
+  "titulo": "File:Historical stylization — Slavic of the 12-13th centuries, Karoling Club Ruza.jpg",
+  "autor": "Dmitry Nikolaev / Дмитрий Николаев",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Historical_stylization_%E2%80%94_Slavic_of_the_12-13th_centuries,_Karoling_Club_Ruza.jpg"
+ },
+ "sorvete": {
+  "arquivo": "fotos/tipo-sorvete.jpg",
+  "titulo": "File:Color SEM 2.jpg",
+  "autor": "Зеленский Михаил Евгеньевич",
+  "licenca": "CC BY-SA 4.0",
+  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Color_SEM_2.jpg"
+ },
+ "suco": {
+  "arquivo": "fotos/tipo-suco.jpg",
+  "titulo": "File:Citrus fruits.jpg",
+  "autor": "Scott Bauer, USDA",
+  "licenca": "Public domain",
+  "licencaUrl": null,
+  "pagina": "https://commons.wikimedia.org/wiki/File:Citrus_fruits.jpg"
+ }
+}
