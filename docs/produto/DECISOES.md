@@ -1046,3 +1046,10 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
 - Fotos: Wikimedia Commons (Featured/Quality images, licença livre), escolhidas por `tools/dados/ilustrativas.mjs`
   (workflow "Fotos ilustrativas") e revisadas uma a uma; 45 fotos, 2,6 MB. Ordem da capa: foto livre do lugar,
   foto de quem foi, Google (se ligado), ilustrativa.
+
+## D-094 — Descobrir em mosaico estilo Pinterest (11/12, pedido da fundadora)
+- "Lugares para conhecer" (geral e por cidade) vira colunas de fotos com alturas diferentes:
+  2 no celular, 3 no tablet, 4 no computador. Cada item vai para a coluna i % n (carregar mais não reembaralha).
+- O postal vira "pin": foto com nome, crédito em etiqueta no canto, coração e "Na viagem"; "Combina" quando houver.
+  Horário, Mapa e "Ver" saem do cartão (tocar na foto abre o lugar, onde está tudo). Dois toques ainda carimbam "Quero ir".
+- Substitui a grade de 3 com postal largo (computador) e as alturas alternadas (celular) do D-092.

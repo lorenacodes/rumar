@@ -1,5 +1,5 @@
 import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { fotoIlustrativa } from '../../lib/ilustrativa';
 import { Check } from '../../ui/check';
@@ -141,6 +141,36 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino }: { p: Post; cidade: stri
   );
 }
 
+/** Colunas do mosaico pela largura da tela: 2 no celular, 3 no tablet, 4 no computador. */
+function useColunas(): number {
+  const calc = () => (typeof window === 'undefined' ? 2 : window.innerWidth >= 1100 ? 4 : window.innerWidth >= 700 ? 3 : 2);
+  const [n, setN] = useState(calc);
+  useEffect(() => {
+    const ao = () => setN(calc());
+    window.addEventListener('resize', ao);
+    return () => window.removeEventListener('resize', ao);
+  }, []);
+  return n;
+}
+
+/**
+ * Mosaico estilo Pinterest (D-094): colunas com fotos de alturas diferentes. Cada item vai para a coluna
+ * i % n, então ao carregar mais nada já visto muda de lugar (colunas CSS reembaralhariam tudo).
+ */
+function Mosaico<T>({ itens, chave, render }: { itens: T[]; chave: (t: T) => string; render: (t: T, i: number) => ReactNode }) {
+  const n = useColunas();
+  const colunas = Array.from({ length: n }, (_, c) => itens.map((t, i) => [t, i] as const).filter(([, i]) => i % n === c));
+  return (
+    <div className="mural-pins" style={{ ['--colunas' as string]: n }}>
+      {colunas.map((col, c) => (
+        <div key={c} className="mural-coluna">
+          {col.map(([t, i]) => <div key={chave(t)} className={`pin pin-${i % 6}`}>{render(t, i)}</div>)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Mural de cartões-postais (D-031/D-032): selos por categoria, cada lugar um postal (frente com foto
  * e selo, verso com o porquê e o endereço), "Quero ir" carimba o postal, rolagem sem fim.
@@ -233,9 +263,7 @@ export function FeedLugares({ destino, aoAbrir, viagem }: { destino: Destino; ao
           );
         })}
       </div>
-      <div className="mural-grade">
-        {posts.map((p) => <Postal key={p.id} p={p} cidade={destino.nome} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={viagemDoDestino} />)}
-      </div>
+      <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={destino.nome} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={viagemDoDestino} />} />
       {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />
       {fim && !carregando ? (
@@ -310,12 +338,7 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
           </button>
         ))}
       </div>
-      <div className="mural-grade">
-      {posts.map((p) => {
-        const destinoId = (basePorId(p.id)?.destino_id) ?? '';
-        return <Postal key={p.id} p={p} cidade={nome.get(destinoId) ?? ''} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={null} />;
-      })}
-      </div>
+      <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={nome.get(basePorId(p.id)?.destino_id ?? '') ?? ''} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={null} />} />
       {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />
       {fim && !carregando ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', textAlign: 'center', margin: '16px 0 0' }}>{posts.length ? 'Você viu tudo por aqui.' : 'Nada nesta categoria ainda.'}</p> : null}

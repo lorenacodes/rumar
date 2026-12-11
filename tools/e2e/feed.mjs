@@ -67,8 +67,10 @@ await p.locator('.mural-selo', { hasText: 'Restaurantes' }).click(); await p.wai
 confere('destaque filtra a categoria', /restaurante/i.test(await posts.first().innerText()));
 await p.screenshot({ path: `${OUT}/03-restaurantes.png` });
 for (let i = 0; i < 10; i++) { await p.mouse.wheel(0, 5000); await p.waitForTimeout(700); }
-confere('lugar sem foto vira cartão de texto (sem foto inventada)', (await p.locator('.postal-sem-foto').count()) > 0);
-await p.locator('.postal-sem-foto').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/04-cartao-texto.png` });
+// D-093: restaurante sem foto mostra a foto do tipo de comida, marcada "foto ilustrativa" (nunca como foto do lugar).
+const ilustrativos = p.locator('article.postal', { has: p.locator('.postal-legenda small', { hasText: /foto ilustrativa/ }) });
+confere('restaurante sem foto ganha foto ilustrativa marcada', (await ilustrativos.count()) > 0 && (await ilustrativos.first().locator('.postal-frente img[src*="fotos/tipo-"]').count()) === 1);
+await ilustrativos.first().scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/04-foto-ilustrativa.png` });
 await posts.first().locator('.postal-frente').click(); await p.waitForTimeout(1500);
 confere('um toque abre o lugar', /#\/lugar\//.test(p.url()));
 await p.goto(URL + '#/descobrir?d=br-3304557&modo=lista'); await p.waitForTimeout(3000);

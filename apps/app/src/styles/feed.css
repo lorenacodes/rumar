@@ -280,3 +280,58 @@
   .postal-carimbo.novo, .mural-esqueleto { animation: none; }
   .postal:nth-of-type(n), .mural-selo[aria-pressed='true'] .mural-selo-borda { transform: none; }
 }
+
+/* ---------- Mosaico estilo Pinterest (D-094, pedido da fundadora em 11/12) ----------
+   Colunas com fotos de alturas diferentes; o postal vira "pin": foto com nome, uma linha do porquê,
+   coração e "Na viagem". Mapa e "Ver" saem do cartão (tocar na foto abre o lugar). */
+.mural-pins { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; }
+.mural-coluna { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+html:not(.modo-design) .mural-pins .postal { margin: 0 !important; padding: 0 !important; background: transparent; box-shadow: none; transform: none !important; }
+.mural-pins .postal-frente { border-radius: 16px; }
+html:not(.modo-design) .mural-pins .pin-0 .postal-frente:has(> img) { aspect-ratio: 3 / 4 !important; }
+html:not(.modo-design) .mural-pins .pin-1 .postal-frente:has(> img) { aspect-ratio: 1 / 1 !important; }
+html:not(.modo-design) .mural-pins .pin-2 .postal-frente:has(> img) { aspect-ratio: 4 / 5 !important; }
+html:not(.modo-design) .mural-pins .pin-3 .postal-frente:has(> img) { aspect-ratio: 2 / 3 !important; }
+html:not(.modo-design) .mural-pins .pin-4 .postal-frente:has(> img) { aspect-ratio: 5 / 6 !important; }
+html:not(.modo-design) .mural-pins .pin-5 .postal-frente:has(> img) { aspect-ratio: 4 / 3 !important; }
+html:not(.modo-design) .mural-pins .postal-frente:has(.postal-sem-foto) { margin: 0 !important; }
+html:not(.modo-design) .mural-pins .postal-sem-foto { min-height: 120px; padding: 12px; border-radius: 16px; }
+.mural-pins .postal-sem-foto b { font-size: 16px !important; line-height: 20px !important; }
+.mural-pins .postal-legenda { padding: 30px 10px 10px; }
+.mural-pins .postal-legenda small { font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mural-pins .postal-legenda b { font-size: 15px; line-height: 19px; padding-right: 0; }
+.mural-pins .postal-selo { top: 8px; right: 8px; width: 34px; height: 40px; padding: 3px; }
+.mural-pins .postal-selo > span { font-size: 0; }
+.mural-pins .postal-selo > span i { font-size: 14px; line-height: 16px; }
+.mural-pins .postal-carimbo { top: 10px; left: 10px; width: 78px; height: 78px; font-size: 11px; line-height: 13px; }
+.mural-pins .postal-carimbo small { font-size: 7px; line-height: 10px; }
+html:not(.modo-design) .mural-pins .postal > a, .mural-pins .postal > div[style*='text-align: right'] { padding: 0 2px !important; font-size: 10px !important; line-height: 18px !important; }
+html:not(.modo-design) .mural-pins .postal-verso { grid-template-columns: 1fr; gap: 0; padding: 2px 2px 0 !important; font-size: 12px; line-height: 16px; }
+.mural-pins .postal-verso > i, .mural-pins .postal-endereco { display: none; }
+.mural-pins .postal-verso > div > * { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px !important; line-height: 16px !important; }
+html:not(.modo-design) .mural-pins .postal-acoes { padding: 0 !important; gap: 0; }
+.mural-pins .postal-acao { min-height: 40px; padding: 0 6px; font-size: 13px; }
+.mural-pins .postal-acoes > a.postal-acao, .mural-pins .postal-acoes > button.postal-acao:last-child, .mural-pins .postal-acoes > span { display: none; }
+@media (hover: hover) {
+  .mural-pins .postal-frente > img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .mural-pins .postal-frente:hover > img { transform: scale(1.05); }
+}
+@media (min-width: 1100px) {
+  .mural-pins { gap: 20px; margin-top: 16px; }
+  .mural-coluna { gap: 22px; }
+}
+/* Pin enxuto: coração e crédito na mesma linha, embaixo da foto; horário fica na página do lugar. */
+html:not(.modo-design) .mural-pins .postal { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.mural-pins .postal-frente { grid-column: 1 / -1; grid-row: 1; }
+.mural-pins .postal-acoes { grid-column: 1; grid-row: 2; }
+.mural-pins .postal > a, .mural-pins .postal > div[style*='text-align: right'] { grid-column: 2; grid-row: 2; }
+.mural-pins .postal-verso { grid-column: 1 / -1; grid-row: 3; }
+.mural-pins .postal-verso > div > div { display: none !important; }
+.mural-pins .postal-verso:not(:has(span)) { display: none; }
+/* Crédito da foto vira etiqueta no canto da própria foto (a licença pede crédito; embaixo apertava "Na viagem"). */
+html:not(.modo-design) .mural-pins .postal > a, html:not(.modo-design) .mural-pins .postal > div[style*='text-align: right'] {
+  grid-column: 1 / -1 !important; grid-row: 1 !important; align-self: start; justify-self: start; z-index: 2; margin: 8px;
+  padding: 0 6px !important; border-radius: 8px; background: rgba(0, 0, 0, 0.5); color: #fff !important; line-height: 18px !important; text-decoration: none;
+}
+.mural-pins .postal-acoes { grid-column: 1 / -1; }
+.mural-pins .postal-acao { white-space: nowrap; }

@@ -1,6 +1,6 @@
 /**
  * Layout próprio do computador (10/12/2026, pedido da fundadora): barra de navegação no topo (não mais menu lateral),
- * carrosséis viram grades sem nada cortado na borda, Descobrir em grade de 3, telas sem abas com a faixa da marca.
+ * carrosséis viram grades sem nada cortado na borda, Descobrir em mosaico estilo Pinterest (D-094), telas sem abas com a faixa da marca.
  * Confere 1366 px (sem conta e com conta) e que o celular (390 px) continua com as abas embaixo, com o mosaico e a colagem (11/12).
  * As fotos da Wikimedia são trocadas por uma foto de teste (este ambiente é bloqueado pela Wikimedia).
  */
@@ -60,10 +60,12 @@ async function computador(comConta) {
   await p.screenshot({ path: `tools/e2e/out/computador-inicio${comConta ? '-conta' : ''}.png` });
 
   await ir(p, '/descobrir');
-  const grade = await p.evaluate(() => { const g = document.querySelector('.mural-grade'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0; });
-  confere(`Descobrir em grade de 3 (${grade})`, grade === 3);
-  const ritmo = await p.evaluate(() => { const c = document.querySelector('.mural-grade > .postal'); const g = document.querySelector('.mural-grade'); return c.getBoundingClientRect().width / g.getBoundingClientRect().width; });
-  confere(`primeiro postal ocupa duas colunas (${ritmo.toFixed(2)})`, ritmo > 0.6);
+  const pins = await p.evaluate(() => {
+    const cols = [...document.querySelectorAll('.mural-pins > .mural-coluna')];
+    const alturas = [...document.querySelectorAll('.mural-pins .postal-frente')].slice(0, 8).map((f) => Math.round(f.getBoundingClientRect().height));
+    return { colunas: cols.length, cheias: cols.filter((c) => c.children.length > 0).length, alturas: new Set(alturas).size };
+  });
+  confere(`Descobrir em mosaico de 4 colunas, estilo Pinterest (${pins.colunas}, ${pins.alturas} alturas)`, pins.colunas === 4 && pins.cheias === 4 && pins.alturas >= 3);
   const sobra = await p.evaluate(() => document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth);
   confere('Descobrir sem rolagem para o lado', sobra <= 1);
   const repetido = await p.evaluate(() => /Curioso · curios/i.test(document.body.innerText));
@@ -90,6 +92,10 @@ const abas = await m.evaluate(() => { const r = document.querySelector('nav.abas
 confere(`abas embaixo no celular (top ${Math.round(abas.top)})`, abas.top > 700);
 const rola = await m.evaluate(() => { const f = document.querySelector('.fileira:not(.fileira-destaques)'); return getComputedStyle(f).overflowX; });
 confere('carrossel continua deslizando no celular', rola === 'auto');
+await ir(m, '/descobrir');
+const pinsCel = await m.evaluate(() => ({ colunas: document.querySelectorAll('.mural-pins > .mural-coluna').length, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));
+confere(`Descobrir no celular em 2 colunas, sem rolar para o lado (${pinsCel.colunas})`, pinsCel.colunas === 2 && pinsCel.sobra <= 1);
+await ir(m, '/inicio');
 const colagemCel = await m.evaluate(() => [...document.querySelectorAll('.oquefaz-colagem .colagem-foto')].filter((e) => e.getBoundingClientRect().width > 80 && e.querySelector('img')).length);
 confere(`colagem de 3 fotos também no celular (${colagemCel}, pedido de 11/12)`, colagemCel === 3);
 const mosaicoCel = await m.evaluate(() => {

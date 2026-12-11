@@ -77,6 +77,10 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 ## 4. Diário
 
+### 11/12/2026 (Descobrir estilo Pinterest)
+- Pedido: "imagine meio que um Pinterest". Feito (D-094): mosaico de colunas (2/3/4) com alturas variadas,
+  pin enxuto (foto, nome, coração, Na viagem), crédito na foto. Testes: `computador.mjs` (colunas e alturas) e `feed.mjs`.
+
 ### 11/12/2026 (fotos ilustrativas: favoritos e recomendações com imagem)
 - Pedido: "quando a pessoa ir colocando favoritos é bom que tenha imagens; recomendações também".
 - Feito (D-093): restaurantes, cafés e bares sem foto mostram foto do tipo de comida, marcada "Foto ilustrativa".
