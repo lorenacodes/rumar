@@ -249,11 +249,11 @@
  },
  "prato": {
   "arquivo": "fotos/tipo-prato.jpg",
-  "titulo": "File:Restaurante Prato feito , antigo clube Concórdia. - panoramio.jpg",
-  "autor": "enioprado",
-  "licenca": "CC BY-SA 3.0",
-  "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Restaurante_Prato_feito_,_antigo_clube_Conc%C3%B3rdia._-_panoramio.jpg"
+  "titulo": "File:Risotto de gambas, restaurant Danieli (Vienne, Autriche).jpg",
+  "autor": "Benoît Prieur",
+  "licenca": "CC0",
+  "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Risotto_de_gambas,_restaurant_Danieli_(Vienne,_Autriche).jpg"
  },
  "regional": {
   "arquivo": "fotos/tipo-regional.jpg",
@@ -281,11 +281,11 @@
  },
  "sorvete": {
   "arquivo": "fotos/tipo-sorvete.jpg",
-  "titulo": "File:Crumble and ice cream at Black Horse Inn, Nuthurst, West Sussex, England.jpg",
-  "autor": "Acabashi",
-  "licenca": "CC BY-SA 4.0",
-  "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Crumble_and_ice_cream_at_Black_Horse_Inn,_Nuthurst,_West_Sussex,_England.jpg"
+  "titulo": "File:2 ice cream cones 2025-05-02.jpg",
+  "autor": "Andy Li",
+  "licenca": "CC0",
+  "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "pagina": "https://commons.wikimedia.org/wiki/File:2_ice_cream_cones_2025-05-02.jpg"
  },
  "suco": {
   "arquivo": "fotos/tipo-suco.jpg",
