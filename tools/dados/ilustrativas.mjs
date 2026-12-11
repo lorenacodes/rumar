@@ -61,6 +61,15 @@ const BUSCAS = {
   alema: ['bratwurst sauerkraut', 'currywurst', 'pretzel'],
   prato: ['grilled salmon dish', 'steak with vegetables', 'risotto', 'gourmet dish'],
   bar: ['caipirinha', 'cocktail'],
+  // Variantes dos tipos mais comuns: a lista não repete a mesma foto em todo cartão.
+  'cafe-2': ['espresso', 'latte art'], 'cafe-3': ['coffee and cake', 'flat white'],
+  'prato-2': ['grilled fish dish', 'steak dinner'], 'prato-3': ['pasta dish', 'roast dish'],
+  'bar-2': ['caipirinha', 'mojito'], 'bar-3': ['negroni', 'margarita cocktail'],
+  'cerveja-2': ['craft beer', 'beer flight'], 'pizza-2': ['pepperoni pizza', 'pizza margherita'],
+  'hamburguer-2': ['hamburger and fries', 'burger'], 'doces-2': ['brigadeiro', 'pastries'],
+  'sorvete-2': ['gelato', 'ice cream sundae'], 'padaria-2': ['baguette', 'croissant'],
+  'regional-2': ['acarajé', 'tapioca', 'cuscuz'], 'japonesa-2': ['sushi rolls', 'nigiri'],
+  'italiana-2': ['lasagna', 'ravioli', 'tagliatelle'], 'brasileira-2': ['picanha', 'prato feito'],
   cerveja: ['glass of beer', 'draught beer'],
 };
 /** O título do arquivo precisa nomear o prato: a busca do Commons sozinha traz lagos e campings. */
@@ -99,7 +108,7 @@ async function candidatos(chave, busca, categoria) {
   return Object.values(d?.query?.pages ?? {})
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
     .map((p) => ({ titulo: p.title, ii: p.imageinfo?.[0] }))
-    .filter(({ ii, titulo }) => ii && ii.mime === 'image/jpeg' && ii.width >= (categoria ? 1200 : 1600) && ii.width >= ii.height * 1.2 && ii.thumburl && !REJEITAR.test(titulo) && TITULO[chave].test(titulo))
+    .filter(({ ii, titulo }) => ii && ii.mime === 'image/jpeg' && ii.width >= (categoria ? 1200 : 1600) && ii.width >= ii.height * 1.2 && ii.thumburl && !REJEITAR.test(titulo) && TITULO[chave.replace(/-\d$/, '')].test(titulo))
     .filter(({ ii }) => LIVRE.test(semHtml(ii.extmetadata?.LicenseShortName?.value)));
 }
 
