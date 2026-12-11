@@ -39,7 +39,7 @@ const BUSCAS = {
   francesa: ['boeuf bourguignon', 'steak frites', 'French cuisine'],
   'frutos-do-mar': ['seafood platter', 'grilled prawns', 'grilled fish'],
   portuguesa: ['pastéis de nata', 'bacalhau à brás', 'francesinha'],
-  sorvete: ['ice cream scoops', 'ice cream sundae', 'gelato cup', 'ice cream cone'],
+  sorvete: ['ice cream cone', 'scoops of gelato', 'ice cream sundae', 'ice cream bowl'],
   'cafe-da-manha': ['breakfast', 'brunch'],
   mexicana: ['tacos', 'tacos al pastor'],
   espanhola: ['paella', 'tapas'],
@@ -59,7 +59,7 @@ const BUSCAS = {
   fritas: ['fish and chips', 'french fries'],
   pastel: ['pastel de feira', 'pastel brazilian'],
   alema: ['bratwurst sauerkraut', 'currywurst', 'pretzel'],
-  prato: ['prato feito', 'fine dining', 'gourmet dish', 'restaurant dish'],
+  prato: ['grilled salmon dish', 'steak with vegetables', 'risotto', 'gourmet dish'],
   bar: ['caipirinha', 'cocktail'],
   cerveja: ['glass of beer', 'draught beer'],
 };
@@ -71,17 +71,17 @@ const TITULO = {
   regional: /moqueca|acaraj|bai[aã]o|carne de sol|tapioca|cuscuz|vatap/i, chinesa: /dim sum|dumpling|peking duck|fried rice|baozi|jiaozi|wonton/i,
   churrasco: /churrasc|picanha|steak|asado|barbecue/i, frango: /chicken|frango/i, francesa: /bourguignon|steak frites|ratatouille|croque|escargot|coq au vin|french cuisine/i,
   'frutos-do-mar': /seafood|prawn|shrimp|camar|grilled fish|fish dish|oyster|lobster|mussel/i, portuguesa: /bacalhau|nata|francesinha|sardinha|sardine/i,
-  sorvete: /ice cream|gelato|sorvete/i, 'cafe-da-manha': /breakfast|brunch/i, mexicana: /tacos?\b|burrito|nacho|quesadilla|enchilada/i,
+  sorvete: /ice cream (cone|scoop|sundae|bowl|cup)|gelato|sorvete|ice-cream/i, 'cafe-da-manha': /breakfast|brunch/i, mexicana: /tacos?\b|burrito|nacho|quesadilla|enchilada/i,
   espanhola: /paella|tapas|tortilla/i, asiatica: /ramen|\bph[oở]\b|pad thai|bibimbap|noodle/i, americana: /pancakes|hot dog|waffle/i,
   indiana: /curry|thali|biryani|masala|tandoori|dosa/i, kebab: /kebab|d[oö]ner|shawarma|gyro/i, arabe: /hummus|falafel|mezze|meze|tabbouleh|kibbeh/i,
   doces: /cake|dessert|torta|tart\b|brigadeiro|chocolate/i, padaria: /croissant|bread|baguette|bakery|padaria/i, acai: /a[cç]a[ií] bowl|bowl of a[cç]a[ií]/i,
   suco: /juice|suco/i, cha: /cup of tea|teacup|tea cup|teapot|tea pot|mint tea|green tea|black tea/i, salada: /salad/i, argentina: /empanada|asado/i, peruana: /ceviche|cebiche/i,
   fritas: /fries|fish and chips|batata frita/i, pastel: /pastel (de feira|frito|de carne|de queijo)|brazilian pastel/i, alema: /bratwurst|wurst|pretzel|brezel|sausage/i,
-  prato: /prato feito|fine dining|gourmet|plated|restaurant dish/i, bar: /cocktail|caipirinha|mojito|negroni|margarita|martini/i, cerveja: /beer|cerveja|\bbier\b|\bpint\b/i,
+  prato: /salmon|steak|risotto|gourmet|plated|\bdish\b/i, bar: /cocktail|caipirinha|mojito|negroni|margarita|martini/i, cerveja: /beer|cerveja|\bbier\b|\bpint\b/i,
 };
 const CATEGORIAS = ['Featured_pictures_on_Wikimedia_Commons', 'Quality_images', null];
 /** Fora: marcas, cardápios, placas, gente em primeiro plano, mercados e cozinhas industriais. */
-const REJEITAR = /logo|\bsign\b|placa|menu|card[aá]pio|advert|mcdonald|burger king|\bkfc\b|starbucks|subway|coca|pepsi|heineken|portrait|retrato|woman|man\b|girl|boy|child|people|eating|festival|market|stall|factory|f[aá]brica|packag|label|bottle|garrafa|can\b|lata|\bdog\b|cat\b|raw meat|slaughter|map\b|mhnt|specimen|herbarium|taco bell|popeyes|crate|rocks?\b|\bsem\b|lake|mountain|painting|debret|range\b|house\b|trailer|cover\b|store|shop\b|station|\bbar\b|mrt|gallery|jewel|lounge|band\b|concert/i;
+const REJEITAR = /logo|\bsign\b|placa|menu|card[aá]pio|advert|mcdonald|burger king|\bkfc\b|starbucks|subway|coca|pepsi|heineken|portrait|retrato|woman|man\b|girl|boy|child|people|eating|festival|market|stall|factory|f[aá]brica|packag|label|bottle|garrafa|can\b|lata|\bdog\b|cat\b|raw meat|slaughter|map\b|mhnt|specimen|herbarium|taco bell|popeyes|crate|rocks?\b|\bsem\b|lake|mountain|painting|debret|range\b|house\b|trailer|cover\b|store|shop\b|station|\bbar\b|mrt|gallery|jewel|lounge|band\b|concert|panoramio|street|avenue|crumble|\bpie\b|\bcake\b(?=.*ice)/i;
 const LIVRE = /^(cc|public domain|cc0|pd)/i;
 
 async function pedir(params) {
