@@ -212,3 +212,34 @@ input {
   }
 }
 
+
+/* Celular e tablet (até 1099 px), pedido da fundadora em 11/12: jogo de imagens também no celular.
+   Fora do modo design (o teste visual compara com o arquivo de design). */
+@media (max-width: 1099px) {
+  /* "Para onde você quer ir?": um destaque grande e quatro menores, em vez da fila que desliza. */
+  html:not(.modo-design) .fileira-destaques { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px !important; overflow: visible !important; margin: 14px 0 0 !important; padding: 0 !important; scroll-snap-type: none !important; }
+  html:not(.modo-design) .fileira-destaques > [role='listitem'] > * { width: auto !important; max-width: none !important; aspect-ratio: 3 / 4 !important; border-radius: 18px !important; }
+  html:not(.modo-design) .fileira-destaques > :first-child > * { grid-column: span 2; aspect-ratio: 4 / 3 !important; }
+  html:not(.modo-design) .fileira-destaques > :not(:first-child) > * > span:last-child { left: 12px !important; right: 12px !important; bottom: 12px !important; }
+  html:not(.modo-design) .fileira-destaques > :not(:first-child) > * span[style*='Lexend'] { font-size: 18px !important; line-height: 22px !important; }
+  html:not(.modo-design) .fileira-destaques > :not(:first-child) > * span[style*='font-size: 14px'] { font-size: 12px !important; line-height: 16px; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  html:not(.modo-design) .fileira-destaques > :nth-child(n + 6) { display: none !important; }
+
+  /* Faixa "Sua viagem inteira num lugar só": colagem de 3 fotos no alto. */
+  html:not(.modo-design) .oquefaz { display: flex; flex-direction: column; }
+  html:not(.modo-design) .oquefaz-colagem { order: -1; display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 84px 84px; gap: 8px; margin-bottom: 16px; }
+  html:not(.modo-design) .colagem-foto { position: relative; overflow: hidden; border-radius: 12px; background: var(--marinho); animation: colagem-entra 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  html:not(.modo-design) .colagem-foto:nth-child(1) { grid-row: 1 / span 2; }
+  html:not(.modo-design) .colagem-foto:nth-child(2) { animation-delay: 0.08s; }
+  html:not(.modo-design) .colagem-foto:nth-child(3) { animation-delay: 0.16s; }
+  html:not(.modo-design) .colagem-foto::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.6) 100%); }
+  html:not(.modo-design) .colagem-nome { position: absolute; left: 10px; bottom: 8px; z-index: 2; color: #fff; font: 600 12px 'Open Sans'; }
+
+  /* Descobrir: alturas que se alternam (normal, alta, panorâmica), sem virar uma fila de iguais. */
+  html:not(.modo-design) .mural-grade > .postal:nth-child(3n + 2) .postal-frente:has(> img) { aspect-ratio: 4 / 5 !important; }
+  html:not(.modo-design) .mural-grade > .postal:nth-child(3n) .postal-frente:has(> img) { aspect-ratio: 16 / 9 !important; }
+
+  /* Toque: o cartão afunda um pouco, como um botão de verdade. */
+  html:not(.modo-design) .fileira > [role='listitem'] > button, html:not(.modo-design) .colagem-foto { transition: transform 0.18s ease-out; }
+  html:not(.modo-design) .fileira > [role='listitem'] > button:active { transform: scale(0.97); }
+}

@@ -1,7 +1,7 @@
 /**
  * Layout próprio do computador (10/12/2026, pedido da fundadora): barra de navegação no topo (não mais menu lateral),
  * carrosséis viram grades sem nada cortado na borda, Descobrir em grade de 3, telas sem abas com a faixa da marca.
- * Confere 1366 px (sem conta e com conta) e que o celular (390 px) continua com as abas embaixo.
+ * Confere 1366 px (sem conta e com conta) e que o celular (390 px) continua com as abas embaixo, com o mosaico e a colagem (11/12).
  * As fotos da Wikimedia são trocadas por uma foto de teste (este ambiente é bloqueado pela Wikimedia).
  */
 import { readFileSync } from 'node:fs';
@@ -76,15 +76,20 @@ async function computador(comConta) {
 await computador(false);
 if (SENHA) await computador(true); else console.log('   (sem E2E_SENHA: caminho com conta não rodou)');
 
-console.log('390px (celular continua igual)');
+console.log('390px (celular)');
 const m = await abrir(390, false);
 await ir(m, '/inicio');
 const abas = await m.evaluate(() => { const r = document.querySelector('nav.abas').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
 confere(`abas embaixo no celular (top ${Math.round(abas.top)})`, abas.top > 700);
-const rola = await m.evaluate(() => { const f = document.querySelector('.fileira'); return getComputedStyle(f).overflowX; });
+const rola = await m.evaluate(() => { const f = document.querySelector('.fileira:not(.fileira-destaques)'); return getComputedStyle(f).overflowX; });
 confere('carrossel continua deslizando no celular', rola === 'auto');
-const semColagem = await m.evaluate(() => { const c = document.querySelector('.oquefaz-colagem'); return !c || getComputedStyle(c).display === 'none'; });
-confere('colagem não aparece no celular', semColagem);
+const colagemCel = await m.evaluate(() => [...document.querySelectorAll('.oquefaz-colagem .colagem-foto')].filter((e) => e.getBoundingClientRect().width > 80 && e.querySelector('img')).length);
+confere(`colagem de 3 fotos também no celular (${colagemCel}, pedido de 11/12)`, colagemCel === 3);
+const mosaicoCel = await m.evaluate(() => {
+  const c = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+  return { n: c.length, largo: c[0].width / c[1].width, dentro: c.every((r) => r.left >= 0 && r.right <= 390) };
+});
+confere(`mosaico no celular: 5 destinos, o 1º com o dobro da largura, nada cortado (${mosaicoCel.n}, ${mosaicoCel.largo.toFixed(1)}x)`, mosaicoCel.n === 5 && mosaicoCel.largo > 1.9 && mosaicoCel.dentro);
 confere('sem erro no console (celular)', m.erros.length === 0);
 
 console.log(falhas.length ? `FALHAS: ${falhas.join(' | ')}` : 'Tudo certo.');

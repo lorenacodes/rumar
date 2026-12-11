@@ -1028,3 +1028,11 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
 - Navegador sem conta: página de apresentação (#/site) com Entrar e Criar conta no topo; quem tem conta vai ao app.
 - Computador (1100 px ou mais): abas viram menu lateral e o conteúdo fica numa coluna de até 820 px.
   Entre 700 e 1099 px (tablet): coluna de celular centralizada. Telas de conta ganham painel com foto ao lado.
+
+## D-092 — Computador com barra no topo e "jogo de imagens" (10–11/12, pedido da fundadora)
+- Computador (1100 px ou mais): o menu lateral do D-091 virou barra no topo; Início e Descobrir numa coluna de 1180 px.
+- Início: faixa de boas-vindas com colagem de 3 fotos embutidas; "Para onde você quer ir?" em mosaico
+  (1 destino grande e 4 menores). Fotos aproximam no mouse (computador) e o cartão afunda ao tocar (celular).
+- Descobrir: no computador, um postal largo a cada 7; no celular, alturas alternadas (normal, alta, panorâmica).
+- Celular: a fundadora aprovou em 11/12 sair do arquivo de design nesses pontos. O teste visual continua
+  comparando o modo design (sem essas mudanças); `tools/e2e/computador.mjs` confere o mosaico e a colagem.
