@@ -7,12 +7,13 @@
  * Como escolhe, para cada tipo:
  *  - busca no Wikimedia Commons, primeiro em "Featured pictures", depois em "Quality images";
  *  - só jpg, horizontal (largura ≥ 1,2 × altura), com 1.200 px ou mais e licença livre (CC ou domínio público);
- *  - recusa títulos com marca, cardápio, placa ou pessoas, e não repete a mesma foto em dois tipos.
+ *  - por fim, qualquer foto da busca com 1.600 px ou mais;
+ *  - o título precisa nomear o prato; recusa marca, cardápio, placa ou pessoas; não repete foto entre tipos.
  * Baixa 720 px para apps/app/public/fotos/tipo-<chave>.jpg e guarda autor, licença e página em
  * apps/app/src/dados/fotos-tipos.json. Tipo sem foto aprovada fica sem (o app volta ao aviso de hoje).
- * Argumentos opcionais: chaves a refazer (ex.: pizza cafe); "-sem Arquivo:X.jpg" recusa um arquivo.
+ * Argumentos opcionais: chaves a refazer (ex.: pizza cafe) ou --todas; "-sem File:X.jpg" recusa um arquivo.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,9 +63,25 @@ const BUSCAS = {
   bar: ['caipirinha', 'cocktail'],
   cerveja: ['glass of beer', 'draught beer'],
 };
-const CATEGORIAS = ['Featured_pictures_on_Wikimedia_Commons', 'Quality_images'];
+/** O título do arquivo precisa nomear o prato: a busca do Commons sozinha traz lagos e campings. */
+const TITULO = {
+  pizza: /pizza/i, hamburguer: /burger|hamb[uú]rguer/i, cafe: /cappuccino|latte|espresso|coffee|caf[eé]\b/i,
+  sanduiche: /sandwich|sandu[ií]che/i, italiana: /spaghetti|pasta|tagliatelle|lasagn|carbonara|ravioli|risotto/i,
+  japonesa: /sushi|sashimi|nigiri/i, brasileira: /feijoada|prato feito|brazilian (food|cuisine|dish)/i,
+  regional: /moqueca|acaraj|bai[aã]o|carne de sol|tapioca|cuscuz|vatap/i, chinesa: /dim sum|dumpling|peking duck|fried rice|baozi|jiaozi|wonton/i,
+  churrasco: /churrasc|picanha|steak|asado|barbecue/i, frango: /chicken|frango/i, francesa: /bourguignon|steak frites|ratatouille|croque|escargot|coq au vin|french cuisine/i,
+  'frutos-do-mar': /seafood|prawn|shrimp|camar|grilled fish|fish dish|oyster|lobster|mussel/i, portuguesa: /bacalhau|nata|francesinha|sardinha|sardine/i,
+  sorvete: /ice cream|gelato|sorvete/i, 'cafe-da-manha': /breakfast|brunch/i, mexicana: /tacos?\b|burrito|nacho|quesadilla|enchilada/i,
+  espanhola: /paella|tapas|tortilla/i, asiatica: /ramen|\bph[oở]\b|pad thai|bibimbap|noodle/i, americana: /pancake|hot dog|waffle/i,
+  indiana: /curry|thali|biryani|masala|tandoori|dosa/i, kebab: /kebab|d[oö]ner|shawarma|gyro/i, arabe: /hummus|falafel|mezze|meze|tabbouleh|kibbeh/i,
+  doces: /cake|dessert|torta|tart\b|brigadeiro|chocolate/i, padaria: /croissant|bread|baguette|bakery|padaria/i, acai: /a[cç]a[ií] bowl|bowl of a[cç]a[ií]/i,
+  suco: /juice|suco/i, cha: /\btea\b|teacup/i, salada: /salad/i, argentina: /empanada|asado/i, peruana: /ceviche|cebiche/i,
+  fritas: /fries|fish and chips|batata frita/i, pastel: /pastel (de feira|frito|de carne|de queijo)|brazilian pastel/i, alema: /bratwurst|wurst|pretzel|brezel|sausage/i,
+  prato: /\bdish\b|plated|\bmeal\b|cuisine/i, bar: /cocktail|caipirinha|mojito|negroni|margarita|martini/i, cerveja: /beer|cerveja|\bbier\b|\bpint\b/i,
+};
+const CATEGORIAS = ['Featured_pictures_on_Wikimedia_Commons', 'Quality_images', null];
 /** Fora: marcas, cardápios, placas, gente em primeiro plano, mercados e cozinhas industriais. */
-const REJEITAR = /logo|\bsign\b|placa|menu|card[aá]pio|advert|mcdonald|burger king|\bkfc\b|starbucks|subway|coca|pepsi|heineken|portrait|retrato|woman|man\b|girl|boy|child|people|eating|festival|market|stall|factory|f[aá]brica|packag|label|bottle|garrafa|can\b|lata|\bdog\b|cat\b|raw meat|slaughter|map\b/i;
+const REJEITAR = /logo|\bsign\b|placa|menu|card[aá]pio|advert|mcdonald|burger king|\bkfc\b|starbucks|subway|coca|pepsi|heineken|portrait|retrato|woman|man\b|girl|boy|child|people|eating|festival|market|stall|factory|f[aá]brica|packag|label|bottle|garrafa|can\b|lata|\bdog\b|cat\b|raw meat|slaughter|map\b|mhnt|specimen|herbarium|taco bell|popeyes|crate|rocks?\b|\bsem\b|lake|mountain|painting|debret/i;
 const LIVRE = /^(cc|public domain|cc0|pd)/i;
 
 async function pedir(params) {
@@ -77,12 +94,12 @@ async function pedir(params) {
   return null;
 }
 
-async function candidatos(busca, categoria) {
-  const d = await pedir({ action: 'query', generator: 'search', gsrsearch: `${busca} filetype:bitmap incategory:${categoria}`, gsrnamespace: '6', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '720' });
+async function candidatos(chave, busca, categoria) {
+  const d = await pedir({ action: 'query', generator: 'search', gsrsearch: `${busca} filetype:bitmap${categoria ? ` incategory:${categoria}` : ''}`, gsrnamespace: '6', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '720' });
   return Object.values(d?.query?.pages ?? {})
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
     .map((p) => ({ titulo: p.title, ii: p.imageinfo?.[0] }))
-    .filter(({ ii, titulo }) => ii && ii.mime === 'image/jpeg' && ii.width >= 1200 && ii.width >= ii.height * 1.2 && ii.thumburl && !REJEITAR.test(titulo))
+    .filter(({ ii, titulo }) => ii && ii.mime === 'image/jpeg' && ii.width >= (categoria ? 1200 : 1600) && ii.width >= ii.height * 1.2 && ii.thumburl && !REJEITAR.test(titulo) && TITULO[chave].test(titulo))
     .filter(({ ii }) => LIVRE.test(semHtml(ii.extmetadata?.LicenseShortName?.value)));
 }
 
@@ -91,7 +108,8 @@ const fotos = existsSync(jsonPath) ? JSON.parse(readFileSync(jsonPath, 'utf8')) 
 mkdirSync(join(ROOT, 'apps/app/public/fotos'), { recursive: true });
 const args = process.argv.slice(2);
 const recusados = new Set(args.filter((a, i) => args[i - 1] === '-sem'));
-const so = args.filter((a, i) => a !== '-sem' && args[i - 1] !== '-sem');
+const so0 = args.filter((a, i) => a !== '-sem' && args[i - 1] !== '-sem');
+const so = so0.includes('--todas') ? Object.keys(BUSCAS) : so0;
 const usados = new Set(Object.entries(fotos).filter(([k]) => !so.includes(k)).map(([, f]) => f.titulo));
 let feitas = 0;
 
@@ -100,12 +118,12 @@ for (const [chave, buscas] of Object.entries(BUSCAS)) {
   let escolha = null;
   fora: for (const categoria of CATEGORIAS) {
     for (const busca of buscas) {
-      const c = (await candidatos(busca, categoria)).filter((x) => !usados.has(x.titulo) && !recusados.has(x.titulo));
+      const c = (await candidatos(chave, busca, categoria)).filter((x) => !usados.has(x.titulo) && !recusados.has(x.titulo));
       await esperar(1200);
       if (c.length) { escolha = { ...c[0], busca, categoria }; break fora; }
     }
   }
-  if (!escolha) { if (so.includes(chave)) delete fotos[chave]; console.log(`${chave}: nenhuma foto passou`); continue; }
+  if (!escolha) { if (so.includes(chave) && fotos[chave]) { rmSync(join(ROOT, 'apps/app/public', fotos[chave].arquivo), { force: true }); delete fotos[chave]; } console.log(`${chave}: nenhuma foto passou`); continue; }
   const r = await fetch(escolha.ii.thumburl, { headers: { 'User-Agent': UA } }).catch(() => null);
   const bytes = r && r.ok ? Buffer.from(await r.arrayBuffer()) : null;
   if (!bytes || bytes.length < 15_000) { console.log(`${chave}: download falhou`); continue; }
@@ -122,7 +140,7 @@ for (const [chave, buscas] of Object.entries(BUSCAS)) {
   };
   usados.add(escolha.titulo);
   feitas++;
-  console.log(`${chave}: ${escolha.titulo} (${escolha.categoria.replace(/_/g, ' ')}; "${escolha.busca}"; ${Math.round(bytes.length / 1024)} KB; ${fotos[chave].licenca})`);
+  console.log(`${chave}: ${escolha.titulo} (${escolha.categoria ? escolha.categoria.replace(/_/g, ' ') : 'busca, ≥ 1.600 px'}; "${escolha.busca}"; ${Math.round(bytes.length / 1024)} KB; ${fotos[chave].licenca})`);
   await esperar(800);
 }
 writeFileSync(jsonPath, `${JSON.stringify(Object.fromEntries(Object.entries(fotos).sort(([a], [b]) => a.localeCompare(b))), null, 1)}\n`);

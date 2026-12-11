@@ -8,10 +8,6 @@ on:
       args:
         description: 'Separados por | (ex.: pizza|-sem|File:X y.jpg). Vazio = só as que faltam.'
         default: ''
-  push:
-    branches: [fase-0-base]
-    paths:
-      - tools/dados/ilustrativas.mjs
 
 permissions:
   contents: write
