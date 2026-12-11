@@ -39,7 +39,7 @@ const BUSCAS = {
   francesa: ['boeuf bourguignon', 'steak frites', 'French cuisine'],
   'frutos-do-mar': ['seafood platter', 'grilled prawns', 'grilled fish'],
   portuguesa: ['pastéis de nata', 'bacalhau à brás', 'francesinha'],
-  sorvete: ['ice cream cone', 'gelato', 'scoops of ice cream'],
+  sorvete: ['ice cream scoops', 'ice cream sundae', 'gelato cup', 'ice cream cone'],
   'cafe-da-manha': ['breakfast', 'brunch'],
   mexicana: ['tacos', 'tacos al pastor'],
   espanhola: ['paella', 'tapas'],
@@ -59,7 +59,7 @@ const BUSCAS = {
   fritas: ['fish and chips', 'french fries'],
   pastel: ['pastel de feira', 'pastel brazilian'],
   alema: ['bratwurst sauerkraut', 'currywurst', 'pretzel'],
-  prato: ['fine dining', 'gourmet dish', 'plated dish'],
+  prato: ['prato feito', 'fine dining', 'gourmet dish', 'restaurant dish'],
   bar: ['caipirinha', 'cocktail'],
   cerveja: ['glass of beer', 'draught beer'],
 };
@@ -77,11 +77,11 @@ const TITULO = {
   doces: /cake|dessert|torta|tart\b|brigadeiro|chocolate/i, padaria: /croissant|bread|baguette|bakery|padaria/i, acai: /a[cç]a[ií] bowl|bowl of a[cç]a[ií]/i,
   suco: /juice|suco/i, cha: /cup of tea|teacup|tea cup|teapot|tea pot|mint tea|green tea|black tea/i, salada: /salad/i, argentina: /empanada|asado/i, peruana: /ceviche|cebiche/i,
   fritas: /fries|fish and chips|batata frita/i, pastel: /pastel (de feira|frito|de carne|de queijo)|brazilian pastel/i, alema: /bratwurst|wurst|pretzel|brezel|sausage/i,
-  prato: /fine dining|gourmet|plated|\bdish\b/i, bar: /cocktail|caipirinha|mojito|negroni|margarita|martini/i, cerveja: /beer|cerveja|\bbier\b|\bpint\b/i,
+  prato: /prato feito|fine dining|gourmet|plated|restaurant dish/i, bar: /cocktail|caipirinha|mojito|negroni|margarita|martini/i, cerveja: /beer|cerveja|\bbier\b|\bpint\b/i,
 };
 const CATEGORIAS = ['Featured_pictures_on_Wikimedia_Commons', 'Quality_images', null];
 /** Fora: marcas, cardápios, placas, gente em primeiro plano, mercados e cozinhas industriais. */
-const REJEITAR = /logo|\bsign\b|placa|menu|card[aá]pio|advert|mcdonald|burger king|\bkfc\b|starbucks|subway|coca|pepsi|heineken|portrait|retrato|woman|man\b|girl|boy|child|people|eating|festival|market|stall|factory|f[aá]brica|packag|label|bottle|garrafa|can\b|lata|\bdog\b|cat\b|raw meat|slaughter|map\b|mhnt|specimen|herbarium|taco bell|popeyes|crate|rocks?\b|\bsem\b|lake|mountain|painting|debret|range\b|house\b|trailer|cover\b|store|shop\b|station|\bbar\b|mrt/i;
+const REJEITAR = /logo|\bsign\b|placa|menu|card[aá]pio|advert|mcdonald|burger king|\bkfc\b|starbucks|subway|coca|pepsi|heineken|portrait|retrato|woman|man\b|girl|boy|child|people|eating|festival|market|stall|factory|f[aá]brica|packag|label|bottle|garrafa|can\b|lata|\bdog\b|cat\b|raw meat|slaughter|map\b|mhnt|specimen|herbarium|taco bell|popeyes|crate|rocks?\b|\bsem\b|lake|mountain|painting|debret|range\b|house\b|trailer|cover\b|store|shop\b|station|\bbar\b|mrt|gallery|jewel|lounge|band\b|concert/i;
 const LIVRE = /^(cc|public domain|cc0|pd)/i;
 
 async function pedir(params) {
