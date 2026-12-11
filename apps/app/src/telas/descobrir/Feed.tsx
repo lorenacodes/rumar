@@ -86,7 +86,7 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino }: { p: Post; cidade: stri
         {temImagem ? (
           <>
             {p.curadoria ? <FotoLugar id={p.id} proporcao="4 / 3" credito={false} /> : <img src={p.foto!} alt={`Foto de ${p.nome}`} loading="lazy" draggable={false} onError={() => setFotoFalhou(true)} />}
-            <div className="postal-legenda"><small>{cidade} · {p.curioso ? `Curioso · ${p.curioso}` : p.tipo}</small><b>{p.nome}</b></div>
+            <div className="postal-legenda"><small>{cidade} · {p.curioso ? (/^curios/i.test(p.curioso) ? 'Curioso' : `Curioso · ${p.curioso}`) : p.tipo}</small><b>{p.nome}</b></div>
             <span className="postal-selo" aria-hidden="true"><span><i>{selo[0]}</i>{selo}</span></span>
           </>
         ) : (

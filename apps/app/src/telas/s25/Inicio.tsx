@@ -272,7 +272,7 @@ function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean 
   const [aberto, setAberto] = useState(false);
   const item = { display: 'block', width: '100%', minHeight: '44px', padding: '0 14px', textAlign: 'left' as const, fontSize: '15px', fontWeight: 600 };
   return (
-    <span style={{ position: 'relative' }}>
+    <span className="botao-favoritos" style={{ position: 'relative' }}>
       <button type="button" className="r-btn" aria-label={`Meus favoritos${quantos ? ` (${quantos})` : ''}`} aria-expanded={aberto} onClick={() => setAberto(!aberto)}
         style={{ position: 'relative', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: 'var(--cartao-2)' }}>
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={quantos ? 'var(--vermelho)' : 'none'} stroke={quantos ? 'var(--vermelho)' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
@@ -356,7 +356,7 @@ export function Inicio() {
   return (
     <main className="tela" data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="inicio-topo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div className="logo-na-tela" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>bo vair</div>
           {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
         </div>

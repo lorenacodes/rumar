@@ -77,6 +77,12 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 ## 4. Diário
 
+### 11/12/2026 (acabamento pedido: "dá pra melhorar tudo ainda mais")
+- Coração dos favoritos foi para a barra do topo no computador (antes ficava sozinho numa linha).
+- "bo vair" não aparece mais duas vezes nas telas 1.1, 1.3, 1.4 e 3.1 no computador.
+- Descobrir: "Curioso · curioso" (372 lugares no banco) agora mostra só "Curioso".
+- Teste: `computador.mjs` confere o coração na barra, o menu abrindo e o rótulo sem repetição.
+
 ### 10/12/2026 (noite: jogo de imagens no computador)
 - Pedido: "não tem nenhum jogo de imagens", moderno, passar organização.
 - Feito (só ≥1100 px; celular segue o design): faixa de boas-vindas com colagem de 3 fotos embutidas (Florianópolis, Barcelona, Foz);

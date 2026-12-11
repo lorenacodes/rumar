@@ -27,7 +27,7 @@ export function Tela1_1() {
   return (
     <main className="tela" data-tela="1.1">
       <div className="tela-conteudo">
-        <div className="marca">bo vair</div>
+        <div className="marca tem-marca">bo vair</div>
         <h1 className="titulo-tela" style={{ marginTop: 40 }}>
           Antes de começar.
         </h1>

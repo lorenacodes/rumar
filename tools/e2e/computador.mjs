@@ -52,6 +52,11 @@ async function computador(comConta) {
   }
   const coberto = await p.evaluate(() => { const e = document.elementFromPoint(683, 150); return Boolean(e && e.closest('.tela > div')); });
   confere('conteúdo logo abaixo da barra está visível', coberto);
+  const coracao = await p.evaluate(() => { const r = document.querySelector('.botao-favoritos').getBoundingClientRect(); const perfil = [...document.querySelectorAll('nav.abas button')].pop().getBoundingClientRect(); return { dentro: r.top >= 0 && r.bottom <= 68, depois: r.left >= perfil.right - 1 }; });
+  confere('coração dos favoritos na barra do topo, depois de Perfil', coracao.dentro && coracao.depois);
+  await p.locator('.botao-favoritos > button').first().click(); await p.waitForTimeout(400);
+  confere('menu dos favoritos abre na barra', await p.locator('.botao-favoritos [role=menu]').isVisible());
+  await p.keyboard.press('Escape'); await p.locator('.botao-favoritos > button').first().click().catch(() => {});
   await p.screenshot({ path: `tools/e2e/out/computador-inicio${comConta ? '-conta' : ''}.png` });
 
   await ir(p, '/descobrir');
@@ -61,6 +66,8 @@ async function computador(comConta) {
   confere(`primeiro postal ocupa duas colunas (${ritmo.toFixed(2)})`, ritmo > 0.6);
   const sobra = await p.evaluate(() => document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth);
   confere('Descobrir sem rolagem para o lado', sobra <= 1);
+  const repetido = await p.evaluate(() => /Curioso · curios/i.test(document.body.innerText));
+  confere('sem "Curioso · curioso" repetido', !repetido);
   await ir(p, '/descobrir?d=br-2611606');
   const chips = await p.evaluate(() => { const c = document.querySelector('[role=tablist][aria-label=Categorias]'); return c.scrollWidth <= c.clientWidth + 1; });
   confere('categorias de Recife quebram linha (nada escondido)', chips);
