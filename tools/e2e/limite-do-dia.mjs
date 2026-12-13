@@ -67,7 +67,7 @@ try {
 
   await p.setViewportSize({ width: 1366, height: 800 }); await p.waitForTimeout(800);
   const box = await caixa.boundingBox();
-  confere(`computador: caixa visível e dentro da coluna (${Math.round(box?.x ?? 0)}..${Math.round((box?.x ?? 0) + (box?.width ?? 0))})`, Boolean(box) && box.x >= 240 && box.x + box.width <= 1366);
+  confere(`computador: caixa visível e dentro da coluna (${Math.round(box?.x ?? 0)}..${Math.round((box?.x ?? 0) + (box?.width ?? 0))})`, Boolean(box) && box.x >= 100 && box.x + box.width <= 1266);
   await p.screenshot({ path: `${OUT}/limite-do-dia-1366.png`, fullPage: false });
   confere(`sem erro no console${erros.length ? ': ' + erros.join(' | ') : ''}`, erros.length === 0);
 } finally {

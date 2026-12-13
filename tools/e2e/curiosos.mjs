@@ -1,5 +1,5 @@
 /** Curiosidades do mundo (D-039), sem conta e com conta: Início → faixa → ficha, deslizar, Quero ir, compartilhar. */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 const OUT = 'tools/e2e/out/curiosos'; mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -10,6 +10,8 @@ async function pagina(entrar) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new globalThis.URL(URL).origin });
   const p = await ctx.newPage();
+  // A Wikimedia bloqueia este ambiente (429): sem isso a faixa tira os cartões cuja foto falha e fica vazia.
+  await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: readFileSync('tools/e2e/foto-teste.jpg') }));
   p.on('pageerror', (e) => erros.push(`JS: ${e.message.slice(0, 160)}`));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1500);
   if (entrar) { await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })())); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000); }

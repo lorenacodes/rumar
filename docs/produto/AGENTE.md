@@ -84,6 +84,7 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
   Perfil com capa larga, viagens em 2 colunas e o convite "Mostre por onde você já passou" lado a lado.
   Celular sem mudança (o "lado" vira `display: contents`, mesma ordem).
 - Como saber que está pronto: `computador.mjs` mede o lado à direita, a capa e as 2 colunas (com conta) e a coluna única a 390 px.
+- Bateria: tudo verde, menos `cadastro.mjs`, que exige criar antes no banco o usuário `e2e.teste` com código conhecido (escrita em auth.users; não fiz sem pedir). Ajustados: `limite-do-dia` (coluna nova) e `curiosos` (foto de teste, a Wikimedia bloqueia este ambiente).
 
 ### 11/12/2026 (Descobrir estilo Pinterest)
 - Pedido: "imagine meio que um Pinterest". Feito (D-094): mosaico de colunas (2/3/4) com alturas variadas,
