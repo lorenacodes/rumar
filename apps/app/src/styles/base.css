@@ -229,3 +229,32 @@ input {
   html:not(.modo-design) .fileira > [role='listitem'] > button, html:not(.modo-design) .colagem-foto { transition: transform 0.18s ease-out; }
   html:not(.modo-design) .fileira > [role='listitem'] > button:active { transform: scale(0.97); }
 }
+
+/* Viagem por dentro e perfil público no computador (rotina 13/12).
+   No celular o lado não existe: os itens seguem na mesma ordem de sempre. */
+.viagem-lado, .viagem-principal { display: contents; }
+@media (min-width: 1100px) {
+  html:not(.modo-site):not(.modo-conta) .tela:is([data-tela='viagem'], [data-tela='pessoa']) > :not(.abas) { max-width: 1080px; padding-left: 32px; padding-right: 32px; }
+  /* Topo da viagem: foto maior e com cantos, como capa de revista. */
+  html:not(.modo-site):not(.modo-conta) .tela[data-tela='viagem'] > .viagem-capa { height: 340px !important; margin-top: 20px; border-radius: 24px; padding: 0; }
+  html:not(.modo-site):not(.modo-conta) .viagem-capa h1 { font-size: 44px !important; line-height: 50px !important; }
+  html:not(.modo-site):not(.modo-conta) .viagem-capa > div:last-child { left: 32px !important; bottom: 26px !important; }
+  /* Corpo: conteúdo da aba à esquerda, resumo (quem vê, custo) fixo à direita. */
+  html:not(.modo-site):not(.modo-conta) .viagem-corpo:has(> .viagem-lado:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 36px; align-items: start; padding-top: 20px !important; }
+  html:not(.modo-site):not(.modo-conta) .viagem-corpo > .viagem-lado:not(:empty) { display: block; grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--topo-pc, 68px) + 20px); padding: 16px; border-radius: 18px; background: var(--cartao-1); }
+  html:not(.modo-site):not(.modo-conta) .viagem-lado > button { margin-top: 12px !important; border-radius: 14px; padding: 16px !important; flex-direction: column; gap: 6px; }
+  html:not(.modo-site):not(.modo-conta) .viagem-lado > button > span:last-child { text-align: left !important; align-self: flex-start !important; }
+  html:not(.modo-site):not(.modo-conta) .viagem-corpo > .viagem-principal { display: block; grid-column: 1; grid-row: 1; min-width: 0; }
+  html:not(.modo-site):not(.modo-conta) .viagem-principal > div:first-child { margin-top: 0 !important; }
+  /* Perfil: capa larga com cantos; viagens em duas colunas. */
+  html:not(.modo-site):not(.modo-conta) .tela[data-tela='pessoa'] > .perfil-capa { height: 300px; margin-top: 20px; border-radius: 24px; padding: 0; }
+  html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 24px; }
+  html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens > :is(.perfil-primeira, section) { grid-column: 1 / -1; }
+  html:not(.modo-site):not(.modo-conta) .perfil-viagem { overflow: hidden; border-radius: 18px; }
+  /* Convite para registrar a primeira viagem: foto à esquerda, texto à direita (não uma foto do tamanho da tela). */
+  html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens > .perfil-primeira { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; overflow: hidden; border-radius: 18px; }
+  html:not(.modo-site):not(.modo-conta) .perfil-primeira > div:last-child { padding: 28px 32px !important; }
+  html:not(.modo-site):not(.modo-conta) .perfil-primeira > div:last-child > b { font-size: 24px !important; line-height: 30px !important; }
+  html:not(.modo-site):not(.modo-conta) .perfil-viagem img { transition: transform 0.4s ease; }
+  html:not(.modo-site):not(.modo-conta) .perfil-viagem:hover img { transform: scale(1.04); }
+}

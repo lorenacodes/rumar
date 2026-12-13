@@ -1053,3 +1053,9 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
 - O postal vira "pin": foto com nome, crédito em etiqueta no canto, coração e "Na viagem"; "Combina" quando houver.
   Horário, Mapa e "Ver" saem do cartão (tocar na foto abre o lugar, onde está tudo). Dois toques ainda carimbam "Quero ir".
 - Substitui a grade de 3 com postal largo (computador) e as alturas alternadas (celular) do D-092.
+
+## D-095 — Viagem por dentro e perfil público no computador (13/12)
+- A partir de 1100 px: capa da viagem larga (340 px, cantos arredondados), aba à esquerda e um resumo fixo
+  à direita (quem vê e custo estimado). Perfil: capa larga, viagens em 2 colunas, convite lado a lado.
+- Celular e o teste visual (modo-design) não mudam: o resumo volta para o lugar de sempre na mesma ordem.
+- Completa o D-092 (ficavam de fora a viagem e o perfil).

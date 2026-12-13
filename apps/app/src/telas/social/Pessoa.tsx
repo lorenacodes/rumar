@@ -262,7 +262,7 @@ export function Pessoa() {
             )}
           </div>
         ) : (
-          <div role="tabpanel" aria-label="Viagens" style={{ display: 'grid', gap: '20px', marginTop: '14px' }}>
+          <div role="tabpanel" aria-label="Viagens" className="perfil-lista-viagens" style={{ display: 'grid', gap: '20px', marginTop: '14px' }}>
             {viagens === null ? <p aria-busy="true">Carregando…</p> : null}
             {p.eu && viagens && !vividas.length ? (
               <div className="perfil-primeira">

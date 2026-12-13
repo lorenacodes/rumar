@@ -69,13 +69,21 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 |---|---|---|---|
 | Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | autorizado (10/12): redefinir só pelo hash quando /root/.e2e_senha faltar; receita em docs/produto/SENHA_TESTE.md |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
-| Alto | Computador: parece celular esticado. Coluna estreita, botões gigantes, carrosséis cortados na borda, logo repetido no Início, Nova viagem sem menu e com o rodapé cobrindo o texto, listas de 1 por linha com caixas vazias | prints 1366 px (10/12), pedido da fundadora | **feito 10/12** (barra no topo, grades, Descobrir em 3 colunas); falta: Viagem por dentro e Perfil público |
-| Alto | Fotos: só ~1% de restaurantes, cafés e bares têm foto (2 de 2.006 do CNPJ); atrações ~30%, museus ~54% | banco 10/12 | caminho grátis esgotado; depende de fotos de quem foi ou Google Places (checklist 5.3, pago) |
+| Alto | Computador: parece celular esticado. Coluna estreita, botões gigantes, carrosséis cortados na borda, logo repetido no Início, Nova viagem sem menu e com o rodapé cobrindo o texto, listas de 1 por linha com caixas vazias | prints 1366 px (10/12), pedido da fundadora | **feito 10/12 e 13/12** (barra no topo, grades, Descobrir em mosaico, Viagem por dentro e Perfil público) |
+| Alto | Fotos: só ~1% de restaurantes, cafés e bares têm foto (2 de 2.006 do CNPJ); atrações ~30%, museus ~54% | banco 10/12 | restaurantes, cafés e bares: foto ilustrativa (D-093, 11/12); atrações, parques e hotéis: depende de fotos de quem foi ou Google Places (checklist 5.3, pago) |
 | Médio | Fotos dos lugares passam por 2 redirecionamentos (Special:FilePath): mais lento no celular | 7.817 de 7.859 | trocar pelo endereço direto do CDN; NÃO dá para ver daqui (a Wikimedia bloqueia o IP deste ambiente, erro 429 "robot policy"); validar no aparelho da fundadora |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | senha ok; a fazer |
 
 ## 4. Diário
+
+### 13/12/2026 (rotina das 10:17, retomada após reinício: Viagem e Perfil no computador)
+- O quê: página da viagem e perfil público a 1366 px ainda eram a coluna do celular (760 px) com capa pequena.
+- Por quê: único item "Alto" do computador que faltava; quem tem conta passa a maior parte do tempo na viagem.
+- Feito: capa da viagem larga (340 px, cantos) e resumo fixo à direita (quem vê e custo); aba à esquerda.
+  Perfil com capa larga, viagens em 2 colunas e o convite "Mostre por onde você já passou" lado a lado.
+  Celular sem mudança (o "lado" vira `display: contents`, mesma ordem).
+- Como saber que está pronto: `computador.mjs` mede o lado à direita, a capa e as 2 colunas (com conta) e a coluna única a 390 px.
 
 ### 11/12/2026 (Descobrir estilo Pinterest)
 - Pedido: "imagine meio que um Pinterest". Feito (D-094): mosaico de colunas (2/3/4) com alturas variadas,

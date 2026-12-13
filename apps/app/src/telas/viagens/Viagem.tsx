@@ -158,7 +158,7 @@ export function Viagem() {
   return (
     <main className="tela" data-tela="viagem" data-real="viagem">
       {/* Topo com fotos do destino passando: a viagem começa pelo desejo, não pelos números. */}
-      <div style={{ position: 'relative', height: 'calc(230px + env(safe-area-inset-top))', background: 'var(--marinho)', overflow: 'hidden' }}>
+      <div className="viagem-capa" style={{ position: 'relative', height: 'calc(230px + env(safe-area-inset-top))', background: 'var(--marinho)', overflow: 'hidden' }}>
         <FotosQuePassam destinoId={v.viagem.destino_id ?? null} nome={v.viagem.destino} />
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.35) 55%, rgba(11,31,75,.15) 100%)' }} />
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}><Voltar para="/viagens" sobreFoto /></div>
@@ -168,7 +168,9 @@ export function Viagem() {
           {textoMotivo(v.viagem) ? <div style={{ marginTop: '2px', fontSize: '14px', fontWeight: 600, opacity: 0.9 }}>{textoMotivo(v.viagem)}</div> : null}
         </div>
       </div>
-      <div style={{ padding: '6px 20px 0' }}>
+      <div className="viagem-corpo" style={{ padding: '6px 20px 0' }}>
+        {/* No celular o "lado" some (display: contents) e tudo segue na mesma ordem; no computador vira coluna fixa à direita. */}
+        <aside className="viagem-lado">
         <QuemVe v={v} recarregar={recarregar} />
         {v.offline ? (
           <div role="status" style={{ marginTop: '8px', padding: '10px 12px', borderRadius: '10px', background: 'var(--fundo-escuro)', color: '#fff', fontSize: '14px', lineHeight: '19px' }}>
@@ -199,6 +201,8 @@ export function Viagem() {
             </span>
           </button>
         ) : null}
+        </aside>
+        <div className="viagem-principal">
         {/* Álbum só a partir do início da viagem (D-089): antes disso, a viagem é planejamento. */}
         {registrada || v.viagem.data_ida <= hojeLocal() ? <AlbumDaViagem v={v} lugares={itens.map((x) => x.l)} pode={pode || v.papel === 'leitor'} recarregar={recarregar} /> : null}
         <div style={{ marginTop: '12px' }}>
@@ -241,6 +245,7 @@ export function Viagem() {
         {aba === 'grupo' ? <AbaGrupo v={v} pode={pode} recarregar={recarregar} /> : null}
         {v.papel === 'dono' && !v.offline && (aba === 'grupo' || (registrada && aba === 'roteiro')) ? <ApagarViagem id={v.viagem.id} /> : null}
         <div style={{ height: '24px' }} />
+        </div>
       </div>
       <Abas ativa="viagem" />
     </main>

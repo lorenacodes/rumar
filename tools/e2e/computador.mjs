@@ -77,6 +77,19 @@ async function computador(comConta) {
   await ir(p, '/viagens/nova?d=br-2611606');
   const marca = await p.evaluate(() => getComputedStyle(document.querySelector('.tela'), '::before').content);
   confere('Nova viagem com a faixa da marca no topo', /bo vair/.test(marca));
+  if (comConta) {
+    // Viagem por dentro: resumo fixo à direita, aba à esquerda; capa larga.
+    await ir(p, '/viagens'); await p.locator('text=Salvador').first().click(); await p.waitForTimeout(4500);
+    const vg = await p.evaluate(() => {
+      const lado = document.querySelector('.viagem-lado')?.getBoundingClientRect(); const pr = document.querySelector('.viagem-principal')?.getBoundingClientRect();
+      const capa = document.querySelector('.viagem-capa').getBoundingClientRect();
+      return { lado: lado && lado.width, ladoDireita: lado && pr && lado.left > pr.right, principal: pr && pr.width, capa: capa.width, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth };
+    });
+    confere(`Viagem: resumo à direita (${Math.round(vg.lado)} px), aba à esquerda (${Math.round(vg.principal)} px), capa de ${Math.round(vg.capa)} px`, vg.ladoDireita && vg.principal > 600 && vg.capa > 1000 && vg.sobra <= 1);
+    await ir(p, '/pessoa/eu');
+    const pe = await p.evaluate(() => ({ capa: document.querySelector('.perfil-capa').getBoundingClientRect().width, colunas: getComputedStyle(document.querySelector('.perfil-lista-viagens')).gridTemplateColumns.split(' ').length }));
+    confere(`Perfil: capa larga (${Math.round(pe.capa)} px) e viagens em 2 colunas (${pe.colunas})`, pe.capa > 1000 && pe.colunas === 2);
+  }
   confere('sem erro no console', p.erros.length === 0);
   if (p.erros.length) console.log('     ', p.erros.join(' | '));
   await p.context().close();
@@ -104,6 +117,14 @@ const mosaicoCel = await m.evaluate(() => {
 });
 confere(`mosaico no celular: 5 destinos, o 1º com o dobro da largura, nada cortado (${mosaicoCel.n}, ${mosaicoCel.largo.toFixed(1)}x)`, mosaicoCel.n === 5 && mosaicoCel.largo > 1.9 && mosaicoCel.dentro);
 confere('sem erro no console (celular)', m.erros.length === 0);
+if (SENHA) {
+  // Celular com conta: a viagem continua numa coluna só, na mesma ordem (o "lado" não existe no celular).
+  const mc = await abrir(390, true);
+  await ir(mc, '/viagens'); await mc.locator('text=Salvador').first().click(); await mc.waitForTimeout(4500);
+  const cel = await mc.evaluate(() => ({ lado: getComputedStyle(document.querySelector('.viagem-lado')).display, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));
+  confere(`viagem no celular numa coluna só (${cel.lado})`, cel.lado === 'contents' && cel.sobra <= 1);
+  confere('sem erro no console (celular com conta)', mc.erros.length === 0);
+}
 
 console.log(falhas.length ? `FALHAS: ${falhas.join(' | ')}` : 'Tudo certo.');
 await b.close(); process.exit(falhas.length ? 1 : 0);
