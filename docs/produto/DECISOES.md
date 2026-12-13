@@ -1059,3 +1059,8 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
   à direita (quem vê e custo estimado). Perfil: capa larga, viagens em 2 colunas, convite lado a lado.
 - Celular e o teste visual (modo-design) não mudam: o resumo volta para o lugar de sempre na mesma ordem.
 - Completa o D-092 (ficavam de fora a viagem e o perfil).
+
+## D-096 — "Suas viagens" em grade de fotos no computador (13/12)
+- A partir de 1100 px: a próxima viagem (ou a que está acontecendo) ocupa 2x2 com foto grande; as outras viram
+  cartões com foto 4:3 numa grade de 3. "Nova viagem" e "Registrar viagem que já fiz" lado a lado.
+- Celular e teste visual sem mudança (lista de sempre).

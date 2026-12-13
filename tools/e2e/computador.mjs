@@ -78,6 +78,14 @@ async function computador(comConta) {
   const marca = await p.evaluate(() => getComputedStyle(document.querySelector('.tela'), '::before').content);
   confere('Nova viagem com a faixa da marca no topo', /bo vair/.test(marca));
   if (comConta) {
+    // Suas viagens: grade de fotos, a próxima em destaque com o dobro da largura dos outros cartões.
+    await ir(p, '/viagens');
+    const vs = await p.evaluate(() => {
+      const g = document.querySelector('.viagens-grupo:has(.viagem-destaque)'); const d = g?.querySelector('.viagem-destaque')?.getBoundingClientRect();
+      const c = g?.querySelector('.viagem-cartao')?.getBoundingClientRect(); const a = [...document.querySelectorAll('.viagens-acoes > *')].map((e) => e.getBoundingClientRect());
+      return { colunas: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0, razao: d && c ? d.width / c.width : 0, fotoAlta: c ? (g.querySelector('.viagem-cartao-foto').getBoundingClientRect().height > 150) : false, botoesLado: a.length === 2 && Math.abs(a[0].top - a[1].top) < 2 && Math.abs(a[0].height - a[1].height) < 2 };
+    });
+    confere(`Suas viagens em grade de 3 com destaque (${vs.colunas}, ${vs.razao.toFixed(1)}x) e botões lado a lado`, vs.colunas === 3 && vs.razao > 1.9 && vs.fotoAlta && vs.botoesLado);
     // Viagem por dentro: resumo fixo à direita, aba à esquerda; capa larga.
     await ir(p, '/viagens'); await p.locator('text=Salvador').first().click(); await p.waitForTimeout(4500);
     const vg = await p.evaluate(() => {
@@ -120,6 +128,9 @@ confere('sem erro no console (celular)', m.erros.length === 0);
 if (SENHA) {
   // Celular com conta: a viagem continua numa coluna só, na mesma ordem (o "lado" não existe no celular).
   const mc = await abrir(390, true);
+  await ir(mc, '/viagens');
+  const lista = await mc.evaluate(() => ({ grupo: getComputedStyle(document.querySelector('.viagens-grupo')).display, foto: document.querySelector('.viagem-cartao-foto')?.getBoundingClientRect().width ?? 76 }));
+  confere(`Suas viagens no celular continua em lista (${lista.grupo}, foto ${Math.round(lista.foto)} px)`, lista.grupo === 'block' && lista.foto < 90);
   await ir(mc, '/viagens'); await mc.locator('text=Salvador').first().click(); await mc.waitForTimeout(4500);
   const cel = await mc.evaluate(() => ({ lado: getComputedStyle(document.querySelector('.viagem-lado')).display, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));
   confere(`viagem no celular numa coluna só (${cel.lado})`, cel.lado === 'contents' && cel.sobra <= 1);

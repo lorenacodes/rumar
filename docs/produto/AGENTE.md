@@ -73,9 +73,23 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 | Alto | Fotos: só ~1% de restaurantes, cafés e bares têm foto (2 de 2.006 do CNPJ); atrações ~30%, museus ~54% | banco 10/12 | restaurantes, cafés e bares: foto ilustrativa (D-093, 11/12); atrações, parques e hotéis: depende de fotos de quem foi ou Google Places (checklist 5.3, pago) |
 | Médio | Fotos dos lugares passam por 2 redirecionamentos (Special:FilePath): mais lento no celular | 7.817 de 7.859 | trocar pelo endereço direto do CDN; NÃO dá para ver daqui (a Wikimedia bloqueia o IP deste ambiente, erro 429 "robot policy"); validar no aparelho da fundadora |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
+| Médio | Aba Hospedagem da viagem quase vazia: só "Já sei onde vou ficar", nada que dê vontade | print 1366 px (13/12) | a fazer: bairros com foto e faixa de preço com fonte |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | senha ok; a fazer |
 
 ## 4. Diário
+
+### 13/12/2026 (rotina das 10:17: "Suas viagens" no computador)
+- Preparação ok (Supabase certo, senha de teste presente); erros do app nas últimas 48 h: nenhum.
+- Revisão com conta a 1366 px (viagens, hospedagem, grupo, mapa, ajustes, amigos, nova viagem, curiosos, Descobrir):
+  sem erro no console. Achados: (1) "Suas viagens" ainda é a coluna do celular, uma foto grande e linhas finas;
+  (2) aba Hospedagem quase vazia ("Já sei onde vou ficar"), sem nada que dê vontade.
+- Plano (escrito antes): no computador, "Suas viagens" vira grade de fotos (próxima viagem em destaque 2x2,
+  as outras como cartões com foto), botões lado a lado no topo. Celular igual. Pronto = visto a 1366 e 390 px
+  com conta, teste em `computador.mjs`, bateria verde.
+- Feito (D-096): `telas/viagens/Viagens.tsx` (classes nos cartões e grupos; nada muda no celular) e `styles/base.css`.
+  Visto a 1366 e 390 px com conta, sem erro no console. Teste: `computador.mjs` (grade de 3, destaque 2,1x, botões
+  lado a lado; lista no celular).
+- Próximo: aba Hospedagem sem nada que dê vontade (bairros com foto e faixa de preço com fonte).
 
 ### 13/12/2026 (rotina das 10:17, retomada após reinício: Viagem e Perfil no computador)
 - O quê: página da viagem e perfil público a 1366 px ainda eram a coluna do celular (760 px) com capa pequena.

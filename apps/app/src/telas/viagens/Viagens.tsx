@@ -83,8 +83,8 @@ export function Viagens() {
   const convites = dados?.minhas.filter((v) => v.status === 'convidado') ?? [];
   const ativas = dados?.minhas.filter((v) => v.status === 'ativo') ?? [];
   const Cartao = ({ v, extra }: { v: Viagem; extra?: string }) => (
-    <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${v.id}`)} style={{ display: 'flex', gap: '12px', alignItems: 'center', width: '100%', textAlign: 'left', padding: '10px 0', borderBottom: '1px solid var(--linha)' }}>
-      <span style={{ width: '76px', flex: 'none', borderRadius: '14px', overflow: 'hidden' }}><FotoLugar id={v.destino} proporcao="1 / 1" credito={false} compacto /></span>
+    <button type="button" className="r-btn viagem-cartao" onClick={() => navegar(`/viagem/${v.id}`)} style={{ display: 'flex', gap: '12px', alignItems: 'center', width: '100%', textAlign: 'left', padding: '10px 0', borderBottom: '1px solid var(--linha)' }}>
+      <span className="viagem-cartao-foto" style={{ width: '76px', flex: 'none', borderRadius: '14px', overflow: 'hidden' }}><FotoLugar id={v.destino} proporcao="1 / 1" credito={false} compacto /></span>
       <span style={{ minWidth: 0, flex: 1 }}>
         <span style={{ display: 'block', font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.destino}</span>
         <span style={{ display: 'block', fontSize: '14px', color: 'var(--texto-sec)' }}>{periodo(v.data_ida, v.noites)} · {v.viajantes} {v.viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
@@ -105,7 +105,7 @@ export function Viagens() {
   const CartaoDestaque = ({ v }: { v: Viagem }) => {
     const d = desejo.get(v.id);
     return (
-      <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${situacao(v).texto}`}
+      <button type="button" className="r-btn viagem-destaque" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${situacao(v).texto}`}
         style={{ display: 'block', width: '100%', textAlign: 'left', padding: '4px 0 14px', borderBottom: '1px solid var(--linha)' }}>
         <span style={{ position: 'relative', display: 'block', borderRadius: '18px', overflow: 'hidden' }}>
           <FotoLugar id={v.destino} proporcao="16 / 9" credito={false} compacto />
@@ -126,14 +126,16 @@ export function Viagens() {
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Viagens</div>
         <h1 style={titulo}>Suas viagens.</h1>
+        <div className="viagens-acoes">
         <div style={{ marginTop: '12px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal></div>
         {/* Segunda ação à vista (D-077): botão tonal do mesmo tamanho, não um link perdido. */}
         <button type="button" className="r-btn" onClick={() => navegar('/viagens/ja-fiz')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', height: '52px', marginTop: '10px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 16px 'Open Sans'" }}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           Registrar viagem que já fiz
         </button>
+        </div>
         {convites.length ? (
-          <>
+          <div className="viagens-grupo viagens-convites">
             <Rotulo>Convites</Rotulo>
             {convites.map((v) => (
               <div key={v.id} style={{ borderBottom: '1px solid var(--linha)', paddingBottom: '8px' }}>
@@ -144,7 +146,7 @@ export function Viagens() {
                 </div>
               </div>
             ))}
-          </>
+          </div>
         ) : null}
         {/* Organizadas por momento: agora, próximas (da mais perto) e já feitas (recolhidas). */}
         {ativas.length ? (['agora', 'proximas', 'feitas'] as const).map((g) => {
@@ -152,7 +154,7 @@ export function Viagens() {
           if (!lista.length) return null;
           const papel = (v: (typeof lista)[number]) => (v.papel === 'dono' ? undefined : v.papel === 'editor' ? 'Você planeja junto' : 'Você acompanha');
           if (g === 'feitas') return (
-            <div key={g}>
+            <div key={g} className="viagens-grupo">
               <button type="button" className="r-btn" aria-expanded={verFeitas} onClick={() => setVerFeitas(!verFeitas)}
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', minHeight: '48px', marginTop: '14px', fontWeight: 600, fontSize: '15px' }}>
                 <span>Já feitas ({lista.length})</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style={{ transform: verFeitas ? 'rotate(180deg)' : 'none', transition: 'transform 200ms', color: 'var(--texto-sec)' }}><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -162,7 +164,7 @@ export function Viagens() {
           );
           const [primeira, ...resto] = lista;
           return (
-            <div key={g}>
+            <div key={g} className="viagens-grupo">
               <Rotulo>{g === 'agora' ? 'Acontecendo agora' : 'Próximas'}</Rotulo>
               <CartaoDestaque v={primeira!} />
               {resto.map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />)}
@@ -175,10 +177,10 @@ export function Viagens() {
           </>
         )}
         {dados?.deAmigos.length ? (
-          <>
+          <div className="viagens-grupo">
             <Rotulo>Compartilhadas por amigos</Rotulo>
             {dados.deAmigos.map((v) => <Cartao key={v.id} v={v} extra="Só para ver e se inspirar" />)}
-          </>
+          </div>
         ) : null}
         <div style={{ height: '24px' }} />
       </div>
