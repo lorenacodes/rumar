@@ -35,6 +35,7 @@ import { AbaDinheiro, PlanejadoReal } from './Dinheiro';
 import { AbaEtapas } from './Etapas';
 import { montarJornada } from './jornada';
 import { Abas } from '../../ui/abas';
+import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
 import { FotoLugar } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
@@ -675,6 +676,46 @@ function AbaMapa({ v, dia, itens }: { v: ViagemCompleta; dia: number; itens: { i
 }
 
 // ---------------------------------------------------------------- Hospedagem
+/** Sem hospedagem escolhida: as da base da cidade mais perto do meio do roteiro (dado real, sem preço inventado). */
+function PertoDoRoteiro({ v, centro, doRoteiro, pode, recarregar }: { v: ViagemCompleta; centro: { lat: number; lon: number }; doRoteiro: boolean; pode: boolean; recarregar: () => void }) {
+  const [lista, setLista] = useState<HospedagemPerto[] | null>(null);
+  const [escolhendo, setEscolhendo] = useState<string | null>(null);
+  const [semFoto, setSemFoto] = useState<string[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    void hospedagensPerto(v.viagem.destino_id!, centro).then((r) => { if (vivo) setLista(r); });
+    return () => { vivo = false; };
+  }, [v.viagem.destino_id, centro.lat, centro.lon]);
+  if (!lista?.length) return null;
+  const escolher = async (h: HospedagemPerto) => {
+    setEscolhendo(h.id);
+    await informarHospedagem(v.viagem.id, h, v.viagem.data_ida, dataMais(v.viagem.data_ida, v.viagem.noites), null);
+    setEscolhendo(null); recarregar();
+  };
+  return (
+    <section aria-label="Hospedagens perto" className="perto-roteiro" style={{ marginTop: '18px' }}>
+      <h3 style={{ margin: 0, font: "600 18px/23px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Fique perto {doRoteiro ? 'do seu roteiro' : 'do centro'}</h3>
+      <Info rotulo="Como escolhemos">Distância em linha reta até o meio {doRoteiro ? 'dos lugares do seu roteiro' : 'da cidade'}. Dados: OpenStreetMap (© colaboradores, ODbL). Preço e vaga, só na reserva.</Info>
+      <ul className="perto-lista" style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
+        {lista.map((h) => (
+          <li key={h.id} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '10px', borderRadius: '16px', background: 'var(--cartao-1)' }}>
+            <span className="perto-foto" aria-hidden="true" style={{ flex: 'none', width: '72px', height: '72px', borderRadius: '12px', overflow: 'hidden', display: 'grid', placeItems: 'center', background: 'var(--cartao-2)', font: "600 26px 'Lexend Exa'", color: 'var(--texto-sec)' }}>
+              {h.foto && !semFoto.includes(h.id) ? <img src={h.foto} alt="" loading="lazy" onError={() => setSemFoto((l) => [...l, h.id])} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : h.nome.trim().charAt(0).toUpperCase()}
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', fontSize: '15px', lineHeight: '20px', overflow: 'hidden', overflowWrap: 'anywhere' }}>{h.nome}</b>
+              <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{[NOME_TIPO[h.tipo ?? ''] ?? 'Hospedagem', h.estrelas ? `${h.estrelas} estrelas` : null, `a ${textoKm(h.km)}`].filter(Boolean).join(' · ')}</span>
+            </span>
+            {pode ? <button type="button" className="r-btn" disabled={escolhendo !== null} onClick={() => void escolher(h)} aria-label={`Vou ficar em ${h.nome}`}
+              style={{ flex: 'none', minHeight: '40px', padding: '0 14px', borderRadius: '20px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', fontWeight: 600, fontSize: '14px' }}>{escolhendo === h.id ? 'Salvando…' : 'Vou ficar aqui'}</button> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+const NOME_TIPO: Record<string, string> = { hotel: 'Hotel', guest_house: 'Pousada', hostel: 'Hostel', apartment: 'Apartamento', chalet: 'Chalé' };
+
 /** "Já sei onde vou ficar" (D-054): acha a hospedagem na base da cidade e usa a localização no roteiro. */
 function JaSeiOnde({ v, recarregar }: { v: ViagemCompleta; recarregar: () => void }) {
   const [aberto, setAberto] = useState(false);
@@ -759,6 +800,7 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
         </div>
       ) : <p style={{ fontSize: '15px', lineHeight: '22px', margin: 0 }}>Onde você vai ficar?</p>}
       {pode && v.viagem.destino_id ? <JaSeiOnde v={v} recarregar={recarregar} /> : null}
+      {!v.hospedagem && v.viagem.destino_id && (comCoord.length || destino) ? <PertoDoRoteiro v={v} centro={centro} doRoteiro={comCoord.length > 0} pode={pode} recarregar={recarregar} /> : null}
       {ligada === false ? (
         <div style={{ marginTop: '10px', padding: '12px 14px', background: 'var(--cartao-2)', fontSize: '14px', lineHeight: '20px' }}>
           Já reservou? Anote em <b>Dinheiro</b>. Opções: Hospedagem, no <b>Descobrir</b>.

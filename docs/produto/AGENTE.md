@@ -67,16 +67,31 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 | Nível | O que falta | Evidência | Situação |
 |---|---|---|---|
+| Crítico | Conector do Supabase do agente mostra outra conta ("Buovai"); o banco do app sumiu daqui | list_projects 24/12 | depende da fundadora (checklist 0.1) |
 | Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | autorizado (10/12): redefinir só pelo hash quando /root/.e2e_senha faltar; receita em docs/produto/SENHA_TESTE.md |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
 | Alto | Computador: parece celular esticado. Coluna estreita, botões gigantes, carrosséis cortados na borda, logo repetido no Início, Nova viagem sem menu e com o rodapé cobrindo o texto, listas de 1 por linha com caixas vazias | prints 1366 px (10/12), pedido da fundadora | **feito 10/12 e 13/12** (barra no topo, grades, Descobrir em mosaico, Viagem por dentro e Perfil público) |
 | Alto | Fotos: só ~1% de restaurantes, cafés e bares têm foto (2 de 2.006 do CNPJ); atrações ~30%, museus ~54% | banco 10/12 | restaurantes, cafés e bares: foto ilustrativa (D-093, 11/12); atrações, parques e hotéis: depende de fotos de quem foi ou Google Places (checklist 5.3, pago) |
 | Médio | Fotos dos lugares passam por 2 redirecionamentos (Special:FilePath): mais lento no celular | 7.817 de 7.859 | trocar pelo endereço direto do CDN; NÃO dá para ver daqui (a Wikimedia bloqueia o IP deste ambiente, erro 429 "robot policy"); validar no aparelho da fundadora |
 | Alto | Preço real de passagem e hotel | contas de afiliado não criadas | depende da fundadora |
-| Médio | Aba Hospedagem da viagem quase vazia: só "Já sei onde vou ficar", nada que dê vontade | print 1366 px (13/12) | a fazer: bairros com foto e faixa de preço com fonte |
+| Médio | Aba Hospedagem da viagem quase vazia: só "Já sei onde vou ficar", nada que dê vontade | print 1366 px (13/12) | **feito 24/12** (D-097: hospedagens reais perto do roteiro); bairros e preço dependem de dado que não temos |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | senha ok; a fazer |
 
 ## 4. Diário
+
+### 24/12/2026 (rotina; 9 disparos acumulados de 16 a 24/12 viraram uma só)
+- URGENTE: o conector do Supabase daqui passou a mostrar outra conta (só o projeto "Buovai", xfdqukrmfrqqsbcctbhh,
+  pausado). O banco do app (iunrivtuhwaytmwclmui) não aparece: não deu para olhar erros_app nem conferir dados.
+  O app em si continua lendo o banco normalmente (o preview usa a chave pública, como no celular).
+- Tarefa: aba Hospedagem quase vazia. Não há bairros nem preço de hospedagem no banco (conferido em 15/12:
+  0 bairros, 0 preços; fotos em ~2% dos hotéis), então "bairros com foto e preço" inventaria dado. Feito o que é real:
+  "Fique perto do seu roteiro", as hospedagens mais perto do meio dos lugares do roteiro (distância em linha reta),
+  com "Vou ficar aqui". Pronto = visto com conta a 390 e 1366 px, sem erro, teste novo, bateria verde.
+- Feito (D-097): `lib/hospedagemPerto.ts` (novo), `telas/viagens/Viagem.tsx` (PertoDoRoteiro), `styles/base.css`.
+  Visto em Recife com conta a 390 e 1366 px: 6 hotéis reais, mais perto primeiro (550 m a 1,2 km), escolher grava.
+  Testes: `lib/hospedagemPerto.test.ts` (4) e `tools/e2e/hospedagem-perto.mjs` (11, cria e apaga uma viagem de teste).
+- Achado: o mapa tem duplicatas com grafia diferente ("Mangue Orange Hostel" e "Mangue Oranje hostel"); a lista só
+  junta nomes iguais. Não é erro do app.
 
 ### 13/12/2026 (rotina das 10:17: "Suas viagens" no computador)
 - Preparação ok (Supabase certo, senha de teste presente); erros do app nas últimas 48 h: nenhum.

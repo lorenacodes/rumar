@@ -10,7 +10,10 @@
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
-- Nada pendente aqui.
+- [ ] **0.1 Reconectar o Supabase do agente (24/12, 5 minutos).** O conector daqui passou a mostrar só a conta
+      "Buovai" (projeto pausado). O projeto do app, "bo vair" (iunrivtuhwaytmwclmui), sumiu da lista. Sem ele não consigo
+      ver os erros do app nem rodar SQL. O app em si funciona normal. Como: claude.ai → Configurações → Conectores →
+      Supabase → desconectar e conectar de novo, entrando com a conta onde está o projeto "bo vair".
 
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 

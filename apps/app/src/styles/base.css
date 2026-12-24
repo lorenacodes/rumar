@@ -277,3 +277,8 @@ input {
   html:not(.modo-site):not(.modo-conta):not(.modo-design) :is(.viagem-cartao, .viagem-destaque):hover img { transform: scale(1.04); }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque img { transition: transform 0.4s ease; }
 }
+
+/* Aba Hospedagem: "Fique perto do seu roteiro" em 2 colunas no computador (24/12). */
+@media (min-width: 1100px) {
+  html:not(.modo-site):not(.modo-conta):not(.modo-design) .perto-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px !important; }
+}

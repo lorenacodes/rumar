@@ -1064,3 +1064,10 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
 - A partir de 1100 px: a próxima viagem (ou a que está acontecendo) ocupa 2x2 com foto grande; as outras viram
   cartões com foto 4:3 numa grade de 3. "Nova viagem" e "Registrar viagem que já fiz" lado a lado.
 - Celular e teste visual sem mudança (lista de sempre).
+
+## D-097 — "Fique perto do seu roteiro" na aba Hospedagem (24/12)
+- Sem hospedagem escolhida, a aba mostra até 6 hospedagens da base da cidade (OpenStreetMap) mais perto do meio
+  dos lugares do roteiro (sem roteiro: do centro), com tipo, estrelas oficiais quando houver e distância em linha reta.
+- "Vou ficar aqui" grava como "informado por você" (mesmo caminho do "Já sei onde vou ficar").
+- Sem preço (a base não tem) e sem motel/camping. Foto só quando o lugar tem; sem foto, a inicial.
+- Não fiz "bairros com foto e faixa de preço": o banco não tem bairros nem preço de hospedagem, seria inventar.
