@@ -1205,3 +1205,13 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   mais barata de cada mês (8 meses) → data → custo.
 - Limite honesto: só a passagem tem preço real. Hospedagem e dia a dia entram quando a pessoa anota (ou com a
   chave da LiteAPI); até lá a tela diz "Só com a passagem".
+
+## D-113 — "Para onde dá?": começa pelo dinheiro (26/12/2026)
+- O Início pergunta "Quanto você tem para viajar?" e mostra destinos com passagem real que cabe, com quanto sobra
+  por dia. Tocar abre a Nova viagem com data do voo, noites, pessoas e o valor já preenchidos.
+- Quem tem conta e viagem vê o atalho "Para onde mais dá?" (abaixo da viagem, sem passar na frente).
+- Fontes: Travelpayouts Data API (v3 por mês, 6 meses; v1 cheap; v2 latest), cache de buscas, não ao vivo.
+- Cidade pequena tem poucas passagens vistas (Aracaju: 8 destinos; Maceió: 7). Quando tem menos de 15 e há um
+  aeroporto grande a até 450 km, oferecemos "Ver saindo de Salvador" (36+ destinos), avisando que a ida até lá
+  não está na conta. Porto Velho fica sem alternativa (nenhum aeroporto grande perto).
+- Destino sem foto vira cartão compacto (sem bloco vazio). Hotel e comida ainda não entram (sem LiteAPI).

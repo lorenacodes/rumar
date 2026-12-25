@@ -74,7 +74,14 @@ export function NovaViagem() {
   useEffect(() => {
     const d = params.get('d');
     const n = Number(params.get('noites'));
-    if (params.get('roteiro') && n >= 1 && n <= 60) setNoites(n);
+    if (n >= 1 && n <= 60) setNoites(n);
+    // Vindo de "Para onde dá" (D-113): a data do voo (previsão), as pessoas e o que a pessoa disse que tem.
+    const ida = params.get('ida');
+    if (ida && /^\d{4}-\d{2}-\d{2}$/.test(ida) && ida >= hoje()) { setDataIda(ida); setDefinida('nao'); }
+    const pess = Number(params.get('pessoas'));
+    if (pess >= 1 && pess <= 10) setViajantes(pess);
+    const g = params.get('g');
+    if (g && /^[\d.,]+$/.test(g)) setGuardado(g);
     if (d) void destinoPorId(d).then(setDestino);
     else if (ultimo) setDestino(ultimo);
   }, [params, ultimo]);
@@ -97,7 +104,9 @@ export function NovaViagem() {
   }, [sessao]); // eslint-disable-line react-hooks/exhaustive-deps
   const campoSaida = useCampoCidade('', null);
   useEffect(() => { if (campoSaida.escolhida) { setSaida(campoSaida.escolhida); void salvarCidadeDeSaida(campoSaida.escolhida); } }, [campoSaida.escolhida]);
-  const aeroporto = saida?.aeroportos?.[0]?.iata;
+  // "sai" (D-113): quem escolheu um voo saindo do aeroporto grande mais perto (ex.: Aracaju → Salvador).
+  const sai = params.get('sai');
+  const aeroporto = sai && /^[A-Z]{3}$/.test(sai) ? sai : saida?.aeroportos?.[0]?.iata;
   useEffect(() => {
     setVoo(null);
     if (!destino || !aeroporto || !dataIda) return;

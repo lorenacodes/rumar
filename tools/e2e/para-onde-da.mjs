@@ -1,0 +1,66 @@
+/** Para onde dá (D-113): o Início pergunta quanto a pessoa tem; a resposta são destinos com passagem real que cabe.
+ *  Sem conta saindo de Aracaju (poucas passagens: oferece Salvador) e com conta (atalho no Início, cidade do perfil).
+ *  Tocar num destino abre a Nova viagem com a data do voo, o valor e o aeroporto escolhido. */
+import { chromium } from 'playwright';
+const URL = process.env.URL ?? 'http://localhost:8793/';
+const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
+const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
+const erros = []; const confere = (r, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${r}`); if (!ok) erros.push(r); };
+const reais = (t) => Number((t.match(/R\$\s?([\d.]+)/)?.[1] ?? 'NaN').replace(/\./g, ''));
+const nova = async (w) => { const p = await (await b.newContext({ viewport: { width: w, height: 844 }, locale: 'pt-BR' })).newPage(); p.on('pageerror', (e) => erros.push(e.message)); return p; };
+const idade = async (p) => { await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(2500); };
+
+console.log('— Sem conta, saindo de Aracaju');
+let p = await nova(390);
+await idade(p);
+confere('Início começa pela pergunta do dinheiro', await p.getByText('Quanto você tem para viajar?').isVisible());
+await p.getByLabel('Quanto você tem para viajar, em reais').fill('1500'); await p.getByRole('button', { name: 'Ver para onde dá' }).click(); await p.waitForTimeout(1500);
+confere('abre "Para onde dá" com o valor', p.url().includes('#/para-onde-da?v=1500') && (await p.locator('#valor').inputValue()) === '1500');
+await p.locator('#saida').fill('Aracaju'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); await p.waitForTimeout(14000);
+const status = await p.locator('main').innerText();
+const cartoes = p.locator('.pod-cartao');
+const n = await cartoes.count();
+confere(`responde para Aracaju (${n} destinos ou "ainda não dá")`, n > 0 || /ainda não dá|Sem passagens vistas/.test(status));
+if (n) {
+  const textos = await cartoes.allInnerTexts();
+  confere('cada destino diz passagem e quanto sobra, sem passar do valor', textos.every((t) => reais(t.split('Passagem')[1] ?? '') <= 1500 && /Sobram R\$/.test(t)));
+  const precos = textos.map((t) => reais(t.split('Passagem')[1] ?? ''));
+  confere('do mais barato ao mais caro', precos.every((x, i) => !i || x >= precos[i - 1]));
+}
+const outra = p.getByRole('button', { name: /Ver saindo de/ });
+if (await outra.count()) {
+  const nome = (await outra.innerText()).replace('Ver saindo de ', '');
+  await outra.click(); await p.waitForTimeout(800);
+  confere(`troca para ${nome} e mostra mais destinos`, (await p.locator('.pod-saida').innerText()).includes(`Saindo de ${nome}`) && (await cartoes.count()) > n);
+  await p.getByText('Como calculamos').click(); await p.waitForTimeout(300);
+  confere('Como calculamos avisa que a ida até lá não está na conta', await p.getByText(`A ida até ${nome} também não está.`).isVisible());
+  await p.keyboard.press('Escape');
+  await cartoes.first().click(); await p.waitForTimeout(9000);
+  const u = new globalThis.URL(p.url().replace('#/', ''));
+  confere('abre a Nova viagem com data do voo, valor e aeroporto', u.pathname.endsWith('/viagens/nova') && /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('ida') ?? '') && u.searchParams.get('g') === '1500' && /^[A-Z]{3}$/.test(u.searchParams.get('sai') ?? ''));
+  confere('Nova viagem com a data e o valor preenchidos', (await p.locator('#ida').inputValue()) === u.searchParams.get('ida') && (await p.locator('#guardado').inputValue()) === '1500');
+} else console.log('   - Aracaju com passagens suficientes hoje; alternativa não conferida');
+await p.context().close();
+
+console.log('— Com conta (cidade do perfil), 1366 px');
+p = await nova(1366);
+await idade(p);
+await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill(senha); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4500);
+await p.goto(URL + '#/inicio'); await p.waitForTimeout(3000);
+const atalho = p.getByRole('button', { name: /Para onde mais dá\?/ });
+confere('quem tem viagem vê o atalho "Para onde mais dá?"', await atalho.isVisible());
+await atalho.click(); await p.waitForTimeout(1000);
+confere('cidade de saída vem do perfil (não pergunta)', !(await p.locator('#saida').count()) && /Saindo de /.test(await p.locator('.pod-saida').innerText()));
+const cartoes2 = p.locator('.pod-cartao');
+await p.locator('#valor').fill('3000'); await p.waitForTimeout(14000);
+const m = await cartoes2.count();
+confere(`com R$ 3.000 há destinos (${m})`, m > 0);
+if (m) {
+  confere('em 3 colunas no computador', await p.locator('.pod-lista').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length === 3));
+  await p.getByRole('button', { name: 'Mais uma pessoa' }).click(); await p.waitForTimeout(14000);
+  const t = await cartoes2.first().innerText();
+  confere('com 2 pessoas, passagem "para 2"', /para 2/.test(t));
+}
+await b.close();
+if (erros.length) { console.log(`\n${erros.length} falha(s)`); for (const e of erros) console.log('   FALHOU', e); process.exit(1); }
+console.log('\nTudo certo.');

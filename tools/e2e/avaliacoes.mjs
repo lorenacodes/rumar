@@ -17,7 +17,8 @@ async function pagina(entrar) {
 console.log('— Sem conta: Início explica o app');
 let a = await pagina(false);
 await a.goto(URL + '#/inicio'); await a.waitForTimeout(2500);
-confere('Início diz o que o app faz', (await a.getByText('Sua viagem inteira num lugar só.').count()) === 1 && (await a.getByRole('button', { name: /Planejar uma viagem/ }).count()) === 1);
+// D-113: o Início começa pela pergunta do dinheiro.
+confere('Início diz o que o app faz', (await a.getByText('Quanto você tem para viajar?').count()) === 1 && (await a.getByRole('button', { name: 'Ver para onde dá' }).count()) === 1);
 await a.screenshot({ path: `${OUT}/00-inicio.png` });
 console.log('— Com conta: avaliar');
 const t = await pagina(true);

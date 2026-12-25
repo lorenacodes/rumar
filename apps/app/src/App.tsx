@@ -95,6 +95,7 @@ const MinhasFotos = sob(() => import('./telas/social/MinhasFotos'), 'MinhasFotos
 const Curiosos = sob(() => import('./telas/curiosos/Curiosos'), 'Curiosos');
 const Moderar = sob(() => import('./telas/s05/Moderar'), 'Moderar');
 const NovaViagem = sob(() => import('./telas/viagens/NovaViagem'), 'NovaViagem');
+const ParaOndeDa = sob(() => import('./telas/paraOndeDa/ParaOndeDa'), 'ParaOndeDa');
 const JaFiz = sob(() => import('./telas/viagens/JaFiz'), 'JaFiz');
 const MinhasAvaliacoes = sob(() => import('./telas/s05/MinhasAvaliacoes'), 'MinhasAvaliacoes');
 const Viagem = sob(() => import('./telas/viagens/Viagem'), 'Viagem');
@@ -160,6 +161,7 @@ const filhos: RouteObject[] = [
   { path: '/minha-viagem', element: <Navigate to="/viagens" replace /> },
   { path: '/viagens', element: <Viagens /> },
   { path: '/viagens/nova', element: <NovaViagem /> },
+  { path: '/para-onde-da', element: <ParaOndeDa /> },
   { path: '/viagens/ja-fiz', element: <JaFiz /> },
   { path: '/viagens/galera', element: <FeedViagens /> },
   { path: '/viagem/:id', element: <Viagem /> },

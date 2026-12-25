@@ -239,14 +239,21 @@ const COLAGEM = ['Lisboa', 'Florianópolis', 'Barcelona'].filter((n) => DESTINOS
 /** O que o app faz (D-048; limpo em 26/12): uma foto grande, a frase, uma linha e o botão. Sem caixa escura nem slogan. */
 function OQueFaz() {
   const navegar = useNavigate();
+  const [valor, setValor] = useState('');
   return (
     <section aria-label="O que o Bo Vair faz" className="oquefaz-limpo">
       {COLAGEM[0] ? (
         <span className="oquefaz-limpo-foto" aria-hidden="true"><FotoDestino nome={COLAGEM[0]} credito={false} /></span>
       ) : null}
-      <h2 className="oquefaz-limpo-titulo">Sua viagem inteira num lugar só.</h2>
-      <p className="oquefaz-limpo-sub">Planeje, saiba quanto custa e vá.</p>
-      <button type="button" className="r-btn botao-largo oquefaz-limpo-botao" onClick={() => navegar('/viagens/nova')}>Planejar uma viagem</button>
+      {/* D-113: o começo do app é a pergunta do dinheiro; a resposta é para onde dá, com passagem real. */}
+      <h2 className="oquefaz-limpo-titulo">Quanto você tem para viajar?</h2>
+      <p className="oquefaz-limpo-sub">A gente mostra para onde dá.</p>
+      <form className="pergunta-valor" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${encodeURIComponent(valor)}` : ''}`); }}>
+        <input className="r-input" inputMode="decimal" aria-label="Quanto você tem para viajar, em reais" placeholder="R$ 2.000" value={valor}
+          onChange={(e) => setValor(e.target.value.replace(/[^\d.,]/g, ''))} />
+        <button type="submit" className="r-btn botao-largo oquefaz-limpo-botao">Ver para onde dá</button>
+      </form>
+      <button type="button" className="r-btn pergunta-valor-outro" onClick={() => navegar('/viagens/nova')}>Já sei para onde vou</button>
     </section>
   );
 }
@@ -434,6 +441,13 @@ export function Inicio() {
               </span>
               <span style={{ flex: 'none', padding: '9px 16px', borderRadius: '999px', background: '#fff', color: '#14171f', font: "600 14px 'Open Sans'" }}>Avaliar</span>
             </span>
+          </button>
+        ) : null}
+
+        {/* D-113: quem já tem viagem também pode ver para onde mais dá (sem passar na frente da viagem). */}
+        {sessao && viagem && !useDemoInicio ? (
+          <button type="button" className="r-btn atalho-para-onde" onClick={() => navegar('/para-onde-da')}>
+            <b>Para onde mais dá?</b><span>Diga quanto tem e veja passagens que cabem.</span>
           </button>
         ) : null}
 
