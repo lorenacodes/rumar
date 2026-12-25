@@ -1116,3 +1116,8 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - "Para onde você quer ir?": vídeo real de peixes e anta em rio de água cristalina (Pexels, licença grátis para uso
   comercial; escolhido pela fundadora). 1280×960, 60 quadros/s, 8,5 s em repetição com emenda suave, sem som, carrega só quando aparece na tela,
   foto parada com "reduzir movimento". Não dizemos o nome do lugar, porque a página do vídeo não confirma onde foi filmado.
+
+## D-102 — Ícone do app: azul com "bo" em branco (25/12/2026)
+- Fundo azul da marca (#1F4FD8), "bo" em branco (Inter Display Bold). Aprovado pela fundadora.
+- Vale para a tela de início do iPhone (apple-touch-icon), o Android (ícone adaptativo) e a aba do navegador.
+- Descartadas: fundo branco com "bo vair" (ilegível pequeno) e foto do Rio (licença exige crédito; não serve como marca).
