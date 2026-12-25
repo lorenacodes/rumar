@@ -1,7 +1,7 @@
 /**
  * Teste de ponta a ponta do cadastro contra o Supabase REAL (não usa dados de exemplo).
  *
- * Antes: criar no banco o usuário de teste "e2e.teste@bovair.com.br" com e-mail não
+ * Antes: recriar (SQL em docs/produto/SENHA_TESTE.md) o usuário de teste "e2e.teste@bovair.com.br" com e-mail não
  * confirmado e o código 48213976 (resumo sha224 de e-mail + código em
  * auth.users.confirmation_token e auth.one_time_tokens) — assim o teste confere o código
  * de verdade no Supabase sem mandar e-mail para ninguém. Depois: apagar esse usuário.

@@ -18,3 +18,33 @@ pip install -q bcrypt && python3 -c "import bcrypt;print(bcrypt.hashpw(open('/ro
 ```
 
 O hash impresso vai no `update` acima (pela ferramenta de SQL do Supabase).
+
+## Conta `e2e.teste` (teste de cadastro) — autorizada pela fundadora em 26/12/2026
+
+O `tools/e2e/cadastro.mjs` precisa dela "não confirmada", com o código de teste 48213976 (só existe para esta conta;
+nenhum e-mail é enviado). Cada rodada confirma a conta, então antes da próxima recriar com o SQL abaixo (ferramenta
+de SQL do Supabase, projeto "bo vair"). A senha é a mesma das outras `e2e.*` (copia o hash de `e2e.tempo`).
+Campos de texto do `auth.users` não podem ficar nulos, senão o Supabase dá erro 500 no código.
+
+```sql
+begin;
+delete from auth.users where email = 'e2e.teste@bovair.com.br';
+with novo as (
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, confirmation_token, confirmation_sent_at,
+    email_change, email_change_token_new, email_change_token_current, recovery_token, reauthentication_token, phone_change, phone_change_token,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at, is_anonymous)
+  select '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'e2e.teste@bovair.com.br',
+    (select encrypted_password from auth.users where email = 'e2e.tempo@bovair.com.br'),
+    encode(sha224(convert_to('e2e.teste@bovair.com.br48213976', 'UTF8')), 'hex'), now(), '', '', '', '', '', '', '',
+    '{"provider":"email","providers":["email"]}', '{"display_name":"Teste E2E"}', now(), now(), false
+  returning id
+), ident as (
+  insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
+  select gen_random_uuid(), id, id::text, 'email', jsonb_build_object('sub', id::text, 'email', 'e2e.teste@bovair.com.br', 'email_verified', false), now(), now() from novo
+  returning user_id
+)
+insert into auth.one_time_tokens (id, user_id, token_type, token_hash, relates_to, created_at, updated_at)
+select gen_random_uuid(), user_id, 'confirmation_token', encode(sha224(convert_to('e2e.teste@bovair.com.br48213976', 'UTF8')), 'hex'),
+  'e2e.teste@bovair.com.br', now(), now() from ident;
+commit;
+```

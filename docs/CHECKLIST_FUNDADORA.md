@@ -19,9 +19,7 @@
 - [ ] **0.5 Limite do Figma no plano grátis (25/12).** Acabaram as chamadas que eu posso fazer no Figma pelo plano Starter.
       Para eu continuar desenhando lá, precisa de plano pago (conferir o preço em reais na página de planos do Figma antes).
       Alternativa grátis: eu sigo o visual direto no app, numa versão de teste para você abrir no celular.
-- [ ] **0.6 Autorizar a conta de teste e2e.teste (25/12, 1 resposta).** O teste automático `cadastro` precisa de uma conta
-      de teste a mais no banco (`e2e.teste`, senha só de teste, guardada fora do repositório). Sem ela, esse teste
-      continua reprovando. Responder "pode criar" ou "não".
+- [x] **0.6 Conta de teste e2e.teste** (autorizada e criada em 26/12; o teste `cadastro` passa; como recriar: `docs/produto/SENHA_TESTE.md`).
 - [ ] **0.4 Aprovar o novo visual no Figma (25/12).** Branco, Inter, fotos que passam sozinhas. Telas: Início, Viagem e
       Avaliar, em celular e computador. Comentar direto no Figma o que mudar.
       (25/12: o visual limpo já foi aplicado direto no app e publicado; dá para avaliar no próprio site.)
