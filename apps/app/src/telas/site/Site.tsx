@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import '../../styles/site.css';
+import FOTOS_EMBUTIDAS from '../../dados/fotos.json';
 import { FotoDestino } from '../../ui/foto';
 
 /**
@@ -17,6 +18,53 @@ const RECURSOS = [
   { t: 'Viagem com amigos', d: 'Planejem juntos e dividam os gastos.' },
 ];
 const FOTOS = ['Recife', 'Lisboa', 'Salvador'];
+// Fotos que trocam no topo (pedido da fundadora, 25/12): todos os destinos com foto guardada no app (Wikimedia Commons,
+// arquivo local), embaralhados; nenhum se repete até mostrar todos.
+const EMBUTIDAS = FOTOS_EMBUTIDAS as Record<string, { arquivo?: string }>;
+const CIDADES_COM_FOTO = Object.keys(EMBUTIDAS).filter((n) => /^\p{Lu}/u.test(n) && EMBUTIDAS[n]?.arquivo && n !== 'Montmartre');
+const embaralhar = <T,>(l: T[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; };
+const srcDe = (n: string) => `${import.meta.env.BASE_URL}${EMBUTIDAS[n]!.arquivo}`;
+
+/** Três fotos; a cada 2,6 s uma delas troca (em rodízio), com fade e zoom lento. Respeita "reduzir movimento". */
+function FotosQueTrocam() {
+  const [vis, setVis] = useState<string[]>(() => {
+    const ini = FOTOS.filter((n) => CIDADES_COM_FOTO.includes(n));
+    return ini.length === 3 ? ini : embaralhar(CIDADES_COM_FOTO).slice(0, 3);
+  });
+  const [ant, setAnt] = useState<(string | null)[]>([null, null, null]);
+  const fila = useRef<string[]>([]);
+  const vez = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || CIDADES_COM_FOTO.length < 4) return;
+    const proxima = (agora: string[]) => {
+      if (!fila.current.length) fila.current = embaralhar(CIDADES_COM_FOTO.filter((n) => !agora.includes(n)));
+      const n = fila.current.shift()!;
+      new Image().src = srcDe(fila.current[0] ?? n); // pré-carrega a seguinte
+      return n;
+    };
+    const t = window.setInterval(() => {
+      if (document.hidden) return;
+      setVis((agora) => {
+        const k = vez.current % 3; vez.current++;
+        let n = proxima(agora); if (agora.includes(n)) n = proxima(agora);
+        setAnt((a) => a.map((x, i) => (i === k ? agora[k]! : x)));
+        return agora.map((x, i) => (i === k ? n : x));
+      });
+    }, 2600);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <div className="site-fotos" aria-hidden="true">
+      {vis.map((n, k) => (
+        <div key={k} className="site-foto">
+          {ant[k] && ant[k] !== n ? <img key={`a-${ant[k]}`} className="site-foto-img sai" src={srcDe(ant[k]!)} alt="" /> : null}
+          <img key={n} className="site-foto-img entra" src={srcDe(n)} alt="" />
+          <span key={`t-${n}`} className="site-foto-nome">{n}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function Site() {
   const navegar = useNavigate();
@@ -49,14 +97,7 @@ export function Site() {
               <button type="button" className="r-btn site-explorar" onClick={explorar}>Explorar sem conta ›</button>
             </div>
           </div>
-          <div className="site-fotos" aria-hidden="true">
-            {FOTOS.map((n) => (
-              <div key={n} className="site-foto">
-                <FotoDestino nome={n} credito={false} />
-                <span>{n}</span>
-              </div>
-            ))}
-          </div>
+          <FotosQueTrocam />
         </section>
 
         <section className="site-recursos" aria-label="O que o app faz">

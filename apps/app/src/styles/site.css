@@ -54,3 +54,14 @@
   .painel-conta-txt b { display: block; font: 600 clamp(32px, 3.6vw, 52px)/1.1 'Lexend Exa'; letter-spacing: -0.03em; }
   .painel-conta-txt ul { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; font-size: 17px; opacity: 0.92; }
 }
+
+/* Fotos que trocam no topo (25/12): a nova entra por cima com fade e um zoom lento; a anterior fica embaixo. */
+.site-foto-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.15) contrast(1.05); }
+.site-foto-img.sai { z-index: 0; transform: scale(1.08); }
+.site-foto-img.entra { z-index: 1; animation: site-foto-fade 1.1s ease both, site-foto-zoom 9s ease-out both; }
+.site-foto-nome { animation: site-foto-fade 1.1s ease both; }
+.site-foto::after { z-index: 1 !important; }
+.site-foto .site-foto-nome { z-index: 2; }
+@keyframes site-foto-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes site-foto-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .site-foto-img.entra, .site-foto-nome { animation: none; } }
