@@ -115,7 +115,9 @@
 
 ## 5. Chaves que ligam o que já está pronto
 
-- [ ] **5.2 LiteAPI (hotéis)** — Secrets → `LITEAPI_KEY` (a de teste primeiro; depois uma de produção nova,
+- [ ] **5.2 LiteAPI (hotéis)** — 26/12: conta criada (nuitee connect). A chave de produção exige cartão; antes de
+      cadastrar, ver em Billing/Plans quanto cobram e mostrar aqui. Chave sandbox colada no chat foi revogada.
+      Antes: — Secrets → `LITEAPI_KEY` (a de teste primeiro; depois uma de produção nova,
       porque a de teste apareceu num print). Liga a busca de hotéis com preço.
 - [ ] **5.3 (Opcional) Google Places** — fotos de restaurantes, que a Wikimedia quase não tem. Precisa de cartão no
       Google Cloud; com o teto de 900/mês já configurado o custo esperado é R$ 0. Passos: Faturamento → ativar
