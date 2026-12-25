@@ -208,11 +208,11 @@ export function NovaViagem() {
             ) : null}
             {voo && moedaReferencia === 'BRL' ? (
               <div className="quem-foi">
-                <span>Visto por <b>{dinheiro(voo.preco, 'BRL', 0)}</b> ida e volta{voo.vistoEm ? ` em ${diaMes(voo.vistoEm)}` : ''}.</span>
+                <span>Ida e volta {diaMes(voo.ida)}{voo.volta ? ` a ${diaMes(voo.volta)}` : ''} por <b>{dinheiro(voo.preco, 'BRL', 0)}</b>.</span>
                 {num(passagem) !== voo.preco ? <button type="button" className="r-btn" onClick={() => setPassagem(paraCampo(voo.preco))}>Usar</button> : null}
                 <a href={voo.link} target="_blank" rel="noopener noreferrer sponsored">Ver voo</a>
                 <Info rotulo="De onde vem">
-                  Menor preço visto no Aviasales, {voo.de} → {voo.para}, ida {diaMes(voo.ida)}{voo.volta ? `, volta ${diaMes(voo.volta)}` : ''}. Pode ter mudado. Comprando pelo link, o Bo Vair ganha uma comissão.
+                  Menor preço visto no Aviasales{voo.vistoEm ? ` em ${diaMes(voo.vistoEm)}` : ''}, {voo.de} → {voo.para}. Pode ter mudado. Comprando pelo link, o Bo Vair ganha uma comissão.
                 </Info>
               </div>
             ) : null}

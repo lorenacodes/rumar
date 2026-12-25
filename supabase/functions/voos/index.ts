@@ -1,7 +1,8 @@
 // Preço de passagem (D-106): o menor preço ida e volta visto nos últimos dias no Aviasales (Travelpayouts Data API,
 // cache de 2 a 7 dias). O token fica no Vault do Supabase e só esta função lê (segredo_travelpayouts, service_role).
 //
-// Entrada (POST JSON): { origem: 'GRU' (aeroporto ou cidade IATA), lat, lon (destino), mes: 'AAAA-MM', noites? }
+// Entrada (POST JSON): { origem: 'GRU' (aeroporto ou cidade IATA), lat, lon (destino), mes: 'AAAA-MM', ida?: 'AAAA-MM-DD', noites? }
+// Com `ida`, só vale voo saindo até 3 dias antes ou depois; fora disso, { preco: null } (não mostramos outra data).
 // Saída: { preco (centavos, por pessoa, ida e volta), moeda: 'BRL', de, para, ida, volta, companhia, vistoEm, link }
 //   ou { preco: null } quando não há preço visto (nunca inventamos).
 // O link leva ao Aviasales com o marcador de afiliado (comissão para o Bo Vair).
@@ -53,7 +54,7 @@ async function cidadeDoDestino(lat: number, lon: number): Promise<string | null>
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let p: { origem: string; lat: number; lon: number; mes: string; noites?: number };
+  let p: { origem: string; lat: number; lon: number; mes: string; ida?: string; noites?: number };
   try { p = await req.json(); } catch { return json({ erro: 'entrada' }, 400); }
   if (!/^[A-Z]{3}$/.test(p.origem ?? '') || typeof p.lat !== 'number' || typeof p.lon !== 'number' || !/^\d{4}-\d{2}$/.test(p.mes ?? '')) {
     return json({ erro: 'entrada' }, 400);
@@ -63,12 +64,17 @@ Deno.serve(async (req) => {
   const para = await cidadeDoDestino(p.lat, p.lon);
   if (!para || para === p.origem) return json({ preco: null, motivo: 'sem_aeroporto' });
 
-  const url = `${API}/aviasales/v3/prices_for_dates?origin=${p.origem}&destination=${para}&departure_at=${p.mes}&one_way=false&currency=brl&sorting=price&limit=30`;
+  const url = `${API}/aviasales/v3/prices_for_dates?origin=${p.origem}&destination=${para}&departure_at=${p.mes}&one_way=false&currency=brl&sorting=price&limit=${p.ida ? 1000 : 30}`;
   const r = await fetch(url, { headers: { 'X-Access-Token': t } });
   if (!r.ok) return json({ erro: 'fornecedor' }, 502);
   type Voo = { price: number; departure_at: string; return_at?: string; airline: string; link: string; origin_airport: string; destination_airport: string };
   let voos = ((await r.json()).data ?? []) as Voo[];
-  // Com o número de noites, prefere voltas que batem (±2 dias); senão, o menor preço do mês.
+  // Só voos saindo perto da data da viagem (±3 dias).
+  if (p.ida && /^\d{4}-\d{2}-\d{2}$/.test(p.ida)) {
+    const alvo = Date.parse(p.ida);
+    voos = voos.filter((v) => Math.abs(Date.parse(v.departure_at.slice(0, 10)) - alvo) <= 3 * 86_400_000);
+  }
+  // Com o número de noites, prefere voltas que batem (±2 dias).
   if (p.noites) {
     const perto = voos.filter((v) => v.return_at && Math.abs((Date.parse(v.return_at) - Date.parse(v.departure_at)) / 86_400_000 - p.noites!) <= 2);
     if (perto.length) voos = perto;
