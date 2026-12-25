@@ -405,3 +405,13 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .voo-preco { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .voo-preco b { font: 700 16px 'Open Sans'; white-space: nowrap; }
 .voo-preco small { font-size: 13px; line-height: 18px; color: var(--texto-sec); }
+.voo-na-conta { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; font: 600 14px 'Open Sans'; color: var(--verde); }
+/* Quando dá para ir (D-112) */
+.quando-ir { margin-top: 12px; padding: 14px; border-radius: 8px; background: #f3f5f9; display: flex; flex-direction: column; gap: 6px; }
+.quando-ir-titulo { font: 600 18px/24px 'Lexend Exa'; letter-spacing: -0.01em; }
+.quando-ir-sub { font-size: 15px; line-height: 21px; color: var(--texto-sec); }
+.quando-ir-botao { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--azul); color: #fff; font: 600 15px 'Open Sans'; margin-top: 4px; }
+.quando-ir-meses { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
+.quando-ir-mes { flex: none; min-width: 76px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 10px; border-radius: 8px; background: #fff; color: var(--texto); font-size: 13px; }
+.quando-ir-mes b { font: 700 14px 'Open Sans'; white-space: nowrap; }
+.quando-ir-mes.escolhido { box-shadow: inset 0 0 0 2px var(--azul); }

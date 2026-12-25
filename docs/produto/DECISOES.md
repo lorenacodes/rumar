@@ -1190,3 +1190,18 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   passageiros. O total é a multiplicação; o ⓘ avisa que com mais gente o preço pode subir.
 - Com voos vistos, o quadro vem primeiro e o campo vira "Ou digite o valor que você achou"; o botão do Google some.
   Sem voos, continua o campo com "Pesquisar voos". Os campos de valor não mostram mais "0", e sim o que digitar.
+
+## D-111 — Foco: ser útil antes de crescer (26/12/2026)
+- Diagnóstico sincero: muitas funções e nenhum usuário validando (5 contas reais). A promessa "saiba quanto custa"
+  pedia que a pessoa pesquisasse e digitasse os preços.
+- Regra até ter 20+ pessoas usando: nada de função nova; só o caminho principal (destino → quanto tenho → quando
+  dá → quanto custa) e correções.
+- A passagem do dia escolhido entra sozinha na conta (preço real do Aviasales). O que a pessoa digita nunca é trocado.
+- Medir: contas reais, quem criou viagem e quem voltou em outro dia, só contagem (consulta no AGENTE.md).
+
+## D-112 — Dinheiro primeiro: o app sugere quando dá para ir (26/12/2026, pedido da fundadora)
+- Sai a pergunta "a data já está fechada?". Data digitada = fechada; escolhida pela sugestão = previsão.
+- Nova ordem: destino, noites, pessoas → quanto já guardou e guarda por mês → "Dá para ir em abril" com a passagem
+  mais barata de cada mês (8 meses) → data → custo.
+- Limite honesto: só a passagem tem preço real. Hospedagem e dia a dia entram quando a pessoa anota (ou com a
+  chave da LiteAPI); até lá a tela diz "Só com a passagem".

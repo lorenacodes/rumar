@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { dinheiro } from '../../lib/moedas';
 import { paraCampo } from '../../lib/quemFoi';
 import { detalheVoo, diaHora, diaMes, maisBarato, type Voo, type Voos } from '../../lib/voos';
+import { Check } from '../../ui/check';
 import { Info } from '../../ui/info';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -27,7 +28,9 @@ export function QuadroVoos({ voos, passagem, usar, pessoas }: { voos: Voos; pass
         {pessoas > 1 ? <small>{dinheiro(v.preco * pessoas, 'BRL', 0)} para {pessoas}</small> : null}
       </span>
       <div className="voo-acoes">
-        {passagem !== v.preco ? <button type="button" className="r-btn voo-usar" onClick={() => usar(paraCampo(v.preco))}>Usar</button> : null}
+        {passagem !== v.preco
+          ? <button type="button" className="r-btn voo-usar" onClick={() => usar(paraCampo(v.preco))}>Usar</button>
+          : <span className="voo-na-conta"><Check />Na conta</span>}
         <a href={v.link} target="_blank" rel="noopener noreferrer sponsored">Ver</a>
       </div>
     </div>

@@ -34,6 +34,13 @@
       ele confirma se basta ou se precisa de opção para a pessoa ficar de fora. (b) Aceite dos termos por toque, sem
       caixinha (D-103).
 
+- [ ] **0.8 Colocar o app na mão de 20 a 50 pessoas (26/12, o mais importante agora).** Hoje há 5 contas reais.
+      Sem gente usando não dá para saber se o app é útil. Mandar para quem vai viajar nos próximos meses
+      (amigos, família, grupos). Mensagem pronta:
+      "Tô criando um app que mostra quando dá pra você fazer sua próxima viagem com o dinheiro que tem.
+      Testa e me fala o que achou? https://lorenacodes.github.io/rumar/"
+      Eu meço toda semana quantas pessoas criaram viagem e quantas voltaram (sem olhar dado de ninguém).
+
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por

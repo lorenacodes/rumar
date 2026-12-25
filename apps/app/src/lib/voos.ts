@@ -2,6 +2,7 @@
  * Passagem (D-106/D-107): preços ida e volta vistos nos últimos dias no Aviasales, pela função "voos"
  * (o token fica no servidor). Por pessoa, em reais. Não é busca ao vivo; sem preço visto, nada (nunca inventamos).
  */
+import { mesesAte } from './poupanca';
 import { supabase } from './supabase';
 
 export interface Voo { preco: number; ida: string; volta: string; idaHora: string | null; voltaHora: string | null; escalas: number | null; companhia: string | null; vistoEm: string | null; link: string }
@@ -32,4 +33,41 @@ export function maisBarato(v: Voos): { voo: Voo; economia: number } | null {
   if (!o || !v.exato) return null;
   const economia = v.exato.preco - o.preco;
   return economia >= 5000 ? { voo: o, economia } : null;
+}
+
+/** O mais barato de cada mês (D-112), para sugerir quando dá para ir com o dinheiro da pessoa. */
+export interface MesVoo { mes: string; voo: Voo | null }
+
+export async function buscarMeses(origem: string, destino: { lat: number; lon: number }, hoje: string, noites: number, pessoas = 1, meses = 8): Promise<MesVoo[] | null> {
+  const { data, error } = await supabase.functions.invoke('voos', { body: { origem, lat: destino.lat, lon: destino.lon, ida: hoje, noites, pessoas, meses } });
+  if (error || !data || !Array.isArray(data.meses)) return null;
+  const lista = data.meses as MesVoo[];
+  return lista.some((m) => m.voo) ? lista : null;
+}
+
+export interface Sugestao {
+  /** Voo do primeiro mês em que o dinheiro dá (ou null: nenhum dá nos meses vistos). */
+  voo: Voo | null;
+  /** Mês mais barato visto, para quando nada dá ou a pessoa ainda não disse quanto tem. */
+  barato: Voo;
+  /** Custo da viagem nesse voo (passagem de todos + o resto que a pessoa anotou + 10% de reserva). */
+  custo: number;
+  /** Quanto guardar por mês para ir no mês mais barato (0 se já dá). */
+  mensalParaBarato: number;
+}
+
+/**
+ * Primeiro mês em que o dinheiro guardado até a data do voo cobre a viagem. "outros" = hospedagem e dia a dia
+ * que a pessoa anotou (0 se ainda não anotou: aí a conta é só da passagem, e a tela diz isso).
+ */
+export function sugerirMes(e: { meses: MesVoo[]; hoje: string; guardado: number; mensal: number; pessoas: number; outros: number }): Sugestao | null {
+  const voos = e.meses.map((m) => m.voo).filter((v): v is Voo => !!v);
+  if (!voos.length) return null;
+  const custoDe = (v: Voo) => Math.round((v.preco * e.pessoas + e.outros) * 1.1);
+  const teraEm = (v: Voo) => e.guardado + e.mensal * mesesAte(e.hoje, v.ida);
+  const voo = voos.find((v) => teraEm(v) >= custoDe(v)) ?? null;
+  const barato = voos.reduce((a, b) => (b.preco < a.preco ? b : a));
+  const meses = Math.max(1, mesesAte(e.hoje, barato.ida));
+  const falta = Math.max(0, custoDe(barato) - e.guardado);
+  return { voo, barato, custo: custoDe(voo ?? barato), mensalParaBarato: teraEm(barato) >= custoDe(barato) ? 0 : Math.ceil(falta / meses / 100) * 100 };
 }

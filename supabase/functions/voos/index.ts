@@ -7,6 +7,9 @@
 //   doMes = sem exato nem opções: o mais barato do mesmo mês (±2 noites), para a pessoa ver que dá.
 //   Voo = { preco (centavos, por pessoa), ida, volta, idaHora?, voltaHora? ('HH:MM', quando a fonte diz), escalas,
 //           companhia, vistoEm, link (já com o número de pessoas) }
+// Modo meses (D-112): { origem, lat, lon, ida (hoje), noites, pessoas, meses: N (1 a 9) } →
+//   { meses: [{ mes: 'AAAA-MM', voo: Voo | null }] }: o ida e volta mais barato de cada mês (noites ±1), para sugerir
+//   quando dá para ir com o dinheiro da pessoa.
 // Nunca inventamos: sem preço visto, listas vazias. O link leva ao Aviasales com o marcador de afiliado.
 
 const MARCADOR = '829396';
@@ -114,9 +117,33 @@ async function precosVistos(t: string, de: string, para: string, ida: string): P
   return [...porDatas.values()].sort((a, b) => a.preco - b.preco);
 }
 
+/** O mais barato de cada mês, a partir do mês de "desde" (v3: um pedido por mês, com horário e companhia). */
+async function porMes(t: string, de: string, para: string, desde: string, noites: number, n: number): Promise<{ mes: string; voo: Voo | null }[]> {
+  const meses = Array.from({ length: n }, (_, i) => {
+    const d = new Date(`${desde.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + i); return d.toISOString().slice(0, 7);
+  });
+  const minimo = somar(desde, 2); // sair daqui a pelo menos 2 dias
+  const h = { headers: { 'X-Access-Token': t } };
+  return Promise.all(meses.map(async (mes) => {
+    const d = await fetch(`${API}/aviasales/v3/prices_for_dates?origin=${de}&destination=${para}&departure_at=${mes}&one_way=false&currency=brl&sorting=price&limit=1000`, h)
+      .then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] }));
+    const v = ((d.data ?? []) as V3[]).find((x) => x.return_at && x.departure_at.slice(0, 10) >= minimo
+      && Math.abs(dias(x.departure_at.slice(0, 10), x.return_at!.slice(0, 10)) - noites) <= 1);
+    if (!v) return { mes, voo: null };
+    const visto = /search_date=(\d{2})(\d{2})(\d{4})/.exec(v.link);
+    return { mes, voo: {
+      preco: Math.round(v.price * 100), ida: v.departure_at.slice(0, 10), volta: v.return_at!.slice(0, 10),
+      idaHora: hora(v.departure_at), voltaHora: hora(v.return_at),
+      escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline,
+      vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null,
+      link: `https://www.aviasales.com${v.link}${v.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`,
+    } };
+  }));
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let p: { origem: string; lat: number; lon: number; ida: string; noites: number; pessoas?: number };
+  let p: { origem: string; lat: number; lon: number; ida: string; noites: number; pessoas?: number; meses?: number };
   try { p = await req.json(); } catch { return json({ erro: 'entrada' }, 400); }
   if (!/^[A-Z]{3}$/.test(p.origem ?? '') || typeof p.lat !== 'number' || typeof p.lon !== 'number' || !/^\d{4}-\d{2}-\d{2}$/.test(p.ida ?? '')) {
     return json({ erro: 'entrada' }, 400);
@@ -127,6 +154,11 @@ Deno.serve(async (req) => {
   if (!t) return json({ erro: 'nao_configurado' }, 503);
   const [de, para] = await Promise.all([cidadeDe(p.origem), cidadeDoDestino(p.lat, p.lon)]);
   if (!para || para === de) return json({ exato: null, opcoes: [], motivo: 'sem_aeroporto' });
+
+  if (p.meses) {
+    const lista = await porMes(t, de, para, p.ida, noites, Math.min(Math.max(Math.round(p.meses), 1), 9));
+    return json({ meses: lista.map((m) => ({ mes: m.mes, voo: m.voo ? { ...m.voo, link: comPessoas(m.voo.link, pessoas) } : null })), de, para, fonte: 'Aviasales (Travelpayouts)' });
+  }
 
   const voos = await precosVistos(t, de, para, p.ida);
   const volta = somar(p.ida, noites);

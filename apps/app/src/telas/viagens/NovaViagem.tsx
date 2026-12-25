@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -21,7 +21,8 @@ import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
 import { gastoDeQuemFoi, paraCampo, type QuemFoi } from '../../lib/quemFoi';
-import { buscarVoos, type Voos } from '../../lib/voos';
+import { buscarMeses, buscarVoos, type MesVoo, type Voo, type Voos } from '../../lib/voos';
+import { QuandoIr } from './QuandoIr';
 import { QuadroVoos } from './QuadroVoos';
 import { Info } from '../../ui/info';
 import { useViajante } from '../../state/viajante';
@@ -40,7 +41,8 @@ export function NovaViagem() {
   const [orcamento, setOrcamento] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
-  const [definida, setDefinida] = useState<'sim' | 'nao'>('sim');
+  // D-112: sem a pergunta "data fechada?". Data escolhida pela sugestão = previsão; digitada pela pessoa = fechada.
+  const [definida, setDefinida] = useState<'sim' | 'nao'>('nao');
   const [guardado, setGuardado] = useState('');
   const [mensal, setMensal] = useState('');
   const [diag, setDiag] = useState<Diagnostico>({});
@@ -99,9 +101,35 @@ export function NovaViagem() {
   useEffect(() => {
     setVoo(null);
     if (!destino || !aeroporto || !dataIda) return;
-    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites, viajantes).then(setVoo), 400);
-    return () => clearTimeout(t);
+    // Resposta de uma busca antiga (data trocada no meio) não pode sobrescrever a atual.
+    let valida = true;
+    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites, viajantes).then((v) => { if (valida) setVoo(v); }), 400);
+    return () => { valida = false; clearTimeout(t); };
   }, [destino, aeroporto, dataIda, noites, viajantes]);
+  // Quando dá para ir (D-112): a passagem mais barata de cada mês, para cruzar com o dinheiro da pessoa.
+  const [meses, setMeses] = useState<MesVoo[] | null>(null);
+  useEffect(() => {
+    setMeses(null);
+    if (!destino || !aeroporto) return;
+    let valida = true;
+    const t = setTimeout(() => void buscarMeses(aeroporto, destino, hoje(), noites, viajantes).then((m) => { if (valida) setMeses(m); }), 400);
+    return () => { valida = false; clearTimeout(t); };
+  }, [destino, aeroporto, noites, viajantes]);
+  const escolherVoo = (v: Voo) => {
+    setDataIda(v.ida);
+    setNoites(Math.round((Date.parse(v.volta) - Date.parse(v.ida)) / 86_400_000));
+    setDefinida('nao');
+  };
+  // O voo do dia entra sozinho na conta (D-111): a pessoa não precisa pesquisar. Só se o campo estiver vazio ou
+  // ainda com o valor que nós mesmos pusemos; o que ela digitou nunca é trocado.
+  const passagemAuto = useRef('');
+  useEffect(() => {
+    if (passagem && passagem !== passagemAuto.current) return;
+    const novo = voo?.exato && moedaReferencia === 'BRL' ? paraCampo(voo.exato.preco) : '';
+    if (!novo && !voo && passagem) return; // ainda buscando: não apaga enquanto carrega
+    passagemAuto.current = novo;
+    if (novo !== passagem) setPassagem(novo);
+  }, [voo]); // eslint-disable-line react-hooks/exhaustive-deps
   const paisDestino = destino ? paisPorCodigo(destino.pais) : null;
   const intl = (paisDestino?.codigo ?? paisResidencia) !== paisResidencia;
   
@@ -179,24 +207,40 @@ export function NovaViagem() {
           </div>
         ) : null}
         {paisDestino && intl ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Moeda de lá: {NOME_MOEDA[paisDestino.moeda] ?? paisDestino.moeda}</div> : null}
-        <Rotulo>A data já está fechada?</Rotulo>
-        <Segmentos rotulo="A data já está fechada?" valor={definida} aoMudar={setDefinida} opcoes={[{ id: 'sim', nome: 'Sim, data fechada' }, { id: 'nao', nome: 'Ainda é uma previsão' }]} />
-        <Rotulo><label htmlFor="ida">{definida === 'sim' ? 'Data de ida' : 'Data prevista de ida'}</label></Rotulo>
-        <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => setDataIda(e.target.value)} style={campo} />
         <Rotulo>Noites</Rotulo>
         <Passo valor={noites} menor={1} maior={14} aoMudar={setNoites} rotulo="uma noite" />
+        <Rotulo>Quantas pessoas viajam</Rotulo>
+        <Passo valor={viajantes} menor={1} maior={10} aoMudar={setViajantes} rotulo="uma pessoa" />
+
+        {/* ---------------- Dinheiro primeiro (D-112): o app sugere quando dá para ir */}
+        <h2 style={secao}>Quanto você tem?</h2>
+        <p style={ajuda}>A gente mostra quando dá para ir.</p>
+        <Rotulo><label htmlFor="guardado">Já guardei ({moedaReferencia})</label></Rotulo>
+        <input id="guardado" className="r-input" inputMode="decimal" placeholder="Valor guardado" value={guardado} onChange={(e) => setGuardado(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+        <Rotulo><label htmlFor="mensal">Consigo guardar por mês ({moedaReferencia})</label></Rotulo>
+        <input id="mensal" className="r-input" inputMode="decimal" placeholder="Valor por mês" value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+        {perguntarSaida && !campoSaida.escolhida && destino ? (
+          <div style={{ marginTop: '12px' }}>
+            <input id="saida" className="r-input" placeholder="De qual cidade você sai?" aria-label="Cidade de onde você sai" value={campoSaida.texto}
+              onChange={(e) => campoSaida.digitar(e.target.value)} onFocus={campoSaida.focar} {...campoSaida.atributos} aria-expanded={campoSaida.sugestoes.length > 0} style={campo} />
+            <SugestoesCidade campo={campoSaida} />
+          </div>
+        ) : null}
+        {meses && moedaReferencia === 'BRL' ? (
+          <QuandoIr meses={meses} hoje={hoje()} guardado={num(guardado)} mensal={num(mensal)} pessoas={viajantes} outros={custoHosp + custoDia} dataIda={dataIda} escolher={escolherVoo} />
+        ) : null}
+        <Rotulo><label htmlFor="ida">Data de ida</label></Rotulo>
+        <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => { setDataIda(e.target.value); setDefinida('sim'); }} style={campo} />
         {conflitos.length ? (
           <div role="status" style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
             <b style={{ display: 'block', fontSize: '14px' }}>Você já tem {conflitos.map(textoConflito).join(' e ')} nesses dias.</b>
             <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Se estiver comparando, pode criar.</span>
           </div>
         ) : null}
-        <Rotulo>Quantas pessoas viajam</Rotulo>
-        <Passo valor={viajantes} menor={1} maior={10} aoMudar={setViajantes} rotulo="uma pessoa" />
 
         {/* ---------------- Quanto custa (D-077) */}
         <h2 style={secao}>Quanto custa?</h2>
-        <p style={ajuda}>Anote o que já pesquisou. A gente soma.</p>
+        <p style={ajuda}>{voo?.exato && moedaReferencia === 'BRL' ? 'A passagem a gente já achou. Anote o resto.' : 'Anote o que já pesquisou. A gente soma.'}</p>
         {!sabeTotal ? (
           <>
             {voo && moedaReferencia === 'BRL' ? <Rotulo>Passagem ida e volta</Rotulo> : null}
@@ -204,13 +248,6 @@ export function NovaViagem() {
             {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
             <Parte id="passagem" rotulo={voo ? 'Ou digite o valor que você achou, por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
               link={voo ? undefined : buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} dica="Valor da passagem" />
-            {perguntarSaida && !campoSaida.escolhida && destino ? (
-              <div style={{ marginTop: '8px' }}>
-                <input id="saida" className="r-input" placeholder="De qual cidade você sai?" aria-label="Cidade de onde você sai" value={campoSaida.texto}
-                  onChange={(e) => campoSaida.digitar(e.target.value)} onFocus={campoSaida.focar} {...campoSaida.atributos} aria-expanded={campoSaida.sugestoes.length > 0} style={campo} />
-                <SugestoesCidade campo={campoSaida} />
-              </div>
-            ) : null}
             <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} dica="Valor da noite" />
             <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} dica="Valor por dia" />
             {quemFoi && destino && moedaReferencia === 'BRL' ? (
@@ -243,13 +280,6 @@ export function NovaViagem() {
           </div>
         ) : null}
 
-        {/* ---------------- Seu bolso */}
-        <h2 style={secao}>Quando você consegue ir?</h2>
-        <p style={ajuda}>Conte quanto já tem e quanto guarda por mês.</p>
-        <Rotulo><label htmlFor="guardado">Já guardei ({moedaReferencia})</label></Rotulo>
-        <input id="guardado" className="r-input" inputMode="decimal" placeholder="0" value={guardado} onChange={(e) => setGuardado(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
-        <Rotulo><label htmlFor="mensal">Consigo guardar por mês ({moedaReferencia})</label></Rotulo>
-        <input id="mensal" className="r-input" inputMode="decimal" placeholder="0" value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
         {prev ? (
           <div style={{ marginTop: '12px', padding: '14px 16px 10px', background: 'var(--cartao-2)' }}>
             <b style={{ display: 'block', font: "600 17px/23px 'Lexend Exa'" }}>
@@ -270,7 +300,7 @@ export function NovaViagem() {
             ) : null}
             <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem juros e sem inflação. Preços mudam.</div>
           </div>
-        ) : !custo ? <p style={{ ...ajuda, color: 'var(--azul)' }}>Anote o custo acima para ver quando você consegue ir.</p> : null}
+        ) : null}
         <details style={{ marginTop: '18px', borderTop: '1px solid var(--linha)', borderBottom: '1px solid var(--linha)' }}>
           <summary style={{ minHeight: '52px', display: 'flex', alignItems: 'center', cursor: 'pointer', font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Mais detalhes (opcional): documentos e passagem</summary>
           <div style={{ paddingBottom: '12px' }}>

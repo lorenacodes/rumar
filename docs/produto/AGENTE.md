@@ -76,6 +76,18 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 | Médio | Aba Hospedagem da viagem quase vazia: só "Já sei onde vou ficar", nada que dê vontade | print 1366 px (13/12) | **feito 24/12** (D-097: hospedagens reais perto do roteiro); bairros e preço dependem de dado que não temos |
 | Médio | Auditoria completa da jornada com conta (cadastro → viagem → durante → depois) | — | senha ok; a fazer |
 
+## 3b. Medir se é útil (D-111): rodar toda semana e anotar no Diário
+```sql
+with reais as (select id, created_at from auth.users where email not like 'e2e.%' and email not like '%@bovair.com.br'),
+atividade as (select user_id, created_at::date d from trips union all select user_id, created_at::date from trip_members
+  union all select criado_por, created_at::date from trip_spend union all select criado_por, created_at::date from trip_tasks
+  union all select user_id, created_at::date from saved_places)
+select (select count(*) from reais) contas, (select count(*) from reais where created_at > now()-interval '7 days') novas_7d,
+  (select count(distinct t.user_id) from trips t join reais r on r.id=t.user_id) com_viagem,
+  (select count(*) from (select a.user_id from atividade a join reais r on r.id=a.user_id group by 1 having count(distinct d)>=2) x) voltaram;
+```
+26/12/2026: 5 contas, 3 com viagem, 2 voltaram em outro dia.
+
 ## 4. Diário
 
 ### 25/12/2026 (rotina das 13:17, junto com o trabalho do dia pedido pela fundadora)

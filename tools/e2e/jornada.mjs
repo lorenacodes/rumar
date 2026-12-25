@@ -38,7 +38,7 @@ await p.getByRole('button', { name: /^Salvar/ }).click(); await p.waitForTimeout
 
 console.log('— Nova viagem: previsão, guardado, capacidade, diagnóstico');
 await p.goto(URL + '#/viagens/nova?d=fr-paris'); await p.waitForTimeout(1500);
-await p.getByRole('tab', { name: 'Ainda é uma previsão' }).click();
+// D-112: sem a pergunta "data fechada?" (data digitada = fechada; escolhida pela sugestão = previsão).
 await p.locator('#ida').fill(mais(75));
 await p.getByText('Mais detalhes (opcional)').click();
 await p.getByRole('button', { name: 'Já sei o valor total' }).click(); await p.locator('#orc').fill('9000');

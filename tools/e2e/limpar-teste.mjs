@@ -1,6 +1,7 @@
 /**
  * Limpa as viagens acumuladas nas contas de teste e2e (nunca contas reais), pela API, com a própria conta dona.
- * Mantém só o que os testes usam: um Salvador em andamento, um Paris futuro e um Recife já feito (por conta).
+ * Mantém só o que os testes usam: um Salvador em andamento, um Paris futuro e um Recife já feito (por conta);
+ * em e2e.cidades, também um Recife futuro.
  */
 const URL = 'https://iunrivtuhwaytmwclmui.supabase.co';
 const KEY = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
@@ -17,6 +18,8 @@ for (const email of ['e2e.tempo@bovair.com.br', 'e2e.ana@bovair.com.br', 'e2e.bi
     lista.find((v) => v.destino === 'Salvador' && v.data_ida <= iso && fim(v) >= iso)?.id,
     lista.find((v) => v.destino === 'Paris' && v.data_ida > iso)?.id,
     lista.find((v) => v.destino === 'Recife' && v.diagnostico?.registrada)?.id,
+    // computador.mjs precisa de 2 viagens futuras em e2e.cidades para conferir a grade (destaque + cartão).
+    email.startsWith('e2e.cidades') ? lista.find((v) => v.destino === 'Recife' && v.data_ida > iso && !v.diagnostico?.registrada)?.id : null,
   ].filter(Boolean));
   for (const v of lista) {
     if (manter.has(v.id)) continue;
