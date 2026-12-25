@@ -106,6 +106,10 @@
       chaves por formulário seguro. **Importante para o orçamento:** com passagem e hotel com preço real, o app
       passa a dizer sozinho "quanto custa no mínimo" (hoje a pessoa pesquisa e anota).
 - [ ] **4.3 Conversar com um contador sobre CNPJ** antes de receber comissões (software em geral não pode ser MEI).
+      Pesquisa 26/12: **Inova Simples** = CNPJ grátis pelo gov.br (conta Prata), para startup sem CNPJ, teto de
+      R$ 81 mil/ano, sem Junta nem contrato social (não protege o patrimônio pessoal). ME no Simples: abertura
+      ~R$ 500–3.000 + contador ~R$ 250–900/mês (blogs de contabilidade; pedir orçamento). Perguntar ao contador se
+      Inova Simples serve para comissão de afiliado do exterior e para a verificação da LiteAPI.
 - [ ] **4.4 Parceria com banco/fintech (depois dos testadores):** quando houver números de uso (quantos voltam
       na 2ª e 3ª semana, quantos usam o cofrinho), procurar bancos que combinam com "viajar pelo bolso":
       Nubank (caixinhas), Inter (porquinho), C6/Nomad/Wise (viagem internacional). Eu preparo a apresentação com
