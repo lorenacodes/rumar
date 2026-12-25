@@ -123,6 +123,7 @@ export function Site() {
 
         <section className="site-faixa revela">
           <img className="site-faixa-foto" src={srcDe('Bonito')} alt="" loading="lazy" />
+          <span className="site-faixa-agua" aria-hidden="true" />
           <h2>Para onde você quer ir?</h2>
           <button type="button" className="r-btn site-criar grande" onClick={criar}>Criar minha conta</button>
           <button type="button" className="r-btn site-entrar claro" onClick={entrar}>Já tenho conta</button>
