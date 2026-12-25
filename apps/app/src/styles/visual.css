@@ -314,3 +314,12 @@ html:not(.modo-design) .site-entrar.claro { background: #fff; color: var(--texto
   html:not(.modo-design) .site-acoes .site-criar.grande { flex: 1; }
 }
 html:not(.modo-design) .site-criar { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+/* Tablet (700–1099 px): o app usa a largura do tablet (até 720 px), não uma coluna de celular no meio. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  html:not(.modo-site):not(.modo-design) #root { max-width: 720px; }
+  html:not(.modo-design) .tela .fileira-destaques { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html:not(.modo-design) .tela .fileira-destaques > :first-child > * { grid-column: span 3; aspect-ratio: 16 / 9 !important; }
+  html:not(.modo-design) .tela .fileira-destaques > :nth-child(n + 6) { display: none !important; }
+  html:not(.modo-design) .tela .fileira-destaques > :nth-child(-n + 7) { display: contents !important; }
+}
+@media (min-width: 700px) { html:not(.modo-design) section[aria-label='Dinheiro da viagem'] figure { max-width: 520px; } }
