@@ -396,15 +396,18 @@ export function Inicio() {
         ) : null}
 
         {sessao && viagem && hoje ? (
-          <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${viagem.id}?aba=roteiro`)} aria-label={`Hoje em ${viagem.destino}: ver o roteiro do dia`}
-            style={{ display: 'block', width: '100%', marginTop: '14px', padding: '14px 16px', background: 'var(--fundo-escuro)', color: '#fff', textAlign: 'left' }}>
-            <span style={{ display: 'block', font: "600 13px/17px 'Open Sans'", color: 'var(--amarelo)' }}>Você está viajando</span>
-            <span style={{ display: 'block', font: "600 24px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '4px' }}>Hoje em {viagem.destino}</span>
-            <span style={{ display: 'block', fontSize: '14px', color: 'var(--sobre-escuro-sec)' }}>Dia {Math.min(hoje.dia, hoje.total)} de {hoje.total}{hoje.clima ? ` · ${hoje.clima}` : ''}</span>
-            {hoje.paradas.length ? (
-              <span style={{ display: 'block', marginTop: '8px', fontSize: '15px', lineHeight: '22px' }}>{hoje.paradas.slice(0, 4).map((n, i) => <span key={n} style={{ display: 'block' }}>{i + 1}. {n}</span>)}</span>
-            ) : <span style={{ display: 'block', marginTop: '8px', fontSize: '14px' }}>Dia livre. Escolha um passeio para hoje.</span>}
-            <span style={{ display: 'block', fontSize: '13px', marginTop: '8px', color: 'var(--sobre-escuro-sec)' }}>Abrir o dia ›</span>
+          <button type="button" className="r-btn cartao-foto-grande" onClick={() => navegar(`/viagem/${viagem.id}?aba=roteiro`)} aria-label={`Hoje em ${viagem.destino}: ver o roteiro do dia`}
+            style={{ position: 'relative', display: 'block', width: '100%', minHeight: '300px', marginTop: '14px', borderRadius: '24px', overflow: 'hidden', textAlign: 'left', background: 'var(--fundo-escuro)', color: '#fff' }}>
+            <FotosQuePassam destinoId={viagem.destino_id ?? null} nome={viagem.destino} />
+            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,.05) 15%, rgba(0,0,0,.78) 100%)' }} />
+            <span style={{ position: 'absolute', left: 20, right: 20, bottom: 18, zIndex: 2 }}>
+              <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>Dia {Math.min(hoje.dia, hoje.total)} de {hoje.total}{hoje.clima ? ` · ${hoje.clima}` : ''}</span>
+              <span style={{ display: 'block', font: "700 32px/36px 'Lexend Exa'", letterSpacing: '-0.03em', marginTop: '2px' }}>Hoje em {viagem.destino}</span>
+              {hoje.paradas.length ? (
+                <span style={{ display: 'block', marginTop: '6px', font: "500 15px/21px 'Open Sans'" }}>{hoje.paradas.slice(0, 3).map((n, i) => <span key={n} style={{ display: 'block' }}>{i + 1}. {n}</span>)}</span>
+              ) : <span style={{ display: 'block', marginTop: '6px', font: "500 15px/21px 'Open Sans'" }}>Dia livre. Escolha um passeio.</span>}
+              <span style={{ display: 'block', font: "600 14px 'Open Sans'", marginTop: '8px' }}>Abrir o dia ›</span>
+            </span>
           </button>
         ) : sessao && viagem ? (
           <button type="button" onClick={() => navegar(`/viagem/${viagem.id}`)} aria-label={`Próxima viagem: ${viagem.destino}`}

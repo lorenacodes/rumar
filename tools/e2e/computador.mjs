@@ -83,8 +83,9 @@ async function computador(comConta) {
     // Suas viagens: grade de fotos, a próxima em destaque com o dobro da largura dos outros cartões.
     await ir(p, '/viagens');
     const vs = await p.evaluate(() => {
-      const g = document.querySelector('.viagens-grupo:has(.viagem-destaque)'); const d = g?.querySelector('.viagem-destaque')?.getBoundingClientRect();
-      const c = g?.querySelector('.viagem-cartao')?.getBoundingClientRect(); const a = [...document.querySelectorAll('.viagens-acoes > *')].map((e) => e.getBoundingClientRect());
+      // A viagem em andamento fica num bloco só dela ("Acontecendo agora"); compara o destaque com os cartões de qualquer bloco.
+      const g = document.querySelector('.viagens-grupo:has(.viagem-cartao)') ?? document.querySelector('.viagens-grupo:has(.viagem-destaque)'); const d = document.querySelector('.viagem-destaque')?.getBoundingClientRect();
+      const c = document.querySelector('.viagem-cartao')?.getBoundingClientRect(); const a = [...document.querySelectorAll('.viagens-acoes > *')].map((e) => e.getBoundingClientRect());
       return { colunas: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0, razao: d && c ? d.width / c.width : 0, fotoAlta: c ? c.height > 120 : false, botoesLado: a.length === 2 && Math.abs((a[0].top + a[0].height / 2) - (a[1].top + a[1].height / 2)) < 6 };
     });
     confere(`Suas viagens em grade de 3 com destaque (${vs.colunas}, ${vs.razao.toFixed(1)}x) e ações lado a lado`, vs.colunas === 3 && vs.razao > 1.9 && vs.fotoAlta && vs.botoesLado);

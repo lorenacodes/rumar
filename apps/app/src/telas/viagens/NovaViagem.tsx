@@ -99,9 +99,9 @@ export function NovaViagem() {
   useEffect(() => {
     setVoo(null);
     if (!destino || !aeroporto || !dataIda) return;
-    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites).then(setVoo), 400);
+    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites, viajantes).then(setVoo), 400);
     return () => clearTimeout(t);
-  }, [destino, aeroporto, dataIda, noites]);
+  }, [destino, aeroporto, dataIda, noites, viajantes]);
   const paisDestino = destino ? paisPorCodigo(destino.pais) : null;
   const intl = (paisDestino?.codigo ?? paisResidencia) !== paisResidencia;
   
@@ -199,7 +199,11 @@ export function NovaViagem() {
         <p style={ajuda}>Anote o que já pesquisou. A gente soma.</p>
         {!sabeTotal ? (
           <>
-            <Parte id="passagem" rotulo="Passagem ida e volta, por pessoa" valor={passagem} aoMudar={setPassagem} link={buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} />
+            {voo && moedaReferencia === 'BRL' ? <Rotulo>Passagem ida e volta</Rotulo> : null}
+            {voo && moedaReferencia === 'BRL' ? <QuadroVoos voos={voo} passagem={num(passagem)} usar={setPassagem} pessoas={viajantes} /> : null}
+            {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
+            <Parte id="passagem" rotulo={voo ? 'Ou digite o valor que você achou, por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
+              link={voo ? undefined : buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} dica="Valor da passagem" />
             {perguntarSaida && !campoSaida.escolhida && destino ? (
               <div style={{ marginTop: '8px' }}>
                 <input id="saida" className="r-input" placeholder="De qual cidade você sai?" aria-label="Cidade de onde você sai" value={campoSaida.texto}
@@ -207,9 +211,8 @@ export function NovaViagem() {
                 <SugestoesCidade campo={campoSaida} />
               </div>
             ) : null}
-            {voo && moedaReferencia === 'BRL' ? <QuadroVoos voos={voo} passagem={num(passagem)} usar={setPassagem} /> : null}
-            <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} />
-            <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} />
+            <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} dica="Valor da noite" />
+            <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} dica="Valor por dia" />
             {quemFoi && destino && moedaReferencia === 'BRL' ? (
               <div className="quem-foi">
                 <span>Quem foi a {destino.nome} gastou de <b>{dinheiro(quemFoi.faixaMin, 'BRL', 0)} a {dinheiro(quemFoi.faixaMax, 'BRL', 0)}</b> por dia.</span>
@@ -306,12 +309,12 @@ const ajuda = { fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)',
 const linkBtn = { minHeight: '44px', marginTop: '6px', color: 'var(--azul)', font: "600 15px 'Open Sans'" } as const;
 
 /** Uma parte do custo: campo + atalho para pesquisar o preço. */
-function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda }: { id: string; rotulo: string; valor: string; aoMudar: (v: string) => void; link?: string; textoLink?: string; moeda: string }) {
+function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { id: string; rotulo: string; valor: string; aoMudar: (v: string) => void; link?: string; textoLink?: string; moeda: string; dica?: string }) {
   return (
     <div>
       <Rotulo><label htmlFor={id}>{rotulo} ({moeda})</label></Rotulo>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-        <input id={id} className="r-input" inputMode="decimal" placeholder="0" value={valor} onChange={(e) => aoMudar(e.target.value.replace(/[^\d.,]/g, ''))} style={{ ...campo, flex: 1 }} />
+        <input id={id} className="r-input" inputMode="decimal" placeholder={dica ?? 'Valor'} value={valor} onChange={(e) => aoMudar(e.target.value.replace(/[^\d.,]/g, ''))} style={{ ...campo, flex: 1 }} />
         {link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 14px', borderRadius: '22px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 14px 'Open Sans'", textDecoration: 'none' }}>{textoLink}</a> : null}
       </div>
     </div>

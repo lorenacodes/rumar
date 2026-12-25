@@ -24,7 +24,7 @@ await p.goto(URL + '#/inicio'); await p.waitForTimeout(6000);
 {
   // O cartão "Hoje em..." só existe com viagem acontecendo hoje; a viagem de teste muda de data com o tempo.
   const ini = await p.locator('main').innerText();
-  if (/Você está viajando/.test(ini)) confere('Início: clima de hoje no cartão da viagem', /Dia \d+ de \d+ · 31° \/ 24°/.test(ini));
+  if (/Hoje em /.test(ini)) confere('Início: clima de hoje no cartão da viagem', /Dia \d+ de \d+ · 31° \/ 24°/.test(ini));
   else console.log('   - Início: sem viagem acontecendo hoje na conta de teste; clima do cartão não conferido');
 }
 await p.goto(URL + '#/viagens'); await p.waitForTimeout(3000);

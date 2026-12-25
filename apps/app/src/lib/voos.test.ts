@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { detalheVoo, maisBarato, type Voo } from './voos';
 
-const voo = (preco: number, ida = '2027-02-17', extra: Partial<Voo> = {}): Voo => ({ preco, ida, volta: '2027-02-24', escalas: 0, companhia: 'Azul', vistoEm: null, link: 'x', ...extra });
+const voo = (preco: number, ida = '2027-02-17', extra: Partial<Voo> = {}): Voo => ({ preco, ida, volta: '2027-02-24', escalas: 0, companhia: 'Azul', idaHora: null, voltaHora: null, vistoEm: null, link: 'x', ...extra });
 
 describe('voos', () => {
   it('avisa o dia mais barato só quando economiza R$ 50 ou mais', () => {

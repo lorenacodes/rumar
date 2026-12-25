@@ -287,7 +287,7 @@
 .mural-pins { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; }
 .mural-coluna { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 html:not(.modo-design) .mural-pins .postal { margin: 0 !important; padding: 0 !important; background: transparent; box-shadow: none; transform: none !important; }
-.mural-pins .postal-frente { border-radius: 16px; }
+.mural-pins .postal-frente { border-radius: 12px; }
 html:not(.modo-design) .mural-pins .pin-0 .postal-frente:has(> img) { aspect-ratio: 3 / 4 !important; }
 html:not(.modo-design) .mural-pins .pin-1 .postal-frente:has(> img) { aspect-ratio: 1 / 1 !important; }
 html:not(.modo-design) .mural-pins .pin-2 .postal-frente:has(> img) { aspect-ratio: 4 / 5 !important; }
@@ -295,7 +295,7 @@ html:not(.modo-design) .mural-pins .pin-3 .postal-frente:has(> img) { aspect-rat
 html:not(.modo-design) .mural-pins .pin-4 .postal-frente:has(> img) { aspect-ratio: 5 / 6 !important; }
 html:not(.modo-design) .mural-pins .pin-5 .postal-frente:has(> img) { aspect-ratio: 4 / 3 !important; }
 html:not(.modo-design) .mural-pins .postal-frente:has(.postal-sem-foto) { margin: 0 !important; }
-html:not(.modo-design) .mural-pins .postal-sem-foto { min-height: 120px; padding: 12px; border-radius: 16px; }
+html:not(.modo-design) .mural-pins .postal-sem-foto { min-height: 120px; padding: 12px; border-radius: 12px; }
 .mural-pins .postal-sem-foto b { font-size: 16px !important; line-height: 20px !important; }
 .mural-pins .postal-legenda { padding: 30px 10px 10px; }
 .mural-pins .postal-legenda small { font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1,3 +1,4 @@
+import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { useEffect, useMemo, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { Check } from '../../ui/check';
@@ -216,7 +217,16 @@ export function Descobrir() {
           <div />
           {trocando ? <button type="button" className="r-btn" onClick={() => setTrocando(false)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Cancelar</button> : null}
         </div>
-        <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
+        {destino && !trocando ? (
+          // Desejo primeiro: a cidade aparece em foto real antes de qualquer lista.
+          <div style={{ position: 'relative', height: '200px', marginTop: '8px', borderRadius: '18px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
+            <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
+            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.8), rgba(5,12,30,0) 60%)' }} />
+            <h1 style={{ position: 'absolute', left: '16px', right: '16px', bottom: '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
+          </div>
+        ) : (
+          <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
+        )}
         {destino && !trocando && !viagem ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} lugares={cob?.reduce((t, c) => t + c.quantidade, 0) ?? null} /> : null}
         {trocando ? (
           <div style={{ marginTop: '10px' }}>
@@ -246,7 +256,7 @@ export function Descobrir() {
               <label htmlFor="busca-lugar" className="visualmente-oculto">Buscar lugar pelo nome</label>
               <span style={{ position: 'relative', flex: 1 }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--texto-sec)' }}><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-                <input id="busca-lugar" className="r-input busca-com-icone" type="search" value={termo} placeholder={`Restaurante, praia, museu em ${destino.nome}`} onChange={(e) => setTermo(e.target.value)}
+                <input id="busca-lugar" className="r-input busca-com-icone" type="search" value={termo} placeholder="Buscar lugar" onChange={(e) => setTermo(e.target.value)}
                   style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '52px', padding: '0 14px 0 44px', borderRadius: '26px', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'var(--cartao-2)', border: 0 }} />
               </span>
               <button type="button" className="r-btn" aria-expanded={verFiltros} onClick={() => setVerFiltros(!verFiltros)}

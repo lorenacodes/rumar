@@ -14,7 +14,7 @@ await p.goto(URL + '#/viagens'); await p.waitForTimeout(2500);
 // D-100: virou ação secundária (link), mas com área de toque de pelo menos 44 px.
 confere('"Registrar viagem que já fiz" tem área de toque boa', (await p.getByRole('button', { name: 'Registrar viagem que já fiz' }).evaluate((e) => e.offsetHeight)) >= 44);
 await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000);
-await p.getByLabel(/Passagem ida e volta/).fill('800');
+await p.locator('#passagem').fill('800');
 await p.getByLabel(/Hospedagem por noite/).fill('300');
 await p.getByLabel(/Comida, passeios/).fill('150');
 const tranquilo = await p.getByText('Para viajar com tranquilidade').locator('..').innerText();

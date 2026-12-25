@@ -143,7 +143,7 @@ input {
   /* A sombra sólida de 120 px (visual.css, D-081) é para a faixa do Android embaixo; no topo ela cobria o conteúdo. */
   html:not(.modo-design) nav.abas[aria-label='Abas'] { box-shadow: none; }
   .abas::before { content: 'bo vair'; margin-right: auto; font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto); }
-  .abas > button { flex: none; height: 44px; padding: 0 14px 0 6px !important; border-radius: 22px; }
+  .abas > button { flex: none; height: 44px; padding: 0 14px 0 6px !important; border-radius: 12px; }
   .abas > button:hover { background: var(--cartao-2); }
   .abas .aba-conteudo { flex-direction: row !important; align-items: center; gap: 6px; font-size: 15px; }
   .abas .aba-indicador { width: 40px; height: 32px; }
@@ -159,13 +159,13 @@ input {
   .fileira > :nth-child(n + 9) { display: none !important; }
 
   /* Faixa "Sua viagem inteira num lugar só": texto à esquerda, colagem de fotos à direita. */
-  .oquefaz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; column-gap: 40px; padding: 36px 36px 36px 40px !important; border-radius: 24px; min-height: 380px; box-sizing: border-box; }
+  .oquefaz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; column-gap: 40px; padding: 36px 36px 36px 40px !important; border-radius: 12px; min-height: 380px; box-sizing: border-box; }
   .oquefaz-texto { display: flex; flex-direction: column; justify-content: center; }
   .oquefaz-texto > :nth-child(2) { font-size: 34px !important; line-height: 40px !important; }
   .oquefaz-texto > ul { gap: 16px 20px !important; margin-top: 22px !important; }
-  .oquefaz-texto > .botao-largo { width: 280px !important; border-radius: 25px; margin-top: 26px !important; }
+  .oquefaz-texto > .botao-largo { width: 280px !important; border-radius: 12px; margin-top: 26px !important; }
   .oquefaz-colagem { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 12px; min-height: 320px; }
-  .colagem-foto { position: relative; overflow: hidden; border-radius: 16px; background: var(--marinho); animation: colagem-entra 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .colagem-foto { position: relative; overflow: hidden; border-radius: 12px; background: var(--marinho); animation: colagem-entra 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .colagem-foto:nth-child(1) { grid-row: 1 / span 3; }
   .colagem-foto:nth-child(2) { grid-row: 1 / span 2; animation-delay: 0.08s; }
   .colagem-foto:nth-child(3) { grid-row: 3; animation-delay: 0.16s; }
@@ -191,7 +191,7 @@ input {
   /* Convite "Seu roteiro fica pronto": texto à esquerda, botão à direita. */
   .convite-roteiro { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-items: center; padding: 22px 28px !important; }
   .convite-roteiro > .botao-largo { grid-column: 2; grid-row: 1 / span 2; width: auto !important; margin-top: 0 !important; padding: 0 28px; }
-  html:not(.modo-design) .tela .convite-curiosidades { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; border-radius: 16px; overflow: hidden; }
+  html:not(.modo-design) .tela .convite-curiosidades { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; border-radius: 12px; overflow: hidden; }
   /* Telas sem as abas (nova viagem, lugar, viagem...): a mesma faixa do topo com a marca, para não parecer outro site. */
   /* Telas que já mostram a marca (1.1, 1.3, 1.4, 3.1) não ganham a faixa: senão "bo vair" aparece duas vezes. */
   html:not(.modo-site):not(.modo-conta) .tela:not(:has(> .abas)):not(:has(.tem-marca))::before {
@@ -207,7 +207,7 @@ input {
 @media (max-width: 1099px) {
   /* "Para onde você quer ir?": um destaque grande e quatro menores, em vez da fila que desliza. */
   html:not(.modo-design) .fileira-destaques { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px !important; overflow: visible !important; margin: 14px 0 0 !important; padding: 0 !important; scroll-snap-type: none !important; }
-  html:not(.modo-design) .fileira-destaques > [role='listitem'] > * { width: auto !important; max-width: none !important; aspect-ratio: 3 / 4 !important; border-radius: 18px !important; }
+  html:not(.modo-design) .fileira-destaques > [role='listitem'] > * { width: auto !important; max-width: none !important; aspect-ratio: 3 / 4 !important; border-radius: 12px !important; }
   html:not(.modo-design) .fileira-destaques > :first-child > * { grid-column: span 2; aspect-ratio: 4 / 3 !important; }
   html:not(.modo-design) .fileira-destaques > :not(:first-child) > * > span:last-child { left: 12px !important; right: 12px !important; bottom: 12px !important; }
   html:not(.modo-design) .fileira-destaques > :not(:first-child) > * span[style*='Lexend'] { font-size: 18px !important; line-height: 22px !important; }
@@ -217,7 +217,7 @@ input {
   /* Faixa "Sua viagem inteira num lugar só": colagem de 3 fotos no alto. */
   html:not(.modo-design) .oquefaz { display: flex; flex-direction: column; }
   html:not(.modo-design) .oquefaz-colagem { order: -1; display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 84px 84px; gap: 8px; margin-bottom: 16px; }
-  html:not(.modo-design) .colagem-foto { position: relative; overflow: hidden; border-radius: 12px; background: var(--marinho); animation: colagem-entra 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  html:not(.modo-design) .colagem-foto { position: relative; overflow: hidden; border-radius: 8px; background: var(--marinho); animation: colagem-entra 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   html:not(.modo-design) .colagem-foto:nth-child(1) { grid-row: 1 / span 2; }
   html:not(.modo-design) .colagem-foto:nth-child(2) { animation-delay: 0.08s; }
   html:not(.modo-design) .colagem-foto:nth-child(3) { animation-delay: 0.16s; }
@@ -236,23 +236,23 @@ input {
 @media (min-width: 1100px) {
   html:not(.modo-site):not(.modo-conta) .tela:is([data-tela='viagem'], [data-tela='pessoa']) > :not(.abas) { max-width: 1080px; padding-left: 32px; padding-right: 32px; }
   /* Topo da viagem: foto maior e com cantos, como capa de revista. */
-  html:not(.modo-site):not(.modo-conta) .tela[data-tela='viagem'] > .viagem-capa { height: 340px !important; margin-top: 20px; border-radius: 24px; padding: 0; }
+  html:not(.modo-site):not(.modo-conta) .tela[data-tela='viagem'] > .viagem-capa { height: 340px !important; margin-top: 20px; border-radius: 12px; padding: 0; }
   html:not(.modo-site):not(.modo-conta) .viagem-capa h1 { font-size: 44px !important; line-height: 50px !important; }
   html:not(.modo-site):not(.modo-conta) .viagem-capa > div:last-child { left: 32px !important; bottom: 26px !important; }
   /* Corpo: conteúdo da aba à esquerda, resumo (quem vê, custo) fixo à direita. */
   html:not(.modo-site):not(.modo-conta) .viagem-corpo:has(> .viagem-lado:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 36px; align-items: start; padding-top: 20px !important; }
-  html:not(.modo-site):not(.modo-conta) .viagem-corpo > .viagem-lado:not(:empty) { display: block; grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--topo-pc, 68px) + 20px); padding: 16px; border-radius: 18px; background: var(--cartao-1); }
-  html:not(.modo-site):not(.modo-conta) .viagem-lado > button { margin-top: 12px !important; border-radius: 14px; padding: 16px !important; flex-direction: column; gap: 6px; }
+  html:not(.modo-site):not(.modo-conta) .viagem-corpo > .viagem-lado:not(:empty) { display: block; grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--topo-pc, 68px) + 20px); padding: 16px; border-radius: 12px; background: var(--cartao-1); }
+  html:not(.modo-site):not(.modo-conta) .viagem-lado > button { margin-top: 12px !important; border-radius: 8px; padding: 16px !important; flex-direction: column; gap: 6px; }
   html:not(.modo-site):not(.modo-conta) .viagem-lado > button > span:last-child { text-align: left !important; align-self: flex-start !important; }
   html:not(.modo-site):not(.modo-conta) .viagem-corpo > .viagem-principal { display: block; grid-column: 1; grid-row: 1; min-width: 0; }
   html:not(.modo-site):not(.modo-conta) .viagem-principal > div:first-child { margin-top: 0 !important; }
   /* Perfil: capa larga com cantos; viagens em duas colunas. */
-  html:not(.modo-site):not(.modo-conta) .tela[data-tela='pessoa'] > .perfil-capa { height: 300px; margin-top: 20px; border-radius: 24px; padding: 0; }
+  html:not(.modo-site):not(.modo-conta) .tela[data-tela='pessoa'] > .perfil-capa { height: 300px; margin-top: 20px; border-radius: 12px; padding: 0; }
   html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 24px; }
   html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens > :is(.perfil-primeira, section) { grid-column: 1 / -1; }
-  html:not(.modo-site):not(.modo-conta) .perfil-viagem { overflow: hidden; border-radius: 18px; }
+  html:not(.modo-site):not(.modo-conta) .perfil-viagem { overflow: hidden; border-radius: 12px; }
   /* Convite para registrar a primeira viagem: foto à esquerda, texto à direita (não uma foto do tamanho da tela). */
-  html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens > .perfil-primeira { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; overflow: hidden; border-radius: 18px; }
+  html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens > .perfil-primeira { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; overflow: hidden; border-radius: 12px; }
   html:not(.modo-site):not(.modo-conta) .perfil-primeira > div:last-child { padding: 28px 32px !important; }
   html:not(.modo-site):not(.modo-conta) .perfil-primeira > div:last-child > b { font-size: 24px !important; line-height: 30px !important; }
   html:not(.modo-site):not(.modo-conta) .perfil-viagem img { transition: transform 0.4s ease; }
@@ -268,10 +268,10 @@ input {
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 24px; align-items: start; margin-top: 8px; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo > :first-child { grid-column: 1 / -1; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo > .viagem-destaque { grid-column: span 2; grid-row: span 2; border-bottom: 0 !important; padding-top: 0 !important; }
-  html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque > span:first-child { border-radius: 22px !important; }
+  html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque > span:first-child { border-radius: 12px !important; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque > span:first-child span[style*='Lexend'] { font-size: 36px !important; line-height: 42px !important; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-cartao { flex-direction: column; align-items: stretch !important; gap: 10px !important; padding: 0 0 6px !important; border-bottom: 0 !important; }
-  html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-cartao > .viagem-cartao-foto { width: 100% !important; border-radius: 18px !important; }
+  html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-cartao > .viagem-cartao-foto { width: 100% !important; border-radius: 12px !important; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-cartao-foto > * { aspect-ratio: 4 / 3 !important; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-cartao-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) :is(.viagem-cartao, .viagem-destaque):hover img { transform: scale(1.04); }

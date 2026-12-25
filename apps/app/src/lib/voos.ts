@@ -4,15 +4,18 @@
  */
 import { supabase } from './supabase';
 
-export interface Voo { preco: number; ida: string; volta: string; escalas: number | null; companhia: string | null; vistoEm: string | null; link: string }
+export interface Voo { preco: number; ida: string; volta: string; idaHora: string | null; voltaHora: string | null; escalas: number | null; companhia: string | null; vistoEm: string | null; link: string }
 export interface Voos { exato: Voo | null; opcoes: Voo[]; doMes: Voo | null }
 
-export async function buscarVoos(origem: string, destino: { lat: number; lon: number }, dataIda: string, noites: number): Promise<Voos | null> {
-  const { data, error } = await supabase.functions.invoke('voos', { body: { origem, lat: destino.lat, lon: destino.lon, ida: dataIda, noites } });
+export async function buscarVoos(origem: string, destino: { lat: number; lon: number }, dataIda: string, noites: number, pessoas = 1): Promise<Voos | null> {
+  const { data, error } = await supabase.functions.invoke('voos', { body: { origem, lat: destino.lat, lon: destino.lon, ida: dataIda, noites, pessoas } });
   if (error || !data || !Array.isArray(data.opcoes)) return null;
   const v = data as Voos;
   return v.exato || v.opcoes.length || v.doMes ? v : null;
 }
+
+/** "17/02 23:50" (ou só "17/02" quando a fonte não diz a hora). */
+export const diaHora = (dia: string, h: string | null) => `${diaMes(dia)}${h ? ` ${h}` : ''}`;
 
 /** "21/12" a partir de "2026-12-21". */
 export const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;

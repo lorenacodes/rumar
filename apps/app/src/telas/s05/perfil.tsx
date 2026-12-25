@@ -79,10 +79,12 @@ function useExigirSessao(): 'carregando' | 'ok' | 'sem' {
 function SecaoViajante() {
   const navegar = useNavigate();
   const { preferencias, salvos } = useViajante();
-  const { paisResidencia, moedaReferencia } = usePlano();
+  const { paisResidencia, moedaReferencia, origem } = usePlano();
   const [usuario, setUsuario] = useState<string | null | undefined>(undefined);
   const [amizades, setAmizades] = useState<Amizade[] | null>(null);
   useEffect(() => void meuUsuario().then((m) => setUsuario(m?.username ?? null)), []);
+  // A cidade de saída mora no perfil; se o aparelho ainda não tem, traz de lá.
+  useEffect(() => { if (!origem) void carregarPerfil().then((pf) => pf?.origem && usePlano.getState().atualizar({ origem: pf.origem })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => void minhasAmizades().then(setAmizades), []);
   const demo = useDemo();
   const [moderadora, setModeradora] = useState(false);
@@ -102,6 +104,7 @@ function SecaoViajante() {
       <Linha minHeight="44px" titulo="Minhas viagens" detalhe="Roteiros, hospedagem e orçamento" fixo onClick={() => navegar('/viagens')} />
       <Linha minHeight="44px" titulo="Minhas avaliações" detalhe="Restaurantes, passeios e hotéis onde fui" fixo onClick={() => navegar('/perfil/avaliacoes')} />
       <Linha minHeight="44px" titulo="Minhas fotos" detalhe="De viagens e de lugares" fixo onClick={() => navegar('/perfil/fotos')} />
+      {!demo ? <Linha minHeight="44px" titulo="Cidade de onde saio" detalhe={origem ? origem.nome : 'Escolher, para ver o preço da passagem'} onClick={() => navegar('/perfil/nome')} /> : null}
       <Linha minHeight="44px" titulo="País e moeda" detalhe={`${paisPorCodigo(paisResidencia)?.nome ?? paisResidencia} · ${moedaReferencia}`} onClick={() => navegar('/perfil-moeda')} />
       <Linha minHeight="44px" titulo="Destinos favoritos" detalhe="Lugares que quero conhecer" fixo onClick={() => navegar('/destinos')} />
       <Linha minHeight="44px" titulo="Lugares que quero ir" detalhe={salvos.length ? `${salvos.length} ${salvos.length === 1 ? 'lugar' : 'lugares'}` : 'Nenhum ainda'} onClick={() => navegar('/descobrir?ver=salvos')} />

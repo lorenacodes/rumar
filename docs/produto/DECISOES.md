@@ -1171,3 +1171,22 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   "Saindo DD/MM fica R$ X mais barato" quando a economia é de R$ 50 ou mais, e "Ver outras opções".
 - Limite: são preços que outras pessoas buscaram nos últimos 2 a 7 dias, não busca ao vivo. Rotas pouco buscadas
   ficam vazias. Busca ao vivo exige 50 mil usuários por mês na Travelpayouts.
+
+## D-108 — Mais foto, menos lista (25/12/2026)
+- Início: o cartão escuro "Você está viajando" virou foto da cidade com "Dia X de Y", "Hoje em ..." e as paradas.
+- Descobrir: a página da cidade abre com foto (fotos que passam) e o título por cima; busca: "Buscar lugar".
+- Viagens: texto sobre a foto com mais contraste.
+- Perfil (Ajustes): linha "Cidade de onde saio", porque ela define o preço da passagem (D-106). Não pedimos
+  endereço: a cidade basta, e endereço é dado pessoal sem uso (LGPD, minimização).
+
+## D-109 — Cantos: só dois tamanhos (25/12/2026)
+- Pedido da fundadora: cantos muito arredondados e misturados parecem amadores.
+- Regra: 8px em botões, campos, chips e cartões pequenos; 12px em fotos e cartões grandes; círculo só em foto de
+  perfil e pontinhos. Nada de botão em pílula. Vale no app real (fora do modo-design, que segue o arquivo de design).
+
+## D-110 — Voos: horário, mais de uma pessoa e campo sem "0" (25/12/2026)
+- Cada voo mostra ida e volta com horário quando a fonte informa (dá preferência ao voo com horário e companhia).
+- Mais de uma pessoa: preço por pessoa e o total ("R$ 1.346 para 2"); o link abre o Aviasales já com o número de
+  passageiros. O total é a multiplicação; o ⓘ avisa que com mais gente o preço pode subir.
+- Com voos vistos, o quadro vem primeiro e o campo vira "Ou digite o valor que você achou"; o botão do Google some.
+  Sem voos, continua o campo com "Pesquisar voos". Os campos de valor não mostram mais "0", e sim o que digitar.

@@ -109,7 +109,7 @@ export function Viagens() {
         style={{ display: 'block', width: '100%', textAlign: 'left', padding: '4px 0 8px' }}>
         <span style={{ position: 'relative', display: 'block', borderRadius: '18px', overflow: 'hidden' }}>
           <FotoLugar id={v.destino} proporcao="4 / 3" credito={false} compacto />
-          <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 18px 16px', background: 'linear-gradient(0deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,0) 100%)', color: '#fff' }}>
+          <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '80px 18px 16px', background: 'linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,0) 100%)', color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.45)' }}>
             <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>{rotuloFoto(v)}</span>
             <span style={{ display: 'block', font: "700 32px/36px 'Lexend Exa'", letterSpacing: '-0.03em' }}>{v.destino}</span>
             <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{periodo(v.data_ida, v.noites)}</span>
