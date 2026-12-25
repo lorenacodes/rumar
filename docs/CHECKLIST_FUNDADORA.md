@@ -92,6 +92,10 @@
 - [ ] **4.1 Cadastrar um afiliado de seguro-viagem** (o melhor encaixe: o app já mostra o seguro no custo total).
       Opções: Assist Card (anunciou 40% por venda), Allianz Travel (na Awin), ou Travelpayouts. Me mande só o
       **link de afiliado** (não é segredo) e eu coloco na etapa "Seguro" da viagem (≈ 1 dia de trabalho).
+- [ ] **4.2a Travelpayouts (27/12): conta criada, projeto "Lorenacodes" EM ANÁLISE ("alguns dias").** Depois da
+      aprovação: Programs catalog → **Booking.com** (3%–5%, voos €1,5) e **Aviasales** → Join; ☰ → Tools → **API** →
+      token (me avisar; colar só no formulário seguro). **Não instalar o "Drive"** (script de terceiros no site:
+      leria a sessão de quem está logado e quebra o aviso de privacidade). ID de parceiro: 829396.
 - [ ] **4.2 Contas grátis:** Travelpayouts (passagens), LiteAPI (hotéis), Unsplash (fotos). Avise e eu peço as
       chaves por formulário seguro. **Importante para o orçamento:** com passagem e hotel com preço real, o app
       passa a dizer sozinho "quanto custa no mínimo" (hoje a pessoa pesquisa e anota).
