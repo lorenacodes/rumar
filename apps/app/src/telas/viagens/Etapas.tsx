@@ -110,14 +110,15 @@ export function AbaEtapas({ v, j, pode, recarregar, irPara, resumoFinal }: { v: 
 
   return (
     <section style={{ marginTop: '14px' }}>
-      <div style={{ padding: '14px', borderRadius: '16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
-        <div style={{ font: "600 24px 'Lexend Exa'" }}>{situacao}</div>
-        <div style={{ fontSize: '14px', color: 'var(--sobre-escuro-sec)', marginTop: '2px' }}>
-          Etapa atual: <b style={{ color: '#fff' }}>{ETAPAS[idxAtual]?.nome}</b> · {feitas} de {acionaveis.length} tarefas feitas
+      {/* D-100: sem caixa escura; a contagem já está na foto do topo, aqui fica a etapa e o progresso. */}
+      <div>
+        <div style={{ font: "700 22px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{situacao}</div>
+        <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '2px' }}>
+          Etapa atual: <b style={{ color: 'var(--texto)' }}>{ETAPAS[idxAtual]?.nome}</b> · {feitas} de {acionaveis.length} tarefas feitas
           {!j.ctx.dataDefinida ? ' · data prevista' : ''}
         </div>
-        <div aria-hidden="true" style={{ height: '6px', background: 'rgba(255,255,255,.2)', marginTop: '10px' }}>
-          <div style={{ height: '6px', width: `${Math.round((feitas / Math.max(1, acionaveis.length)) * 100)}%`, background: 'var(--amarelo)' }} />
+        <div aria-hidden="true" style={{ height: '4px', borderRadius: '2px', overflow: 'hidden', background: 'var(--linha)', marginTop: '10px' }}>
+          <div style={{ height: '4px', width: `${Math.round((feitas / Math.max(1, acionaveis.length)) * 100)}%`, background: 'var(--azul)' }} />
         </div>
         {/* O dinheiro (guardado e quanto por mês) fica no bloco logo abaixo: sem repetir aqui. */}
       </div>

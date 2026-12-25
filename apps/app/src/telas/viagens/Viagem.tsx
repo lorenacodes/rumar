@@ -185,21 +185,14 @@ export function Viagem() {
               style={{ flex: 'none', minHeight: '44px', padding: '0 16px', borderRadius: '999px', background: 'var(--amarelo)', color: 'var(--marinho)', fontWeight: 700, fontSize: '14px' }}>Seguir este roteiro</button>
           </div>
         ) : null}
+        {/* D-100: custo numa linha clara, sem caixa escura. O que falta somar fica na aba Dinheiro. */}
         {orc && !registrada && v.papel ? (
-          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', width: '100%', marginTop: '10px', padding: '10px 14px', boxSizing: 'border-box', background: 'var(--fundo-escuro)', color: '#fff', textAlign: 'left' }}>
+          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '56px', marginTop: '8px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '16px', background: '#f6f7f9', color: 'var(--texto)', textAlign: 'left' }}>
             <span>
-              <span style={{ display: 'block', fontSize: '13px', color: 'var(--sobre-escuro-sec)' }}>{orc.o.provavelBRL > 0 && parcial ? 'Somado até agora' : 'Custo estimado'} {orc.o.semCambio ? '(falta o câmbio)' : ''}</span>
-              {orc.o.provavelBRL > 0
-                ? <b style={{ font: "600 22px 'Lexend Exa'" }}>{reais(orc.o.provavelBRL)}</b>
-                : <b style={{ font: "600 16px/21px 'Lexend Exa'" }}>Nada somado ainda</b>}
+              <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 && parcial ? 'Somado até agora' : 'Custo estimado'}{orc.o.semCambio ? ' (falta o câmbio)' : ''}</span>
+              <b style={{ font: "700 18px 'Lexend Exa'" }}>{orc.o.provavelBRL > 0 ? reais(orc.o.provavelBRL) : 'Nada somado ainda'}</b>
             </span>
-            <span style={{ textAlign: 'right', fontSize: '13px', color: 'var(--sobre-escuro-sec)', alignSelf: 'center' }}>
-              {orc.o.provavelBRL > 0 ? `${reais(orc.o.porPessoaBRL)} por pessoa` : 'Anote seus custos'}
-              {/* O "acima do orçamento" fica na aba Dinheiro: aqui, só o resumo (sem cobrança logo no topo). */}
-              {orc.o.provavelBRL > 0 && parcial
-                  ? <span style={{ display: 'block', color: 'var(--sobre-escuro-sec)', fontWeight: 600 }}>Falta preço de {textoFalta(falta!)}</span>
-                  : orc.o.provavelBRL > 0 && v.viagem.orcamento_centavos ? <span style={{ display: 'block', color: '#9fe0b4', fontWeight: 600 }}>Dentro do orçamento</span> : null}
-            </span>
+            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 ? `${reais(orc.o.porPessoaBRL)} por pessoa` : 'Anotar custos'} ›</span>
           </button>
         ) : null}
         </aside>
@@ -422,7 +415,7 @@ function QuemVe({ v, recarregar }: { v: ViagemCompleta; recarregar: () => void }
   if (v.papel !== 'dono') return <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '2px' }}>{NOME[v.viagem.visibilidade]}</div>;
   return (
     <div style={{ marginTop: '4px' }}>
-      <button type="button" className="r-btn" aria-expanded={aberto} onClick={() => setAberto(!aberto)} style={{ minHeight: '36px', fontSize: '14px', fontWeight: 600, color: 'var(--azul)' }}>
+      <button type="button" className="r-btn" aria-expanded={aberto} onClick={() => setAberto(!aberto)} style={{ minHeight: '36px', fontSize: '13px', fontWeight: 500, color: 'var(--texto-sec)' }}>
         {NOME[v.viagem.visibilidade]} · Mudar
       </button>
       {aberto ? (

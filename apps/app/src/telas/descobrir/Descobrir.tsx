@@ -74,11 +74,11 @@ function ConviteRoteiro({ destinoId, cidade, lugares }: { destinoId: string; cid
   useEffect(() => { void experienciasPerto({ id: destinoId }).then((l) => setUnicas(l.filter((e) => !e.bateVolta).length)); }, [destinoId]);
   const dados = [lugares ? `${lugares.toLocaleString('pt-BR')} lugares` : null, unicas ? `${unicas} ${unicas === 1 ? 'experiência que só existe aqui' : 'experiências que só existem aqui'}` : null].filter(Boolean);
   return (
-    <div className="convite-roteiro" style={{ marginTop: '12px', padding: '14px 16px', borderRadius: '18px', background: 'var(--fundo-escuro)', color: '#fff' }}>
-      <b style={{ display: 'block', font: "600 18px/23px 'Lexend Exa'", letterSpacing: '-0.01em' }}>Seu roteiro fica pronto em 1 minuto.</b>
-      {dados.length ? <span style={{ display: 'block', marginTop: '4px', fontSize: '14px', color: 'var(--sobre-escuro-sec)' }}>{dados.join(' · ')}</span> : null}
+    // D-100: sem caixa escura. Uma linha com o que a cidade tem e o botão azul (a ação da tela).
+    <div className="convite-roteiro" style={{ marginTop: '10px' }}>
+      {dados.length ? <span style={{ display: 'block', fontSize: '14px', color: 'var(--texto-sec)' }}>{dados.join(' · ')}</span> : null}
       <button type="button" className="r-btn botao-largo" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)}
-        style={{ width: '100%', minHeight: '48px', marginTop: '12px', borderRadius: '24px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 16px 'Open Sans'" }}>Montar meu roteiro para {cidade}</button>
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '50px', marginTop: '10px', borderRadius: '25px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Montar meu roteiro para {cidade}</button>
     </div>
   );
 }
@@ -204,7 +204,8 @@ export function Descobrir() {
     { id: 'para-voce', nome: 'Para você' },
     { id: 'todos', nome: 'Tudo' },
     { id: 'salvos', nome: `Quero ir${salvos.length ? ` (${salvos.length})` : ''}` },
-    ...ORDEM_CATEGORIAS.map((c) => ({ id: c, nome: `${CATEGORIAS_LUGAR[c].nome}${porCat.get(c) ? ` (${porCat.get(c)!.quantidade}${porCat.get(c)!.limite_atingido ? '+' : ''})` : ''}` })),
+    // D-100: só o nome da categoria (sem contagem) e só as que têm lugar.
+    ...ORDEM_CATEGORIAS.filter((c) => !porCat.size || (porCat.get(c)?.quantidade ?? 0) > 0).map((c) => ({ id: c, nome: CATEGORIAS_LUGAR[c].nome })),
   ];
 
   return (
@@ -212,7 +213,7 @@ export function Descobrir() {
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {destino && !trocando ? <Voltar rotulo="Todas as cidades" aoTocar={todasAsCidades} /> : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>{destino ? `Descobrir · ${rotuloDestino(destino)}` : ''}</div>
+          <div />
           {trocando ? <button type="button" className="r-btn" onClick={() => setTrocando(false)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Cancelar</button> : null}
         </div>
         <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>

@@ -11,7 +11,8 @@ p.on('pageerror', (e) => erros.push(e.message)); p.on('dialog', (d) => d.accept(
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill(senha); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
 await p.goto(URL + '#/viagens'); await p.waitForTimeout(2500);
-confere('"Registrar viagem que já fiz" é um botão de verdade', (await p.getByRole('button', { name: 'Registrar viagem que já fiz' }).evaluate((e) => e.offsetHeight)) >= 48);
+// D-100: virou ação secundária (link), mas com área de toque de pelo menos 44 px.
+confere('"Registrar viagem que já fiz" tem área de toque boa', (await p.getByRole('button', { name: 'Registrar viagem que já fiz' }).evaluate((e) => e.offsetHeight)) >= 44);
 await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000);
 await p.getByLabel(/Passagem ida e volta/).fill('800');
 await p.getByLabel(/Hospedagem por noite/).fill('300');

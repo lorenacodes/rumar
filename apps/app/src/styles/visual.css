@@ -286,3 +286,11 @@ html:not(.modo-design) .postal-acoes .postal-acao:last-child { display: none !im
 html:not(.modo-design) .postal-acoes .postal-acao:not(:last-child) { padding: 0 14px; border-radius: 999px; background: #f1f2f4; color: var(--texto); font-weight: 600; }
 /* Descobrir: o campo de busca já diz o que faz; sem o título "Explorar cidades" em cima. */
 html:not(.modo-design) section[aria-label='Explorar cidades'] > h2 { display: none; }
+/* Perfil (D-100): sem a descrição fixa embaixo de cada item; fica só o que muda (@, estilo, quantos lugares). */
+html:not(.modo-design) .linha-detalhe-fixo { display: none; }
+html:not(.modo-design) .convite-roteiro { padding: 0 !important; }
+/* Computador: categorias numa fileira só, que desliza (não quatro linhas de botões). Gráfico do bolso em tamanho de leitura. */
+@media (min-width: 1100px) {
+  html:not(.modo-design) .tela .fileira-chips { flex-wrap: nowrap; overflow-x: auto !important; scrollbar-width: none; }
+  html:not(.modo-design) section[aria-label='Dinheiro da viagem'] figure { max-width: 560px; }
+}

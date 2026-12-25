@@ -39,12 +39,12 @@ function Avatar({ nome, foto, lado, fonte }: { nome: string; foto?: string | nul
   );
 }
 
-function Linha({ titulo, detalhe, onClick, minHeight = '42px' }: { titulo: string; detalhe?: string; onClick?: () => void; minHeight?: string }) {
+function Linha({ titulo, detalhe, onClick, minHeight = '42px', fixo = false }: { titulo: string; detalhe?: string; onClick?: () => void; minHeight?: string; fixo?: boolean }) {
   return (
     <button type="button" className="r-btn alvo-toque linha-lista" onClick={onClick} style={{ width: '100%', boxSizing: 'content-box', display: 'flex', alignItems: 'center', gap: '12px', minHeight, borderBottom: '1px solid var(--linha)' }}>
       <div style={{ flex: '1' }}>
         <div style={{ font: "600 16px 'Open Sans'" }}>{titulo}</div>
-        {detalhe ? <div style={{ fontSize: '14px', lineHeight: '19px', color: 'var(--texto-sec)' }}>{detalhe}</div> : null}
+        {detalhe ? <div className={fixo ? 'linha-detalhe-fixo' : undefined} style={{ fontSize: '14px', lineHeight: '19px', color: 'var(--texto-sec)' }}>{detalhe}</div> : null}
       </div>
       <span className="linha-seta" style={{ color: 'var(--texto-sec)', font: "600 14px 'Open Sans'", textAlign: 'right' }} aria-hidden>
         ›
@@ -95,15 +95,15 @@ function SecaoViajante() {
       <div style={{ font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', margin: '8px 0 2px' }}>{demo ? 'Viagens' : 'Viagens e amigos'}</div>
       <Linha minHeight="44px" titulo={pedidos ? `Amigos · ${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'} esperando` : 'Amigos'}
         detalhe={amizades === null ? '…' : nAmigos ? `${nAmigos} ${nAmigos === 1 ? 'amigo' : 'amigos'} · encontrar mais pelo nome ou @` : 'Encontrar amigos pelo nome ou @ e viajar junto'} onClick={() => navegar('/perfil/amigos')} />
-      {moderadora ? <Linha minHeight="44px" titulo="Moderação de fotos" detalhe="Aprovar fotos enviadas" onClick={() => navegar('/perfil/moderar')} /> : null}
+      {moderadora ? <Linha minHeight="44px" titulo="Moderação de fotos" detalhe="Aprovar fotos enviadas" fixo onClick={() => navegar('/perfil/moderar')} /> : null}
       <Linha minHeight="44px" titulo="Nome de usuário" detalhe={usuario ? `@${usuario}` : usuario === null ? 'Escolher (para amigos te encontrarem)' : '…'} onClick={() => navegar('/perfil/usuario')} />
       <Linha minHeight="44px" titulo="Meu jeito de viajar" detalhe={preferencias ? `Estilo ${NOME_ESTILO[preferencias.estilo]} · ritmo ${RITMO[preferencias.ritmo]}` : 'Responder em 1 minuto'} onClick={() => navegar('/perfil-viajante')} />
-      {!demo ? <Linha minHeight="44px" titulo="Idiomas para viagem" detalhe="Frases prontas para o exterior" onClick={() => navegar('/idiomas')} /> : null}
-      <Linha minHeight="44px" titulo="Minhas viagens" detalhe="Roteiros, hospedagem e orçamento" onClick={() => navegar('/viagens')} />
-      <Linha minHeight="44px" titulo="Minhas avaliações" detalhe="Restaurantes, passeios e hotéis onde fui" onClick={() => navegar('/perfil/avaliacoes')} />
-      <Linha minHeight="44px" titulo="Minhas fotos" detalhe="De viagens e de lugares" onClick={() => navegar('/perfil/fotos')} />
+      {!demo ? <Linha minHeight="44px" titulo="Idiomas para viagem" detalhe="Frases prontas para o exterior" fixo onClick={() => navegar('/idiomas')} /> : null}
+      <Linha minHeight="44px" titulo="Minhas viagens" detalhe="Roteiros, hospedagem e orçamento" fixo onClick={() => navegar('/viagens')} />
+      <Linha minHeight="44px" titulo="Minhas avaliações" detalhe="Restaurantes, passeios e hotéis onde fui" fixo onClick={() => navegar('/perfil/avaliacoes')} />
+      <Linha minHeight="44px" titulo="Minhas fotos" detalhe="De viagens e de lugares" fixo onClick={() => navegar('/perfil/fotos')} />
       <Linha minHeight="44px" titulo="País e moeda" detalhe={`${paisPorCodigo(paisResidencia)?.nome ?? paisResidencia} · ${moedaReferencia}`} onClick={() => navegar('/perfil-moeda')} />
-      <Linha minHeight="44px" titulo="Destinos favoritos" detalhe="Lugares que quero conhecer" onClick={() => navegar('/destinos')} />
+      <Linha minHeight="44px" titulo="Destinos favoritos" detalhe="Lugares que quero conhecer" fixo onClick={() => navegar('/destinos')} />
       <Linha minHeight="44px" titulo="Lugares que quero ir" detalhe={salvos.length ? `${salvos.length} ${salvos.length === 1 ? 'lugar' : 'lugares'}` : 'Nenhum ainda'} onClick={() => navegar('/descobrir?ver=salvos')} />
     </div>
   );

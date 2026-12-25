@@ -1105,3 +1105,7 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Viagens: cada viagem é uma foto com nome, data e contagem. Saíram "Inclui...", "experiências que só existem lá",
   a etiqueta de próximo passo e a barra; tudo isso continua dentro da viagem. "Registrar viagem que já fiz" vira link.
 - Regra: um botão azul por tela; o resto em cinza ou link.
+- Restante (mesmo dia): Viagem sem caixas escuras (custo numa linha clara; "Faltam X dias" sem caixa; "Só o grupo vê"
+  em cinza). Cidade: sem rótulo repetido e sem caixa escura, botão azul "Montar meu roteiro"; categorias sem contagem e
+  só as que têm lugar, numa fileira que desliza também no computador. Perfil: some a descrição fixa de cada item
+  (fica só o que muda). Experiências sem a frase "Pesquisadas por nós".
