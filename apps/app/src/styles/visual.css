@@ -330,3 +330,16 @@ html:not(.modo-design) .campo-com-acao input { padding-right: 84px !important; }
 html:not(.modo-design) [data-tela="5.3"] input.campo-design { margin-top: 10px !important; }
 html:not(.modo-design) [data-tela="5.3"] h1 { margin-bottom: 14px !important; }
 html:not(.modo-design) [data-tela="5.3"] .campo-com-acao input.campo-design { margin-top: 10px !important; }
+
+/* 26/12 (fundadora: "não gosto de muitas variações nas bordas"; prefere o canto do botão Criar conta).
+   Uma regra só no app e no site: botões, campos, filtros e etiquetas com 12 px; fotos e cartões com 16 px.
+   Círculos (avatar, ícone redondo) continuam redondos. */
+html:not(.modo-design) {
+  --raio: 12px; --raio-p: 12px; --raio-campo: 12px; --raio-cartao: 16px;
+}
+html:not(.modo-design) :is(.tela, .site) :is(.r-btn, button, input.r-input, .mural-selo, .postal-acao, [role='tab'], .site-criar, .site-entrar, .site-explorar):not([style*="50%"]):not(.avatar-perfil):not(.aba-indicador):not(.postal-frente):not([role='switch']),
+html:not(.modo-design) .botao-principal,
+html:not(.modo-design) .tela input.r-input.busca-com-icone:not([type='checkbox']):not([type='radio']):not([type='file']) {
+  border-radius: 12px !important;
+}
+html:not(.modo-design) :is(.site-foto, .site-recurso-foto) { border-radius: 16px !important; }
