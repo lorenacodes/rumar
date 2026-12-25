@@ -10,6 +10,15 @@
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
+- [ ] **0.2 Nome: voltar para "Rumar"? (25/12).** Risco: "RUMAR" tem registro em vigor da RUMAR VIAGENS LTDA no INPI,
+      classe 39 (viagens), e rumar.com.br tem dono (D-013). Usar no app publicado pode gerar notificação e troca forçada.
+      Hoje "rumar" está só nas telas do Figma. Decidir: (a) manter Bo Vair; (b) consultar advogado de marcas antes; (c) assumir o risco.
+- [ ] **0.3 Foco do app em avaliações de lugares feitas por quem viajou (25/12).** Proposta: avaliação curta (estrelas,
+      etiquetas, "voltaria?", foto) só para quem marcou o lugar na viagem. Tela desenhada no Figma ("Bo Vair — Telas do app").
+      Aprovar a direção antes de eu construir no app.
+- [ ] **0.4 Aprovar o novo visual no Figma (25/12).** Branco, Inter, fotos que passam sozinhas. Telas: Início, Viagem e
+      Avaliar, em celular e computador. Comentar direto no Figma o que mudar.
+
 - [x] **0.1 Reconectar o Supabase do agente (24/12, 5 minutos; feito 25/12).** O conector daqui passou a mostrar só a conta
       "Buovai" (projeto pausado). O projeto do app, "bo vair" (iunrivtuhwaytmwclmui), sumiu da lista. Sem ele não consigo
       ver os erros do app nem rodar SQL. O app em si funciona normal. Como: claude.ai → Configurações → Conectores →
