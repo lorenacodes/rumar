@@ -32,7 +32,14 @@ function Miniatura({ url, video, tamanho = 84 }: { url: string; video: boolean; 
 }
 
 /** Avaliações do lugar (D-047/D-072): resumo, lista e o formulário de quem foi (com Wi-Fi e até 3 mídias). */
-export function Avaliacoes({ placeId, nome, moeda, comida = false }: { placeId: string; nome: string; moeda: string; comida?: boolean }) {
+/** Câmera de traço (SVG, sem emoji). */
+function Camera() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M9 6l1.5-2h3L15 6" /></svg>;
+}
+
+export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = false }: { placeId: string; nome: string; moeda: string; comida?: boolean; hospedagem?: boolean }) {
+  // Foto certa para cada lugar (25/12): prato no restaurante, hotel na hospedagem.
+  const rotuloFoto = comida ? 'Foto do prato' : hospedagem ? 'Foto do hotel' : 'Foto do lugar';
   const sessao = useSessao();
   const navegar = useNavigate();
   const [lista, setLista] = useState<Avaliacao[] | null>(null);
@@ -52,6 +59,12 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false }: { placeId: 
   useEffect(() => () => previas.forEach((u) => URL.revokeObjectURL(u)), [previas]);
   const texto = useRef<HTMLTextAreaElement>(null);
   const seletor = useRef<HTMLInputElement>(null);
+  // Atalho de fora (ex.: hotel da viagem): #/lugar/ID?avaliar=1 já abre a avaliação.
+  useEffect(() => {
+    if (!sessao || !lista || !/[?&]avaliar=1/.test(window.location.hash)) return;
+    abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessao, lista === null]);
   const carregar = () => { void avaliacoesDoLugar(placeId).then(setLista); void midiasDasAvaliacoes(placeId).then(setMidias); };
   useEffect(carregar, [placeId, sessao]); // eslint-disable-line react-hooks/exhaustive-deps
   // Abrir direto no formulário (#avaliar, vindo da viagem).
@@ -88,7 +101,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false }: { placeId: 
     const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel, wifi, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm: null });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
-    for (const f of arquivos) { const e = await enviarFoto(placeId, f, 'lugar', '', r.id); if (!e.ok) falhou++; }
+    for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
     setSalvando(false); setAberto(false); setArquivos([]); setDeclaro(false);
     setMsg(falhou ? `Avaliação publicada. ${falhou} ${falhou === 1 ? 'arquivo não foi' : 'arquivos não foram'} enviados.` : 'Avaliação publicada. Obrigado!');
     carregar();
@@ -141,16 +154,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false }: { placeId: 
         <div id="avaliar" style={{ marginTop: '10px', padding: '16px', borderRadius: '14px', background: 'var(--cartao-2)' }}>
           <div style={{ font: "600 16px 'Lexend Exa'" }}>Como foi em {nome}?</div>
           <div style={{ marginTop: '6px' }}><EscolherEstrelas valor={nota} aoMudar={setNota} /></div>
-          {comida ? blocoGasto : null}
-
-          <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Comentário <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
-            <textarea ref={texto} className="r-input" maxLength={600} rows={2} value={comentario} onChange={(e) => setComentario(e.target.value)}
-              placeholder="O que você mais gostou?" style={{ ...campo, resize: 'none', overflow: 'hidden', minHeight: '64px' }} />
-          </label>
-          {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
-
           <div style={{ marginTop: '14px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 600 }}>Fotos ou vídeos <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(até {MAX_MIDIAS})</span></div>
+            <div style={{ fontSize: '14px', fontWeight: 600 }}>{rotuloFoto} <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(até {MAX_MIDIAS}, foto ou vídeo)</span></div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '6px' }}>
               {minha ? (midias.get(minha.id) ?? []).map((m) => <Miniatura key={m.id} url={m.url} video={m.tipo === 'video'} tamanho={72} />) : null}
               {arquivos.map((f, i) => (
@@ -160,11 +165,13 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false }: { placeId: 
                     style={{ position: 'absolute', top: '-8px', right: '-8px', width: '28px', height: '28px', borderRadius: '14px', background: 'var(--fundo-escuro)', color: '#fff', fontWeight: 700 }}>×</button>
                 </span>
               ))}
-              {arquivos.length < cabem ? (
-                <button type="button" className="r-btn" onClick={() => seletor.current?.click()} aria-label="Adicionar foto ou vídeo"
-                  style={{ width: '72px', height: '72px', borderRadius: '10px', border: '1px dashed var(--texto-sec)', background: 'var(--fundo)', fontSize: '28px', color: 'var(--texto-sec)' }}>+</button>
-              ) : null}
             </div>
+            {arquivos.length < cabem ? (
+              <button type="button" className="r-btn" onClick={() => seletor.current?.click()} aria-label={`Adicionar ${rotuloFoto.toLowerCase()}`}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', minHeight: '52px', marginTop: '8px', borderRadius: '14px', border: '1px dashed var(--texto-sec)', background: 'var(--fundo)', color: 'var(--texto)', font: "600 15px 'Open Sans'" }}>
+                <Camera />{`Adicionar ${rotuloFoto.toLowerCase()}`}
+              </button>
+            ) : null}
             <input ref={seletor} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { escolher(e.target.files); e.target.value = ''; }} aria-label="Escolher fotos ou vídeos" />
             {arquivos.length ? (
               <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '13px', lineHeight: '18px', marginTop: '10px' }}>
@@ -173,6 +180,14 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false }: { placeId: 
               </label>
             ) : null}
           </div>
+
+
+          <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Comentário <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
+            <textarea ref={texto} className="r-input" maxLength={600} rows={2} value={comentario} onChange={(e) => setComentario(e.target.value)}
+              placeholder="O que você mais gostou?" style={{ ...campo, resize: 'none', overflow: 'hidden', minHeight: '64px' }} />
+          </label>
+          {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
+          {comida ? blocoGasto : null}
 
           <Opcoes rotulo="Tem Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não']]} />
           <Opcoes rotulo="Acessível para cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não']]} />

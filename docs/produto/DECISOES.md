@@ -1071,3 +1071,14 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
 - "Vou ficar aqui" grava como "informado por você" (mesmo caminho do "Já sei onde vou ficar").
 - Sem preço (a base não tem) e sem motel/camping. Foto só quando o lugar tem; sem foto, a inicial.
 - Não fiz "bairros com foto e faixa de preço": o banco não tem bairros nem preço de hospedagem, seria inventar.
+
+## D-098 — Branco como cor principal, foto certa na avaliação e telas que entram suaves (25/12)
+- Pedido da fundadora: fundo branco em todo o app (sai o bege), cartões em cinza quase branco (saem as caixas azuladas).
+  Feito por variáveis fora do modo-design: o teste visual contra o design continua igual. Tema escuro sem mudança.
+- Avaliação: logo depois das estrelas vem a foto, com o nome certo: "foto do prato" (restaurante, café, bar),
+  "foto do hotel" (hospedagem), "foto do lugar" (resto). Foto de restaurante grava como tipo "prato".
+  Depois vem o comentário; o gasto vem em seguida. Continua: até 3 fotos ou vídeos, confirmação de autoria e moderação.
+- Hotel escolhido na viagem (informado por você) ganha "Avaliar e mandar foto do hotel", que abre a página do lugar
+  já com a avaliação aberta (#/lugar/ID?avaliar=1).
+- Cada tela entra com um esmaecer de 220 ms (só opacidade, para não soltar as barras fixas); respeita "reduzir movimento".
+- Próximo passo proposto: fonte Inter e botões azuis no app (como no Figma "Bo Vair — Telas do app"), tela por tela.

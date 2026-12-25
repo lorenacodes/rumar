@@ -228,3 +228,24 @@ html:not(.modo-design) .tela input.r-input.busca-com-icone:not([type='checkbox']
 @keyframes coracao-pulo { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 60% { transform: scale(0.92); } 100% { transform: scale(1); } }
 .coracao-pulo { animation: coracao-pulo 420ms cubic-bezier(.2,.8,.3,1.2); }
 @media (prefers-reduced-motion: reduce) { .coracao-pulo { animation: none; } }
+
+/* Fluidez (25/12): cada tela entra com um esmaecer curto. Só opacidade: transform quebraria barras fixas. */
+@keyframes tela-entra { from { opacity: 0; } to { opacity: 1; } }
+html:not(.modo-design) main.tela { animation: tela-entra 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { html:not(.modo-design) main.tela { animation: none; } }
+
+/* Branco como cor principal (25/12, pedido da fundadora): sem fundo bege nem caixas azuladas.
+   Cartões viram um cinza quase branco; o design (modo-design) e o tema escuro ficam como estão. */
+html:not(.modo-design) {
+  --fundo: #ffffff;
+  --papel: #ffffff;
+  --azul-claro-1: #f3f4f6;
+  --azul-claro-2: #f6f7f9;
+  --cartao-1: #f3f4f6;
+  --cartao-2: #f6f7f9;
+  --linha: #e3e6ec;
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  html:not(.modo-site):not(.modo-design) { background: #eef0f3; }
+  html:not(.modo-site):not(.modo-design) #root { box-shadow: 0 0 40px rgba(0, 0, 0, 0.08); }
+}

@@ -788,6 +788,10 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
               <div style={{ fontSize: '14px' }}>{euros(v.hospedagem.total_centavos)} no total{emReais(v.hospedagem.total_centavos)} · {v.hospedagem.checkin.split('-').reverse().join('/')} a {v.hospedagem.checkout.split('-').reverse().join('/')}</div>
               <Info>{v.hospedagem.fonte}, cotado em {new Date(v.hospedagem.cotado_em).toLocaleDateString('pt-BR')}. Preços mudam até a reserva.</Info>
             </>}
+          {v.hospedagem.hotel_id?.startsWith('lugar:') ? (
+            // Avaliar o hotel com estrelas, comentário e foto (25/12): leva à página do lugar já com a avaliação aberta.
+            <a href={`#/lugar/${v.hospedagem.hotel_id.slice(6)}?avaliar=1`} className="r-btn" style={{ display: 'inline-flex', alignItems: 'center', minHeight: '40px', marginTop: '8px', padding: '0 14px', borderRadius: '20px', background: 'var(--cartao-2)', color: 'var(--texto)', font: "600 14px 'Open Sans'", textDecoration: 'none' }}>Avaliar e mandar foto do hotel</a>
+          ) : null}
           {pode ? (
             <div role="radiogroup" aria-label="Café da manhã incluso" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '8px', fontSize: '14px' }}>
               Café da manhã incluso?
