@@ -306,8 +306,11 @@ html:not(.modo-design) .site-recursos li { background: #f6f7f9; }
 html:not(.modo-design) .site-recursos b { font-weight: 700; }
 @media (max-width: 699px) {
   /* Celular: as fotos vêm primeiro e grandes; o texto e o botão logo abaixo. */
-  html:not(.modo-design) .site-fotos { order: -1; height: 420px; margin: 0 calc(-1 * clamp(16px, 5vw, 64px)); grid-template-columns: 1.3fr 1fr; gap: 6px; }
-  html:not(.modo-design) .site-foto { border-radius: 0; }
+  /* 25/12: uma foto grande e arredondada, sem grade nem linhas (limpo como Instagram/Pinterest). */
+  html:not(.modo-design) .site-fotos { order: -1; display: block; height: auto; margin: 12px 0 0; }
+  html:not(.modo-design) .site-foto { border-radius: 24px; aspect-ratio: 4 / 5; max-height: 62vh; width: 100%; }
+  html:not(.modo-design) .site-foto:not(:first-child) { display: none; }
+  html:not(.modo-design) .site-foto span { left: 18px; bottom: 16px; font-size: 22px; }
   html:not(.modo-design) .site-hero { padding-top: 0; gap: 22px; }
   html:not(.modo-design) .site-acoes .site-criar.grande { flex: 1; }
 }

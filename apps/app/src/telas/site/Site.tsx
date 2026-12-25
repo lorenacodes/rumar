@@ -17,11 +17,15 @@ const RECURSOS = [
   { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar por mês.', foto: 'Rio de Janeiro' },
   { t: 'Viagem com amigos', d: 'Planejem juntos e dividam os gastos.', foto: 'Fernando de Noronha' },
 ];
-const FOTOS = ['Recife', 'Lisboa', 'Salvador'];
+const FOTOS = ['Rio de Janeiro', 'Lisboa', 'Salvador'];
 // Fotos que trocam no topo (pedido da fundadora, 25/12): todos os destinos com foto guardada no app (Wikimedia Commons,
 // arquivo local), embaralhados; nenhum se repete até mostrar todos.
 const EMBUTIDAS = FOTOS_EMBUTIDAS as Record<string, { arquivo?: string }>;
-const CIDADES_COM_FOTO = Object.keys(EMBUTIDAS).filter((n) => /^\p{Lu}/u.test(n) && EMBUTIDAS[n]?.arquivo && n !== 'Montmartre');
+// Só as fotos que dão vontade de ir: coloridas, com luz e grandes o bastante para a tela cheia do celular
+// (ficaram de fora as nubladas, escuras ou pequenas: Penedo, Ouro Preto, Santiago, Nova York, Itália...).
+const DO_TOPO = ['Rio de Janeiro', 'Fernando de Noronha', 'Paris', 'Lisboa', 'Cascais', 'Florianópolis', 'Lagos', 'Barcelona',
+  'Salvador', 'Roma', 'Bonito', 'Campos do Jordão', 'Foz do Iguaçu', 'São Paulo'];
+const CIDADES_COM_FOTO = DO_TOPO.filter((n) => EMBUTIDAS[n]?.arquivo);
 const embaralhar = <T,>(l: T[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; };
 const srcDe = (n: string) => `${import.meta.env.BASE_URL}${EMBUTIDAS[n]!.arquivo}`;
 
@@ -65,15 +69,17 @@ function FotosQueTrocam() {
       new Image().src = srcDe(fila.current[0] ?? n); // pré-carrega a seguinte
       return n;
     };
+    // Celular: uma foto grande só (a primeira), que troca a cada 3,5 s. Computador: três, em rodízio.
+    const umaSo = window.matchMedia?.('(max-width: 699px)').matches ?? false;
     const t = window.setInterval(() => {
       if (document.hidden) return;
       setVis((agora) => {
-        const k = vez.current % 3; vez.current++;
+        const k = umaSo ? 0 : vez.current % 3; vez.current++;
         let n = proxima(agora); if (agora.includes(n)) n = proxima(agora);
         setAnt((a) => a.map((x, i) => (i === k ? agora[k]! : x)));
         return agora.map((x, i) => (i === k ? n : x));
       });
-    }, 2600);
+    }, umaSo ? 3500 : 2600);
     return () => window.clearInterval(t);
   }, []);
   return (
