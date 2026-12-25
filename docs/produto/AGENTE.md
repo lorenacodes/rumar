@@ -67,7 +67,6 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 | Nível | O que falta | Evidência | Situação |
 |---|---|---|---|
-| Crítico | Conector do Supabase do agente mostra outra conta ("Buovai"); o banco do app sumiu daqui | list_projects 24/12 | depende da fundadora (checklist 0.1) |
 | Alto | Senha de teste some quando o ambiente muda (GitHub bloqueia gravar segredos daqui) | `gh secret set` → 403 do proxy (09/12) | autorizado (10/12): redefinir só pelo hash quando /root/.e2e_senha faltar; receita em docs/produto/SENHA_TESTE.md |
 | Alto | Avisos prometidos não existem: a tela 1.5 "Quer receber os avisos do seu plano?" (prazos, preço, resumo) só guarda a escolha; nenhum aviso é enviado | `telas/s01/Tela1_5.tsx`; nenhum plugin de notificação no app | a planejar: avisos locais do celular (grátis, sem servidor) para prazos de documentos e dias da viagem |
 | Alto | Computador: parece celular esticado. Coluna estreita, botões gigantes, carrosséis cortados na borda, logo repetido no Início, Nova viagem sem menu e com o rodapé cobrindo o texto, listas de 1 por linha com caixas vazias | prints 1366 px (10/12), pedido da fundadora | **feito 10/12 e 13/12** (barra no topo, grades, Descobrir em mosaico, Viagem por dentro e Perfil público) |
@@ -92,6 +91,10 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
   Testes: `lib/hospedagemPerto.test.ts` (4) e `tools/e2e/hospedagem-perto.mjs` (11, cria e apaga uma viagem de teste).
 - Achado: o mapa tem duplicatas com grafia diferente ("Mangue Orange Hostel" e "Mangue Oranje hostel"); a lista só
   junta nomes iguais. Não é erro do app.
+- 25/12: fundadora reconectou o Supabase; erros_app nos últimos 10 dias: nenhum.
+- Bateria: tudo verde menos `cadastro` (precisa do usuário e2e.teste no banco) e `clima-mala`: o teste depende de uma
+  viagem "acontecendo agora" da conta e2e.tempo, que acabou em 14/12. Próximo: o teste criar a própria viagem com a
+  data de hoje e apagar no fim. Achado: a conta e2e.tempo acumula 10 viagens "Salvador" de testes que falharam no meio.
 
 ### 13/12/2026 (rotina das 10:17: "Suas viagens" no computador)
 - Preparação ok (Supabase certo, senha de teste presente); erros do app nas últimas 48 h: nenhum.
