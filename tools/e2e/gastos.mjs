@@ -25,14 +25,14 @@ const t = await p.locator('main').innerText();
 confere('ficha: "Gasto de quem foi" com cerca de R$ 60', /Gasto de quem foi/.test(t) && /cerca de R\$\s?60/.test(t));
 confere('ficha: diz quantas pessoas informaram', /2 pessoas informaram/.test(t));
 await p.goto(URL + `#/lugar/${SEM}`); await p.waitForTimeout(4000);
-confere('sem dado: convite "Já foi? Conte quanto gastou"', await p.getByText('Já foi? Conte quanto gastou').waitFor({ timeout: 8000 }).then(() => true, () => false));
+confere('sem dado: botão "Avaliar" à vista', await p.getByRole('button', { name: /^Avaliar / }).first().waitFor({ timeout: 8000 }).then(() => true, () => false));
 confere('ir de um lugar a outro abre o novo lugar (não volta ao Descobrir)', /#\/lugar\/osm-n13426316601/.test(p.url()));
 confere('sem dado: nenhum valor inventado', !/cerca de R\$/.test(await p.locator('main').innerText()));
 
-// Com conta: o convite abre a avaliação e o gasto vem logo depois das estrelas.
+// Com conta: o botão Avaliar abre a avaliação e o gasto vem logo depois das estrelas.
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.ana@bovair.com.br'); await p.locator('#senha').fill(SENHA); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
 await p.goto(URL + `#/lugar/${SEM}`); await p.waitForTimeout(4000);
-await p.getByText('Já foi? Conte quanto gastou').click(); await p.waitForTimeout(1200);
+await p.getByRole('button', { name: /^Avaliar / }).first().click(); await p.waitForTimeout(1200);
 const form = p.locator('#avaliar');
 confere('convite abre a avaliação', await form.isVisible());
 const ordem = await form.evaluate((f) => { const txt = f.innerText; return [txt.indexOf('Quanto gastou por pessoa?'), txt.indexOf('Tem Wi-Fi livre?')]; });

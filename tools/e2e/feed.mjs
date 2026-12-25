@@ -29,8 +29,10 @@ await p.goto(URL + '#/descobrir'); await p.locator('article.postal').first().wai
 const cidadesNoMural = new Set(await p.locator('article.postal .postal-legenda small').allInnerTexts().then((t) => t.map((x) => x.split('·')[0].trim())));
 confere(`Descobrir abre com lugares sem escolher cidade (${[...cidadesNoMural].join(', ')})`, (await p.locator('article.postal').count()) >= 8 && cidadesNoMural.size >= 3);
 await p.screenshot({ path: `${OUT}/00-descobrir-geral.png` });
-await p.locator('.mural-selo', { hasText: 'Curiosos' }).click(); await p.waitForTimeout(2500);
-confere('no mural geral, selo Curiosos abre as Curiosidades do mundo', /#\/curiosos/.test(p.url()));
+// D-100: o mural geral não tem mais fileira de selos; as curiosidades abrem pela faixa com foto.
+confere('mural geral sem fileira de selos', (await p.locator('.mural-selo').count()) === 0);
+await p.getByRole('button', { name: /^Curiosidades do mundo:/ }).click(); await p.waitForTimeout(2500);
+confere('no mural geral, a faixa abre as Curiosidades do mundo', /#\/curiosos/.test(p.url()));
 await p.goto(URL + '#/descobrir?d=fr-paris'); await p.getByRole('heading', { name: /O que viver em Paris/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(3000);
 await p.locator('.mural-selo', { hasText: 'Curiosos' }).click(); await p.waitForTimeout(4000);
 const curiosos = await p.locator('article.postal').evaluateAll((a) => a.map((x) => x.getAttribute('aria-label')));
@@ -41,13 +43,13 @@ confere('Início tem a faixa "Lugares curiosos"', (await p.getByRole('list', { n
 await p.getByRole('list', { name: 'Lugares curiosos' }).scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/00c-inicio-curiosos.png` });
 await p.goto(URL + '#/descobrir'); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1000);
 // Fundadora (10/12): sem cidades aleatórias no topo; só as da pessoa (viagens, favoritas, a última aberta).
-const chips = await p.getByRole('group', { name: 'Cidades' }).getByRole('button').allInnerTexts();
-confere(`sem conta: no topo só "Escolher cidade" e a cidade já aberta (${chips.join(', ')})`, chips[0] === 'Escolher cidade' && chips.slice(1).every((c) => c === 'Paris'));
+// D-100: no topo, uma busca só ("Para onde você vai?"); sem fileira de cidades nem filtros antes das fotos.
+confere('topo com uma busca só', (await p.getByRole('button', { name: 'Escolher cidade' }).count()) === 1 && (await p.getByRole('group', { name: 'Cidades' }).count()) === 0 && (await p.locator('#estado-cidade').count()) === 0);
 await p.goto(URL + '#/descobrir?d=br-2927408'); await p.getByRole('heading', { name: /Salvador/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(1500);
 await p.getByRole('button', { name: /Todas as cidades/ }).click(); await p.waitForTimeout(2500);
 confere('"Todas as cidades" volta ao mural geral', !/d=/.test(p.url()) && (await p.getByRole('heading', { name: 'Lugares para conhecer.' }).count()) === 1);
-await p.getByRole('group', { name: 'Cidades' }).getByRole('button', { name: 'Salvador', exact: true }).click(); await p.waitForTimeout(3000);
-confere('a cidade que a pessoa abriu vira atalho e abre a cidade', /d=br-2927408/.test(p.url()) && (await p.getByRole('heading', { name: /Salvador/ }).count()) === 1);
+await p.getByRole('button', { name: 'Escolher cidade' }).click(); await p.waitForTimeout(800);
+confere('tocar na busca abre o campo e os filtros de cidade', await p.locator('#busca-destino-geral').isVisible() && await p.locator('#estado-cidade').isVisible());
 await p.goto(URL + '#/descobrir?d=br-3304557'); await p.getByRole('heading', { name: /O que viver em Rio/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(4000);
 const posts = p.locator('article.postal');
 confere(`feed aparece por padrão (${await posts.count()} posts)`, (await posts.count()) >= 8);
@@ -89,7 +91,7 @@ const rioId = await p.evaluate(async () => {
 });
 await p.goto(URL + '#/descobrir?d=br-3304557'); await p.waitForTimeout(5000);
 confere('menu com 4 abas, sem Social', (await p.locator('nav[aria-label="Abas"] button').allInnerTexts()).join('|') === 'Início|Descobrir|Viagens|Perfil');
-confere('motivos pelo jeito de viajar', (await p.locator('.postal-verso').getByText(/^Combina: /).count()) > 0);
+// D-100: o verso do postal (motivos "Combina") saiu da tela limpa; a ordem por afinidade continua.
 confere('botão "No roteiro" (já tem viagem para o Rio)', (await p.getByRole('button', { name: /No roteiro/ }).count()) > 0);
 await p.screenshot({ path: `${OUT}/05-feed-com-conta.png` });
 await p.getByRole('button', { name: /No roteiro/ }).first().click(); await p.waitForTimeout(2000);

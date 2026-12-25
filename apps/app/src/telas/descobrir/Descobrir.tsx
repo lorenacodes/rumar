@@ -212,7 +212,7 @@ export function Descobrir() {
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {destino && !trocando ? <Voltar rotulo="Todas as cidades" aoTocar={todasAsCidades} /> : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Descobrir{destino ? ` · ${rotuloDestino(destino)}` : ''}</div>
+          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>{destino ? `Descobrir · ${rotuloDestino(destino)}` : ''}</div>
           {trocando ? <button type="button" className="r-btn" onClick={() => setTrocando(false)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Cancelar</button> : null}
         </div>
         <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
@@ -221,19 +221,19 @@ export function Descobrir() {
           <div style={{ marginTop: '10px' }}>
             <EscolherDestino autoFoco aoEscolher={irParaCidade} />
             <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Qualquer cidade do Brasil e destinos lá fora.</p>
+            {/* D-100: filtros por estado e tipo só aparecem depois que a pessoa toca na busca. */}
+            {!destino ? <ExplorarCidades aoEscolher={irParaCidade} /> : null}
           </div>
         ) : null}
         {!destino && !trocando ? (
           <>
-            <div role="group" aria-label="Cidades" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '12px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
-              <button type="button" className="r-btn" onClick={() => setTrocando(true)} style={{ flex: 'none', height: '42px', padding: '0 14px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 14px 'Open Sans'", whiteSpace: 'nowrap' }}>Escolher cidade</button>
-              {[...(guardado ? [{ destino_id: guardado.id, nome: guardado.nome }] : []), ...minhasCidades].filter((c, i, a) => a.findIndex((x) => x.destino_id === c.destino_id) === i).slice(0, 8).map((c) => (
-                <button key={c.destino_id} type="button" className="r-btn" onClick={() => void destinoPorId(c.destino_id).then((d) => d && irParaCidade(d))}
-                  style={{ flex: 'none', height: '42px', padding: '0 14px', border: '1px solid var(--linha)', font: "500 14px 'Open Sans'", whiteSpace: 'nowrap' }}>{c.nome}</button>
-              ))}
-            </div>
+            {/* D-100: uma busca só, com cara de busca. Nada de fileiras de botões antes das fotos. */}
+            <button type="button" className="r-btn" onClick={() => setTrocando(true)} aria-label="Escolher cidade"
+              style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', marginTop: '14px', padding: '0 18px', borderRadius: '27px', background: '#f1f2f4', color: 'var(--texto-sec)', font: "500 16px 'Open Sans'", textAlign: 'left' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              Para onde você vai?
+            </button>
             <ConviteCuriosidades />
-            <ExplorarCidades aoEscolher={irParaCidade} />
             {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
           </>
         ) : null}

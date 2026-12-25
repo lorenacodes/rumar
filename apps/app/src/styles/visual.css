@@ -273,3 +273,16 @@ html:not(.modo-design) nav.abas button[aria-current='page'] { color: var(--azul)
 html:not(.modo-design) .tela div[style*="font: 600 15px"][style*="color: var(--azul)"]:has(+ h1) { display: none; }
 /* Texto amarelo sobre foto vira branco. */
 html:not(.modo-design) .tela [style*="color: var(--amarelo)"] { color: #fff !important; }
+
+/* D-100 — Descobrir sem esforço: categorias em pílulas de texto; cada postal é foto + nome + coração + uma ação clara. */
+html:not(.modo-design) .mural-selos { gap: 8px; padding-top: 2px; }
+html:not(.modo-design) .mural-selo { width: auto; flex-direction: row; height: 40px; padding: 0 16px; border-radius: 999px; background: #f1f2f4; color: var(--texto); font: 500 14px/40px 'Inter', system-ui, sans-serif; white-space: nowrap; }
+html:not(.modo-design) .mural-selo-borda { display: none; }
+html:not(.modo-design) .mural-selo[aria-pressed='true'] { background: var(--texto); color: #fff; }
+html:not(.modo-design) .postal-selo,
+html:not(.modo-design) .postal-verso,
+html:not(.modo-design) .postal-acoes a.postal-acao,
+html:not(.modo-design) .postal-acoes .postal-acao:last-child { display: none !important; }
+html:not(.modo-design) .postal-acoes .postal-acao:not(:last-child) { padding: 0 14px; border-radius: 999px; background: #f1f2f4; color: var(--texto); font-weight: 600; }
+/* Descobrir: o campo de busca já diz o que faz; sem o título "Explorar cidades" em cima. */
+html:not(.modo-design) section[aria-label='Explorar cidades'] > h2 { display: none; }

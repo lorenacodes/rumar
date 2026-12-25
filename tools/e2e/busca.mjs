@@ -30,6 +30,7 @@ await p.getByRole('button', { name: 'Buscar em tudo' }).click(); await p.waitFor
 confere('busca por nome acha o Paço do Frevo', /Paço do Frevo/.test(await p.locator('main').innerText()));
 // Cidades
 await p.goto(URL + '#/descobrir'); await p.waitForTimeout(4000);
+await p.getByRole('button', { name: 'Escolher cidade' }).click(); await p.waitForTimeout(800);
 const sec = p.getByRole('region', { name: 'Explorar cidades' });
 const lupaOk = await p.evaluate(() => ['#busca-cidade'].every((id) => { const i = document.querySelector(id); const g = i.parentElement.querySelector('svg'); return i.getBoundingClientRect().left + parseFloat(getComputedStyle(i).paddingLeft) >= g.getBoundingClientRect().right; }));
 confere('texto da busca não fica embaixo da lupa', lupaOk);

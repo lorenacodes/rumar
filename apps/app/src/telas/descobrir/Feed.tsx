@@ -128,8 +128,9 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino }: { p: Post; cidade: stri
 
       <div className="postal-acoes">
         <CoracaoQueroIr marcado={quero} aoTocar={marcar} nome={p.nome} />
-        {p.lugar ? (
-          <button type="button" className="r-btn postal-acao" onClick={() => navegar(`/lugar/${p.id}${viagemDoDestino ? `?viagem=${viagemDoDestino}` : ''}`)}>{viagemDoDestino ? 'No roteiro' : 'Na viagem'}</button>
+        {/* D-100: embaixo da foto só o coração. "No roteiro" aparece só quando a pessoa veio da viagem escolher lugares. */}
+        {p.lugar && viagemDoDestino ? (
+          <button type="button" className="r-btn postal-acao" onClick={() => navegar(`/lugar/${p.id}?viagem=${viagemDoDestino}`)}>No roteiro</button>
         ) : null}
         {typeof p.lat === 'number' && typeof p.lon === 'number' ? (
           <a className="postal-acao" href={`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`} target="_blank" rel="noreferrer">Mapa</a>
@@ -299,7 +300,8 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
     setCarregando(true);
     void (categoria === 'curiosos' ? lugaresCuriosos(ids, pagina) : muralGeral(ids, pagina, categoria)).then(({ itens, fim: acabou }) => {
       if (!vivo) return;
-      let novos = itens.map(deBase);
+      // D-100: no mural geral só entra o que tem foto (as imagens são o principal); sem foto continua na lista da cidade.
+      let novos = itens.map(deBase).filter((x) => (x.curadoria ? temFoto(x.id) : Boolean(x.foto || x.ilustrativa)));
       if (preferencias) {
         if (!categoria) novos = novos.filter((x) => !x.lugar || filtrar([x.lugar], preferencias).length > 0);
         // Dentro da página, o que combina com o jeito de viajar vem antes (sem juntar uma cidade só).
@@ -324,20 +326,7 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
   const cats = ORDEM_CATEGORIAS.filter((c) => c !== 'transporte' && c !== 'hospedagem' && (c !== 'trabalho' || preferencias?.networking));
   return (
     <section aria-label="Lugares para conhecer">
-      <div className="mural-selos" role="group" aria-label="Selos por categoria">
-        <button type="button" className="r-btn mural-selo" aria-pressed={!categoria} onClick={() => setCategoria(null)}>
-          <span className="mural-selo-borda"><span style={{ fontSize: '16px' }}>Bo</span></span>Para você
-        </button>
-        <button type="button" className="r-btn mural-selo" onClick={() => navegar('/curiosos')}>
-          <span className="mural-selo-borda"><span style={{ fontSize: '15px' }}>?!</span></span>Curiosos
-        </button>
-        {cats.map((c) => (
-          <button key={c} type="button" className="r-btn mural-selo" aria-pressed={categoria === c} onClick={() => setCategoria(categoria === c ? null : c)}>
-            <span className="mural-selo-borda"><span>{CATEGORIAS_LUGAR[c].nome[0]}</span></span>
-            {CATEGORIAS_LUGAR[c].nome.split(' ')[0]}
-          </button>
-        ))}
-      </div>
+      {/* D-100: no mural geral, só as fotos (sem fileira de categorias). Categorias ficam dentro de cada cidade. */}
       <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={nome.get(basePorId(p.id)?.destino_id ?? '') ?? ''} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={null} />} />
       {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />

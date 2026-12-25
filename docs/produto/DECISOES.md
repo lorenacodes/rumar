@@ -1092,3 +1092,16 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
   O carrossel de destinos anda sozinho a cada 5 s e para 12 s quando a pessoa mexe. Fotos com zoom lento.
   Tudo respeita "reduzir movimento".
 - Falta: Descobrir (selos coloridos e cartões sem foto) e telas internas da viagem.
+
+## D-100 — Sem pensar para apertar: uma ação clara por tela (25/12)
+Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar muito pra apertar nos botões";
+"olha quantos botões tem nessa tela... eu nem sei pra onde olhar".
+- Descobrir: título, uma busca só ("Para onde você vai?") e as fotos. Saíram a fileira de cidades, o campo de estado,
+  os tipos de cidade e os selos do mural geral; os filtros aparecem só depois de tocar na busca.
+  No mural geral entra só lugar com foto. Embaixo de cada foto, só o coração (tocar na foto abre o lugar);
+  "No roteiro" aparece só quando a pessoa veio da viagem escolher lugares. Sem verso do postal, carimbo de selo, Mapa e "Ver".
+- Lugar: dois botões lado a lado, Avaliar (azul, foco do app) e Salvar; "Como chegar" vira link. Sai "Ninguém informou
+  o gasto" (sem dado não mostra nada) e a caixa com borda de planejar. Planejar fica cinza, salvo quando a pessoa veio da viagem.
+- Viagens: cada viagem é uma foto com nome, data e contagem. Saíram "Inclui...", "experiências que só existem lá",
+  a etiqueta de próximo passo e a barra; tudo isso continua dentro da viagem. "Registrar viagem que já fiz" vira link.
+- Regra: um botão azul por tela; o resto em cinza ou link.

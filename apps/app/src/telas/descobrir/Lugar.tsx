@@ -47,8 +47,9 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
       setCarregou(true);
     });
   }, [params, sessao, destinoId]);
-  const caixa = { marginTop: '16px', padding: '12px', border: '2px solid var(--texto)' } as const;
-  const botao = { width: '100%', height: '48px', marginTop: '10px', background: 'var(--amarelo)', font: "600 15px 'Open Sans'" } as const;
+  const caixa = { marginTop: '16px' } as const;
+  // D-100: um botão azul por tela. Aqui só é azul quando a pessoa veio da viagem para escolher lugares; senão Avaliar é o principal.
+  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Open Sans'", ...(params.get('viagem') ? { background: 'var(--azul)', color: '#fff' } : { background: '#f1f2f4', color: 'var(--texto)' }) } as const;
   if (sessao === undefined) return null;
   if (!sessao) {
     return (
@@ -68,7 +69,7 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
   if (!viagens.length) {
     return (
       <div style={caixa}>
-        <b style={{ font: "600 16px 'Lexend Exa'" }}>{cidade ? `Que tal conhecer ${cidade}?` : 'Que tal conhecer esta cidade?'}</b>
+
                 {destinoId ? <button type="button" className="r-btn" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)} style={botao}>Planejar viagem{cidade ? ` para ${cidade}` : ''}</button> : null}
       </div>
     );
@@ -109,14 +110,8 @@ function GastoDeQuemFoi({ placeId, comida }: { placeId: string; comida: boolean 
     return () => { vivo = false; };
   }, [placeId]);
   if (g === undefined || (!g && !comida)) return null;
-  if (!g) {
-    return (
-      <p style={{ margin: '12px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>
-        Ninguém informou o gasto ainda.{' '}
-        <a href={`#/lugar/${placeId}#avaliar=1`} onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event('bovair:abrir-avaliacao')); }} style={{ color: 'var(--azul)', fontWeight: 600 }}>Já foi? Conte quanto gastou</a>
-      </p>
-    );
-  }
+  // D-100: sem dado não mostra nada (o botão Avaliar já convida a contar o gasto).
+  if (!g) return null;
   return (
     <div style={{ marginTop: '12px', padding: '12px 14px', borderRadius: '14px', background: 'var(--cartao-2)' }}>
       <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Gasto de quem foi</div>
@@ -214,7 +209,7 @@ function LugarDaBase() {
         </div>
       ) : <><div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}><Voltar /></div><CapaAlternativa placeId={id} nome={b.nome} /></>}
       <div style={{ padding: '14px 20px 24px' }}>
-        <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>{CATEGORIAS_LUGAR[b.categoria].nome} · {nomeTipo(b.tipo)}</div>
+        <div style={{ font: "500 14px/18px 'Open Sans'", color: 'var(--texto-sec)' }}>{nomeTipo(b.tipo)}</div>
         <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
         {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? (
           <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 10px', borderRadius: '999px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 12px 'Open Sans'", letterSpacing: '0.02em' }}>{SELO_POPULARIDADE[b.popularidade]}</span>
@@ -232,11 +227,13 @@ function LugarDaBase() {
           {preco ? linha('Preço', preco) : null}
           {b.telefone ? linha('Telefone', <>{b.telefone.split(/[;,]/).map((t) => t.trim()).filter(Boolean).slice(0, 2).map((t, i) => <React.Fragment key={t}>{i ? ' · ' : ''}<a href={`tel:${t.replace(/[^\d+]/g, '')}`} style={{ color: 'var(--azul)' }}>{t}</a>{linkWhatsApp(t, b.destino_id.startsWith('br')) ? <BotaoWhatsApp href={linkWhatsApp(t, b.destino_id.startsWith('br'))!} nome={b.nome} /> : null}</React.Fragment>)}</>) : null}
         </dl>
+        {/* D-100: duas ações óbvias lado a lado. Avaliar (foco do app) em azul; Salvar ao lado. */}
         <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-          <a href={`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.endereco, b.bairro].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`} target="_blank" rel="noreferrer" aria-label={`Como chegar a ${b.nome} (abre o Google Maps)`} style={{ flex: 1, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--texto)', font: "600 15px 'Open Sans'", color: 'var(--texto)', textDecoration: 'none' }}>Como chegar</a>
-          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '48px', background: salvo ? 'var(--fundo-escuro)' : 'var(--amarelo)', color: salvo ? '#fff' : 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>{salvo ? <><Check />Salvo</> : '+ Salvar'}</button>
+          <button type="button" className="r-btn" onClick={() => window.dispatchEvent(new Event('bovair:abrir-avaliacao'))} aria-label={`Avaliar ${b.nome}`} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Avaliar</button>
+          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Open Sans'" }}>{salvo ? <><Check />Salvo</> : '+ Salvar'}</button>
         </div>
-        {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>{b.categoria === 'hospedagem' ? 'Reserve pela aba Hospedagem da sua viagem.' : 'Não entra no roteiro.'}</p>}
+        <a href={`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.endereco, b.bairro].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`} target="_blank" rel="noreferrer" aria-label={`Como chegar a ${b.nome} (abre o Google Maps)`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', marginTop: '4px', color: 'var(--azul)', font: "600 15px 'Open Sans'", textDecoration: 'none' }}>Como chegar ›</a>
+        {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
         <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
         <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
         {linkSeguro(b.site) ? <a href={linkSeguro(b.site)!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '12px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Site</a> : null}

@@ -82,15 +82,16 @@ export function Viagens() {
   };
   const convites = dados?.minhas.filter((v) => v.status === 'convidado') ?? [];
   const ativas = dados?.minhas.filter((v) => v.status === 'ativo') ?? [];
+  // Visual limpo (D-100): cada viagem é uma foto com o nome, a data e a contagem. O resto fica dentro da viagem.
   const Cartao = ({ v, extra }: { v: Viagem; extra?: string }) => (
-    <button type="button" className="r-btn viagem-cartao" onClick={() => navegar(`/viagem/${v.id}`)} style={{ display: 'flex', gap: '12px', alignItems: 'center', width: '100%', textAlign: 'left', padding: '10px 0', borderBottom: '1px solid var(--linha)' }}>
-      <span className="viagem-cartao-foto" style={{ width: '76px', flex: 'none', borderRadius: '14px', overflow: 'hidden' }}><FotoLugar id={v.destino} proporcao="1 / 1" credito={false} compacto /></span>
-      <span style={{ minWidth: 0, flex: 1 }}>
-        <span style={{ display: 'block', font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.destino}</span>
-        <span style={{ display: 'block', fontSize: '14px', color: 'var(--texto-sec)' }}>{periodo(v.data_ida, v.noites)} · {v.viajantes} {v.viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
-        <span style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: situacao(v).cor }}>{extra ?? situacao(v).texto}</span>
-        <Desejo d={desejo.get(v.id)} />
-        <Andamento a={andamento.get(v.id)} feita={situacao(v).texto === 'Viagem feita'} />
+    <button type="button" className="r-btn viagem-cartao" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${extra ?? situacao(v).texto}`}
+      style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 0' }}>
+      <span style={{ position: 'relative', display: 'block', borderRadius: '20px', overflow: 'hidden' }}>
+        <FotoLugar id={v.destino} proporcao="16 / 7" credito={false} compacto />
+        <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '32px 16px 12px', background: 'linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 100%)', color: '#fff' }}>
+          <span style={{ display: 'block', font: "700 20px/24px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.destino}</span>
+          <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>{periodo(v.data_ida, v.noites)} · {extra ?? situacao(v).texto}</span>
+        </span>
       </span>
     </button>
   );
@@ -103,20 +104,17 @@ export function Viagens() {
   };
   /** A viagem mais próxima em destaque: foto grande, contagem e o que tem no roteiro. */
   const CartaoDestaque = ({ v }: { v: Viagem }) => {
-    const d = desejo.get(v.id);
     return (
       <button type="button" className="r-btn viagem-destaque" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${situacao(v).texto}`}
-        style={{ display: 'block', width: '100%', textAlign: 'left', padding: '4px 0 14px', borderBottom: '1px solid var(--linha)' }}>
+        style={{ display: 'block', width: '100%', textAlign: 'left', padding: '4px 0 8px' }}>
         <span style={{ position: 'relative', display: 'block', borderRadius: '18px', overflow: 'hidden' }}>
-          <FotoLugar id={v.destino} proporcao="16 / 9" credito={false} compacto />
-          <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '28px 14px 12px', background: 'linear-gradient(0deg, rgba(11,31,75,.94) 0%, rgba(11,31,75,.7) 55%, rgba(11,31,75,0) 100%)', color: '#fff' }}>
-            <span style={{ display: 'block', font: "600 13px/17px 'Open Sans'", color: 'var(--amarelo)' }}>{rotuloFoto(v)}</span>
-            <span style={{ display: 'block', font: "600 24px/28px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.destino}</span>
-            <span style={{ display: 'block', fontSize: '13px', opacity: 0.9 }}>{periodo(v.data_ida, v.noites)} · {v.viajantes} {v.viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
+          <FotoLugar id={v.destino} proporcao="4 / 3" credito={false} compacto />
+          <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 18px 16px', background: 'linear-gradient(0deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,0) 100%)', color: '#fff' }}>
+            <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>{rotuloFoto(v)}</span>
+            <span style={{ display: 'block', font: "700 32px/36px 'Lexend Exa'", letterSpacing: '-0.03em' }}>{v.destino}</span>
+            <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{periodo(v.data_ida, v.noites)}</span>
           </span>
         </span>
-        <Desejo d={d} grande />
-        <Andamento a={andamento.get(v.id)} feita={false} />
       </button>
     );
   };
@@ -129,7 +127,7 @@ export function Viagens() {
         <div className="viagens-acoes">
         <div style={{ marginTop: '12px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal></div>
         {/* Segunda ação à vista (D-077): botão tonal do mesmo tamanho, não um link perdido. */}
-        <button type="button" className="r-btn" onClick={() => navegar('/viagens/ja-fiz')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', height: '52px', marginTop: '10px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 16px 'Open Sans'" }}>
+        <button type="button" className="r-btn" onClick={() => navegar('/viagens/ja-fiz')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', minHeight: '44px', marginTop: '6px', color: 'var(--texto)', font: "600 15px 'Open Sans'" }}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           Registrar viagem que já fiz
         </button>

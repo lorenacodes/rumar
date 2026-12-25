@@ -16,7 +16,7 @@ const ver = async (p, nome) => { await p.waitForTimeout(2000); await p.screensho
 
 let p = await pagina();
 await p.goto(URL + '#/descobrir?d=br-3304557'); await p.locator('article.postal').first().waitFor({ timeout: 20000 });
-await p.locator('article.postal').first().getByRole('button', { name: 'Na viagem' }).click(); await ver(p, 'sem-conta-na-viagem');
+await p.locator('article.postal').first().locator('.postal-frente').click(); await p.waitForTimeout(600); await ver(p, 'sem-conta-na-viagem');
 await p.goto(URL + '#/viagens'); await ver(p, 'sem-conta-viagens');
 await p.goto(URL + '#/viagens/nova?d=br-3304557'); await ver(p, 'sem-conta-nova-viagem');
 await p.goto(URL + '#/perfil'); await ver(p, 'sem-conta-perfil');
@@ -31,6 +31,6 @@ await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.teste@bovair
 await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000); await ver(p, 'conta-nova-inicio');
 await p.goto(URL + '#/viagens'); await ver(p, 'conta-nova-viagens');
 await p.goto(URL + '#/descobrir?d=br-3304557'); await p.locator('article.postal').first().waitFor({ timeout: 20000 });
-await p.locator('article.postal').first().getByRole('button', { name: /Na viagem|No roteiro/ }).click(); await ver(p, 'conta-nova-na-viagem');
+await p.locator('article.postal').first().locator('.postal-frente').click(); await p.waitForTimeout(600); await ver(p, 'conta-nova-na-viagem');
 await b.close();
 console.log('\nERROS:', erros.length ? erros.join('\n') : 'nenhum');
