@@ -163,7 +163,6 @@ export function Site() {
       <footer className="site-rodape">
         <a href="#/privacidade">Privacidade</a>
         <a href="#/termos">Termos de uso</a>
-        <a href="excluir-conta.html">Excluir conta</a>
         <span>Fotos: Wikimedia Commons · Vídeo: Pexels</span>
       </footer>
     </div>

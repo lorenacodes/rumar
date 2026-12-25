@@ -126,7 +126,7 @@ export function AvisoPrivacidade() {
       <ul style={{ fontSize: '15px', lineHeight: '22px', paddingLeft: '18px', margin: '6px 0 0' }}>
         <li>Ver e baixar seus dados: Perfil → Privacidade → Baixar meus dados.</li>
         <li>Corrigir: pelas opções do Perfil.</li>
-        <li>Excluir a conta: Perfil → Privacidade (com {PRAZO_EXCLUSAO_DIAS} dias para desistir).</li>
+        <li>Excluir a conta: Perfil → Privacidade (com {PRAZO_EXCLUSAO_DIAS} dias para desistir). Sem acesso ao app, peça pela <a href="excluir-conta.html" style={{ color: 'var(--azul)', fontWeight: 600 }}>página de exclusão</a>.</li>
         <li>Retirar um consentimento, como a foto de perfil, a qualquer momento.</li>
         <li>Reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</li>
       </ul>
