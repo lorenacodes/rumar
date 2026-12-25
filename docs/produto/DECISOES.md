@@ -1215,3 +1215,14 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   aeroporto grande a até 450 km, oferecemos "Ver saindo de Salvador" (36+ destinos), avisando que a ida até lá
   não está na conta. Porto Velho fica sem alternativa (nenhum aeroporto grande perto).
 - Destino sem foto vira cartão compacto (sem bloco vazio). Hotel e comida ainda não entram (sem LiteAPI).
+
+## D-114 — Hospedagem: "quem foi pagou por noite" (27/12/2026)
+- Revê o D-105 só na hospedagem: sem LiteAPI (exige CNPJ), o preço real que temos é o que os viajantes anotaram.
+  É referência de faixa, não cotação; o "Pesquisar hotéis" continua para o preço do dia.
+- Função `hospedagem_de_quem_foi(destino)`: valor por noite do quarto todo, de viagens que já começaram (últimos
+  12 meses). Usa o gasto anotado na viagem; se não houver, o valor de hospedagem informado. 5+ pessoas, contas de
+  teste fora, nunca valor individual.
+- Nova viagem: sob "Hospedagem por noite" aparece "Quem foi a X pagou de R$ A a R$ B por noite" + "Usar". Hoje
+  não aparece em nenhum destino (ainda não há 5 pessoas em nenhum).
+- Fotos de hotel: só 569 de 13.159 hospedagens da base têm foto. Não montamos lista de hotéis no app; para
+  escolher hotel, o link de busca (com fotos e avaliações do site) faz melhor.

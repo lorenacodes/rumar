@@ -20,7 +20,7 @@ import { GraficoPrevisao } from '../../ui/GraficoPrevisao';
 import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
-import { gastoDeQuemFoi, paraCampo, type QuemFoi } from '../../lib/quemFoi';
+import { gastoDeQuemFoi, hospedagemDeQuemFoi, paraCampo, type HospedagemQuemFoi, type QuemFoi } from '../../lib/quemFoi';
 import { buscarMeses, buscarVoos, type MesVoo, type Voo, type Voos } from '../../lib/voos';
 import { QuandoIr } from './QuandoIr';
 import { QuadroVoos } from './QuadroVoos';
@@ -92,6 +92,8 @@ export function NovaViagem() {
   // Quanto gasta quem foi (D-105): só aparece com 5+ pessoas; em reais, que é a moeda do agregado.
   const [quemFoi, setQuemFoi] = useState<QuemFoi | null>(null);
   useEffect(() => { setQuemFoi(null); if (destino) void gastoDeQuemFoi(destino.id).then(setQuemFoi); }, [destino]);
+  const [hospQuemFoi, setHospQuemFoi] = useState<HospedagemQuemFoi | null>(null);
+  useEffect(() => { setHospQuemFoi(null); if (destino) void hospedagemDeQuemFoi(destino.id).then(setHospQuemFoi); }, [destino]);
   // Passagem (D-106): menor ida e volta visto nos últimos dias, saindo do aeroporto de quem viaja.
   const [voo, setVoo] = useState<Voos | null>(null);
   // De onde sai: do aparelho; senão, do perfil; senão, pergunta aqui mesmo (só 1 campo).
@@ -258,6 +260,15 @@ export function NovaViagem() {
             <Parte id="passagem" rotulo={voo ? 'Ou digite o valor que você achou, por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
               link={voo ? undefined : buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} dica="Valor da passagem" />
             <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} dica="Valor da noite" />
+            {hospQuemFoi && destino && moedaReferencia === 'BRL' ? (
+              <div className="quem-foi">
+                <span>Quem foi a {destino.nome} pagou de <b>{dinheiro(hospQuemFoi.faixaMin, 'BRL', 0)} a {dinheiro(hospQuemFoi.faixaMax, 'BRL', 0)}</b> por noite.</span>
+                {num(diaria) !== hospQuemFoi.porNoite ? <button type="button" className="r-btn" onClick={() => setDiaria(paraCampo(hospQuemFoi.porNoite))}>Usar</button> : null}
+                <Info rotulo="Como calculamos">
+                  {hospQuemFoi.pessoas} viajantes do Bo Vair, últimos 12 meses, o quarto todo. Sem nomes. "Usar" põe o valor do meio: {dinheiro(hospQuemFoi.porNoite, 'BRL', 0)}.
+                </Info>
+              </div>
+            ) : null}
             <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} dica="Valor por dia" />
             {quemFoi && destino && moedaReferencia === 'BRL' ? (
               <div className="quem-foi">
