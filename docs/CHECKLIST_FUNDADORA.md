@@ -29,6 +29,11 @@
       ver os erros do app nem rodar SQL. O app em si funciona normal. Como: claude.ai → Configurações → Conectores →
       Supabase → desconectar e conectar de novo, entrando com a conta onde está o projeto "bo vair".
 
+- [ ] **0.7 Advogado: duas mudanças no Aviso de privacidade (26/12).** (a) "Quem foi gastou": gastos anotados nas
+      viagens, somados sem nome (5+ pessoas), mostram a faixa de gasto por dia da cidade. Usamos "legítimo interesse";
+      ele confirma se basta ou se precisa de opção para a pessoa ficar de fora. (b) Aceite dos termos por toque, sem
+      caixinha (D-103).
+
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por

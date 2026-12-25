@@ -104,6 +104,8 @@ export function AvisoPrivacidade() {
     ['Cidade de onde sai, país, moeda e idiomas', 'Calcular custos e sugerir viagens e aulas', 'Execução de contrato', 'Enquanto a conta existir'],
     ['Jeito de viajar (gostos, ritmo, orçamento)', 'Montar roteiros que combinem com você', 'Execução de contrato', 'Enquanto a conta existir'],
     ['Viagens, roteiros, gastos, economia e tarefas', 'Planejar e acompanhar a viagem', 'Execução de contrato', 'Enquanto a conta existir'],
+    ['Gastos de comida, transporte e passeios anotados na viagem, somados sem nome', 'Mostrar quanto gasta por dia quem foi a cada cidade (só com 5 pessoas ou mais)', 'Legítimo interesse', 'Entram na soma por 12 meses'],
+    ['E-mail para novidades (opcional)', 'Enviar lançamentos e dicas de viagem', 'Consentimento', 'Até você desligar em Perfil → Privacidade'],
     ['Nome, @ e cidade no Social; amizades e destinos favoritos', 'Encontrar amigos e planejar junto', 'Execução de contrato', 'Enquanto a conta existir'],
     ['Foto de perfil (opcional)', 'Mostrar a quem você permitir', 'Consentimento', 'Até você apagar'],
     ['Fotos de lugares e pratos que você envia (opcional), com o seu @', 'Mostrar o lugar a outros viajantes, depois de aprovadas', 'Consentimento', 'Até você apagar a foto ou excluir a conta'],
@@ -128,7 +130,7 @@ export function AvisoPrivacidade() {
         </div>
       ))}
       <Rotulo>Quem vê</Rotulo>
-      <p style={p}>Cada viagem tem o seu "Quem vê": só quem vai, amigos ou todos com conta. Valores e gastos nunca aparecem para quem só olha. Quem tem conta encontra você pelo nome ou @ e vê sua bio, se você escrever uma. Avaliações e fotos de lugares aparecem para todos, com o seu @. No seu perfil, quem tem conta vê quantos amigos você tem; nomes, só de amigos em comum.</p>
+      <p style={p}>Cada viagem tem o seu "Quem vê": só quem vai, amigos ou todos com conta. Valores e gastos nunca aparecem para quem só olha; somados com os de outras 4 pessoas ou mais, sem nome, viram a faixa "quem foi gastou" da cidade. Quem tem conta encontra você pelo nome ou @ e vê sua bio, se você escrever uma. Avaliações e fotos de lugares aparecem para todos, com o seu @. No seu perfil, quem tem conta vê quantos amigos você tem; nomes, só de amigos em comum.</p>
       <Rotulo>Onde ficam e com quem compartilhamos</Rotulo>
       <p style={p}>Os dados ficam no Supabase, com servidores em São Paulo. Para buscar hotéis, enviamos à LiteAPI só o local, as datas e o número de pessoas (nada de nome ou e-mail). Mapas (OpenFreeMap), fotos (Wikimedia e Google Maps), vídeos (YouTube) e a previsão do tempo (Open-Meteo, só com a cidade da viagem) são carregados direto no seu aparelho; esses serviços recebem o endereço de internet do aparelho, como em qualquer site. Se você entrar com o Google, o Google sabe que você usou o Bo Vair.</p>
       <p style={p}>Não vendemos dados, não mostramos anúncios e não usamos ferramentas de rastreamento ou de publicidade.</p>

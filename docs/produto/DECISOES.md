@@ -1138,3 +1138,15 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Perfil → Privacidade ganhou a chave "Novidades por e-mail" para ligar e desligar quando quiser (LGPD: retirar tão
   fácil quanto dar). Cada mudança grava um registro novo em `consents` (finalidade, versão, data); vale o último.
 - Nada é pré-marcado e o cadastro não grava mais um "não" que a pessoa não deu.
+
+## D-105 — "Quem foi gastou": preço que os próprios viajantes alimentam (26/12/2026)
+- Motivo: a pesquisa de concorrentes mostrou que o diferencial é dizer quanto a viagem custa de verdade; o banco não
+  tinha nenhum preço de comida ou hotel. Os gastos anotados durante viagens reais viram a referência.
+- Função `custo_de_quem_foi(destino)`: comida + transporte + passeios por pessoa por dia, em reais; devolve a faixa
+  do meio (25% a 75%) e a mediana. Só aparece com 5 ou mais pessoas diferentes, últimos 12 meses, viagens com 2+ dias
+  anotados; contas de teste fora. Nunca devolve gasto individual.
+- Nova viagem: sob "Comida, passeios e transporte por dia" aparece "Quem foi a X gastou de R$ A a R$ B por dia",
+  botão "Usar" (põe a mediana) e "Como calculamos" (Info). Sem dados, nada aparece.
+- A avaliação de lugar já pergunta "Quanto gastou por pessoa?" e mostra o gasto típico do lugar.
+- Passagem e hotel NÃO vêm dos usuários (preço muda todo dia): continuam dependendo de Travelpayouts e LiteAPI.
+- Aviso de privacidade: nova linha (base legal: legítimo interesse — advogado confirma) e linha das novidades (D-104).

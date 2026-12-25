@@ -371,3 +371,9 @@ html:not(.modo-design) .marca-quadrada span { color: var(--azul); font-family: '
 .chave.ligada { background: var(--azul); }
 .chave.ligada > span { transform: translateX(18px); }
 html:not(.modo-design) .tela .chave-novidades { border-radius: 0 !important; }
+
+/* Quanto gasta quem foi (D-105): uma linha sob o campo do dia a dia. */
+.quem-foi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #f3f5f9; font-size: 14px; line-height: 19px; }
+.quem-foi > span { flex: 1 1 200px; }
+.quem-foi > .r-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 12px; background: var(--azul); color: #fff; font-weight: 600; font-size: 14px; }
+.quem-foi > span:last-child { flex-basis: 100%; }

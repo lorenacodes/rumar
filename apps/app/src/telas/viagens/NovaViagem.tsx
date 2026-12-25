@@ -18,6 +18,8 @@ import { GraficoPrevisao } from '../../ui/GraficoPrevisao';
 import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
+import { gastoDeQuemFoi, paraCampo, type QuemFoi } from '../../lib/quemFoi';
+import { Info } from '../../ui/info';
 import { useViajante } from '../../state/viajante';
 import { Aviso, BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
 import { campo, Rotulo, Segmentos } from './comum';
@@ -74,6 +76,9 @@ export function NovaViagem() {
     setLugaresNaBase(null);
     if (destino) void cobertura(destino.id).then((c) => setLugaresNaBase(c.reduce((s, x) => s + x.quantidade, 0)));
   }, [destino]);
+  // Quanto gasta quem foi (D-105): só aparece com 5+ pessoas; em reais, que é a moeda do agregado.
+  const [quemFoi, setQuemFoi] = useState<QuemFoi | null>(null);
+  useEffect(() => { setQuemFoi(null); if (destino) void gastoDeQuemFoi(destino.id).then(setQuemFoi); }, [destino]);
   const paisDestino = destino ? paisPorCodigo(destino.pais) : null;
   const intl = (paisDestino?.codigo ?? paisResidencia) !== paisResidencia;
   
@@ -174,6 +179,15 @@ export function NovaViagem() {
             <Parte id="passagem" rotulo="Passagem ida e volta, por pessoa" valor={passagem} aoMudar={setPassagem} link={buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} />
             <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} />
             <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} />
+            {quemFoi && destino && moedaReferencia === 'BRL' ? (
+              <div className="quem-foi">
+                <span>Quem foi a {destino.nome} gastou de <b>{dinheiro(quemFoi.faixaMin, 'BRL', 0)} a {dinheiro(quemFoi.faixaMax, 'BRL', 0)}</b> por dia.</span>
+                {num(diaADia) !== quemFoi.porDia ? <button type="button" className="r-btn" onClick={() => setDiaADia(paraCampo(quemFoi.porDia))}>Usar</button> : null}
+                <Info rotulo="Como calculamos">
+                  {quemFoi.pessoas} viajantes do Bo Vair, últimos 12 meses. Sem nomes. "Usar" põe o valor do meio: {dinheiro(quemFoi.porDia, 'BRL', 0)}.
+                </Info>
+              </div>
+            ) : null}
             <button type="button" className="r-btn" onClick={() => setSabeTotal(true)} style={linkBtn}>Já sei o valor total</button>
           </>
         ) : (
