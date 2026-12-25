@@ -1,7 +1,7 @@
 /**
  * Layout próprio do computador (10/12/2026, pedido da fundadora): barra de navegação no topo (não mais menu lateral),
  * carrosséis viram grades sem nada cortado na borda, Descobrir em mosaico estilo Pinterest (D-094), telas sem abas com a faixa da marca.
- * Confere 1366 px (sem conta e com conta) e que o celular (390 px) continua com as abas embaixo, com o mosaico e a colagem (11/12).
+ * Confere 1366 px (sem conta e com conta) e que o celular (390 px) continua com as abas embaixo, com o mosaico e a foto grande de boas-vindas (26/12).
  * As fotos da Wikimedia são trocadas por uma foto de teste (este ambiente é bloqueado pela Wikimedia).
  */
 import { readFileSync } from 'node:fs';
@@ -47,8 +47,9 @@ async function computador(comConta) {
   });
   confere(`primeiro destino é o grande do mosaico (${mosaico.largo.toFixed(1)}x, ${mosaico.alto.toFixed(1)}x)`, mosaico.largo > 1.9 && mosaico.alto > 1.9);
   if (!comConta) {
-    const colagem = await p.evaluate(() => [...document.querySelectorAll('.oquefaz-colagem .colagem-foto')].filter((e) => e.getBoundingClientRect().width > 150 && e.querySelector('img')).length);
-    confere(`colagem de fotos na faixa de boas-vindas (${colagem})`, colagem === 3);
+    // 26/12: boas-vindas limpa, com uma foto grande só (antes, colagem de 3 em caixa escura).
+    const fotoGrande = await p.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
+    confere(`foto grande na faixa de boas-vindas (${fotoGrande}px)`, fotoGrande > 600);
   }
   const coberto = await p.evaluate(() => { const e = document.elementFromPoint(683, 150); return Boolean(e && e.closest('.tela > div')); });
   confere('conteúdo logo abaixo da barra está visível', coberto);
@@ -118,8 +119,8 @@ await ir(m, '/descobrir');
 const pinsCel = await m.evaluate(() => ({ colunas: document.querySelectorAll('.mural-pins > .mural-coluna').length, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));
 confere(`Descobrir no celular em 2 colunas, sem rolar para o lado (${pinsCel.colunas})`, pinsCel.colunas === 2 && pinsCel.sobra <= 1);
 await ir(m, '/inicio');
-const colagemCel = await m.evaluate(() => [...document.querySelectorAll('.oquefaz-colagem .colagem-foto')].filter((e) => e.getBoundingClientRect().width > 80 && e.querySelector('img')).length);
-confere(`colagem de 3 fotos também no celular (${colagemCel}, pedido de 11/12)`, colagemCel === 3);
+const fotoCel = await m.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
+confere(`foto grande também no celular (${fotoCel}px)`, fotoCel > 300);
 const mosaicoCel = await m.evaluate(() => {
   const c = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
   return { n: c.length, largo: c[0].width / c[1].width, dentro: c.every((r) => r.left >= 0 && r.right <= 390) };

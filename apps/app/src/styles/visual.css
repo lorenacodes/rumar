@@ -343,3 +343,17 @@ html:not(.modo-design) .tela input.r-input.busca-com-icone:not([type='checkbox']
   border-radius: 12px !important;
 }
 html:not(.modo-design) :is(.site-foto, .site-recurso-foto) { border-radius: 16px !important; }
+
+/* 26/12: sobras do visual antigo. Entrar: marca só em texto azul (sem o "b" no quadrado escuro).
+   Início sem conta: foto grande, frase e botão, sem caixa escura. */
+html:not(.modo-design) .marca-quadrada-b { display: none !important; }
+html:not(.modo-design) .marca-quadrada span { color: var(--azul); font-family: 'Inter', system-ui, sans-serif !important; font-weight: 700; }
+.oquefaz-limpo { margin-top: 14px; }
+.oquefaz-limpo-foto { display: block; position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 16px; background: #eef0f3; }
+.oquefaz-limpo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.oquefaz-limpo-titulo { margin: 16px 0 0; font: 700 26px/31px 'Inter', system-ui, sans-serif; letter-spacing: -0.03em; }
+.oquefaz-limpo-sub { margin: 6px 0 0; font-size: 16px; line-height: 22px; color: var(--texto-sec); }
+.oquefaz-limpo-botao { width: 100%; min-height: 50px; margin-top: 14px; display: flex; align-items: center; justify-content: center;
+  background: var(--azul); color: #fff; font: 600 16px 'Inter', system-ui, sans-serif; }
+@media (min-width: 700px) { .oquefaz-limpo-foto { aspect-ratio: 21 / 9; } .oquefaz-limpo-botao { width: auto; padding: 0 28px; } }
+@media (min-width: 700px) { .oquefaz-limpo-foto { max-height: 340px; } .oquefaz-limpo-titulo { font-size: 32px; line-height: 38px; } }

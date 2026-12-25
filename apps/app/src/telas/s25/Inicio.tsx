@@ -234,38 +234,19 @@ const diasAte = (iso: string) => Math.round((Date.parse(`${iso}T12:00:00`) - Dat
  * Início: dá vontade de viajar logo na primeira tela (fotos de destinos), mostra a próxima
  * viagem com contagem regressiva para quem tem conta e convida a criar conta sem bloquear nada.
  */
-const COLAGEM = ['Florianópolis', 'Barcelona', 'Foz do Iguaçu'].filter((n) => DESTINOS_COM_FOTO.includes(n));
+const COLAGEM = ['Lisboa', 'Florianópolis', 'Barcelona'].filter((n) => DESTINOS_COM_FOTO.includes(n));
 
-/** O que o app faz (D-048): para quem ainda não tem viagem — "como uma agência, no seu bolso". */
+/** O que o app faz (D-048; limpo em 26/12): uma foto grande, a frase, uma linha e o botão. Sem caixa escura nem slogan. */
 function OQueFaz() {
   const navegar = useNavigate();
-  const itens: [string, string][] = [
-    ['Roteiro', 'feito do seu jeito, dia a dia'],
-    ['Dinheiro', 'quanto custa e quanto guardar'],
-    ['Hospedagem e prazos', 'documentos, reservas e lembretes'],
-    ['Com amigos', 'planejem juntos e dividam os custos'],
-  ];
   return (
-    <section aria-label="O que o Bo Vair faz" className="oquefaz" style={{ marginTop: '14px', padding: '18px 16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
-      <div className="oquefaz-texto">
-      <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--amarelo)' }}>Como uma agência, no seu bolso</div>
-      <div style={{ font: "600 24px/29px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>Sua viagem inteira num lugar só.</div>
-      <ul style={{ listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 12px' }}>
-        {itens.map(([t, d]) => (
-          <li key={t}><b style={{ display: 'block', fontSize: '15px' }}>{t}</b><span style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--sobre-escuro-sec)' }}>{d}</span></li>
-        ))}
-      </ul>
-      <button type="button" className="r-btn botao-largo" onClick={() => navegar('/viagens/nova')} style={{ width: '100%', height: '50px', marginTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 16px 'Open Sans'" }}>Planejar uma viagem</button>
-      </div>
-      {/* Só no computador (base.css): colagem de fotos reais de destinos. */}
-      <div className="oquefaz-colagem" aria-hidden="true">
-        {COLAGEM.map((nome) => (
-          <span key={nome} className="colagem-foto">
-            <FotoDestino nome={nome} credito={false} />
-            <span className="colagem-nome">{nome}</span>
-          </span>
-        ))}
-      </div>
+    <section aria-label="O que o Bo Vair faz" className="oquefaz-limpo">
+      {COLAGEM[0] ? (
+        <span className="oquefaz-limpo-foto" aria-hidden="true"><FotoDestino nome={COLAGEM[0]} credito={false} /></span>
+      ) : null}
+      <h2 className="oquefaz-limpo-titulo">Sua viagem inteira num lugar só.</h2>
+      <p className="oquefaz-limpo-sub">Planeje, saiba quanto custa e vá.</p>
+      <button type="button" className="r-btn botao-largo oquefaz-limpo-botao" onClick={() => navegar('/viagens/nova')}>Planejar uma viagem</button>
     </section>
   );
 }
