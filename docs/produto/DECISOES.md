@@ -1131,3 +1131,10 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - "Novidades por e-mail" saiu do cadastro (consentimento grava "não"). Próximo passo: chave para ligar e desligar no
   Perfil, que a especificação já pede ("retirar tão fácil quanto dar").
 - A tela 5.3 do design (modo de comparação) não mudou.
+
+## D-104 — Novidades por e-mail: pergunta depois do cadastro e chave no Perfil (26/12/2026)
+- O formulário de criar conta ficou limpo (D-103). A pergunta "Quer receber novidades por e-mail?" (Sim / Agora não)
+  aparece uma vez no Início, depois do que é da viagem; some depois da resposta.
+- Perfil → Privacidade ganhou a chave "Novidades por e-mail" para ligar e desligar quando quiser (LGPD: retirar tão
+  fácil quanto dar). Cada mudança grava um registro novo em `consents` (finalidade, versão, data); vale o último.
+- Nada é pré-marcado e o cadastro não grava mais um "não" que a pessoa não deu.

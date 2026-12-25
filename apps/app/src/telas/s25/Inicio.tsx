@@ -7,7 +7,7 @@ import { carregarDaConta, carregarPerfil, useSessao } from '../../conta/servico'
 import DESTINOS from '../../dados/destinos.json';
 import { destinoPorId, destinoPorNome } from '../../lib/lugares';
 import { climaDaViagem, textoDoDia } from '../../lib/clima';
-import { cancelarExclusao, estadoExclusao } from '../../lib/privacidade';
+import { cancelarExclusao, estadoExclusao, estadoNovidades, responderNovidades } from '../../lib/privacidade';
 import { meusFavoritos, minhasAmizades, type Favorito } from '../../lib/social';
 import { meuUsuario } from '../../lib/usuario';
 import { lugarPorId } from '../../lib/catalogo';
@@ -251,6 +251,24 @@ function OQueFaz() {
   );
 }
 
+/** Pergunta única, logo depois do cadastro (D-104): sai do formulário para ele ficar limpo. Some depois da resposta. */
+function PerguntaNovidades() {
+  const [estado, setEstado] = useState<boolean | null | undefined>(undefined);
+  useEffect(() => { void estadoNovidades().then(setEstado); }, []);
+  if (estado !== null) return null;
+  const responder = (sim: boolean) => { setEstado(sim); void responderNovidades(sim); };
+  return (
+    <section aria-label="Novidades por e-mail" className="pergunta-novidades">
+      <b>Quer receber novidades por e-mail?</b>
+      <span>Lançamentos e dicas. Dá para desligar no Perfil.</span>
+      <div className="pergunta-novidades-botoes">
+        <button type="button" className="r-btn sim" onClick={() => responder(true)}>Sim</button>
+        <button type="button" className="r-btn nao" onClick={() => responder(false)}>Agora não</button>
+      </div>
+    </section>
+  );
+}
+
 /** Coração no topo: favoritos à mão (destinos e lugares que quero ir). */
 function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean }) {
   const navegar = useNavigate();
@@ -415,6 +433,9 @@ export function Inicio() {
             </span>
           </button>
         ) : null}
+
+        {/* Depois do que é da viagem: a pergunta não passa na frente do que está acontecendo. */}
+        {sessao && !useDemoInicio ? <PerguntaNovidades /> : null}
 
         {/* Remonta quando a ordem muda (favoritos chegam depois): senão o deslize fica preso no meio. */}
         <div ref={carrossel} key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>

@@ -357,3 +357,17 @@ html:not(.modo-design) .marca-quadrada span { color: var(--azul); font-family: '
   background: var(--azul); color: #fff; font: 600 16px 'Inter', system-ui, sans-serif; }
 @media (min-width: 700px) { .oquefaz-limpo-foto { aspect-ratio: 21 / 9; } .oquefaz-limpo-botao { width: auto; padding: 0 28px; } }
 @media (min-width: 700px) { .oquefaz-limpo-foto { max-height: 340px; } .oquefaz-limpo-titulo { font-size: 32px; line-height: 38px; } }
+
+/* Novidades por e-mail (D-104): pergunta única no Início e chave no Perfil → Privacidade. */
+.pergunta-novidades { margin-top: 14px; padding: 16px; border-radius: 16px; background: #f3f5f9; }
+.pergunta-novidades b { display: block; font-size: 16px; line-height: 21px; }
+.pergunta-novidades > span { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--texto-sec); }
+.pergunta-novidades-botoes { display: flex; gap: 10px; margin-top: 12px; }
+.pergunta-novidades-botoes .r-btn { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-weight: 600; font-size: 15px; }
+.pergunta-novidades-botoes .sim { background: var(--azul); color: #fff; }
+.pergunta-novidades-botoes .nao { background: #fff; color: var(--texto); }
+.chave { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: #d4d8e0; transition: background-color 180ms ease; }
+.chave > span { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform 180ms ease; }
+.chave.ligada { background: var(--azul); }
+.chave.ligada > span { transform: translateX(18px); }
+html:not(.modo-design) .tela .chave-novidades { border-radius: 0 !important; }

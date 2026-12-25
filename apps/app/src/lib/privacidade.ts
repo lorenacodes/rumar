@@ -9,6 +9,7 @@ import { Share } from '@capacitor/share';
 import { Capacitor } from '@capacitor/core';
 
 import { supabase } from './supabase';
+import { VERSAO_TEXTOS_LEGAIS } from '../config';
 
 export const PRAZO_EXCLUSAO_DIAS = 14;
 /** Contato de privacidade (encarregado). Vem da configuração do app, nunca fixo no código. */
@@ -95,4 +96,21 @@ export async function baixarMeusDados(): Promise<'ok' | 'erro'> {
   } catch {
     return 'erro';
   }
+}
+
+/** Novidades por e-mail (D-104): o último registro vale. null = ainda não respondeu. */
+export async function estadoNovidades(): Promise<boolean | null> {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return null;
+  const { data } = await supabase.from('consents').select('granted').eq('user_id', u.user.id).eq('purpose', 'novidades_email')
+    .order('created_at', { ascending: false }).limit(1);
+  return data && data[0] ? Boolean(data[0].granted) : null;
+}
+
+/** Grava a resposta (ou a troca no Perfil). Registro novo a cada mudança: finalidade, versão e data. */
+export async function responderNovidades(sim: boolean): Promise<boolean> {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return false;
+  const { error } = await supabase.from('consents').insert({ user_id: u.user.id, purpose: 'novidades_email', granted: sim, text_version: VERSAO_TEXTOS_LEGAIS });
+  return !error;
 }

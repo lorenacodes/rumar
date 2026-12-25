@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { sair } from '../../conta/servico';
-import { baixarMeusDados, cancelarExclusao, CONTATO_PRIVACIDADE, estadoExclusao, pedirExclusao, PRAZO_EXCLUSAO_DIAS } from '../../lib/privacidade';
+import { baixarMeusDados, cancelarExclusao, CONTATO_PRIVACIDADE, estadoExclusao, estadoNovidades, pedirExclusao, PRAZO_EXCLUSAO_DIAS, responderNovidades } from '../../lib/privacidade';
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { campo, Rotulo } from '../viagens/comum';
 
@@ -34,6 +34,9 @@ export function Privacidade() {
   const [msg, setMsg] = useState<string | null>(null);
   const [baixando, setBaixando] = useState(false);
   useEffect(() => void estadoExclusao().then(setPedido), []);
+  const [novidades, setNovidades] = useState<boolean | null>(null);
+  useEffect(() => void estadoNovidades().then(setNovidades), []);
+  const trocarNovidades = () => { const v = !novidades; void responderNovidades(v).then((ok) => (ok ? setNovidades(v) : setMsg('Não conseguimos salvar. Confira a internet.'))); };
 
   const excluir = async () => {
     const r = await pedirExclusao(senha);
@@ -52,6 +55,13 @@ export function Privacidade() {
       <p style={p}>Uma cópia de tudo o que guardamos sobre você.</p>
       <BotaoContorno onClick={() => { setBaixando(true); void baixarMeusDados().then((r) => { setBaixando(false); setMsg(r === 'ok' ? null : 'Não conseguimos gerar o arquivo. Tente de novo.'); }); }} style={{ marginTop: '10px' }}>{baixando ? 'Gerando o arquivo…' : 'Baixar meus dados'}</BotaoContorno>
       <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Para corrigir algo, use o Perfil.</p>
+
+      <Rotulo>Novidades por e-mail</Rotulo>
+      <button type="button" role="switch" aria-checked={Boolean(novidades)} className="r-btn chave-novidades" onClick={trocarNovidades}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minHeight: '48px', fontSize: '15px' }}>
+        <span>Lançamentos e dicas de viagem</span>
+        <span aria-hidden="true" className={`chave${novidades ? ' ligada' : ''}`}><span /></span>
+      </button>
 
       <Rotulo>Excluir a conta</Rotulo>
       {pedido ? (

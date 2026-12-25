@@ -224,8 +224,10 @@ async function finalizarCadastroUmaVez(sessao: Session): Promise<Resultado<'meno
   const consentimentos = [
     { purpose: 'termos', granted: true },
     { purpose: 'privacidade', granted: true },
-    { purpose: 'novidades_email', granted: !!meta.novidades_email },
   ];
+  // Novidades (D-104): o cadastro do app não pergunta mais; a pergunta vem depois, no Início. Só grava aqui se
+  // a pessoa marcou no formulário antigo (design), para não registrar um "não" que ela não deu.
+  if (meta.novidades_email) consentimentos.push({ purpose: 'novidades_email', granted: true });
   if (plano.avisos) {
     consentimentos.push(
       { purpose: 'avisos_preco', granted: plano.avisos.preco },
