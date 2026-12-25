@@ -25,7 +25,8 @@ const EMBUTIDAS = FOTOS_EMBUTIDAS as Record<string, { arquivo?: string }>;
 // (ficaram de fora as nubladas, escuras ou pequenas: Penedo, Ouro Preto, Santiago, Nova York, Itália...).
 const DO_TOPO = ['Rio de Janeiro', 'Fernando de Noronha', 'Paris', 'Lisboa', 'Cascais', 'Florianópolis', 'Lagos', 'Barcelona',
   'Salvador', 'Roma', 'Bonito', 'Campos do Jordão', 'Foz do Iguaçu', 'São Paulo'];
-const CIDADES_COM_FOTO = DO_TOPO.filter((n) => EMBUTIDAS[n]?.arquivo);
+// Sem as fotos dos recursos, para nenhuma aparecer duas vezes na página.
+const CIDADES_COM_FOTO = DO_TOPO.filter((n) => EMBUTIDAS[n]?.arquivo && !RECURSOS.some((r) => r.foto === n));
 const embaralhar = <T,>(l: T[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; };
 const srcDe = (n: string) => `${import.meta.env.BASE_URL}${EMBUTIDAS[n]!.arquivo}`;
 
@@ -139,7 +140,7 @@ export function Site() {
         </section>
 
         <section className="site-recursos" aria-label="O que o app faz">
-          <h2>Do primeiro sonho à última foto.</h2>
+          <h2>Tudo para a sua viagem.</h2>
           <ul>
             {RECURSOS.map((r) => (
               <li key={r.t} className="revela">
