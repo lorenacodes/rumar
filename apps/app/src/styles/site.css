@@ -65,3 +65,24 @@
 @keyframes site-foto-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes site-foto-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .site-foto-img.entra, .site-foto-nome { animation: none; } }
+
+/* Resto da página (25/12): cada recurso com foto grande, blocos que aparecem ao rolar, convite final sobre foto. */
+.site-recursos ul { gap: 28px; }
+.site-recursos li { padding: 0 !important; background: none !important; border-radius: 0; }
+.site-recurso-foto { display: block !important; position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 22px; margin: 0 0 12px !important; background: #eef0f3; }
+.site-recurso-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s ease; filter: saturate(1.1); }
+.site-recursos li:hover .site-recurso-foto img { transform: scale(1.04); }
+.site-recursos li > span:last-child { margin-top: 2px; }
+.revela { opacity: 0; transform: translateY(24px); transition: opacity 700ms ease, transform 700ms ease; }
+.revela.visto { opacity: 1; transform: none; }
+.site-recursos li.revela:nth-child(2) { transition-delay: 80ms; }
+.site-recursos li.revela:nth-child(3) { transition-delay: 160ms; }
+.site-recursos li.revela:nth-child(4) { transition-delay: 240ms; }
+.site-faixa { position: relative; overflow: hidden; min-height: 420px; align-content: center; color: #fff !important; background: #0b1f4b !important; }
+.site-faixa-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.site-faixa::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.55)); }
+.site-faixa > :not(img) { position: relative; z-index: 2; }
+.site-faixa h2 { font-size: clamp(30px, 5vw, 48px) !important; text-shadow: 0 2px 16px rgba(0,0,0,.35); }
+.site-faixa .site-entrar.claro { background: rgba(255,255,255,.92) !important; color: #14171f !important; }
+@media (min-width: 900px) { .site-recursos ul { grid-template-columns: repeat(2, 1fr) !important; gap: 36px 28px; } }
+@media (prefers-reduced-motion: reduce) { .revela { opacity: 1; transform: none; transition: none; } }

@@ -12,10 +12,10 @@ import { FotoDestino } from '../../ui/foto';
  */
 // D-100: quatro coisas, frase curta. Avaliações de quem foi (estrelas, comentário e foto) é o foco do app.
 const RECURSOS = [
-  { t: 'Avaliações de quem foi', d: 'Estrelas, comentário e foto do prato e do hotel.' },
-  { t: 'Roteiro do seu jeito', d: 'Dia a dia, com o que só existe em cada cidade.' },
-  { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar por mês.' },
-  { t: 'Viagem com amigos', d: 'Planejem juntos e dividam os gastos.' },
+  { t: 'Avaliações de quem foi', d: 'Estrelas, comentário e foto do prato e do hotel.', foto: 'bouillon-chartier' },
+  { t: 'Roteiro do seu jeito', d: 'Dia a dia, com o que só existe em cada cidade.', foto: 'montmartre' },
+  { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar por mês.', foto: 'Rio de Janeiro' },
+  { t: 'Viagem com amigos', d: 'Planejem juntos e dividam os gastos.', foto: 'Fernando de Noronha' },
 ];
 const FOTOS = ['Recife', 'Lisboa', 'Salvador'];
 // Fotos que trocam no topo (pedido da fundadora, 25/12): todos os destinos com foto guardada no app (Wikimedia Commons,
@@ -77,6 +77,15 @@ export function Site() {
   const entrar = () => navegar('/entrar');
   const explorar = () => navegar('/inicio');
 
+  // Blocos aparecem suavemente ao rolar (D-100). Sem IntersectionObserver ou com "reduzir movimento", já aparecem.
+  useEffect(() => {
+    const els = [...document.querySelectorAll<HTMLElement>('.site .revela')];
+    if (!('IntersectionObserver' in window) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { els.forEach((e) => e.classList.add('visto')); return; }
+    const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); } }), { threshold: 0.15 });
+    els.forEach((e) => obs.observe(e));
+    return () => obs.disconnect();
+  }, []);
+
   return (
     <div className="site" data-tela="site">
       <header className="site-topo">
@@ -104,12 +113,16 @@ export function Site() {
           <h2>Tudo o que uma agência faria, no seu bolso.</h2>
           <ul>
             {RECURSOS.map((r) => (
-              <li key={r.t}><b>{r.t}</b><span>{r.d}</span></li>
+              <li key={r.t} className="revela">
+                <span className="site-recurso-foto"><img src={srcDe(r.foto)} alt="" loading="lazy" /></span>
+                <b>{r.t}</b><span>{r.d}</span>
+              </li>
             ))}
           </ul>
         </section>
 
-        <section className="site-faixa">
+        <section className="site-faixa revela">
+          <img className="site-faixa-foto" src={srcDe('Bonito')} alt="" loading="lazy" />
           <h2>Para onde você quer ir?</h2>
           <button type="button" className="r-btn site-criar grande" onClick={criar}>Criar minha conta</button>
           <button type="button" className="r-btn site-entrar claro" onClick={entrar}>Já tenho conta</button>
