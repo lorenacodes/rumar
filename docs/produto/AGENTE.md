@@ -78,6 +78,20 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 ## 4. Diário
 
+### 25/12/2026 (rotina das 13:17, junto com o trabalho do dia pedido pela fundadora)
+- Preparação ok: Supabase certo (iunrivtuhwaytmwclmui voltou a aparecer), senha de teste presente.
+- Erros do app (24 h): só 1 "Script error." em #/site (erro de script de outro domínio, sem pilha, não reproduzível).
+- Revisão e tarefa do dia: as telas de voos (pedido dela). Achados: campo com "0" e "Pesquisar voos" confusos,
+  sem horário, sem total para grupo. Feito (D-110): horário de ida e volta, preço por pessoa e total, link do
+  Aviasales com o número de passageiros, quadro antes do campo, campo com texto em vez de "0". Também D-108
+  (fotos no Início e Descobrir, cidade de saída no Perfil) e D-109 (cantos 8/12px).
+- Visto na tela (390 px, com conta), prints conferidos. Testes: vitest 135, visual sem falha, e2e das telas
+  afetadas (bolso, jornada, rascunho-viagem, colaboracao, orcamento, palavras, computador, clima-mala, divisao,
+  telas-pequenas, acessibilidade, inicio-logado) passando; 4 testes ajustados a textos novos. CI e Pages verdes.
+- Não rodado: a bateria inteira depois das últimas mudanças (o ambiente reiniciou duas vezes).
+- Depende dela: chave de produção da LiteAPI (hotéis); entrar em Aviasales e Booking na Travelpayouts (4.2a).
+- Próximo: quadro de hotéis igual ao de voos, assim que a chave existir.
+
 ### 24/12/2026 (rotina; 9 disparos acumulados de 16 a 24/12 viraram uma só)
 - URGENTE: o conector do Supabase daqui passou a mostrar outra conta (só o projeto "Buovai", xfdqukrmfrqqsbcctbhh,
   pausado). O banco do app (iunrivtuhwaytmwclmui) não aparece: não deu para olhar erros_app nem conferir dados.
