@@ -1109,3 +1109,10 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   em cinza). Cidade: sem rótulo repetido e sem caixa escura, botão azul "Montar meu roteiro"; categorias sem contagem e
   só as que têm lugar, numa fileira que desliza também no computador. Perfil: some a descrição fixa de cada item
   (fica só o que muda). Experiências sem a frase "Pesquisadas por nós".
+
+## D-101 — Site: fotos que trocam no topo e vídeo real no convite final (25/12/2026)
+- Topo: três fotos que trocam sozinhas entre os destinos com foto guardada no app, sem repetir.
+- Recursos com foto grande e blocos que aparecem ao rolar.
+- "Para onde você quer ir?": vídeo real de peixes e anta em rio de água cristalina (Pexels, licença grátis para uso
+  comercial; escolhido pela fundadora). 8,5 s em repetição com emenda suave, sem som, carrega só quando aparece na tela,
+  foto parada com "reduzir movimento". Não dizemos o nome do lugar, porque a página do vídeo não confirma onde foi filmado.

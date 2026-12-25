@@ -25,6 +25,30 @@ const CIDADES_COM_FOTO = Object.keys(EMBUTIDAS).filter((n) => /^\p{Lu}/u.test(n)
 const embaralhar = <T,>(l: T[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; };
 const srcDe = (n: string) => `${import.meta.env.BASE_URL}${EMBUTIDAS[n]!.arquivo}`;
 
+/** Peixes e anta num rio de água cristalina (vídeo do Pexels, escolhido pela fundadora em 25/12). Só carrega e roda
+ *  quando a faixa aparece na tela; com "reduzir movimento", fica a foto parada. */
+function VideoDoRio() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [ligado, setLigado] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const obs = new IntersectionObserver(([e]) => {
+      if (e?.isIntersecting) { setLigado(true); v.muted = true; void v.play().catch(() => undefined); } else v.pause();
+    }, { rootMargin: '200px' });
+    obs.observe(v);
+    return () => obs.disconnect();
+  }, []);
+  const base = import.meta.env.BASE_URL;
+  return (
+    <video ref={ref} className={`site-faixa-video${ligado ? ' ligado' : ''}`} muted loop playsInline preload="none" aria-hidden="true"
+      onPlaying={(e) => e.currentTarget.classList.add('rodando')}>
+      <source src={`${base}videos/peixes.webm`} type="video/webm" />
+      <source src={`${base}videos/peixes.mp4`} type="video/mp4" />
+    </video>
+  );
+}
+
 /** Três fotos; a cada 2,6 s uma delas troca (em rodízio), com fade e zoom lento. Respeita "reduzir movimento". */
 function FotosQueTrocam() {
   const [vis, setVis] = useState<string[]>(() => {
@@ -123,7 +147,7 @@ export function Site() {
 
         <section className="site-faixa revela">
           <img className="site-faixa-foto" src={srcDe('Bonito')} alt="" loading="lazy" />
-          <span className="site-faixa-agua" aria-hidden="true" />
+          <VideoDoRio />
           <h2>Para onde você quer ir?</h2>
           <button type="button" className="r-btn site-criar grande" onClick={criar}>Criar minha conta</button>
           <button type="button" className="r-btn site-entrar claro" onClick={entrar}>Já tenho conta</button>
@@ -134,7 +158,7 @@ export function Site() {
         <a href="#/privacidade">Privacidade</a>
         <a href="#/termos">Termos de uso</a>
         <a href="excluir-conta.html">Excluir conta</a>
-        <span>Fotos: Wikimedia Commons</span>
+        <span>Fotos: Wikimedia Commons · Vídeo: Pexels</span>
       </footer>
     </div>
   );
