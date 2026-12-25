@@ -377,3 +377,4 @@ html:not(.modo-design) .tela .chave-novidades { border-radius: 0 !important; }
 .quem-foi > span { flex: 1 1 200px; }
 .quem-foi > .r-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 12px; background: var(--azul); color: #fff; font-weight: 600; font-size: 14px; }
 .quem-foi > span:last-child { flex-basis: 100%; }
+.quem-foi > a { flex: none; min-height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; background: #fff; color: var(--azul); font-weight: 600; font-size: 14px; text-decoration: none; }

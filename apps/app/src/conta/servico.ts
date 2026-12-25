@@ -366,6 +366,15 @@ export async function salvarPerfil(nome: string, origem: Cidade | null): Promise
   return !error;
 }
 
+/** Só a cidade de saída (pedida na Nova viagem): grava no perfil sem mexer no nome. */
+export async function salvarCidadeDeSaida(origem: Cidade): Promise<boolean> {
+  usePlano.getState().atualizar({ cidade: rotuloCidade(origem), origem });
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return false;
+  const { error } = await supabase.from('profiles').update({ origin_city: rotuloCidade(origem), origin: origem }).eq('user_id', u.user.id);
+  return !error;
+}
+
 /** País onde mora, moeda de referência e país do passaporte (editáveis a qualquer hora). */
 export async function salvarMoeda(dados: { paisResidencia: string; moedaReferencia: string; paisPassaporte: string }): Promise<boolean> {
   usePlano.getState().atualizar(dados);

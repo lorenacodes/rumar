@@ -9,7 +9,9 @@ import { EscolherDestino } from '../../ui/escolherDestino';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { adicionarGasto, criarViagem, listarViagens } from '../../lib/viagens';
 import { apagarRascunho, guardarDepoisDaConta, guardarRascunho, lerRascunho } from '../../lib/rascunhoViagem';
-import { useSessao } from '../../conta/servico';
+import { carregarPerfil, salvarCidadeDeSaida, useSessao } from '../../conta/servico';
+import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
+import type { Cidade } from '../../lib/cidades';
 import { seguirRoteiro } from '../../lib/seguirRoteiro';
 import { textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
 import { nivelDoOrcamento, NOME_NIVEL } from '../../lib/nivel';
@@ -19,6 +21,7 @@ import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
 import { gastoDeQuemFoi, paraCampo, type QuemFoi } from '../../lib/quemFoi';
+import { diaMes, precoDoVoo, type PrecoVoo } from '../../lib/voos';
 import { Info } from '../../ui/info';
 import { useViajante } from '../../state/viajante';
 import { Aviso, BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
@@ -45,7 +48,7 @@ export function NovaViagem() {
   const [diaria, setDiaria] = useState('');
   const [diaADia, setDiaADia] = useState('');
   const [sabeTotal, setSabeTotal] = useState(false);
-  const { moedaReferencia, paisResidencia } = usePlano();
+  const { moedaReferencia, paisResidencia, origem } = usePlano();
   const [params] = useSearchParams();
   const ultimo = useDestinoAtual((x) => x.destino);
   const [destino, setDestino] = useState<Destino | null>(null);
@@ -79,6 +82,25 @@ export function NovaViagem() {
   // Quanto gasta quem foi (D-105): só aparece com 5+ pessoas; em reais, que é a moeda do agregado.
   const [quemFoi, setQuemFoi] = useState<QuemFoi | null>(null);
   useEffect(() => { setQuemFoi(null); if (destino) void gastoDeQuemFoi(destino.id).then(setQuemFoi); }, [destino]);
+  // Passagem (D-106): menor ida e volta visto nos últimos dias, saindo do aeroporto de quem viaja.
+  const [voo, setVoo] = useState<PrecoVoo | null>(null);
+  // De onde sai: do aparelho; senão, do perfil; senão, pergunta aqui mesmo (só 1 campo).
+  const [saida, setSaida] = useState<Cidade | null>(origem);
+  const [perguntarSaida, setPerguntarSaida] = useState(false);
+  useEffect(() => {
+    if (saida) return;
+    if (!sessao) { setPerguntarSaida(true); return; }
+    void carregarPerfil().then((pf) => { if (pf?.origem) { setSaida(pf.origem); usePlano.setState({ origem: pf.origem }); } else setPerguntarSaida(true); });
+  }, [sessao]); // eslint-disable-line react-hooks/exhaustive-deps
+  const campoSaida = useCampoCidade('', null);
+  useEffect(() => { if (campoSaida.escolhida) { setSaida(campoSaida.escolhida); void salvarCidadeDeSaida(campoSaida.escolhida); } }, [campoSaida.escolhida]);
+  const aeroporto = saida?.aeroportos?.[0]?.iata;
+  useEffect(() => {
+    setVoo(null);
+    if (!destino || !aeroporto || !dataIda) return;
+    const t = setTimeout(() => void precoDoVoo(aeroporto, destino, dataIda, noites).then(setVoo), 400);
+    return () => clearTimeout(t);
+  }, [destino, aeroporto, dataIda, noites]);
   const paisDestino = destino ? paisPorCodigo(destino.pais) : null;
   const intl = (paisDestino?.codigo ?? paisResidencia) !== paisResidencia;
   
@@ -177,6 +199,23 @@ export function NovaViagem() {
         {!sabeTotal ? (
           <>
             <Parte id="passagem" rotulo="Passagem ida e volta, por pessoa" valor={passagem} aoMudar={setPassagem} link={buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} />
+            {perguntarSaida && !campoSaida.escolhida && destino ? (
+              <div style={{ marginTop: '8px' }}>
+                <input id="saida" className="r-input" placeholder="De qual cidade você sai?" aria-label="Cidade de onde você sai" value={campoSaida.texto}
+                  onChange={(e) => campoSaida.digitar(e.target.value)} onFocus={campoSaida.focar} {...campoSaida.atributos} aria-expanded={campoSaida.sugestoes.length > 0} style={campo} />
+                <SugestoesCidade campo={campoSaida} />
+              </div>
+            ) : null}
+            {voo && moedaReferencia === 'BRL' ? (
+              <div className="quem-foi">
+                <span>Visto por <b>{dinheiro(voo.preco, 'BRL', 0)}</b> ida e volta{voo.vistoEm ? ` em ${diaMes(voo.vistoEm)}` : ''}.</span>
+                {num(passagem) !== voo.preco ? <button type="button" className="r-btn" onClick={() => setPassagem(paraCampo(voo.preco))}>Usar</button> : null}
+                <a href={voo.link} target="_blank" rel="noopener noreferrer sponsored">Ver voo</a>
+                <Info rotulo="De onde vem">
+                  Menor preço visto no Aviasales, {voo.de} → {voo.para}, ida {diaMes(voo.ida)}{voo.volta ? `, volta ${diaMes(voo.volta)}` : ''}. Pode ter mudado. Comprando pelo link, o Bo Vair ganha uma comissão.
+                </Info>
+              </div>
+            ) : null}
             <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} />
             <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} />
             {quemFoi && destino && moedaReferencia === 'BRL' ? (

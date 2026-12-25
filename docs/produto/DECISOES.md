@@ -1150,3 +1150,14 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - A avaliação de lugar já pergunta "Quanto gastou por pessoa?" e mostra o gasto típico do lugar.
 - Passagem e hotel NÃO vêm dos usuários (preço muda todo dia): continuam dependendo de Travelpayouts e LiteAPI.
 - Aviso de privacidade: nova linha (base legal: legítimo interesse — advogado confirma) e linha das novidades (D-104).
+
+## D-106 — Preço de passagem real, com data, e link de comissão (25/12/2026)
+- Fonte: Aviasales Data API (Travelpayouts), preços que outras pessoas buscaram nos últimos 2 a 7 dias. Grátis.
+- Função de borda `voos`: recebe aeroporto de saída, destino (lat/lon), mês e noites; devolve o menor ida e volta
+  (preferindo a duração da viagem, ±2 dias), a data em que foi visto e o link com o marcador 829396.
+  Sem preço visto, nada aparece (nunca inventamos). Token no Vault; só a função lê (`segredo_travelpayouts`).
+- Nova viagem: sob "Passagem" aparece "Visto por R$ X ida e volta em DD/MM", "Usar", "Ver voo" e ⓘ "De onde vem"
+  (avisa que pode ter mudado e que o Bo Vair ganha comissão). Sem cidade de saída, um campo pede a cidade ali mesmo
+  e a guarda no aparelho.
+- Comprar dentro do Bo Vair: NÃO agora. Vender passagem exige receber o dinheiro do cliente, CNPJ, cadastro como
+  agência e responder por cancelamentos (caso 123milhas/Hurb). O link para a agência mantém o risco com ela.

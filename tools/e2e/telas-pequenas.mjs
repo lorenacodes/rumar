@@ -15,7 +15,7 @@ for (const largura of [320, 768]) {
     confere(`${largura}px ${t}: nada vaza${vaza.length ? ` (${vaza.join(' | ')})` : ''}`, vaza.length === 0);
   }
   await p.goto(URL + '#/viagens'); await p.waitForTimeout(2500);
-  await p.locator('main button').filter({ hasText: /Faltam|Acontecendo/ }).first().click(); await p.waitForTimeout(4000);
+  await p.locator('main button').filter({ hasText: /Falta|Acontecendo|Dia \d+ de/ }).first().click(); await p.waitForTimeout(4000);
   for (const aba of ['Etapas', 'Roteiro', 'Mapa', 'Dinheiro']) {
     await p.getByRole('tab', { name: aba }).click().catch(() => {}); await p.waitForTimeout(2000);
     const vaza = await p.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => { const r = e.getBoundingClientRect(); if (r.width === 0) return false; let a = e.parentElement; while (a) { const s = getComputedStyle(a); if (['auto', 'scroll', 'hidden'].includes(s.overflowX)) return false; a = a.parentElement; } return r.right > window.innerWidth + 1; }).slice(0, 3).map((e) => `${e.tagName}.${(e.textContent ?? '').trim().slice(0, 30)}`));
