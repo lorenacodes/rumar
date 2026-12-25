@@ -14,7 +14,7 @@ import { FotoDestino } from '../../ui/foto';
 const RECURSOS = [
   { t: 'Avaliações de quem foi', d: 'Estrelas, comentário e foto do prato e do hotel.', foto: 'bouillon-chartier' },
   { t: 'Roteiro do seu jeito', d: 'Dia a dia, com o que só existe em cada cidade.', foto: 'montmartre' },
-  { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar por mês.', foto: 'Rio de Janeiro' },
+  { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar por mês.', foto: 'Lagos' },
   { t: 'Viagem com amigos', d: 'Planejem juntos e dividam os gastos.', foto: 'Fernando de Noronha' },
 ];
 const FOTOS = ['Rio de Janeiro', 'Lisboa', 'Salvador'];

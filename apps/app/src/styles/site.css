@@ -93,3 +93,19 @@
 .site-faixa > .site-faixa-video.rodando { opacity: 1; }
 .site-faixa::before { background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.45)) !important; }
 @media (prefers-reduced-motion: reduce) { .site-faixa > .site-faixa-video { display: none; } }
+
+/* 26/12 (pedido da fundadora: página inteira mais limpa, como Instagram/Pinterest).
+   Celular: recursos numa fileira que desliza para o lado, com fotos em pé; o próximo cartão aparece pela metade.
+   Computador: os quatro lado a lado, numa linha só. */
+.site-recurso-foto { aspect-ratio: 4 / 5 !important; }
+.site-recursos b { font-size: 16px !important; line-height: 21px !important; }
+.site-recursos li > span:last-child { font-size: 14px !important; line-height: 19px !important; }
+@media (max-width: 899px) {
+  .site-recursos ul { display: flex !important; gap: 12px !important; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 18px calc(-1 * clamp(16px, 5vw, 64px)) 0 !important; padding: 0 clamp(16px, 5vw, 64px) 4px !important;
+    scroll-padding: 0 clamp(16px, 5vw, 64px); scrollbar-width: none; }
+  .site-recursos ul::-webkit-scrollbar { display: none; }
+  .site-recursos li { flex: 0 0 68%; scroll-snap-align: start; }
+  .site-acoes .site-explorar { flex-basis: 100%; justify-content: center; text-align: center; }
+}
+@media (min-width: 900px) { .site-recursos ul { grid-template-columns: repeat(4, 1fr) !important; gap: 20px !important; } }
