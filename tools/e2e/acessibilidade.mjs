@@ -31,7 +31,7 @@ try {
   for (const [rota, nome] of [['#/descobrir?d=br-2927408', 'descobrir'], ['#/viagens', 'viagens'], ['#/viagens/nova', 'nova-viagem'], ['#/perfil/amigos', 'amigos'], ['#/perfil', 'perfil'], ['#/perfil/privacidade', 'privacidade']]) {
     await p.goto(URL + rota); await p.waitForTimeout(3000); await auditar(nome);
   }
-  await p.goto(URL + '#/viagens'); await p.waitForTimeout(2500); await p.locator('main button').filter({ hasText: /Faltam/ }).first().click(); await p.waitForTimeout(3500); await auditar('viagem-etapas');
+  await p.goto(URL + '#/viagens'); await p.waitForTimeout(2500); await p.locator('main button').filter({ hasText: /Falta|Acontecendo|Dia \d+ de/ }).first().click(); await p.waitForTimeout(3500); await auditar('viagem-etapas');
   await p.getByRole('tab', { name: 'Roteiro' }).click(); await p.waitForTimeout(1500); await auditar('viagem-roteiro');
   await p.getByRole('tab', { name: 'Dinheiro' }).click(); await p.waitForTimeout(1500); await auditar('viagem-dinheiro');
   // Sem internet

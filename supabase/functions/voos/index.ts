@@ -1,11 +1,12 @@
-// Preço de passagem (D-106): o menor preço ida e volta visto nos últimos dias no Aviasales (Travelpayouts Data API,
-// cache de 2 a 7 dias). O token fica no Vault do Supabase e só esta função lê (segredo_travelpayouts, service_role).
+// Preço de passagem (D-106/D-107): preços ida e volta vistos nos últimos dias no Aviasales (Travelpayouts Data API,
+// cache de 2 a 7 dias, não é busca ao vivo). O token fica no Vault e só esta função lê (segredo_travelpayouts).
 //
-// Entrada (POST JSON): { origem: 'GRU' (aeroporto ou cidade IATA), lat, lon (destino), mes: 'AAAA-MM', ida?: 'AAAA-MM-DD', noites? }
-// Com `ida`, só vale voo saindo até 3 dias antes ou depois; fora disso, { preco: null } (não mostramos outra data).
-// Saída: { preco (centavos, por pessoa, ida e volta), moeda: 'BRL', de, para, ida, volta, companhia, vistoEm, link }
-//   ou { preco: null } quando não há preço visto (nunca inventamos).
-// O link leva ao Aviasales com o marcador de afiliado (comissão para o Bo Vair).
+// Entrada (POST JSON): { origem: 'GRU' (aeroporto ou cidade IATA), lat, lon (destino), ida: 'AAAA-MM-DD', noites }
+// Saída: { exato: Voo | null, opcoes: Voo[] (até 4, mais barato primeiro) }
+//   exato = sai no dia e volta depois das noites pedidas. opcoes = saindo até 3 dias antes/depois, ±1 noite.
+//   doMes = sem exato nem opções: o mais barato do mesmo mês (±2 noites), para a pessoa ver que dá.
+//   Voo = { preco (centavos, por pessoa), ida, volta, escalas, companhia, vistoEm, link }
+// Nunca inventamos: sem preço visto, listas vazias. O link leva ao Aviasales com o marcador de afiliado.
 
 const MARCADOR = '829396';
 const API = 'https://api.travelpayouts.com';
@@ -17,22 +18,31 @@ const cors = {
 const json = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
+const COMPANHIAS: Record<string, string> = { AD: 'Azul', G3: 'Gol', LA: 'Latam', JJ: 'Latam', '2Z': 'Voepass', TP: 'TAP', AR: 'Aerolíneas', CM: 'Copa', AV: 'Avianca' };
+
 interface CidadeTP { code: string; coordinates: { lat: number; lon: number } | null; has_flightable_airport: boolean }
+interface Voo { preco: number; ida: string; volta: string; escalas: number | null; companhia: string | null; vistoEm: string | null; link: string }
 let cidades: CidadeTP[] | null = null;
+let cidadeDoAeroporto: Map<string, string> | null = null;
 let token: string | null = null;
 
+const DIA = 86_400_000;
+const dias = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DIA);
+const somar = (d: string, n: number) => new Date(Date.parse(d) + n * DIA).toISOString().slice(0, 10);
 const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
   const r = Math.PI / 180;
   const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 };
+const ddmm = (d: string) => d.slice(8, 10) + d.slice(5, 7);
+const linkBusca = (de: string, para: string, ida: string, volta: string) =>
+  `https://www.aviasales.com/search/${de}${ddmm(ida)}${para}${ddmm(volta)}1?marker=${MARCADOR}`;
 
 async function lerToken(): Promise<string | null> {
   if (token) return token;
+  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/segredo_travelpayouts`, {
-    method: 'POST',
-    headers: { apikey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}`, 'Content-Type': 'application/json' },
-    body: '{}',
+    method: 'POST', headers: { apikey: chave, Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' }, body: '{}',
   });
   token = r.ok ? ((await r.json()) as string | null) : null;
   return token;
@@ -52,40 +62,71 @@ async function cidadeDoDestino(lat: number, lon: number): Promise<string | null>
   return melhor && melhor.d <= 150 ? melhor.code : null;
 }
 
+/** GRU → SAO: buscar pela cidade junta todos os aeroportos dela (mais opções, mais baratas). */
+async function cidadeDe(iata: string): Promise<string> {
+  if (!cidadeDoAeroporto) {
+    const r = await fetch(`${API}/data/en/airports.json`);
+    cidadeDoAeroporto = new Map(r.ok ? ((await r.json()) as { code: string; city_code: string }[]).map((a) => [a.code, a.city_code]) : []);
+  }
+  return cidadeDoAeroporto.get(iata) ?? iata;
+}
+
+type V3 = { price: number; departure_at: string; return_at?: string; airline: string; link: string; transfers?: number; return_transfers?: number };
+type V2 = { value: number; depart_date: string; return_date?: string; number_of_changes?: number; found_at?: string };
+
+/** Junta as duas fontes da Data API (v3 por mês e v2 "últimos preços") para os meses que a janela toca. */
+async function precosVistos(t: string, de: string, para: string, ida: string): Promise<Voo[]> {
+  const meses = [...new Set([somar(ida, -3).slice(0, 7), somar(ida, 3).slice(0, 7)])];
+  const h = { headers: { 'X-Access-Token': t } };
+  const ler = (url: string) => fetch(url, h).then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] }));
+  const pedidos = meses.flatMap((m) => [
+    ler(`${API}/aviasales/v3/prices_for_dates?origin=${de}&destination=${para}&departure_at=${m}&one_way=false&currency=brl&sorting=price&limit=1000`)
+      .then((d) => ((d.data ?? []) as V3[]).filter((v) => v.return_at).map((v): Voo => {
+        const visto = /search_date=(\d{2})(\d{2})(\d{4})/.exec(v.link);
+        return {
+          preco: Math.round(v.price * 100), ida: v.departure_at.slice(0, 10), volta: v.return_at!.slice(0, 10),
+          escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline,
+          vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null,
+          link: `https://www.aviasales.com${v.link}${v.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`,
+        };
+      })),
+    ler(`${API}/v2/prices/latest?origin=${de}&destination=${para}&beginning_of_period=${m}-01&period_type=month&one_way=false&currency=brl&limit=1000`)
+      .then((d) => ((d.data ?? []) as V2[]).filter((v) => v.return_date).map((v): Voo => ({
+        preco: Math.round(v.value * 100), ida: v.depart_date, volta: v.return_date!, escalas: v.number_of_changes ?? null,
+        companhia: null, vistoEm: v.found_at?.slice(0, 10) ?? null, link: linkBusca(de, para, v.depart_date, v.return_date!),
+      }))),
+  ]);
+  const todos = (await Promise.all(pedidos)).flat();
+  // Mesmas datas de ida e volta: fica só o mais barato (no empate, o que tem companhia).
+  const porDatas = new Map<string, Voo>();
+  for (const v of todos) {
+    const k = `${v.ida}|${v.volta}`;
+    const atual = porDatas.get(k);
+    if (!atual || v.preco < atual.preco || (v.preco === atual.preco && !atual.companhia)) porDatas.set(k, v);
+  }
+  return [...porDatas.values()].sort((a, b) => a.preco - b.preco);
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let p: { origem: string; lat: number; lon: number; mes: string; ida?: string; noites?: number };
+  let p: { origem: string; lat: number; lon: number; ida: string; noites: number };
   try { p = await req.json(); } catch { return json({ erro: 'entrada' }, 400); }
-  if (!/^[A-Z]{3}$/.test(p.origem ?? '') || typeof p.lat !== 'number' || typeof p.lon !== 'number' || !/^\d{4}-\d{2}$/.test(p.mes ?? '')) {
+  if (!/^[A-Z]{3}$/.test(p.origem ?? '') || typeof p.lat !== 'number' || typeof p.lon !== 'number' || !/^\d{4}-\d{2}-\d{2}$/.test(p.ida ?? '')) {
     return json({ erro: 'entrada' }, 400);
   }
+  const noites = Math.min(Math.max(Math.round(p.noites || 1), 1), 60);
   const t = await lerToken();
   if (!t) return json({ erro: 'nao_configurado' }, 503);
-  const para = await cidadeDoDestino(p.lat, p.lon);
-  if (!para || para === p.origem) return json({ preco: null, motivo: 'sem_aeroporto' });
+  const [de, para] = await Promise.all([cidadeDe(p.origem), cidadeDoDestino(p.lat, p.lon)]);
+  if (!para || para === de) return json({ exato: null, opcoes: [], motivo: 'sem_aeroporto' });
 
-  const url = `${API}/aviasales/v3/prices_for_dates?origin=${p.origem}&destination=${para}&departure_at=${p.mes}&one_way=false&currency=brl&sorting=price&limit=${p.ida ? 1000 : 30}`;
-  const r = await fetch(url, { headers: { 'X-Access-Token': t } });
-  if (!r.ok) return json({ erro: 'fornecedor' }, 502);
-  type Voo = { price: number; departure_at: string; return_at?: string; airline: string; link: string; origin_airport: string; destination_airport: string };
-  let voos = ((await r.json()).data ?? []) as Voo[];
-  // Só voos saindo perto da data da viagem (±3 dias).
-  if (p.ida && /^\d{4}-\d{2}-\d{2}$/.test(p.ida)) {
-    const alvo = Date.parse(p.ida);
-    voos = voos.filter((v) => Math.abs(Date.parse(v.departure_at.slice(0, 10)) - alvo) <= 3 * 86_400_000);
-  }
-  // Com o número de noites, prefere voltas que batem (±2 dias).
-  if (p.noites) {
-    const perto = voos.filter((v) => v.return_at && Math.abs((Date.parse(v.return_at) - Date.parse(v.departure_at)) / 86_400_000 - p.noites!) <= 2);
-    if (perto.length) voos = perto;
-  }
-  const v = voos[0];
-  if (!v) return json({ preco: null, motivo: 'sem_preco', para });
-  const visto = /search_date=(\d{2})(\d{2})(\d{4})/.exec(v.link);
-  const link = `https://www.aviasales.com${v.link}${v.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`;
-  return json({
-    preco: Math.round(v.price * 100), moeda: 'BRL', de: v.origin_airport, para: v.destination_airport,
-    ida: v.departure_at.slice(0, 10), volta: v.return_at?.slice(0, 10) ?? null, companhia: v.airline,
-    vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null, link, fonte: 'Aviasales (Travelpayouts)',
-  });
+  const voos = await precosVistos(t, de, para, p.ida);
+  const volta = somar(p.ida, noites);
+  const exato = voos.find((v) => v.ida === p.ida && v.volta === volta) ?? null;
+  const opcoes = voos
+    .filter((v) => v !== exato && Math.abs(dias(p.ida, v.ida)) <= 3 && Math.abs(dias(v.ida, v.volta) - noites) <= 1)
+    .slice(0, 4);
+  const doMes = exato || opcoes.length ? null
+    : voos.find((v) => v.ida.slice(0, 7) === p.ida.slice(0, 7) && Math.abs(dias(v.ida, v.volta) - noites) <= 2) ?? null;
+  return json({ exato, opcoes, doMes, de, para, fonte: 'Aviasales (Travelpayouts)' });
 });

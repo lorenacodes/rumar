@@ -378,3 +378,18 @@ html:not(.modo-design) .tela .chave-novidades { border-radius: 0 !important; }
 .quem-foi > .r-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 12px; background: var(--azul); color: #fff; font-weight: 600; font-size: 14px; }
 .quem-foi > span:last-child { flex-basis: 100%; }
 .quem-foi > a { flex: none; min-height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; background: #fff; color: var(--azul); font-weight: 600; font-size: 14px; text-decoration: none; }
+/* Passagens vistas (D-107) */
+.voos { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #f3f5f9; display: flex; flex-direction: column; gap: 8px; }
+.voos-titulo { margin: 0; font: 600 14px/20px 'Open Sans'; color: var(--texto-sec); }
+.voos-barato { margin: 0; font: 600 15px/21px 'Open Sans'; color: var(--verde); }
+.voo { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff; }
+.voo-destaque { box-shadow: inset 0 0 0 2px var(--azul); }
+.voo-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; font: 400 15px/20px 'Open Sans'; }
+.voo-texto small { font-size: 13px; color: var(--texto-sec); }
+.voo > b { font: 700 16px 'Open Sans'; white-space: nowrap; }
+.voo-acoes { display: flex; gap: 6px; }
+.voo-acoes > * { min-height: 36px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border-radius: 10px; font: 600 14px 'Open Sans'; text-decoration: none; }
+.voo-usar { background: var(--azul); color: #fff; }
+.voo-acoes > a { background: #f3f5f9; color: var(--azul); }
+.voos-mais { align-self: flex-start; min-height: 36px; color: var(--azul); font: 600 14px 'Open Sans'; }
+@media (max-width: 360px) { .voo { flex-wrap: wrap; } .voo-acoes { width: 100%; justify-content: flex-end; } }

@@ -21,7 +21,8 @@ import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
 import { gastoDeQuemFoi, paraCampo, type QuemFoi } from '../../lib/quemFoi';
-import { diaMes, precoDoVoo, type PrecoVoo } from '../../lib/voos';
+import { buscarVoos, type Voos } from '../../lib/voos';
+import { QuadroVoos } from './QuadroVoos';
 import { Info } from '../../ui/info';
 import { useViajante } from '../../state/viajante';
 import { Aviso, BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
@@ -83,7 +84,7 @@ export function NovaViagem() {
   const [quemFoi, setQuemFoi] = useState<QuemFoi | null>(null);
   useEffect(() => { setQuemFoi(null); if (destino) void gastoDeQuemFoi(destino.id).then(setQuemFoi); }, [destino]);
   // Passagem (D-106): menor ida e volta visto nos últimos dias, saindo do aeroporto de quem viaja.
-  const [voo, setVoo] = useState<PrecoVoo | null>(null);
+  const [voo, setVoo] = useState<Voos | null>(null);
   // De onde sai: do aparelho; senão, do perfil; senão, pergunta aqui mesmo (só 1 campo).
   const [saida, setSaida] = useState<Cidade | null>(origem);
   const [perguntarSaida, setPerguntarSaida] = useState(false);
@@ -98,7 +99,7 @@ export function NovaViagem() {
   useEffect(() => {
     setVoo(null);
     if (!destino || !aeroporto || !dataIda) return;
-    const t = setTimeout(() => void precoDoVoo(aeroporto, destino, dataIda, noites).then(setVoo), 400);
+    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites).then(setVoo), 400);
     return () => clearTimeout(t);
   }, [destino, aeroporto, dataIda, noites]);
   const paisDestino = destino ? paisPorCodigo(destino.pais) : null;
@@ -206,16 +207,7 @@ export function NovaViagem() {
                 <SugestoesCidade campo={campoSaida} />
               </div>
             ) : null}
-            {voo && moedaReferencia === 'BRL' ? (
-              <div className="quem-foi">
-                <span>Ida e volta {diaMes(voo.ida)}{voo.volta ? ` a ${diaMes(voo.volta)}` : ''} por <b>{dinheiro(voo.preco, 'BRL', 0)}</b>.</span>
-                {num(passagem) !== voo.preco ? <button type="button" className="r-btn" onClick={() => setPassagem(paraCampo(voo.preco))}>Usar</button> : null}
-                <a href={voo.link} target="_blank" rel="noopener noreferrer sponsored">Ver voo</a>
-                <Info rotulo="De onde vem">
-                  Menor preço visto no Aviasales{voo.vistoEm ? ` em ${diaMes(voo.vistoEm)}` : ''}, {voo.de} → {voo.para}. Pode ter mudado. Comprando pelo link, o Bo Vair ganha uma comissão.
-                </Info>
-              </div>
-            ) : null}
+            {voo && moedaReferencia === 'BRL' ? <QuadroVoos voos={voo} passagem={num(passagem)} usar={setPassagem} /> : null}
             <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} />
             <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} />
             {quemFoi && destino && moedaReferencia === 'BRL' ? (

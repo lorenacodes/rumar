@@ -1161,3 +1161,13 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   e a guarda no aparelho.
 - Comprar dentro do Bo Vair: NÃO agora. Vender passagem exige receber o dinheiro do cliente, CNPJ, cadastro como
   agência e responder por cancelamentos (caso 123milhas/Hurb). O link para a agência mantém o risco com ela.
+
+## D-107 — Voos para as datas da viagem e outras opções (25/12/2026)
+- Pedido da fundadora: "se você quer sair tal dia, tem esse voo" e mostrar outras opções mais baratas.
+- A função `voos` junta as duas listas grátis da Travelpayouts (v3 por mês e v2 últimos preços) e busca pela cidade
+  (GRU/CGH/VCP viram SAO, mais opções). Devolve: o voo do dia exato (ida no dia, volta depois das noites), até 4
+  opções saindo até 3 dias antes/depois (±1 noite) e, sem nada perto, o mais barato do mês.
+- Tela: quadro "No seu dia" / "Perto do seu dia" / "Em fevereiro, a partir de", com Usar e Ver em cada voo,
+  "Saindo DD/MM fica R$ X mais barato" quando a economia é de R$ 50 ou mais, e "Ver outras opções".
+- Limite: são preços que outras pessoas buscaram nos últimos 2 a 7 dias, não busca ao vivo. Rotas pouco buscadas
+  ficam vazias. Busca ao vivo exige 50 mil usuários por mês na Travelpayouts.
