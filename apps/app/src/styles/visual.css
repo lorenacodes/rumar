@@ -294,3 +294,23 @@ html:not(.modo-design) .convite-roteiro { padding: 0 !important; }
   html:not(.modo-design) .tela .fileira-chips { flex-wrap: nowrap; overflow-x: auto !important; scrollbar-width: none; }
   html:not(.modo-design) section[aria-label='Dinheiro da viagem'] figure { max-width: 560px; }
 }
+
+/* D-100 — Página de apresentação do site no visual limpo: branco, Inter, azul só nas ações, fotos grandes. */
+html:not(.modo-design) .site-logo { font: 700 22px 'Inter', system-ui, sans-serif; letter-spacing: -0.03em; color: var(--azul); }
+html:not(.modo-design) .site-criar { background: var(--azul); color: #fff; }
+html:not(.modo-design) .site-topo .site-criar { background: transparent; color: var(--azul); padding: 0 10px; }
+html:not(.modo-design) .site-hero h1 { font-weight: 700; letter-spacing: -0.035em !important; }
+html:not(.modo-design) .site-foto span { font-weight: 700; letter-spacing: -0.02em; text-shadow: none; }
+html:not(.modo-design) .site-foto::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+html:not(.modo-design) .site-recursos li { background: #f6f7f9; }
+html:not(.modo-design) .site-recursos b { font-weight: 700; }
+html:not(.modo-design) .site-faixa { background: #f6f7f9; color: var(--texto); }
+html:not(.modo-design) .site-entrar.claro { background: #fff; color: var(--texto); }
+@media (max-width: 699px) {
+  /* Celular: as fotos vêm primeiro e grandes; o texto e o botão logo abaixo. */
+  html:not(.modo-design) .site-fotos { order: -1; height: 420px; margin: 0 calc(-1 * clamp(16px, 5vw, 64px)); grid-template-columns: 1.3fr 1fr; gap: 6px; }
+  html:not(.modo-design) .site-foto { border-radius: 0; }
+  html:not(.modo-design) .site-hero { padding-top: 0; gap: 22px; }
+  html:not(.modo-design) .site-acoes .site-criar.grande { flex: 1; }
+}
+html:not(.modo-design) .site-criar { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }

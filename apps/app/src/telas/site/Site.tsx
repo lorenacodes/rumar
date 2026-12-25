@@ -9,13 +9,12 @@ import { FotoDestino } from '../../ui/foto';
  * no topo. Aparece só no navegador, para quem não tem conta aberta; no app do celular vai direto ao Início.
  * Não está no design do Fluxo Unificado: usa os mesmos tokens, fontes e textos curtos do app.
  */
+// D-100: quatro coisas, frase curta. Avaliações de quem foi (estrelas, comentário e foto) é o foco do app.
 const RECURSOS = [
+  { t: 'Avaliações de quem foi', d: 'Estrelas, comentário e foto do prato e do hotel.' },
   { t: 'Roteiro do seu jeito', d: 'Dia a dia, com o que só existe em cada cidade.' },
   { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar por mês.' },
-  { t: 'Prazos e documentos', d: 'Passaporte, reservas e lembretes na hora certa.' },
   { t: 'Viagem com amigos', d: 'Planejem juntos e dividam os gastos.' },
-  { t: 'Idiomas para viagem', d: 'Frases prontas, com áudio, para se virar lá fora.' },
-  { t: 'Gasto de quem foi', d: 'Quanto as pessoas gastaram em cada restaurante.' },
 ];
 const FOTOS = ['Recife', 'Lisboa', 'Salvador'];
 
