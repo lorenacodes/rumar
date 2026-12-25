@@ -94,26 +94,17 @@
 .site-faixa::before { background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.45)) !important; }
 @media (prefers-reduced-motion: reduce) { .site-faixa > .site-faixa-video { display: none; } }
 
-/* 26/12 (pedido da fundadora: página inteira mais limpa, como Instagram/Pinterest).
-   Celular: recursos numa fileira que desliza para o lado, com fotos em pé; o próximo cartão aparece pela metade.
-   Computador: os quatro lado a lado, numa linha só. */
-.site-recurso-foto { aspect-ratio: 4 / 5 !important; }
+/* 26/12 (pedido da fundadora: página inteira mais limpa, como Pinterest). Recursos em grade de fotos em pé:
+   duas colunas no celular (sem arrastar para o lado, que brigava com a rolagem), quatro no computador. */
+.site-recurso-foto { aspect-ratio: 4 / 5 !important; border-radius: 18px !important; margin-bottom: 10px !important; }
+.site-recurso-foto img { filter: none !important; }
 .site-recursos b { font-size: 16px !important; line-height: 21px !important; }
 .site-recursos li > span:last-child { font-size: 14px !important; line-height: 19px !important; }
+.site-recursos li.revela { transition-duration: 500ms; }
 @media (max-width: 899px) {
-  .site-recursos ul { display: flex !important; gap: 12px !important; overflow-x: auto; scroll-snap-type: x mandatory;
-    margin: 18px calc(-1 * clamp(16px, 5vw, 64px)) 0 !important; padding: 0 clamp(16px, 5vw, 64px) 4px !important;
-    scroll-padding: 0 clamp(16px, 5vw, 64px); scrollbar-width: none; }
-  .site-recursos ul::-webkit-scrollbar { display: none; }
-  .site-recursos li { flex: 0 0 68%; scroll-snap-align: start; }
+  .site-recursos ul { grid-template-columns: 1fr 1fr !important; gap: 22px 12px !important; margin-top: 18px !important; }
+  .site-recursos b { font-size: 15px !important; line-height: 19px !important; }
+  .site-recursos li > span:last-child { font-size: 13px !important; line-height: 17px !important; }
   .site-acoes .site-explorar { flex-basis: 100%; justify-content: center; text-align: center; }
 }
 @media (min-width: 900px) { .site-recursos ul { grid-template-columns: repeat(4, 1fr) !important; gap: 20px !important; } }
-/* 26/12: carrossel dos recursos mais fluido no celular. Sem efeitos que pesam ao arrastar (filtro, entrada por cartão,
-   zoom); imagens já carregadas antes de aparecer; o deslize para num cartão por vez, sem travar. */
-@media (max-width: 899px) {
-  .site-recursos ul { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-  .site-recursos li.revela { opacity: 1; transform: none; transition: none; }
-  .site-recursos li { flex-basis: 74%; }
-  .site-recurso-foto img { filter: none; transition: none; transform: translateZ(0); }
-}
