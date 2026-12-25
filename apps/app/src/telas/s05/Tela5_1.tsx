@@ -1,13 +1,14 @@
 import { tomarDepoisDaConta } from '../../lib/rascunhoViagem';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { contaTemPlano, emailValido, entrar, guardarPlanoNaConta, reenviarCodigo } from '../../conta/servico';
+import { contaTemPlano, emailValido, entrar, entrarComGoogle, googleDisponivel, guardarPlanoNaConta, reenviarCodigo } from '../../conta/servico';
 import { useFluxoConta } from '../../conta/fluxo';
 import { useDemo, useValorInicial, ANA } from '../../dev/demo';
 import { supabase } from '../../lib/supabase';
 import { usePlano } from '../../state/plano';
 import { Aviso, BotaoContorno, BotaoPrincipal, Campo, Voltar } from '../../ui/pecas';
+import { BotaoGoogle } from '../../ui/botaoGoogle';
 
 /** Marca quadrada "r" com faixa amarela, usada na tela de entrar. */
 export function MarcaQuadrada() {
@@ -39,6 +40,10 @@ export function Tela5_1() {
   const [email, setEmail] = useState(useValorInicial<string>(ANA.email, useFluxoConta.getState().email));
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<'senha' | 'pausa' | 'rede' | 'email' | null>(null);
+  const [google, setGoogle] = useState(false);
+  const [erroGoogle, setErroGoogle] = useState<string | null>(null);
+  const maior18 = usePlano((p) => p.maior18);
+  useEffect(() => { if (!demo) void googleDisponivel().then(setGoogle); }, [demo]);
   const [enviando, setEnviando] = useState(false);
 
   const enviar = async () => {
@@ -94,7 +99,14 @@ export function Tela5_1() {
               <BotaoContorno onClick={() => navegar('/conta/indisponivel/celular')}>Continuar com o celular</BotaoContorno>
             </div>
           </>
+        ) : google ? (
+          <BotaoGoogle aoTocar={() => {
+            // Sem a idade conferida, quem chega pelo Google passa antes pelo cadastro (que pede a data).
+            if (!maior18) return navegar('/conta/criar');
+            void entrarComGoogle().then((ok) => { if (!ok) setErroGoogle('Não deu para abrir o Google agora. Tente de novo.'); });
+          }} />
         ) : null}
+        {erroGoogle ? <Aviso>{erroGoogle}</Aviso> : null}
         </div>
       </form>
       <div style={{ position: 'sticky', bottom: '0', marginTop: 'auto', zIndex: 1, padding: '10px 20px 22px', borderTop: '1px solid var(--linha)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--fundo)' }}>

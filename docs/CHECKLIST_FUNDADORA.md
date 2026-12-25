@@ -54,16 +54,21 @@
       real (a LGPD exige um canal para pedidos sobre dados). Pode ser o próprio Gmail do item 1.1. Me passe o
       endereço (não é segredo) e eu coloco no app. **O app citava um Instagram "@bovair.app": ele é seu?** Se não
       for, foi bom ter tirado; se for, me avise que eu volto a mostrar.
-- [ ] **1.6 Entrar com o Google (grátis, ~10 min) — o que mais aumenta cadastros.** **Andamento 21/11:** projeto `app-viagens` e tela de permissão criados no Google Cloud (nome "App de viagens", Externo, em "Testando"). **Falta:** publicar (exige link da política de privacidade e página inicial, que dependem do GitHub Pages, item 2.1), depois partes B (criar cliente) e C (colar no Supabase). **Não ligar no Supabase antes de publicar:** em "Testando" só entra quem está na lista de usuários de teste. O botão "Continuar com Google"
-      já está pronto no app e aparece sozinho quando isto estiver ligado:
-      1. console.cloud.google.com → projeto "Bo Vair" → APIs e serviços → **Tela de consentimento OAuth** → Externo →
-         nome "Bo Vair", e-mail de suporte → salvar e **Publicar**.
-      2. **Credenciais** → Criar credenciais → **ID do cliente OAuth** → Aplicativo da Web → em "URIs de
-         redirecionamento autorizados" cole `https://iunrivtuhwaytmwclmui.supabase.co/auth/v1/callback` → Criar.
-      3. Copie o **ID do cliente** e a **chave secreta** e cole direto no Supabase → Authentication → Sign In /
-         Providers → **Google** → ligar → salvar (não cole no chat).
-      4. Supabase → Authentication → URL Configuration → Redirect URLs: confira que tem `com.bovair.app://auth`.
-      Me avise: eu testo no celular.
+- [ ] **1.6 Entrar com o Google (grátis, ~15 min) — o que mais aumenta cadastros. DESBLOQUEADO (26/12):** o site
+      público já existe. O botão já está pronto no app (criar conta e entrar) e aparece sozinho quando isto for ligado.
+      1. console.cloud.google.com → projeto `app-viagens` → **Google Auth Platform** → **Branding**: nome do app
+         **Bo Vair**; e-mail de suporte; sem logotipo (logo exige revisão do Google, que demora); página inicial
+         `https://lorenacodes.github.io/rumar/`; privacidade `https://lorenacodes.github.io/rumar/#/privacidade`;
+         termos `https://lorenacodes.github.io/rumar/#/termos`; domínios autorizados `lorenacodes.github.io` e
+         `iunrivtuhwaytmwclmui.supabase.co`; e-mail de contato. Salvar.
+      2. **Audience (Público)** → **Publicar app** → confirmar (fica "Em produção").
+      3. **Clients (Clientes)** → Criar cliente → Aplicativo da Web → nome "Bo Vair web" → Origens JavaScript:
+         `https://lorenacodes.github.io` → URIs de redirecionamento: `https://iunrivtuhwaytmwclmui.supabase.co/auth/v1/callback`
+         → Criar → guarde o ID do cliente e a chave secreta (não cole no chat).
+      4. Supabase → Authentication → **Sign In / Providers** → **Google** → ligar → colar ID e chave → salvar.
+      5. Supabase → Authentication → **URL Configuration** → Redirect URLs: conferir que tem
+         `https://lorenacodes.github.io/rumar/` e `com.bovair.app://auth` (adicionar o que faltar).
+      Me avise: eu confiro se ligou e testo.
 - [ ] **1.4 Teste com o pessoal do trabalho** — guia e mensagem pronta em `docs/TESTADORES.md`. Faça depois do 1.1.
       Peça "relatório dos testadores" quando quiser ver os números (só contagens, sem dados pessoais).
 
