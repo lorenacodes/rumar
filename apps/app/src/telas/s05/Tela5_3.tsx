@@ -42,6 +42,9 @@ function CartaoViagem() {
   );
 }
 
+/** Rótulo só para leitor de tela: no app o nome do campo aparece dentro dele (limpo, como Instagram; 26/12). */
+const ROTULO_OCULTO = { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } as const;
+
 /** 5.3 Guardar o plano — criar conta. Nada é pré-marcado (seção 8). */
 export function Tela5_3() {
   const navegar = useNavigate();
@@ -63,7 +66,7 @@ export function Tela5_3() {
     return true;
   };
   const comGoogle = async () => {
-    if (!(termos && privacidade)) { setErro('Marque que aceita os Termos e a Política de Privacidade.'); return; }
+    if (demo && !(termos && privacidade)) { setErro('Marque que aceita os Termos e a Política de Privacidade.'); return; }
     if (!conferirIdade()) return;
     if (!(await entrarComGoogle())) setErro('Não deu para abrir o Google agora. Tente de novo.');
   };
@@ -81,7 +84,9 @@ export function Tela5_3() {
   const [enviando, setEnviando] = useState(false);
 
   const regras = regrasSenha(senha);
-  const pronto = nome.trim() && emailValido(email) && senhaValida(senha) && termos && privacidade;
+  // No app, o aceite é o próprio toque em "Criar conta" (texto logo abaixo do botão); no design, as caixas da 5.3.
+  const aceitou = demo ? termos && privacidade : true;
+  const pronto = nome.trim() && emailValido(email) && senhaValida(senha) && aceitou;
 
   const enviar = async () => {
     if (!pronto) {
@@ -115,62 +120,53 @@ export function Tela5_3() {
         }}>
         <div style={{ padding: '20px 20px 0' }}>
           <Voltar />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>{demo ? 'Seu plano está pronto' : 'Conta grátis'}</div>
+          {demo ? <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>Seu plano está pronto</div> : null}
           <h1 style={{ margin: 0, font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>{demo ? 'Guarde seu plano.' : 'Crie sua conta.'}</h1>
           {/* O destino entra com a Fase 1 (Descobrir); até lá o cartão só aparece no modo demonstração. */}
           {demo ? <CartaoViagem /> : mensal > 0 ? <CartaoPlano mensal={mensal} guardado={guardadoPlano} /> : null}
-          <Campo id="nome" rotulo="Seu nome" autoComplete="name" valor={nome} aoMudar={setNome} />
-          <Campo id="email" rotulo="E-mail" type="email" inputMode="email" autoComplete="email" placeholder="nome@exemplo.com" valor={email} aoMudar={setEmail} />
+          <Campo id="nome" rotulo="Seu nome" autoComplete="name" valor={nome} aoMudar={setNome} {...(demo ? {} : { placeholder: 'Seu nome', rotuloStyle: ROTULO_OCULTO })} />
+          <Campo id="email" rotulo="E-mail" type="email" inputMode="email" autoComplete="email" placeholder={demo ? 'nome@exemplo.com' : 'E-mail'} valor={email} aoMudar={setEmail} {...(demo ? {} : { rotuloStyle: ROTULO_OCULTO })} />
           {sugerirEmail(email) ? (
             <button type="button" className="r-btn" onClick={() => setEmail(sugerirEmail(email)!)} style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--azul)', fontWeight: 600, marginTop: '6px' }}>
               Você quis dizer {sugerirEmail(email)}?
             </button>
           ) : null}
-          <Campo id="senha" rotulo="Senha" type={verSenha ? 'text' : 'password'} autoComplete="new-password" placeholder={demo ? '••••••••' : 'Mínimo 8, com letra e número'} valor={senha} aoMudar={setSenha} aria-describedby="regras-senha" />
-          {!demo ? (
-            <button type="button" className="r-btn" aria-pressed={verSenha} onClick={() => setVerSenha(!verSenha)} style={{ minHeight: '36px', marginTop: '2px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>{verSenha ? 'Esconder senha' : 'Mostrar senha'}</button>
-          ) : null}
+          <div className="campo-com-acao" style={{ position: 'relative' }}>
+            <Campo id="senha" rotulo="Senha" type={verSenha ? 'text' : 'password'} autoComplete="new-password" placeholder={demo ? '••••••••' : 'Senha'} valor={senha} aoMudar={setSenha} aria-describedby="regras-senha" {...(demo ? {} : { rotuloStyle: ROTULO_OCULTO })} />
+            {!demo && senha ? (
+              <button type="button" className="r-btn campo-acao" aria-pressed={verSenha} aria-label={verSenha ? 'Esconder senha' : 'Mostrar senha'} onClick={() => setVerSenha(!verSenha)}
+                style={{ position: 'absolute', right: '6px', top: '50%', transform: 'translateY(-50%)', minHeight: '44px', padding: '0 12px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>{verSenha ? 'Esconder' : 'Mostrar'}</button>
+            ) : null}
+          </div>
           {senha ? (
             <div id="regras-senha" style={{ fontSize: '13px', lineHeight: '20px', marginTop: '4px' }}>
               <span style={{ color: regras.tamanho ? 'var(--verde)' : 'var(--texto-sec)' }}>{regras.tamanho ? <span className="visualmente-oculto">Atendido: </span> : null}Pelo menos 8 caracteres</span>
-              {'  '}
+              {demo ? '  ' : ' · '}
               <span style={{ color: regras.letraENumero ? 'var(--verde)' : 'var(--texto-sec)' }}>{regras.letraENumero ? <span className="visualmente-oculto">Atendido: </span> : null}Uma letra e um número</span>
             </div>
           ) : null}
           {!maior18 && !demo ? (
             <>
-              <Campo id="nascimento" rotulo="Data de nascimento" inputMode="numeric" autoComplete="bday" placeholder="dd/mm/aaaa" valor={nascimento} aoMudar={(v) => setNascimento(mascararData(v))} aria-describedby="nascimento-ajuda" />
-              <div id="nascimento-ajuda" style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)', marginTop: '4px' }}>O Bo Vair é para 18+. Guardamos só isso, não a data.</div>
+              <Campo id="nascimento" rotulo="Data de nascimento" inputMode="numeric" autoComplete="bday" placeholder="Data de nascimento (dd/mm/aaaa)" valor={nascimento} aoMudar={(v) => setNascimento(mascararData(v))} aria-describedby="nascimento-ajuda" rotuloStyle={ROTULO_OCULTO} />
+              <span id="nascimento-ajuda" style={ROTULO_OCULTO}>O Bo Vair é para maiores de 18. Guardamos só isso, não a data.</span>
             </>
           ) : null}
-          <div style={{ marginTop: '8px' }}>
-            {demo ? (
-              <>
+          {demo ? (
+            <>
+              <div style={{ marginTop: '8px' }}>
                 <Caixa marcada={termos} aoMudar={setTermos}>
                   Li e concordo com os Termos de uso.
                 </Caixa>
                 <Caixa marcada={privacidade} aoMudar={setPrivacidade}>
                   Li a Política de Privacidade.
                 </Caixa>
-              </>
-            ) : (
-              // No app, um aceite só (os dois registros continuam salvos separados).
-              <Caixa marcada={termos && privacidade} aoMudar={(v) => { setTermos(v); setPrivacidade(v); }}>
-                Li e aceito os Termos de uso e a Política de Privacidade.
-              </Caixa>
-            )}
-            {/* Links para ler o que se aceita (D-029); a comparação com o design mantém a 5.3 original. */}
-            {!demo ? (
-              <div style={{ display: 'flex', gap: '16px', margin: '0 0 6px 34px' }}>
-                <button type="button" className="r-btn" onClick={() => navegar('/termos')} style={{ minHeight: '40px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Ler os Termos ›</button>
-                <button type="button" className="r-btn" onClick={() => navegar('/privacidade')} style={{ minHeight: '40px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Ler a Política ›</button>
+                <Caixa marcada={novidades} aoMudar={setNovidades}>
+                  Quero receber novidades por e-mail (opcional).
+                </Caixa>
               </div>
-            ) : null}
-            <Caixa marcada={novidades} aoMudar={setNovidades}>
-              Quero receber novidades por e-mail (opcional).
-            </Caixa>
-          </div>
-          <div style={{ fontSize: '14px', lineHeight: '18px', color: 'var(--texto-sec)' }}>O Bo Vair não guarda nem movimenta seu dinheiro.</div>
+              <div style={{ fontSize: '14px', lineHeight: '18px', color: 'var(--texto-sec)' }}>O Bo Vair não guarda nem movimenta seu dinheiro.</div>
+            </>
+          ) : null}
         </div>
         <Rodape>
           {/* Aviso logo acima do botão: sempre à vista, sem precisar rolar. */}
@@ -182,6 +178,14 @@ export function Tela5_3() {
           <BotaoPrincipal type="submit" disabled={enviando}>
             {enviando ? 'Criando sua conta…' : demo ? 'Criar conta e guardar' : 'Criar conta'}
           </BotaoPrincipal>
+          {!demo ? (
+            <p className="aceite-legal" style={{ margin: '10px 0 0', fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)', textAlign: 'center' }}>
+              Ao criar a conta, você aceita os{' '}
+              <button type="button" className="r-btn" onClick={() => navegar('/termos')} style={{ display: 'inline', minHeight: 0, padding: 0, color: 'var(--azul)', fontWeight: 600, fontSize: '13px' }}>Termos</button>
+              {' '}e a{' '}
+              <button type="button" className="r-btn" onClick={() => navegar('/privacidade')} style={{ display: 'inline', minHeight: 0, padding: 0, color: 'var(--azul)', fontWeight: 600, fontSize: '13px' }}>Política de Privacidade</button>.
+            </p>
+          ) : null}
           {google && !demo ? (
             <button type="button" className="r-btn" onClick={() => void comGoogle()}
               style={{ width: '100%', minHeight: '48px', marginTop: '8px', borderRadius: '24px', border: '1.5px solid var(--texto)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', font: "600 15px 'Open Sans'" }}>

@@ -1121,3 +1121,13 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Fundo azul da marca (#1F4FD8), "bo" em branco (Inter Display Bold). Aprovado pela fundadora.
 - Vale para a tela de início do iPhone (apple-touch-icon), o Android (ícone adaptativo) e a aba do navegador.
 - Descartadas: fundo branco com "bo vair" (ilegível pequeno) e foto do Rio (licença exige crédito; não serve como marca).
+
+## D-103 — Criar conta limpa, como Instagram (26/12/2026)
+- No app: só os campos (nome, e-mail, senha, data de nascimento), com o nome dentro de cada campo. "Mostrar" fica
+  dentro do campo da senha e só aparece depois de digitar. Sem o selo "Conta grátis" e sem a frase do dinheiro.
+- Aceite: em vez da caixinha, uma linha sob o botão ("Ao criar a conta, você aceita os Termos e a Política de
+  Privacidade", com os dois links). Continuamos gravando os dois registros (termos e privacidade) com versão e data.
+  É a prática comum (Instagram, Airbnb); a revisão do advogado antes do lançamento deve confirmar.
+- "Novidades por e-mail" saiu do cadastro (consentimento grava "não"). Próximo passo: chave para ligar e desligar no
+  Perfil, que a especificação já pede ("retirar tão fácil quanto dar").
+- A tela 5.3 do design (modo de comparação) não mudou.

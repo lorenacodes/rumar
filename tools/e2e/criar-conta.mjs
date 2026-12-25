@@ -8,16 +8,19 @@ for (const largura of [390, 320]) {
   p.on('pageerror', (e) => erros.push(e.message));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1000);
   await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500);
-  confere(`${largura}px: um aceite só`, (await p.getByText('Li e aceito os Termos de uso e a Política de Privacidade.').count()) === 1 && (await p.getByText('Li a Política de Privacidade.').count()) === 0);
-  confere(`${largura}px: exemplo da senha não parece senha preenchida`, (await p.locator('#senha').getAttribute('placeholder')) === 'Mínimo 8, com letra e número');
+  // 26/12: limpo como Instagram. Sem caixinhas: o aceite é o texto sob o botão, com links para ler.
+  confere(`${largura}px: aceite em uma linha sob o botão, sem caixinhas`, (await p.getByText(/Ao criar a conta, você aceita os/).count()) === 1 && (await p.getByRole('checkbox').count()) === 0
+    && (await p.getByRole('button', { name: 'Termos' }).count()) === 1 && (await p.getByRole('button', { name: 'Política de Privacidade' }).count()) === 1);
+  confere(`${largura}px: nome do campo dentro dele`, (await p.locator('#senha').getAttribute('placeholder')) === 'Senha' && (await p.locator('#nome').getAttribute('placeholder')) === 'Seu nome');
   await p.locator('#senha').fill('abc12345');
   await p.getByRole('button', { name: 'Mostrar senha' }).click();
   confere(`${largura}px: mostrar senha`, (await p.locator('#senha').getAttribute('type')) === 'text');
   await p.getByRole('button', { name: /Criar conta/ }).click(); await p.waitForTimeout(500);
   confere(`${largura}px: erro diz o que falta (nome)`, (await p.locator('main').innerText()).includes('Escreva seu nome.'));
-  await p.locator('#nome').fill('Teste'); await p.locator('#email').fill('teste@exemplo.com');
+  // E-mail incompleto: para antes de enviar (este teste nunca cria conta).
+  await p.locator('#nome').fill('Teste'); await p.locator('#email').fill('teste@exemplo');
   await p.getByRole('button', { name: /Criar conta/ }).click(); await p.waitForTimeout(500);
-  confere(`${largura}px: erro diz o que falta (aceite)`, (await p.locator('main').innerText()).includes('Marque que aceita'));
+  confere(`${largura}px: erro diz o que falta (e-mail)`, (await p.locator('main').innerText()).includes('Confira o e-mail.'));
   confere(`${largura}px: sem rolagem para o lado`, (await p.evaluate(() => document.documentElement.scrollWidth)) <= largura);
 }
 // Sem passar pela idade: o app abre direto no Início; a data aparece só no cadastro; menor de 18 para.
@@ -32,7 +35,6 @@ for (const largura of [390, 320]) {
   await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500);
   confere('cadastro pede a data de nascimento', (await p.locator('#nascimento').count()) === 1);
   await p.locator('#nome').fill('Teste'); await p.locator('#email').fill('teste@exemplo.com'); await p.locator('#senha').fill('abc12345');
-  await p.getByText('Li e aceito os Termos de uso e a Política de Privacidade.').click();
   await p.locator('#nascimento').fill('01012015');
   await p.getByRole('button', { name: /Criar conta/ }).click(); await p.waitForTimeout(1200);
   confere('menor de 18 não cria conta', /#\/menor-de-18/.test(p.url()));
@@ -44,7 +46,7 @@ for (const largura of [390, 320]) {
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1000);
   await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500);
   await p.locator('#nome').fill('Teste Senha'); await p.locator('#email').fill(`teste.vazada.${Date.now()}@exemplo-inexistente-bovair.com.br`);
-  await p.locator('#senha').fill('password123'); await p.getByText(/Li e aceito os Termos/).click();
+  await p.locator('#senha').fill('password123');
   await p.getByRole('button', { name: /^Criar conta/ }).click(); await p.waitForTimeout(4000);
   confere('senha vazada: diz que vazou e pede outra', await p.getByText('Essa senha já vazou na internet. Escolha outra.').isVisible());
   await bv.close();

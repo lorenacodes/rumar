@@ -325,3 +325,8 @@ html:not(.modo-design) .site-criar { white-space: nowrap; display: inline-flex; 
 }
 @media (min-width: 700px) { html:not(.modo-design) section[aria-label='Dinheiro da viagem'] figure { max-width: 520px; } }
 @media (min-width: 1100px) { html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-acoes { align-items: center; } html:not(.modo-design) .viagens-acoes > button { justify-content: flex-start !important; } }
+/* Criar conta (26/12): campo de senha com "Mostrar" dentro, à direita. */
+html:not(.modo-design) .campo-com-acao input { padding-right: 84px !important; }
+html:not(.modo-design) [data-tela="5.3"] input.campo-design { margin-top: 10px !important; }
+html:not(.modo-design) [data-tela="5.3"] h1 { margin-bottom: 14px !important; }
+html:not(.modo-design) [data-tela="5.3"] .campo-com-acao input.campo-design { margin-top: 10px !important; }
