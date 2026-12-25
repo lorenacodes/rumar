@@ -54,7 +54,7 @@
       real (a LGPD exige um canal para pedidos sobre dados). Pode ser o próprio Gmail do item 1.1. Me passe o
       endereço (não é segredo) e eu coloco no app. **O app citava um Instagram "@bovair.app": ele é seu?** Se não
       for, foi bom ter tirado; se for, me avise que eu volto a mostrar.
-- [ ] **1.6 Entrar com o Google (grátis, ~15 min) — o que mais aumenta cadastros. DESBLOQUEADO (26/12):** o site
+- [ ] **1.6 Entrar com o Google (grátis, ~15 min) — o que mais aumenta cadastros. ADIADO pela fundadora em 26/12; fazer antes de chamar testadores.** O site
       público já existe. O botão já está pronto no app (criar conta e entrar) e aparece sozinho quando isto for ligado.
       1. console.cloud.google.com → projeto `app-viagens` → **Google Auth Platform** → **Branding**: nome do app
          **Bo Vair**; e-mail de suporte; sem logotipo (logo exige revisão do Google, que demora); página inicial
