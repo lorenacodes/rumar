@@ -16,6 +16,9 @@
 - [ ] **0.3 Foco do app em avaliações de lugares feitas por quem viajou (25/12).** Proposta: avaliação curta (estrelas,
       etiquetas, "voltaria?", foto) só para quem marcou o lugar na viagem. Tela desenhada no Figma ("Bo Vair — Telas do app").
       Aprovar a direção antes de eu construir no app.
+- [ ] **0.5 Limite do Figma no plano grátis (25/12).** Acabaram as chamadas que eu posso fazer no Figma pelo plano Starter.
+      Para eu continuar desenhando lá, precisa de plano pago (conferir o preço em reais na página de planos do Figma antes).
+      Alternativa grátis: eu sigo o visual direto no app, numa versão de teste para você abrir no celular.
 - [ ] **0.4 Aprovar o novo visual no Figma (25/12).** Branco, Inter, fotos que passam sozinhas. Telas: Início, Viagem e
       Avaliar, em celular e computador. Comentar direto no Figma o que mudar.
 
