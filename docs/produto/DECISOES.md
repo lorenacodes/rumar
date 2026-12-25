@@ -1082,3 +1082,13 @@ contexto e o que muda. Decisões técnicas detalhadas vão para ADRs
   já com a avaliação aberta (#/lugar/ID?avaliar=1).
 - Cada tela entra com um esmaecer de 220 ms (só opacidade, para não soltar as barras fixas); respeita "reduzir movimento".
 - Próximo passo proposto: fonte Inter e botões azuis no app (como no Figma "Bo Vair — Telas do app"), tela por tela.
+
+## D-099 — Visual limpo: uma fonte, azul só na ação, fotos na frente (25/12)
+- Fonte única Inter no app (Lexend Exa e Open Sans ficam só no modo-design, para o teste visual). Texto quase preto.
+- Botão principal azul com texto branco (era amarelo). Etiquetas amarelas viram cinza; texto amarelo sobre foto vira branco.
+  Menu de baixo: aba ativa em azul, sem pílula colorida. Sai o rótulo azul que repetia o nome da aba sobre o título.
+- Início com conta: título "Para onde agora?"; um aviso só, numa linha sem caixa (o mais importante: convite, pedido de
+  amizade, jeito de viajar, @). Próxima viagem e "Como foi...?" viram cartões de foto grande com texto embaixo.
+  O carrossel de destinos anda sozinho a cada 5 s e para 12 s quando a pessoa mexe. Fotos com zoom lento.
+  Tudo respeita "reduzir movimento".
+- Falta: Descobrir (selos coloridos e cartões sem foto) e telas internas da viagem.

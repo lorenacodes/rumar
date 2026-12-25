@@ -209,7 +209,7 @@ function Andamento({ a, feita }: { a?: { paradas: number; hosp: boolean; pct: nu
   const proximo = !passos[0] ? 'Próximo: montar o roteiro' : !passos[1] ? 'Próximo: escolher hospedagem' : a.pct === null ? 'Próximo: definir o orçamento' : !passos[2] ? `Próximo: guardar (${a.pct}% até agora)` : null;
   return (
     <span style={{ display: 'block', marginTop: '6px' }}>
-      <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 600, background: proximo ? 'rgba(138,90,0,.12)' : 'rgba(26,122,62,.12)', color: proximo ? 'var(--ambar)' : 'var(--verde)' }}>{proximo ?? 'Tudo pronto'}</span>
+      <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 600, background: '#f1f2f4', color: proximo ? 'var(--texto-sec)' : 'var(--verde)' }}>{proximo ?? 'Tudo pronto'}</span>
       <span aria-hidden="true" style={{ display: 'block', height: '4px', marginTop: '6px', borderRadius: '2px', background: 'var(--linha)', overflow: 'hidden' }}>
         <span style={{ display: 'block', width: `${(feitos / 3) * 100}%`, height: '100%', background: feitos === 3 ? 'var(--verde)' : 'var(--azul)' }} />
       </span>

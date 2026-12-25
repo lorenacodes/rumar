@@ -249,3 +249,27 @@ html:not(.modo-design) {
   html:not(.modo-site):not(.modo-design) { background: #eef0f3; }
   html:not(.modo-site):not(.modo-design) #root { box-shadow: 0 0 40px rgba(0, 0, 0, 0.08); }
 }
+
+/* Visual limpo (25/12, D-099): uma fonte só (Inter), texto quase preto, azul só no que é ação, sem amarelo de fundo.
+   Tudo fora do modo-design: o teste visual contra o design não muda. */
+html:not(.modo-design) {
+  --texto: #14171f;
+  --texto-sec: #5f6672;
+  --botao-principal-texto: #ffffff;
+}
+html:not(.modo-design) body,
+html:not(.modo-design) body *:not(svg):not(path) { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
+html:not(.modo-design) :is(h1, h2, h3, b, strong) { letter-spacing: -0.02em !important; }
+html:not(.modo-design) body * { word-spacing: normal !important; }
+html:not(.modo-design) .abas::before { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 700; letter-spacing: -0.03em; color: var(--azul); }
+/* Botão principal: azul com texto branco (era amarelo). */
+html:not(.modo-design) :is(button, a)[style*="background: var(--amarelo)"] { background: var(--azul) !important; color: #fff !important; }
+/* Etiquetas que eram amarelas viram neutras. */
+html:not(.modo-design) :not(button):not(a)[style*="background: var(--amarelo)"] { background: #f1f2f4 !important; color: var(--texto) !important; }
+/* Menu de baixo: aba ativa em azul, sem pílula colorida. */
+html:not(.modo-design) .aba-indicador.ativo { background: transparent; color: var(--azul); }
+html:not(.modo-design) nav.abas button[aria-current='page'] { color: var(--azul) !important; }
+/* Sem rótulo azul repetindo o nome da aba em cima do título (ex.: "Viagens" sobre "Suas viagens."). */
+html:not(.modo-design) .tela div[style*="font: 600 15px"][style*="color: var(--azul)"]:has(+ h1) { display: none; }
+/* Texto amarelo sobre foto vira branco. */
+html:not(.modo-design) .tela [style*="color: var(--amarelo)"] { color: #fff !important; }

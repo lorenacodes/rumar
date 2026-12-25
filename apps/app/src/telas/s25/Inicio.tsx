@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useDemo } from '../../dev/demo';
@@ -65,7 +65,7 @@ function CartaoGrande({ d, favorito, i = 0, total = 0 }: { d: DestinoCartao; fav
       <FotoDestino nome={d.foto ?? d.nome} credito={false} />
       <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 25%, rgba(0,0,0,.82) 100%)' }} />
       <span style={{ position: 'absolute', left: 16, right: 16, bottom: 16, zIndex: 2, color: '#fff' }}>
-        {favorito ? <span style={{ display: 'inline-block', font: "600 13px/17px 'Open Sans'", background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', padding: '2px 6px', marginBottom: '6px' }}>Seu favorito</span> : null}
+        {favorito ? <span style={{ display: 'block', font: "500 13px/17px 'Open Sans'", opacity: 0.9, marginBottom: '2px' }}>Seu favorito</span> : null}
         <span style={{ display: 'block', font: "600 26px/30px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{d.nome}</span>
         <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{d.pais} · {chamada(d)}</span>
       </span>
@@ -211,15 +211,19 @@ function Pendencias({ convites, pedidos, semUsuario, semJeito }: { convites: num
   if (semJeito) itens.push({ texto: 'Conte seu jeito de viajar (1 minuto): os roteiros nascem dele', ir: '/perfil-viajante' });
   if (semUsuario) itens.push({ texto: 'Escolha seu @ para seus amigos te acharem', ir: '/perfil/usuario' });
   if (!itens.length) return null;
+  // Visual limpo (D-099): um aviso só, o mais importante, numa linha sem caixa.
+  const x = itens[0]!;
   return (
-    <ul aria-label="Avisos" style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, border: '1px solid var(--linha)' }}>
-      {itens.map((x, i) => (
-        <li key={x.ir + i} style={{ borderTop: i ? '1px solid var(--linha)' : 0 }}>
-          <button type="button" className="r-btn" onClick={() => navegar(x.ir)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', width: '100%', minHeight: '52px', padding: '0 12px', textAlign: 'left', font: `${x.destaque ? 700 : 600} 15px/20px 'Open Sans'`, background: x.destaque ? 'var(--cartao-1)' : 'transparent' }}>
-            <span>{x.destaque ? '● ' : ''}{x.texto}</span><span aria-hidden="true">›</span>
-          </button>
-        </li>
-      ))}
+    <ul aria-label="Avisos" style={{ listStyle: 'none', margin: '10px 0 0', padding: 0 }}>
+      <li>
+        <button type="button" className="r-btn" onClick={() => navegar(x.ir)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', width: '100%', minHeight: '44px', padding: 0, textAlign: 'left', font: "500 15px/20px 'Open Sans'", color: 'var(--texto)' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {x.destaque ? <span aria-hidden="true" style={{ flex: 'none', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--azul)' }} /> : null}
+            {x.texto}
+          </span>
+          <span aria-hidden="true" style={{ color: 'var(--texto-sec)' }}>›</span>
+        </button>
+      </li>
     </ul>
   );
 }
@@ -348,6 +352,22 @@ export function Inicio() {
   }, [sessao]);
 
   const destaques = useMemo(() => ordenar(favs), [favs]);
+  // Fotos que passam sozinhas (D-099): a cada 5 s o carrossel anda um cartão; para por 12 s quando a pessoa mexe.
+  const carrossel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = carrossel.current;
+    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let parado = 0;
+    const mexeu = () => { parado = Date.now() + 12_000; };
+    el.addEventListener('pointerdown', mexeu); el.addEventListener('wheel', mexeu, { passive: true }); el.addEventListener('touchstart', mexeu, { passive: true });
+    const t = window.setInterval(() => {
+      if (Date.now() < parado || document.hidden) return;
+      const passo = (el.firstElementChild?.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth * 0.8;
+      const fim = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      el.scrollTo({ left: fim ? 0 : el.scrollLeft + passo + 12, behavior: 'smooth' });
+    }, 5000);
+    return () => { window.clearInterval(t); el.removeEventListener('pointerdown', mexeu); el.removeEventListener('wheel', mexeu); el.removeEventListener('touchstart', mexeu); };
+  }, [destaques]);
   const brasil = COM_FOTO.filter((d) => d.pais === 'Brasil');
   const fora = COM_FOTO.filter((d) => d.pais !== 'Brasil');
   const primeiroNome = (nome ?? '').split(' ')[0];
@@ -369,7 +389,7 @@ export function Inicio() {
 
         {!useDemoInicio && (!sessao || viagem === null) ? <OQueFaz /> : null}
         <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
-          {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao && primeiroNome ? `Olá, ${primeiroNome}. Para onde agora?` : 'Para onde você quer ir?'}
+          {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao ? 'Para onde agora?' : 'Para onde você quer ir?'}
         </h1>
 
         {sessao && pend ? (
@@ -388,29 +408,35 @@ export function Inicio() {
             <span style={{ display: 'block', fontSize: '13px', marginTop: '8px', color: 'var(--sobre-escuro-sec)' }}>Abrir o dia ›</span>
           </button>
         ) : sessao && viagem ? (
-          <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${viagem.id}`)} aria-label={`Próxima viagem: ${viagem.destino}`}
-            style={{ position: 'relative', display: 'block', width: '100%', height: '200px', marginTop: '14px', borderRadius: '16px', overflow: 'hidden', textAlign: 'left', background: 'var(--fundo-escuro)' }}>
+          <button type="button" onClick={() => navegar(`/viagem/${viagem.id}`)} aria-label={`Próxima viagem: ${viagem.destino}`}
+            className="r-btn cartao-foto-grande" style={{ position: 'relative', display: 'block', width: '100%', height: '288px', marginTop: '14px', borderRadius: '24px', overflow: 'hidden', textAlign: 'left', background: 'var(--fundo-escuro)' }}>
             <FotosQuePassam destinoId={viagem.destino_id ?? null} nome={viagem.destino} />
-            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(90deg, rgba(11,31,75,.88) 0%, rgba(11,31,75,.35) 75%)' }} />
-            <span style={{ position: 'absolute', left: 16, top: 14, right: 16, zIndex: 2, color: '#fff' }}>
-              <span style={{ display: 'block', font: "600 13px/17px 'Open Sans'", color: 'var(--amarelo)' }}>Sua próxima viagem</span>
-              <span style={{ display: 'block', font: "600 26px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '4px' }}>{viagem.destino}</span>
-              <span style={{ display: 'block', font: "600 16px 'Open Sans'", marginTop: '2px' }}>{dias === 0 ? 'É hoje!' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}</span>
-              <span style={{ display: 'block', fontSize: '13px', opacity: 0.85, marginTop: '6px' }}>{lembrarGuardar ? 'Guardou algo este mês? Toque para anotar ›' : 'Etapas, roteiro e dinheiro ›'}</span>
+            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.7) 100%)' }} />
+            <span style={{ position: 'absolute', left: 20, bottom: 20, right: 20, zIndex: 2, color: '#fff' }}>
+              <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.9 }}>Sua próxima viagem</span>
+              <span style={{ display: 'block', font: "700 36px/40px 'Lexend Exa'", letterSpacing: '-0.03em', marginTop: '2px' }}>{viagem.destino}</span>
+              <span style={{ display: 'block', font: "500 16px 'Open Sans'", marginTop: '2px' }}>{dias === 0 ? 'É hoje!' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}{lembrarGuardar ? ' · Guardou algo este mês?' : ''}</span>
             </span>
           </button>
         ) : null}
 
         {sessao && voltou ? (
-          <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${voltou.id}?aba=roteiro`)}
-            style={{ display: 'block', width: '100%', marginTop: '14px', padding: '14px 16px', borderRadius: '16px', background: 'var(--cartao-1)', textAlign: 'left' }}>
-            <b style={{ display: 'block', font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Como foi {voltou.destino}?</b>
-            <span style={{ display: 'block', fontSize: '14px', marginTop: '2px' }}>Avalie os lugares e poste as fotos ›</span>
+          <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${voltou.id}?aba=roteiro`)} aria-label={`Como foi ${voltou.destino}? Avaliar os lugares`}
+            style={{ position: 'relative', display: 'block', width: '100%', height: '180px', marginTop: '14px', borderRadius: '24px', overflow: 'hidden', background: 'var(--fundo-escuro)', textAlign: 'left' }}>
+            <FotosQuePassam destinoId={voltou.destino_id ?? null} nome={voltou.destino} />
+            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 25%, rgba(0,0,0,.82) 100%)' }} />
+            <span style={{ position: 'absolute', left: 20, right: 20, bottom: 18, zIndex: 2, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', color: '#fff' }}>
+              <span>
+                <b style={{ display: 'block', font: "700 24px/28px 'Lexend Exa'", letterSpacing: '-0.03em' }}>Como foi {voltou.destino}?</b>
+                <span style={{ display: 'block', fontSize: '14px', marginTop: '2px', opacity: 0.92 }}>Avalie e poste suas fotos</span>
+              </span>
+              <span style={{ flex: 'none', padding: '9px 16px', borderRadius: '999px', background: '#fff', color: '#14171f', font: "600 14px 'Open Sans'" }}>Avaliar</span>
+            </span>
           </button>
         ) : null}
 
         {/* Remonta quando a ordem muda (favoritos chegam depois): senão o deslize fica preso no meio. */}
-        <div key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>
+        <div ref={carrossel} key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>
           {destaques.slice(0, 10).map((d, i, l) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoGrande d={d} favorito={favs.some((f) => f.nome === d.nome)} i={i} total={l.length} /></div>)}
         </div>
         <Info rotulo="Fonte das fotos" style={{ marginTop: '4px' }}>Fotos: Wikimedia Commons, com autor e licença em cada foto.</Info>

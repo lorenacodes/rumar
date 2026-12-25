@@ -24,9 +24,9 @@ export function FotosQuePassam({ destinoId, nome }: { destinoId: string | null; 
   return (
     <>
       {fotos.map((f, k) => (
-        <img key={f.foto} src={f.foto} alt="" loading={k ? 'lazy' : 'eager'} onError={() => tirar(f.foto)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: k === i ? 1 : 0, transition: 'opacity 900ms ease' }} />
+        <img key={f.foto} src={f.foto} alt="" loading={k ? 'lazy' : 'eager'} onError={() => tirar(f.foto)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: k === i ? 1 : 0, transform: k === i ? 'scale(1.08)' : 'scale(1)', transition: k === i ? 'opacity 900ms ease, transform 6s ease-out' : 'opacity 900ms ease, transform 0s 900ms' }} />
       ))}
-      <span style={{ position: 'absolute', right: 12, bottom: 10, zIndex: 2, display: 'flex', alignItems: 'center', gap: '6px', color: '#fff', fontSize: '12px' }}>
+      <span style={{ position: 'absolute', right: 14, top: 12, zIndex: 2, display: 'flex', alignItems: 'center', gap: '6px', color: '#fff', fontSize: '12px' }}>
         <span style={{ maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fotos[i]?.nome}</span>
         {fotos.length > 1 ? <span aria-hidden="true" style={{ display: 'flex', gap: '4px' }}>{fotos.map((f, k) => <span key={f.foto} style={{ width: '6px', height: '6px', borderRadius: '50%', background: k === i ? '#fff' : 'rgba(255,255,255,.45)' }} />)}</span> : null}
       </span>
