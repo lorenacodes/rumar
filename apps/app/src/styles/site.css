@@ -109,3 +109,11 @@
   .site-acoes .site-explorar { flex-basis: 100%; justify-content: center; text-align: center; }
 }
 @media (min-width: 900px) { .site-recursos ul { grid-template-columns: repeat(4, 1fr) !important; gap: 20px !important; } }
+/* 26/12: carrossel dos recursos mais fluido no celular. Sem efeitos que pesam ao arrastar (filtro, entrada por cartão,
+   zoom); imagens já carregadas antes de aparecer; o deslize para num cartão por vez, sem travar. */
+@media (max-width: 899px) {
+  .site-recursos ul { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .site-recursos li.revela { opacity: 1; transform: none; transition: none; }
+  .site-recursos li { flex-basis: 74%; }
+  .site-recurso-foto img { filter: none; transition: none; transform: translateZ(0); }
+}
