@@ -43,7 +43,6 @@ function VideoDoRio() {
   return (
     <video ref={ref} className={`site-faixa-video${ligado ? ' ligado' : ''}`} muted loop playsInline preload="none" aria-hidden="true"
       onPlaying={(e) => e.currentTarget.classList.add('rodando')}>
-      <source src={`${base}videos/peixes.webm`} type="video/webm" />
       <source src={`${base}videos/peixes.mp4`} type="video/mp4" />
     </video>
   );

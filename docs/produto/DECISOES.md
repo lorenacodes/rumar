@@ -1114,5 +1114,5 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Topo: três fotos que trocam sozinhas entre os destinos com foto guardada no app, sem repetir.
 - Recursos com foto grande e blocos que aparecem ao rolar.
 - "Para onde você quer ir?": vídeo real de peixes e anta em rio de água cristalina (Pexels, licença grátis para uso
-  comercial; escolhido pela fundadora). 8,5 s em repetição com emenda suave, sem som, carrega só quando aparece na tela,
+  comercial; escolhido pela fundadora). 1280×960, 60 quadros/s, 8,5 s em repetição com emenda suave, sem som, carrega só quando aparece na tela,
   foto parada com "reduzir movimento". Não dizemos o nome do lugar, porque a página do vídeo não confirma onde foi filmado.
