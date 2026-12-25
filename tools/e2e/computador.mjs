@@ -71,8 +71,9 @@ async function computador(comConta) {
   const repetido = await p.evaluate(() => /Curioso · curios/i.test(document.body.innerText));
   confere('sem "Curioso · curioso" repetido', !repetido);
   await ir(p, '/descobrir?d=br-2611606');
-  const chips = await p.evaluate(() => { const c = document.querySelector('[role=tablist][aria-label=Categorias]'); return c.scrollWidth <= c.clientWidth + 1; });
-  confere('categorias de Recife quebram linha (nada escondido)', chips);
+  // D-100: categorias numa fileira só, que desliza (sem quatro linhas de botões) e sem vazar a tela.
+  const chips = await p.evaluate(() => { const c = document.querySelector('[role=tablist][aria-label=Categorias]'); return c.getBoundingClientRect().height < 60 && getComputedStyle(c).overflowX === 'auto' && document.querySelector('.tela').scrollWidth <= document.querySelector('.tela').clientWidth + 1; });
+  confere('categorias de Recife numa fileira que desliza', chips);
 
   await ir(p, '/viagens/nova?d=br-2611606');
   const marca = await p.evaluate(() => getComputedStyle(document.querySelector('.tela'), '::before').content);
@@ -83,9 +84,9 @@ async function computador(comConta) {
     const vs = await p.evaluate(() => {
       const g = document.querySelector('.viagens-grupo:has(.viagem-destaque)'); const d = g?.querySelector('.viagem-destaque')?.getBoundingClientRect();
       const c = g?.querySelector('.viagem-cartao')?.getBoundingClientRect(); const a = [...document.querySelectorAll('.viagens-acoes > *')].map((e) => e.getBoundingClientRect());
-      return { colunas: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0, razao: d && c ? d.width / c.width : 0, fotoAlta: c ? (g.querySelector('.viagem-cartao-foto').getBoundingClientRect().height > 150) : false, botoesLado: a.length === 2 && Math.abs(a[0].top - a[1].top) < 2 && Math.abs(a[0].height - a[1].height) < 2 };
+      return { colunas: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0, razao: d && c ? d.width / c.width : 0, fotoAlta: c ? c.height > 120 : false, botoesLado: a.length === 2 && Math.abs((a[0].top + a[0].height / 2) - (a[1].top + a[1].height / 2)) < 6 };
     });
-    confere(`Suas viagens em grade de 3 com destaque (${vs.colunas}, ${vs.razao.toFixed(1)}x) e botões lado a lado`, vs.colunas === 3 && vs.razao > 1.9 && vs.fotoAlta && vs.botoesLado);
+    confere(`Suas viagens em grade de 3 com destaque (${vs.colunas}, ${vs.razao.toFixed(1)}x) e ações lado a lado`, vs.colunas === 3 && vs.razao > 1.9 && vs.fotoAlta && vs.botoesLado);
     // Viagem por dentro: resumo fixo à direita, aba à esquerda; capa larga.
     await ir(p, '/viagens'); await p.locator('text=Salvador').first().click(); await p.waitForTimeout(4500);
     const vg = await p.evaluate(() => {

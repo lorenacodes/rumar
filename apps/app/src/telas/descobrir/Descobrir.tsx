@@ -119,7 +119,7 @@ export function Descobrir() {
   // Cidade: só a da URL (?d=). Sem ela, mural geral.
   useEffect(() => {
     const d = params.get('d');
-    if (d && d !== destino?.id) void destinoPorId(d).then((x) => x && setDestino(x));
+    if (d && d !== destino?.id) { setTrocando(false); void destinoPorId(d).then((x) => x && setDestino(x)); }
     else if (!d && destino) setDestino(null);
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cidades do mural geral: favoritas e das próximas viagens primeiro, depois as mais fotografadas.
