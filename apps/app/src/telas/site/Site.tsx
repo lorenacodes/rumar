@@ -12,9 +12,9 @@ import { FotoDestino } from '../../ui/foto';
  */
 // D-100: quatro coisas, frase curta. Avaliações de quem foi (estrelas, comentário e foto) é o foco do app.
 const RECURSOS = [
-  { t: 'Avaliações de quem foi', d: 'Estrelas, comentário e foto do prato e do hotel.', foto: 'bouillon-chartier' },
-  { t: 'Roteiro do seu jeito', d: 'Dia a dia, com o que só existe em cada cidade.', foto: 'montmartre' },
-  { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar por mês.', foto: 'Lagos' },
+  { t: 'Avaliações de quem foi', d: 'Notas e fotos de quem já esteve lá.', foto: 'bouillon-chartier' },
+  { t: 'Roteiro do seu jeito', d: 'O que só existe em cada lugar, dia a dia.', foto: 'montmartre' },
+  { t: 'Quanto custa de verdade', d: 'Passagem, hotel, comida e quanto guardar.', foto: 'Lagos' },
   { t: 'Viagem com amigos', d: 'Planejem juntos e dividam os gastos.', foto: 'Fernando de Noronha' },
 ];
 const FOTOS = ['Rio de Janeiro', 'Lisboa', 'Salvador'];
@@ -129,7 +129,7 @@ export function Site() {
         <section className="site-hero">
           <div className="site-hero-txt">
             <h1>Sua viagem inteira num lugar só.</h1>
-            <p>Planeje, saiba quanto custa e vá. Grátis.</p>
+            <p>Planeje, saiba quanto custa e vá.</p>
             <div className="site-acoes">
               <button type="button" className="r-btn site-criar grande" onClick={criar}>Começar grátis</button>
               <button type="button" className="r-btn site-explorar" onClick={explorar}>Explorar sem conta ›</button>
@@ -139,7 +139,7 @@ export function Site() {
         </section>
 
         <section className="site-recursos" aria-label="O que o app faz">
-          <h2>Tudo o que uma agência faria, no seu bolso.</h2>
+          <h2>Do primeiro sonho à última foto.</h2>
           <ul>
             {RECURSOS.map((r) => (
               <li key={r.t} className="revela">
