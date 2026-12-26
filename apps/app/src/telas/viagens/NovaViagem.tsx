@@ -23,6 +23,7 @@ import { usePlano } from '../../state/plano';
 import { gastoDeQuemFoi, hospedagemDeQuemFoi, paraCampo, type HospedagemQuemFoi, type QuemFoi } from '../../lib/quemFoi';
 import { buscarMeses, buscarVoos, type MesVoo, type Voo, type Voos } from '../../lib/voos';
 import { QuandoIr } from './QuandoIr';
+import { ClimaDaData } from './ClimaDaData';
 import { QuadroVoos } from './QuadroVoos';
 import { Info } from '../../ui/info';
 import { useViajante } from '../../state/viajante';
@@ -41,6 +42,8 @@ export function NovaViagem() {
   const [orcamento, setOrcamento] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
+  // Passo a passo (D-115): um assunto por tela.
+  const [passo, setPasso] = useState(1);
   // D-112: sem a pergunta "data fechada?". Data escolhida pela sugestão = previsão; digitada pela pessoa = fechada.
   const [definida, setDefinida] = useState<'sim' | 'nao'>('nao');
   const [guardado, setGuardado] = useState('');
@@ -105,7 +108,8 @@ export function NovaViagem() {
     void carregarPerfil().then((pf) => { if (pf?.origem) { setSaida(pf.origem); usePlano.setState({ origem: pf.origem }); } else setPerguntarSaida(true); });
   }, [sessao]); // eslint-disable-line react-hooks/exhaustive-deps
   const campoSaida = useCampoCidade('', null);
-  useEffect(() => { if (campoSaida.escolhida) { setSaida(campoSaida.escolhida); void salvarCidadeDeSaida(campoSaida.escolhida); } }, [campoSaida.escolhida]);
+  const [trocarSaida, setTrocarSaida] = useState(false);
+  useEffect(() => { if (campoSaida.escolhida) { setSaida(campoSaida.escolhida); setTrocarSaida(false); void salvarCidadeDeSaida(campoSaida.escolhida); } }, [campoSaida.escolhida]);
   // "sai" (D-113): quem escolheu um voo saindo do aeroporto grande mais perto (ex.: Aracaju → Salvador).
   const sai = params.get('sai');
   const aeroporto = sai && /^[A-Z]{3}$/.test(sai) ? sai : saida?.aeroportos?.[0]?.iata;
@@ -189,20 +193,33 @@ export function NovaViagem() {
 
   const Passo = ({ valor, menor, maior, aoMudar, rotulo }: { valor: number; menor: number; maior: number; aoMudar: (n: number) => void; rotulo: string }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px' }}>
-      <button type="button" className="r-btn" aria-label={`Menos ${rotulo}`} onClick={() => aoMudar(Math.max(menor, valor - 1))} style={passo}>−</button>
+      <button type="button" className="r-btn" aria-label={`Menos ${rotulo}`} onClick={() => aoMudar(Math.max(menor, valor - 1))} style={passoBtn}>−</button>
       <output aria-live="polite" style={{ font: "600 24px 'Lexend Exa'", minWidth: '36px', textAlign: 'center' }}>{valor}</output>
-      <button type="button" className="r-btn" aria-label={`Mais ${rotulo}`} onClick={() => aoMudar(Math.min(maior, valor + 1))} style={passo}>+</button>
+      <button type="button" className="r-btn" aria-label={`Mais ${rotulo}`} onClick={() => aoMudar(Math.min(maior, valor + 1))} style={passoBtn}>+</button>
     </div>
   );
 
+  const PASSOS = ['Para onde', 'Passagem', 'Onde ficar', 'Dia a dia', 'Seu dinheiro'] as const;
+  const continuar = () => {
+    if (passo === 1 && !destino) return setErro('Escolha o destino.');
+    setErro(null); setPasso(passo + 1); window.scrollTo({ top: 0 });
+  };
+  const voltarPasso = () => { setErro(null); setPasso(passo - 1); window.scrollTo({ top: 0 }); };
   return (
     <main className="tela" data-tela="nova-viagem" data-real="nova-viagem">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
-        <Voltar para="/viagens" />
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Nova viagem</div>
-        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Para onde e quando?</h1>
-        {params.get('roteiro') ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>Sua viagem já nasce com os mesmos lugares, dia a dia.</p> : null}
-        {recuperado ? <p role="status" style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Guardamos o que você tinha preenchido.</p> : null}
+        {passo > 1 ? <Voltar rotulo={PASSOS[passo - 2]} aoTocar={voltarPasso} /> : <Voltar para="/viagens" />}
+        <div className="nv-passos" role="progressbar" aria-label="Passos da viagem" aria-valuemin={1} aria-valuemax={PASSOS.length} aria-valuenow={passo} aria-valuetext={`Passo ${passo} de ${PASSOS.length}: ${PASSOS[passo - 1]}`}>
+          {PASSOS.map((n, i) => <span key={n} className={i < passo ? 'feito' : ''} />)}
+        </div>
+        <h1 style={{ margin: '14px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
+          {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Quando e qual passagem?' : passo === 3 ? 'Quanto custa a noite?' : passo === 4 ? 'Quanto gasta por dia?' : 'Sua viagem'}
+        </h1>
+        {passo === 1 && params.get('roteiro') ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>Sua viagem já nasce com os mesmos lugares, dia a dia.</p> : null}
+        {passo === 1 && recuperado ? <p role="status" style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Guardamos o que você tinha preenchido.</p> : null}
+
+        {passo === 1 ? (
+          <>
         <Rotulo>Destino</Rotulo>
         {destino ? (
           <div style={{ position: 'relative', height: '170px', borderRadius: '18px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
@@ -218,28 +235,28 @@ export function NovaViagem() {
           </div>
         ) : null}
         {paisDestino && intl ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Moeda de lá: {NOME_MOEDA[paisDestino.moeda] ?? paisDestino.moeda}</div> : null}
-        <Rotulo>Noites</Rotulo>
-        <Passo valor={noites} menor={1} maior={14} aoMudar={setNoites} rotulo="uma noite" />
-        <Rotulo>Quantas pessoas viajam</Rotulo>
-        <Passo valor={viajantes} menor={1} maior={10} aoMudar={setViajantes} rotulo="uma pessoa" />
-
-        {/* ---------------- Dinheiro primeiro (D-112): o app sugere quando dá para ir */}
-        <h2 style={secao}>Quanto você tem?</h2>
-        <p style={ajuda}>A gente mostra quando dá para ir.</p>
-        <Rotulo><label htmlFor="guardado">Já guardei ({moedaReferencia})</label></Rotulo>
-        <input id="guardado" className="r-input" inputMode="decimal" placeholder="Valor guardado" value={guardado} onChange={(e) => setGuardado(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
-        <Rotulo><label htmlFor="mensal">Consigo guardar por mês ({moedaReferencia})</label></Rotulo>
-        <input id="mensal" className="r-input" inputMode="decimal" placeholder="Valor por mês" value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
-        {perguntarSaida && !campoSaida.escolhida && destino ? (
-          <div style={{ marginTop: '12px' }}>
-            <input id="saida" className="r-input" placeholder="De qual cidade você sai?" aria-label="Cidade de onde você sai" value={campoSaida.texto}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div><Rotulo>Noites</Rotulo><Passo valor={noites} menor={1} maior={14} aoMudar={setNoites} rotulo="uma noite" /></div>
+          <div><Rotulo>Pessoas</Rotulo><Passo valor={viajantes} menor={1} maior={10} aoMudar={setViajantes} rotulo="uma pessoa" /></div>
+        </div>
+        {destino && ((perguntarSaida && !saida) || trocarSaida) ? (
+          <div>
+            <Rotulo><label htmlFor="saida">De onde você sai?</label></Rotulo>
+            <input id="saida" className="r-input" placeholder="Sua cidade" value={campoSaida.texto}
               onChange={(e) => campoSaida.digitar(e.target.value)} onFocus={campoSaida.focar} {...campoSaida.atributos} aria-expanded={campoSaida.sugestoes.length > 0} style={campo} />
             <SugestoesCidade campo={campoSaida} />
           </div>
+        ) : destino && saida ? (
+          <p className="nv-saida">Saindo de {sai && /^[A-Z]{3}$/.test(sai) ? sai : saida.nome}
+            <button type="button" className="r-btn" onClick={() => { setTrocarSaida(true); campoSaida.digitar(''); }}>Trocar</button>
+          </p>
         ) : null}
-        {meses && moedaReferencia === 'BRL' ? (
-          <QuandoIr meses={meses} hoje={hoje()} guardado={num(guardado)} mensal={num(mensal)} pessoas={viajantes} outros={custoHosp + custoDia} dataIda={dataIda} escolher={escolherVoo} />
+          </>
         ) : null}
+
+        {passo === 2 ? (
+          <>
+            {destino ? <p style={ajuda}>{rotuloDestino(destino)} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</p> : null}
         <Rotulo><label htmlFor="ida">Data de ida</label></Rotulo>
         <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => { setDataIda(e.target.value); setDefinida('sim'); }} style={campo} />
         {conflitos.length ? (
@@ -248,18 +265,27 @@ export function NovaViagem() {
             <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Se estiver comparando, pode criar.</span>
           </div>
         ) : null}
-
-        {/* ---------------- Quanto custa (D-077) */}
-        <h2 style={secao}>Quanto custa?</h2>
-        <p style={ajuda}>{voo?.exato && moedaReferencia === 'BRL' ? 'A passagem a gente já achou. Anote o resto.' : 'Anote o que já pesquisou. A gente soma.'}</p>
-        {!sabeTotal ? (
-          <>
+        {destino ? <ClimaDaData destino={destino} dataIda={dataIda} noites={noites} /> : null}
+        {meses && moedaReferencia === 'BRL' ? (
+          <QuandoIr meses={meses} hoje={hoje()} guardado={num(guardado)} mensal={num(mensal)} pessoas={viajantes} outros={custoHosp + custoDia} dataIda={dataIda} escolher={escolherVoo} soMeses={!num(guardado) && !num(mensal)} />
+        ) : null}
+            {!sabeTotal ? (
+              <>
             {voo && moedaReferencia === 'BRL' ? <Rotulo>Passagem ida e volta</Rotulo> : null}
-            {voo && moedaReferencia === 'BRL' ? <QuadroVoos voos={voo} passagem={num(passagem)} usar={setPassagem} pessoas={viajantes} /> : null}
+            {voo && moedaReferencia === 'BRL' ? <QuadroVoos semDoMes={!!meses?.some((m) => m.voo)} voos={voo} passagem={num(passagem)} usar={(v) => { setPassagem(paraCampo(v.preco)); if (v.ida !== dataIda) escolherVoo(v); }} pessoas={viajantes} /> : null}
             {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
             <Parte id="passagem" rotulo={voo ? 'Ou digite o valor que você achou, por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
               link={voo ? undefined : buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} dica="Valor da passagem" />
-            <Parte id="diaria" rotulo="Hospedagem por noite (o quarto todo)" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} dica="Valor da noite" />
+                <button type="button" className="r-btn" onClick={() => { setSabeTotal(true); setPasso(5); }} style={linkBtn}>Já sei o valor total da viagem</button>
+              </>
+            ) : null}
+          </>
+        ) : null}
+
+        {passo === 3 ? (
+          <>
+            <p style={ajuda}>Pode pular e anotar depois.</p>
+            <Parte id="diaria" rotulo="Valor da noite, o quarto todo" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} dica="Valor da noite" />
             {hospQuemFoi && destino && moedaReferencia === 'BRL' ? (
               <div className="quem-foi">
                 <span>Quem foi a {destino.nome} pagou de <b>{dinheiro(hospQuemFoi.faixaMin, 'BRL', 0)} a {dinheiro(hospQuemFoi.faixaMax, 'BRL', 0)}</b> por noite.</span>
@@ -269,7 +295,13 @@ export function NovaViagem() {
                 </Info>
               </div>
             ) : null}
-            <Parte id="diaadia" rotulo="Comida, passeios e transporte por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} dica="Valor por dia" />
+          </>
+        ) : null}
+
+        {passo === 4 ? (
+          <>
+            <p style={ajuda}>Comida, passeios e transporte. Pode pular.</p>
+            <Parte id="diaadia" rotulo="Valor por dia, por pessoa" valor={diaADia} aoMudar={setDiaADia} moeda={moedaReferencia} dica="Valor por dia" />
             {quemFoi && destino && moedaReferencia === 'BRL' ? (
               <div className="quem-foi">
                 <span>Quem foi a {destino.nome} gastou de <b>{dinheiro(quemFoi.faixaMin, 'BRL', 0)} a {dinheiro(quemFoi.faixaMax, 'BRL', 0)}</b> por dia.</span>
@@ -279,24 +311,57 @@ export function NovaViagem() {
                 </Info>
               </div>
             ) : null}
-            <button type="button" className="r-btn" onClick={() => setSabeTotal(true)} style={linkBtn}>Já sei o valor total</button>
           </>
-        ) : (
+        ) : null}
+
+        {passo === 5 ? (
           <>
-            <Rotulo><label htmlFor="orc">Valor total da viagem ({moedaReferencia})</label></Rotulo>
-            <input id="orc" className="r-input" inputMode="decimal" placeholder="0" value={orcamento} onChange={(e) => setOrcamento(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
-            <button type="button" className="r-btn" onClick={() => setSabeTotal(false)} style={linkBtn}>Calcular por partes</button>
-          </>
-        )}
+            {destino ? (
+              <div className="nv-resumo">
+                <div className="nv-resumo-topo">
+                  <b>{rotuloDestino(destino)}</b>
+                  <span>{dataIda.split('-').reverse().slice(0, 2).join('/')} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
+                </div>
+                {!sabeTotal ? ([
+                  ['Passagem', custoPassagem, 2],
+                  ['Hospedagem', custoHosp, 3],
+                  ['Dia a dia', custoDia, 4],
+                ] as const).map(([nome, valor, ir]) => (
+                  <div key={nome} className="nv-resumo-linha">
+                    <span>{nome}</span>
+                    <b className={valor ? '' : 'falta'}>{valor ? f0(valor) : 'Falta anotar'}</b>
+                    <button type="button" className="r-btn" onClick={() => { setPasso(ir); window.scrollTo({ top: 0 }); }} aria-label={`Alterar ${nome.toLowerCase()}`}>Alterar</button>
+                  </div>
+                )) : null}
+              </div>
+            ) : null}
+            <h2 className="nv-sub">Quanto você tem?</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div>
+            <Rotulo><label htmlFor="guardado">Já guardei{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
+            <input id="guardado" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={guardado} onChange={(e) => setGuardado(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+          </div>
+          <div>
+            <Rotulo><label htmlFor="mensal">Guardo por mês{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
+            <input id="mensal" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+          </div>
+        </div>
+            {sabeTotal ? (
+              <>
+                <Rotulo><label htmlFor="orc">Valor total da viagem{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
+                <input id="orc" className="r-input" inputMode="decimal" placeholder="0" value={orcamento} onChange={(e) => setOrcamento(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+                <button type="button" className="r-btn" onClick={() => { setSabeTotal(false); setPasso(2); }} style={linkBtn}>Calcular por partes</button>
+              </>
+            ) : null}
         {custo ? (
           <div role="status" style={{ marginTop: '12px', padding: '14px 16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
             <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)' }}>Para viajar com tranquilidade</div>
             <div style={{ font: "600 28px 'Lexend Exa'", marginTop: '2px' }}>{f0(metaPrev)}</div>
             <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '4px' }}>
-              {sabeTotal ? `${f0(custo)}` : [custoPassagem ? `passagem ${f0(custoPassagem)}` : null, custoHosp ? `hospedagem ${f0(custoHosp)}` : null, custoDia ? `dia a dia ${f0(custoDia)}` : null].filter(Boolean).join(' + ')} + 10% para imprevistos
+              Com 10% para imprevistos
             </div>
             {nivelOrc ? <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '6px' }}>≈ {dinheiro(nivelOrc.porPessoaDia, moedaReferencia, 0)} por pessoa por dia: o roteiro será de nível <b style={{ color: '#fff' }}>{NOME_NIVEL[nivelOrc.nivel]}</b>.</div> : null}
-            {!sabeTotal && (!custoPassagem || !custoHosp || !custoDia) ? <div style={{ fontSize: '13px', color: 'var(--amarelo)', marginTop: '6px' }}>Falta {[!custoPassagem ? 'passagem' : null, !custoHosp ? 'hospedagem' : null, !custoDia ? 'dia a dia' : null].filter(Boolean).join(', ')}. O valor ainda vai subir.</div> : null}
+            {/* O que falta anotar aparece no resumo acima (um aviso por item). */}
           </div>
         ) : null}
 
@@ -344,17 +409,22 @@ export function NovaViagem() {
           </div>
         </details>
         {!preferencias ? <p style={{ fontSize: '14px', color: 'var(--azul)', fontWeight: 600 }}>Antes, conte seu jeito de viajar (1 minuto).</p> : null}
+          </>
+        ) : null}
         {erro ? <Aviso>{erro}</Aviso> : null}
         <div style={{ height: '16px' }} />
       </div>
       <Rodape>
-        <BotaoPrincipal onClick={() => void criar()} disabled={criando}>{criando ? 'Montando o roteiro…' : sessao === null ? 'Criar conta grátis e salvar' : preferencias ? 'Criar viagem' : 'Responder meu jeito de viajar'}</BotaoPrincipal>
+        {passo < PASSOS.length ? (
+          <BotaoPrincipal onClick={continuar}>{passo === 1 ? 'Continuar' : (passo === 3 && !num(diaria)) || (passo === 4 && !num(diaADia)) ? 'Pular' : 'Continuar'}</BotaoPrincipal>
+        ) : (
+          <BotaoPrincipal onClick={() => void criar()} disabled={criando}>{criando ? 'Montando o roteiro…' : sessao === null ? 'Criar conta grátis e salvar' : preferencias ? 'Criar viagem' : 'Responder meu jeito de viajar'}</BotaoPrincipal>
+        )}
       </Rodape>
     </main>
   );
 }
 
-const secao = { margin: '28px 0 0', font: "600 20px 'Lexend Exa'", letterSpacing: '-0.02em' } as const;
 const ajuda = { fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '2px 0 0' } as const;
 const linkBtn = { minHeight: '44px', marginTop: '6px', color: 'var(--azul)', font: "600 15px 'Open Sans'" } as const;
 
@@ -362,7 +432,7 @@ const linkBtn = { minHeight: '44px', marginTop: '6px', color: 'var(--azul)', fon
 function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { id: string; rotulo: string; valor: string; aoMudar: (v: string) => void; link?: string; textoLink?: string; moeda: string; dica?: string }) {
   return (
     <div>
-      <Rotulo><label htmlFor={id}>{rotulo} ({moeda})</label></Rotulo>
+      <Rotulo><label htmlFor={id}>{rotulo}{moeda !== 'BRL' ? ` (${moeda})` : ''}</label></Rotulo>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
         <input id={id} className="r-input" inputMode="decimal" placeholder={dica ?? 'Valor'} value={valor} onChange={(e) => aoMudar(e.target.value.replace(/[^\d.,]/g, ''))} style={{ ...campo, flex: 1 }} />
         {link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 14px', borderRadius: '22px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 14px 'Open Sans'", textDecoration: 'none' }}>{textoLink}</a> : null}
@@ -371,4 +441,4 @@ function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { i
   );
 }
 
-const passo = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
+const passoBtn = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;

@@ -11,7 +11,7 @@ describe('voos', () => {
     expect(maisBarato({ exato: null, opcoes: [voo(80000)], doMes: null })).toBeNull();
   });
   it('descreve paradas e companhia', () => {
-    expect(detalheVoo(voo(1))).toBe('direto · Azul');
+    expect(detalheVoo(voo(1))).toBe('Azul · direto');
     expect(detalheVoo(voo(1, undefined, { escalas: 2, companhia: null }))).toBe('2 paradas');
     expect(detalheVoo(voo(1, undefined, { escalas: null, companhia: null }))).toBe('');
   });

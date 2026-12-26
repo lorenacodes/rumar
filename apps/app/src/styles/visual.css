@@ -448,3 +448,23 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .atalho-para-onde { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: 12px; padding: 14px 16px; border-radius: 8px; background: #f3f5f9; text-align: left; }
 .atalho-para-onde b { font: 600 17px/23px 'Lexend Exa'; color: var(--texto); }
 .atalho-para-onde span { font-size: 14px; line-height: 20px; color: var(--texto-sec); }
+.voo-companhia { font: 700 16px/22px 'Open Sans'; color: var(--texto); }
+.nv-saida { display: flex; align-items: center; gap: 4px; margin: 14px 0 0; font-size: 15px; color: var(--texto-sec); }
+.nv-saida button { min-height: 44px; padding: 0 8px; color: var(--azul); font: 600 15px 'Open Sans'; }
+.nv-passos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }
+.nv-passos span { height: 4px; border-radius: 2px; background: var(--linha); }
+.nv-passos span.feito { background: var(--azul); }
+.nv-resumo { margin-top: 16px; padding: 4px 16px; border-radius: 12px; background: #f3f5f9; }
+.nv-resumo-topo { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+.nv-resumo-topo b { font: 600 18px/24px 'Lexend Exa'; }
+.nv-resumo-topo span { font-size: 14px; color: var(--texto-sec); }
+.nv-resumo-linha { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--linha); font-size: 15px; }
+.nv-resumo-linha:last-child { border-bottom: 0; }
+.nv-resumo-linha b { font: 700 16px 'Open Sans'; }
+.nv-resumo-linha b.falta { font-weight: 600; color: var(--ambar); }
+.nv-resumo-linha button { min-height: 44px; padding: 0 4px; color: var(--azul); font: 600 14px 'Open Sans'; }
+.nv-sub { margin: 24px 0 0; font: 600 20px 'Lexend Exa'; letter-spacing: -0.02em; }
+.quando-ir.so-meses { background: transparent; padding: 0; margin-top: 14px; }
+.quando-ir.so-meses .quando-ir-mes { background: #f3f5f9; }
+.clima-data { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #eef4fb; font-size: 15px; line-height: 21px; color: var(--texto-sec); }
+.clima-data b { font: 600 16px/22px 'Open Sans'; color: var(--texto); }

@@ -24,7 +24,7 @@ export const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 /** "direto · Azul", "1 parada", "" */
 export function detalheVoo(v: Voo): string {
   const e = v.escalas === null ? '' : v.escalas === 0 ? 'direto' : v.escalas === 1 ? '1 parada' : `${v.escalas} paradas`;
-  return [e, v.companhia ?? ''].filter(Boolean).join(' · ');
+  return [v.companhia ?? '', e].filter(Boolean).join(' · ');
 }
 
 /** Mais barato que vale avisar: as opções vêm do mais barato; precisa economizar R$ 50 ou mais. */

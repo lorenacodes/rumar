@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { dinheiro } from '../../lib/moedas';
-import { paraCampo } from '../../lib/quemFoi';
 import { detalheVoo, diaHora, diaMes, maisBarato, type Voo, type Voos } from '../../lib/voos';
 import { Check } from '../../ui/check';
 import { Info } from '../../ui/info';
@@ -9,7 +8,11 @@ import { Info } from '../../ui/info';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /** Passagens vistas para as datas da viagem (D-107): o voo do dia, o aviso do mais barato e outras opções. */
-export function QuadroVoos({ voos, passagem, usar, pessoas }: { voos: Voos; passagem: number; usar: (valor: string) => void; pessoas: number }) {
+export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false }: {
+  voos: Voos; passagem: number; usar: (v: Voo) => void; pessoas: number;
+  /** A faixa de meses (D-115) já mostra o mais barato do mês: o cartão "a partir de" seria repetido. */
+  semDoMes?: boolean;
+}) {
   const [todas, setTodas] = useState(false);
   const barato = maisBarato(voos);
   const visiveis = todas ? voos.opcoes : voos.opcoes.slice(0, voos.exato ? 0 : 2);
@@ -18,9 +21,9 @@ export function QuadroVoos({ voos, passagem, usar, pessoas }: { voos: Voos; pass
   const Linha = ({ v, destaque }: { v: Voo; destaque?: boolean }) => (
     <div className={destaque ? 'voo voo-destaque' : 'voo'}>
       <div className="voo-texto">
+        {detalheVoo(v) ? <b className="voo-companhia">{detalheVoo(v)}</b> : null}
         <span>Ida {diaHora(v.ida, v.idaHora)}</span>
         <span>Volta {diaHora(v.volta, v.voltaHora)}</span>
-        {detalheVoo(v) ? <small>{detalheVoo(v)}</small> : null}
       </div>
       <span className="voo-preco">
         <b>{dinheiro(v.preco, 'BRL', 0)}</b>
@@ -29,7 +32,7 @@ export function QuadroVoos({ voos, passagem, usar, pessoas }: { voos: Voos; pass
       </span>
       <div className="voo-acoes">
         {passagem !== v.preco
-          ? <button type="button" className="r-btn voo-usar" onClick={() => usar(paraCampo(v.preco))}>Usar</button>
+          ? <button type="button" className="r-btn voo-usar" onClick={() => usar(v)}>Usar</button>
           : <span className="voo-na-conta"><Check />Na conta</span>}
         <a href={v.link} target="_blank" rel="noopener noreferrer sponsored">Ver</a>
       </div>
@@ -53,12 +56,13 @@ export function QuadroVoos({ voos, passagem, usar, pessoas }: { voos: Voos; pass
       {escondidas > 0 ? (
         <button type="button" className="r-btn voos-mais" onClick={() => setTodas(true)}>Ver outras opções ({escondidas})</button>
       ) : null}
-      {!voos.exato && !voos.opcoes.length && voos.doMes ? (
+      {!voos.exato && !voos.opcoes.length && voos.doMes && !semDoMes ? (
         <>
           <p className="voos-titulo">Em {MESES[Number(voos.doMes.ida.slice(5, 7)) - 1]}, a partir de</p>
           <Linha v={voos.doMes} />
         </>
       ) : null}
+      {!voos.exato && !voos.opcoes.length && semDoMes ? <p className="voos-titulo">Sem voo visto no seu dia. Toque num mês acima.</p> : null}
       <Info rotulo="De onde vem">
         Preços por pessoa vistos no Aviasales nos últimos dias. Podem ter mudado.{pessoas > 1 ? ` O total multiplica por ${pessoas}; com mais gente o preço pode subir.` : ''} Hora só aparece quando a fonte informa. Comprando pelo link, o Bo Vair ganha uma comissão.
       </Info>

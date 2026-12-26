@@ -129,7 +129,7 @@ export function ParaOndeDa() {
                     <span className="pod-cartao-texto">
                       <b>{d.destino.nome}</b>
                       <span>{d.destino.pais === 'BR' ? d.destino.regiao : NOME_PAIS[d.destino.pais] ?? d.destino.pais} · {MESES[Number(d.voo.ida.slice(5, 7)) - 1]}, saindo {diaMes(d.voo.ida)}</span>
-                      <span>Passagem {r(d.passagem)}{pessoas > 1 ? ` para ${pessoas}` : ''}</span>
+                      <span>Passagem {r(d.passagem)}{pessoas > 1 ? ` para ${pessoas}` : ''}{d.voo.companhia ? ` · ${d.voo.companhia}` : ''}</span>
                       <span className="pod-sobra">Sobram {r(d.sobra)}{d.sobraPorDia > 0 ? ` (${r(d.sobraPorDia)} por dia)` : ''}</span>
                     </span>
                   </button>

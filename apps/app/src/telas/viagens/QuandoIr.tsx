@@ -9,8 +9,10 @@ const nomeMes = (iso: string) => MESES[Number(iso.slice(5, 7)) - 1] ?? '';
  * Quando dá para ir (D-112): com o que a pessoa tem e guarda por mês, o primeiro mês em que a viagem cabe,
  * usando a passagem mais barata vista em cada mês. Tocar num mês escolhe aquele voo (data e noites).
  */
-export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataIda, escolher }: {
+export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataIda, escolher, soMeses = false }: {
   meses: MesVoo[]; hoje: string; guardado: number; mensal: number; pessoas: number; outros: number; dataIda: string; escolher: (v: Voo) => void;
+  /** Passo da passagem (D-115): só a faixa de meses, para trocar a data; o voo aparece logo abaixo. */
+  soMeses?: boolean;
 }) {
   const s = sugerirMes({ meses, hoje, guardado, mensal, pessoas, outros });
   if (!s) return null;
@@ -19,7 +21,9 @@ export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataI
   const r = (c: number) => dinheiro(c, 'BRL', 0);
 
   return (
-    <section className="quando-ir" aria-label="Quando dá para ir">
+    <section className={soMeses ? 'quando-ir so-meses' : 'quando-ir'} aria-label="Quando dá para ir">
+      {soMeses ? <span className="quando-ir-sub">Passagem mais barata de cada mês. Toque para trocar a data.</span> : null}
+      {soMeses ? null : <>
       <b className="quando-ir-titulo">
         {!temDinheiro ? `Mais barato em ${nomeMes(alvo.ida)}.`
           : s.voo ? `Dá para ir em ${nomeMes(s.voo.ida)}.`
@@ -34,6 +38,7 @@ export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataI
       {alvo.ida !== dataIda ? (
         <button type="button" className="r-btn quando-ir-botao" onClick={() => escolher(alvo)}>Ir em {diaMes(alvo.ida)}</button>
       ) : null}
+      </>}
       <div className="quando-ir-meses" role="list">
         {meses.filter((m) => m.voo).map((m) => (
           <button key={m.mes} type="button" role="listitem" className={m.voo!.ida === dataIda ? 'r-btn quando-ir-mes escolhido' : 'r-btn quando-ir-mes'}

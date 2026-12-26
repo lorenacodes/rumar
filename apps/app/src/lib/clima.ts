@@ -86,3 +86,19 @@ export function textoDoDia(d: DiaClima, fonte: FonteClima): string {
   const chuva = fonte === 'previsao' ? (d.chuva != null && d.chuva >= 20 ? `chuva ${d.chuva}%` : null) : (d.chuvaMm != null && d.chuvaMm >= 1 ? `${String(d.chuvaMm).replace('.', ',')} mm de chuva` : null);
   return [`${d.max}° / ${d.min}°`, chuva && (tempo === 'Chuva' || tempo === 'Garoa') ? null : tempo, chuva].filter(Boolean).join(' · ');
 }
+
+/** Resumo para escolher a data e já pensar na mala (D-116): faixa de temperatura, dias de chuva e o que levar. */
+export function resumoDoClima(c: Clima): { faixa: string; chuva: string | null; levar: string[] } {
+  const min = Math.min(...c.dias.map((d) => d.min));
+  const max = Math.max(...c.dias.map((d) => d.max));
+  const chuvosos = c.dias.filter((d) => (c.fonte === 'previsao' ? (d.chuva ?? 0) >= 50 : (d.chuvaMm ?? 0) >= 2)).length;
+  const levar: string[] = [];
+  if (max >= 28) levar.push('roupa leve');
+  if (min <= 15) levar.push('casaco');
+  if (chuvosos) levar.push('guarda-chuva');
+  return {
+    faixa: `Entre ${min}° e ${max}°.`,
+    chuva: chuvosos ? `Chuva em ${chuvosos} de ${c.dias.length} dias.` : 'Pouca chuva.',
+    levar,
+  };
+}
