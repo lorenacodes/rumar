@@ -91,7 +91,14 @@
 ## 3. Decisão que mexe no custo
 - [ ] **Preço de passagem ao vivo (26/12/2026).** Hoje o app mostra preços vistos nos últimos dias (Aviasales); o
   Google Voos mostra o de agora e às vezes é mais barato. Para o app sempre mostrar o menor, precisa de uma busca ao
-  vivo (API paga ou com aprovação). Decidir se vale pesquisar custo e aprovação; até lá, o app avisa e deixa digitar.
+  vivo. Pesquisa feita (26/12/2026, dólar PTAX R$ 5,68):
+  - Travelpayouts busca ao vivo: grátis e paga comissão, mas exige 50 mil usuários ativos por mês.
+  - Amadeus: o plano aberto fechou em 17/07/2026; só contrato de empresa, preço não publicado.
+  - Kiwi: só por convite desde 2024.
+  - Duffel: é API de venda (contraria D-106); busca sem venda ≈ US$ 0,005 cada.
+  - SerpApi (dados do Google Voos): 250 buscas/mês grátis; US$ 25 (≈ R$ 150/mês) por 1.000. Ida e volta conta 2.
+    Risco: ela coleta do Google sem acordo com o Google.
+  Recomendação: manter como está até ter usuários; testar SerpApi grátis só se ela aprovar o risco.
 
 - [ ] **3.1 Repositório público ou privado?** Público (como está): automações grátis, mas qualquer um vê o código.
       Privado: ninguém copia, mas as automações passam a custar ≈ **R$ 200 a 300/mês** e o link do iPhone (Pages)
