@@ -85,3 +85,9 @@ export async function precosDeExperiencias(destinoId: string): Promise<Record<st
   }
   return r;
 }
+
+/** Experiência pesquisada ligada a este lugar (26/12: a página do lugar mostra o que ele tem de especial). */
+export async function experienciaDoLugar(placeId: string): Promise<Experiencia | null> {
+  const { todas } = await carregar();
+  return todas.find((e) => e.place_id === placeId) ?? null;
+}

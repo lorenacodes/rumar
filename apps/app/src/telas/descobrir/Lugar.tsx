@@ -20,6 +20,7 @@ import { Voltar } from '../../ui/pecas';
 import { Info } from '../../ui/info';
 import { gastosDosLugares, type GastoLugar } from '../../lib/avaliacoes';
 import { Avaliacoes } from './Avaliacoes';
+import { experienciaDoLugar, type Experiencia } from '../../lib/experiencias';
 import { CapaAlternativa, FotosDeQuemFoi } from './FotosDoLugar';
 import { useSessao } from '../../conta/servico';
 
@@ -199,6 +200,9 @@ function LugarDaBase() {
   const [cidade, setCidade] = React.useState<string | null>(null);
   React.useEffect(() => { void destinoPorId(b.destino_id).then((d) => setCidade(d?.nome ?? null)); }, [b.destino_id]);
   React.useEffect(() => { if (b.popularidade || b.destaque || b.fonte === 'pesquisa') void fontesDoLugar(id).then(setFontes); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 26/12: o que torna o lugar especial, quando ele é uma experiência pesquisada (ex.: Feira de São Joaquim).
+  const [exp, setExp] = React.useState<Experiencia | null>(null);
+  React.useEffect(() => { void experienciaDoLugar(id).then(setExp); }, [id]);
   const linha = (rotulo: string, valor: React.ReactNode) => (<><dt style={{ fontWeight: 600 }}>{rotulo}</dt><dd style={{ margin: 0 }}>{valor}</dd></>);
   const preco = b.preco_min_centavos != null && b.preco_moeda
     ? `${dinheiro(b.preco_min_centavos, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}${b.preco_fonte ? ` (${b.preco_fonte})` : ''}`
@@ -218,6 +222,8 @@ function LugarDaBase() {
           <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 10px', borderRadius: '999px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 12px 'Open Sans'", letterSpacing: '0.02em' }}>{SELO_POPULARIDADE[b.popularidade]}</span>
         ) : null}
         {b.destaque ? <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '23px' }}>{b.destaque}</p> : null}
+        {!b.destaque && exp ? <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '23px' }}>{exp.resumo}</p> : null}
+        {exp?.dica ? <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>{exp.dica}</p> : null}
         {b.historia ? <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>{b.historia}</p> : null}
         <GastoDeQuemFoi placeId={id} comida={COMIDA.includes(b.categoria)} />
         <dl style={{ margin: '14px 0 0', display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: '12px', rowGap: '8px', fontSize: '15px', lineHeight: '21px' }}>

@@ -73,8 +73,8 @@ type Filtro = 'para-voce' | 'todos' | 'salvos' | 'curiosos' | CategoriaLugar;
 function ConviteRoteiro({ destinoId, cidade, lugares }: { destinoId: string; cidade: string; lugares: number | null }) {
   const navegar = useNavigate();
   const [unicas, setUnicas] = useState<number | null>(null);
-  useEffect(() => { void experienciasPerto({ id: destinoId }).then((l) => setUnicas(l.filter((e) => !e.bateVolta).length)); }, [destinoId]);
-  const dados = [lugares ? `${lugares.toLocaleString('pt-BR')} lugares` : null, unicas ? `${unicas} ${unicas === 1 ? 'experiência que só existe aqui' : 'experiências que só existem aqui'}` : null].filter(Boolean);
+  useEffect(() => { void experienciasPerto({ id: destinoId }).then((l) => setUnicas(l.length)); }, [destinoId]); // 26/12: mesma conta do "Ver todas" (cidade + bate-voltas)
+  const dados = [lugares ? `${lugares.toLocaleString('pt-BR')} lugares` : null, unicas ? `${unicas} ${unicas === 1 ? 'experiência que só existe aqui e perto' : 'experiências que só existem aqui e perto'}` : null].filter(Boolean);
   return (
     // D-100: sem caixa escura. Uma linha com o que a cidade tem e o botão azul (a ação da tela).
     <div className="convite-roteiro" style={{ marginTop: '10px' }}>

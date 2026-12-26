@@ -62,7 +62,7 @@ export function horarioLegivel(h: string): string {
   return h
     .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => MESES[m] ?? m)
     .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (d) => DIAS[d] ?? d)
-    .replace(/(\d)-(\d)/g, '$1–$2')
+    .replace(/(\d)\s*-\s*(\d)/g, '$1–$2')
     .replace(/([a-zá]{3})-([a-zá]{3})/g, '$1–$2')
     .replace(/\boff\b/g, 'fechado')
     .replace(/24\/7/, 'aberto 24 horas')
