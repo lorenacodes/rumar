@@ -47,8 +47,10 @@ const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
 const ddmm = (d: string) => d.slice(8, 10) + d.slice(5, 7);
 const linkBusca = (de: string, para: string, ida: string, volta: string) =>
   `https://www.aviasales.com/search/${de}${ddmm(ida)}${para}${ddmm(volta)}1?marker=${MARCADOR}`;
+/** Pede reais e português ao Aviasales (26/12/2026). Ainda não conferido no celular: se ignorar, o link segue igual. */
+const emReais = (link: string) => (/[?&]currency=/.test(link) ? link : `${link}${link.includes('?') ? '&' : '?'}currency=brl&locale=pt`);
 /** O último dígito do caminho da busca é o número de passageiros (1 a 9). */
-const comPessoas = (link: string, n: number) => link.replace(/(\/search\/[A-Z]{3}\d{4}[A-Z]{3}\d{4})\d/, `$1${n}`);
+const comPessoas = (link: string, n: number) => emReais(link.replace(/(\/search\/[A-Z]{3}\d{4}[A-Z]{3}\d{4})\d/, `$1${n}`));
 const hora = (iso?: string) => (iso && /T\d{2}:\d{2}/.test(iso) ? iso.slice(11, 16) : null);
 
 async function lerToken(): Promise<string | null> {
