@@ -105,6 +105,10 @@
       deixa de ser grátis. Se escolher privado, me avise antes: eu reduzo a busca diária de fotos para caber.
 
 ## 4. Dinheiro (primeira receita)
+- [ ] **Ônibus (26/12/2026).** Não achamos API oficial com preço de ônibus no Brasil (ClickBus, Buser, Quero Passagem).
+  O Travelpayouts lista a Busbud como parceira de ônibus (comissão de 5% numa página de 2023; conferir no painel).
+  Se quiser: entrar no programa da Busbud no painel do Travelpayouts (grátis) e me avisar; aí o "Ver ônibus" leva
+  para lá com comissão. Preço dentro do app só com fonte oficial ou com o que os próprios usuários anotarem.
 
 - [ ] **4.1 Cadastrar um afiliado de seguro-viagem** (o melhor encaixe: o app já mostra o seguro no custo total).
       Opções: Assist Card (anunciou 40% por venda), Allianz Travel (na Awin), ou Travelpayouts. Me mande só o
