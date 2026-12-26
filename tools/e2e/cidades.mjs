@@ -91,7 +91,9 @@ for (const [c, f] of [['Bonito', /MS\b/], ['Lisboa', /Portugal/]]) {
   await p.getByRole('list', { name: 'Cidades encontradas' }).getByRole('button').filter({ hasText: f }).first().click(); await p.waitForTimeout(1200);
 }
 let t = await texto();
-confere('favoritos com Bonito (MS) e Lisboa', /Bonito — MS/.test(t) && /Lisboa, Portugal/.test(t));
+// 26/12: destino que está na grade de fotos fica marcado na foto; os outros aparecem em "Outros que você marcou".
+const marcado = async (nome, re) => (await p.getByRole('checkbox', { name: nome, exact: true }).getAttribute('aria-checked').catch(() => null)) === 'true' || re.test(t);
+confere('favoritos com Bonito (MS) e Lisboa', (await marcado('Bonito', /Bonito — MS/)) && (await marcado('Lisboa', /Lisboa, Portugal/)));
 
 console.log('— Viagem para Salvador com roteiro da base');
 await p.goto(URL + '#/viagens/nova'); await p.waitForTimeout(1500);
