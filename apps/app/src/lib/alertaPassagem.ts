@@ -16,6 +16,6 @@ export async function meusAvisosPassagem(): Promise<AvisoPassagem[]> {
 export async function desligarAlertaPassagem(tripId: string): Promise<boolean> {
   const { data } = await supabase.auth.getUser();
   if (!data.user) return false;
-  const { error } = await supabase.from('alerta_passagem_desligado').upsert({ trip_id: tripId, user_id: data.user.id });
+  const { error } = await supabase.from('alerta_passagem_desligado').upsert({ trip_id: tripId, user_id: data.user.id }, { ignoreDuplicates: true });
   return !error;
 }

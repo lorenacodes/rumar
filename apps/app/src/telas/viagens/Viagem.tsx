@@ -41,6 +41,7 @@ import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospe
 import { FotoLugar } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
+import { AvisoPassagemDaViagem } from '../s25/AvisoPassagem';
 import { compartilharConvite, linkDeConvite } from '../../lib/convite';
 import { Info } from '../../ui/info';
 import { linkSeguro } from '../../lib/seguro';
@@ -229,6 +230,7 @@ export function Viagem() {
           </div>
         ) : null}
 
+        {aba === 'etapas' && v.papel && !registrada && !v.offline ? <AvisoPassagemDaViagem tripId={v.viagem.id} /> : null}
         {aba === 'etapas' && j && orc ? <AbaEtapas v={v} j={j} pode={pode} recarregar={recarregar} irPara={irPara} resumoFinal={<PlanejadoReal v={v} j={j} orc={orc.o} comCompartilhar />} /> : null}
         {aba === 'etapas' && j && v.papel && !registrada && j.etapa !== 'volta' && !j.ctx.encerrada ? (
           <Mala tripId={v.viagem.id} noites={v.viagem.noites} internacional={internacional(j.ctx)} clima={clima} trabalho={v.viagem.motivo === 'trabalho'}

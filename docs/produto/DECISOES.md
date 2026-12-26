@@ -1362,3 +1362,7 @@ Pedido da fundadora: avisar quando a passagem de uma viagem planejada estiver mu
   o ⓘ explica o cálculo. Notificação no celular depende do Firebase (checklist da fundadora).
 - Limite honesto: a fonte é o cache do Aviasales (preços vistos nas últimas horas/dias), não busca ao vivo;
   buscar mais vezes que de hora em hora não traz preço novo. Custo: R$ 0 (Travelpayouts grátis, pg_cron e funções no plano grátis).
+- **Correção no mesmo dia (pedido da fundadora: "tudo que é novo vai para o Início, fica poluído"):** o aviso fica dentro da
+  viagem (aba Etapas, no topo). No Início, só a etiqueta "Passagem 42% abaixo do comum" no cartão da próxima viagem.
+  Também saíram do Início: "Para onde mais dá?" (agora em Viagens) e a pergunta de novidades por e-mail (já é feita no
+  cadastro e fica no Perfil). Regra: novidade vai para a tela da tarefa, não para o Início.

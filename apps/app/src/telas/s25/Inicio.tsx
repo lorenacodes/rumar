@@ -24,7 +24,7 @@ import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { DESTINOS_COM_FOTO, FotoDestino } from '../../ui/foto';
 import { Info } from '../../ui/info';
-import { AvisosPassagem } from './AvisoPassagem';
+import { abaixo, useAvisoDaViagem } from './AvisoPassagem';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
 
@@ -259,23 +259,6 @@ function OQueFaz() {
   );
 }
 
-/** Pergunta única, logo depois do cadastro (D-104): sai do formulário para ele ficar limpo. Some depois da resposta. */
-function PerguntaNovidades() {
-  const [estado, setEstado] = useState<boolean | null | undefined>(undefined);
-  useEffect(() => { void estadoNovidades().then(setEstado); }, []);
-  if (estado !== null) return null;
-  const responder = (sim: boolean) => { setEstado(sim); void responderNovidades(sim); };
-  return (
-    <section aria-label="Novidades por e-mail" className="pergunta-novidades">
-      <b>Quer receber novidades por e-mail?</b>
-      <span>Lançamentos e dicas. Dá para desligar no Perfil.</span>
-      <div className="pergunta-novidades-botoes">
-        <button type="button" className="r-btn sim" onClick={() => responder(true)}>Sim</button>
-        <button type="button" className="r-btn nao" onClick={() => responder(false)}>Agora não</button>
-      </div>
-    </section>
-  );
-}
 
 /** Coração no topo: favoritos à mão (destinos e lugares que quero ir). */
 function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean }) {
@@ -381,6 +364,7 @@ export function Inicio() {
   const fora = COM_FOTO.filter((d) => d.pais !== 'Brasil' && !noTopo.has(d.nome));
   const primeiroNome = (nome ?? '').split(' ')[0];
   const dias = viagem ? diasAte(viagem.data_ida) : null;
+  const [avisoPassagem] = useAvisoDaViagem(viagem && !hoje ? viagem.id : null);
 
   return (
     <main className="tela" data-tela="inicio" data-real="inicio">
@@ -405,8 +389,6 @@ export function Inicio() {
           <Pendencias convites={pend.convites} pedidos={pend.pedidos} semUsuario={pend.semUsuario} semJeito={!preferencias} />
         ) : null}
 
-        {sessao && !useDemoInicio ? <AvisosPassagem /> : null}
-
         {sessao && viagem && hoje ? (
           <button type="button" className="r-btn cartao-foto-grande" onClick={() => navegar(`/viagem/${viagem.id}?aba=roteiro`)} aria-label={`Hoje em ${viagem.destino}: ver o roteiro do dia`}
             style={{ position: 'relative', display: 'block', width: '100%', minHeight: '300px', marginTop: '14px', borderRadius: '24px', overflow: 'hidden', textAlign: 'left', background: 'var(--fundo-escuro)', color: '#fff' }}>
@@ -429,6 +411,7 @@ export function Inicio() {
             <span style={{ position: 'absolute', left: 20, bottom: 20, right: 20, zIndex: 2, color: '#fff' }}>
               <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.9 }}>Sua próxima viagem</span>
               <span style={{ display: 'block', font: "700 36px/40px 'Lexend Exa'", letterSpacing: '-0.03em', marginTop: '2px' }}>{viagem.destino}</span>
+              {avisoPassagem ? <span style={{ display: 'inline-block', marginTop: '6px', padding: '3px 8px', borderRadius: '8px', background: 'var(--amarelo)', color: '#14171f', font: "700 13px 'Open Sans'" }}>Passagem {abaixo(avisoPassagem)}% abaixo do comum</span> : null}
               <span style={{ display: 'block', font: "500 16px 'Open Sans'", marginTop: '2px' }}>{dias === 0 ? 'É hoje!' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}{lembrarGuardar ? ' · Guardou algo este mês?' : ''}</span>
             </span>
           </button>
@@ -449,16 +432,7 @@ export function Inicio() {
           </button>
         ) : null}
 
-        {/* D-113: quem já tem viagem também pode ver para onde mais dá (sem passar na frente da viagem). */}
-        {sessao && viagem && !useDemoInicio ? (
-          <button type="button" className="r-btn atalho-para-onde" onClick={() => navegar('/para-onde-da')}>
-            <b>Para onde mais dá?</b><span>Diga quanto tem e veja passagens que cabem.</span>
-          </button>
-        ) : null}
-
-        {/* Depois do que é da viagem: a pergunta não passa na frente do que está acontecendo. */}
-        {sessao && !useDemoInicio ? <PerguntaNovidades /> : null}
-
+        {/* 26/12: "Para onde mais dá?" foi para Viagens e a pergunta de novidades fica no cadastro e no Perfil (Início organizado). */}
         {/* Remonta quando a ordem muda (favoritos chegam depois): senão o deslize fica preso no meio. */}
         <div ref={carrossel} key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>
           {destaques.slice(0, 10).map((d, i, l) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoGrande d={d} favorito={favs.some((f) => f.nome === d.nome)} i={i} total={l.length} /></div>)}
