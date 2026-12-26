@@ -185,6 +185,9 @@ export function NovaViagem() {
   const metaPrev = Math.round(custo * 1.1); // + 10% de reserva para imprevistos (igual à meta da viagem)
   const prev = custo ? preverPoupanca({ hoje: hoje(), dataIda, meta: metaPrev, guardado: num(guardado), mensal: num(mensal) }) : null;
   const f0 = (c: number) => dinheiro(c, moedaReferencia, 0);
+  // Sai da mesma cidade do destino (26/12: a fundadora em Salvador criando viagem para Salvador): avisa e deixa trocar.
+  const semAcento = (t?: string | null) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const mesmaCidade = Boolean(destino && saida && !sai && semAcento(saida.nome) === semAcento(destino.nome));
   const voltaVoo = new Date(Date.parse(`${dataIda}T12:00:00Z`) + noites * 864e5).toISOString().slice(0, 10);
   const buscaVoo = destino ? linkGoogleVoos(saida?.nome ?? aeroporto, destino.nome, { ida: dataIda, volta: voltaVoo }) : '';
   // D-121: a busca de hotéis já abre com as datas e as pessoas da viagem (o Booking aceita isso no endereço).
@@ -319,8 +322,14 @@ export function NovaViagem() {
             {!sabeTotal ? (
               <>
             {voo && moedaReferencia === 'BRL' ? <Rotulo>Passagem ida e volta</Rotulo> : null}
-            {!voo && buscandoVoo && moedaReferencia === 'BRL' ? <div className="voos voos-buscando" role="status">Buscando passagens…</div> : null}
-            {!voo && !buscandoVoo && aeroporto && dataIda && moedaReferencia === 'BRL' ? <p className="voos-vazio" role="status">Sem passagem vista para esse dia. Veja o preço de hoje no botão.</p> : null}
+            {!voo && buscandoVoo && !mesmaCidade && moedaReferencia === 'BRL' ? <div className="voos voos-buscando" role="status">Buscando passagens…</div> : null}
+            {mesmaCidade ? (
+              <div className="voos voos-mesma" role="status">
+                <b>Você sai de {saida?.nome}, o mesmo destino.</b>
+                <span>Sem passagem para mostrar.</span>
+                <button type="button" className="r-btn tarefa-acao" onClick={() => { setTrocarSaida(true); setPasso(1); window.scrollTo({ top: 0 }); }}>Trocar cidade de saída</button>
+              </div>
+            ) : !voo && !buscandoVoo && aeroporto && dataIda && moedaReferencia === 'BRL' ? <p className="voos-vazio" role="status">Sem passagem vista para esse dia. Veja o preço de hoje no botão.</p> : null}
             {voo && moedaReferencia === 'BRL' ? <QuadroVoos semDoMes={!!meses?.some((m) => m.voo)} voos={voo} passagem={num(passagem)} usar={(v) => { setPassagem(paraCampo(v.preco)); if (v.ida !== dataIda) escolherVoo(v); }} pessoas={viajantes} /> : null}
             {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
             <Parte id="passagem" rotulo={voo && (voo.exato || voo.opcoes.length) ? 'Achou mais barato? Digite o valor por pessoa' : voo ? 'Ou digite o valor por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}

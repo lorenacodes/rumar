@@ -103,3 +103,6 @@ html[data-tema="claro"]:not(.modo-design) .quando-ir.so-meses { padding: 14px; }
 @keyframes voos-pulsa { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .voos-buscando { animation: none; } }
 .voos-vazio { margin: 12px 0 0; font-size: 14px; color: var(--texto-sec); }
+.voos-mesma { margin-top: 12px; padding: 16px; border-radius: 12px; background: var(--cartao-1); display: grid; gap: 4px; font-size: 15px; justify-items: start; }
+.voos-mesma span { color: var(--texto-sec); }
+.voos-mesma button { margin-top: 8px; }
