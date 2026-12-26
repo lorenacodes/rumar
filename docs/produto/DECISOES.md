@@ -1366,3 +1366,14 @@ Pedido da fundadora: avisar quando a passagem de uma viagem planejada estiver mu
   viagem (aba Etapas, no topo). No Início, só a etiqueta "Passagem 42% abaixo do comum" no cartão da próxima viagem.
   Também saíram do Início: "Para onde mais dá?" (agora em Viagens) e a pergunta de novidades por e-mail (já é feita no
   cadastro e fica no Perfil). Regra: novidade vai para a tela da tarefa, não para o Início.
+
+## D-130 — Grandes eventos no destino nas datas da viagem (26/12/2026)
+Pedido da fundadora: mostrar eventos que acontecem na cidade nas datas da viagem. Não há fonte aberta e grátis de eventos
+no Brasil (Eventbrite desligou a busca; Sympla e Meetup sem busca aberta), então começamos por uma lista curada dos grandes
+eventos (34 em 2027: Carnaval em 8 cidades, Galo da Madrugada, Lavagem do Bonfim, Iemanjá, São João, Parintins, Natal Luz,
+Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notting Hill, Ação de Graças em NY e outros).
+- Tabela `eventos_destino` (conteúdo por SQL, não no repositório). Data fixa ou regra do calendário = "exata";
+  o resto mostra só o período com "datas a confirmar". Fonte: Wikipédia, no ⓘ, com "confira a programação oficial".
+- Onde aparece: bloco "Na cidade nessas datas" no topo do Roteiro da viagem, só quando há evento. Nada no Início.
+- Próximo passo possível: Ticketmaster (chave grátis) para shows fora do Brasil; depende da fundadora criar a conta.
+- Manutenção: a cada ano, inserir as datas do ano seguinte (as de regra se calculam; as "a confirmar" ganham data oficial).

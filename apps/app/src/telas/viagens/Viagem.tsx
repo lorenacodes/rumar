@@ -42,6 +42,7 @@ import { FotoLugar } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { AvisoPassagemDaViagem } from '../s25/AvisoPassagem';
+import { EventosNaViagem } from './EventosNaViagem';
 import { compartilharConvite, linkDeConvite } from '../../lib/convite';
 import { Info } from '../../ui/info';
 import { linkSeguro } from '../../lib/seguro';
@@ -237,6 +238,7 @@ export function Viagem() {
             praia={Boolean(destino?.tipos?.includes('praia')) || itens.some((x) => x.l.tags.includes('beach'))} />
         ) : null}
         {aba === 'roteiro' && registrada ? <LugaresOndeFui v={v} itens={itens} pode={pode} recarregar={recarregar} /> : null}
+        {aba === 'roteiro' && !registrada ? <EventosNaViagem destinoId={v.viagem.destino_id} ida={v.viagem.data_ida} volta={dataMais(v.viagem.data_ida, v.viagem.noites)} /> : null}
         {aba === 'roteiro' && !registrada ? <AbaRoteiro v={v} dia={dia} itens={itens} pode={pode} grupo={grupo} recarregar={recarregar} clima={clima} /> : null}
         {aba === 'mapa' ? (registrada ? <MapaOndeEstive v={v} itens={itens} /> : <AbaMapa v={v} dia={dia} itens={itens} />) : null}
         {aba === 'hospedagem' ? <AbaHospedagem v={v} itens={itens} pode={pode} recarregar={recarregar} destino={destino} /> : null}
