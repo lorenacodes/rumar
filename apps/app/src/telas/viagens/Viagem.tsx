@@ -67,7 +67,9 @@ const temCoord = (l?: Lugar | null): l is Lugar & { lat: number; lon: number } =
 
 function precoTexto(l: Lugar): { texto: string; reserva: boolean } {
   const p = P.lugares[l.id];
-  if (p) return { texto: p.min === 0 ? 'Grátis' : p.min === p.max ? `${euros(p.min)} por pessoa` : `${euros(p.min)} a ${euros(p.max)} por pessoa`, reserva: Boolean(p.reserva) };
+  // 26/12: preço de experiência pesquisada vem em reais (moeda BRL); só a curadoria de Paris é em euro.
+  const m = (c: number) => ((p as { moeda?: string }).moeda === 'BRL' ? reais(c) : euros(c));
+  if (p) return { texto: p.min === 0 ? 'Grátis' : p.min === p.max ? `${m(p.min)} por pessoa` : `${m(p.min)} a ${m(p.max)} por pessoa`, reserva: Boolean(p.reserva) };
   if ((l as Lugar & { ingresso?: boolean }).ingresso === false) return { texto: 'Preço do consumo não informado', reserva: false };
   if (l.custo === 0) return { texto: 'Grátis', reserva: false };
   return { texto: 'Preço não confirmado', reserva: false };

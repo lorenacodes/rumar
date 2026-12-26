@@ -205,13 +205,12 @@ const Rot = ({ t }: { t: string }) => <h2 style={{ font: "600 18px 'Lexend Exa'"
 const fileira = { display: 'flex', alignItems: 'flex-start', gap: '12px', overflowX: 'auto', margin: '0 -20px', padding: '0 20px 4px', scrollPaddingLeft: '20px', scrollbarWidth: 'none', scrollSnapType: 'x mandatory' } as const;
 const sombraTexto = { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '40px 14px 14px', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.82))', color: '#fff', textAlign: 'left' } as const;
 /** Avisos de quem tem conta: o que espera resposta e o que falta para aproveitar o app. */
-function Pendencias({ convites, pedidos, semUsuario, semJeito }: { convites: number; pedidos: number; semUsuario: boolean; semJeito: boolean }) {
+function Pendencias({ convites, pedidos }: { convites: number; pedidos: number }) {
   const navegar = useNavigate();
   const itens: { texto: string; ir: string; destaque?: boolean }[] = [];
   if (convites) itens.push({ texto: convites === 1 ? 'Você tem 1 convite para uma viagem' : `Você tem ${convites} convites para viagens`, ir: '/viagens', destaque: true });
   if (pedidos) itens.push({ texto: pedidos === 1 ? '1 pedido de amizade esperando resposta' : `${pedidos} pedidos de amizade esperando resposta`, ir: '/perfil/amigos', destaque: true });
-  if (semJeito) itens.push({ texto: 'Conte seu jeito de viajar (1 minuto): os roteiros nascem dele', ir: '/perfil-viajante' });
-  if (semUsuario) itens.push({ texto: 'Escolha seu @ para seus amigos te acharem', ir: '/perfil/usuario' });
+  // 26/12: no Início só o que espera resposta (convites, pedidos). @ e jeito de viajar ficam no Perfil.
   if (!itens.length) return null;
   // Visual limpo (D-099): um aviso só, o mais importante, numa linha sem caixa.
   const x = itens[0]!;
@@ -386,7 +385,7 @@ export function Inicio() {
         </h1>
 
         {sessao && pend ? (
-          <Pendencias convites={pend.convites} pedidos={pend.pedidos} semUsuario={pend.semUsuario} semJeito={!preferencias} />
+          <Pendencias convites={pend.convites} pedidos={pend.pedidos} />
         ) : null}
 
         {sessao && viagem && hoje ? (

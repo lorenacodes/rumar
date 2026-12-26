@@ -261,11 +261,11 @@ export function NovaViagem() {
           <>
         <Rotulo>Destino</Rotulo>
         {destino ? (
-          <div style={{ position: 'relative', height: '170px', borderRadius: '18px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
+          <div style={{ position: 'relative', height: '170px', borderRadius: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
             <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.78), rgba(5,12,30,0) 60%)' }} />
-            <div style={{ position: 'absolute', left: '14px', right: '14px', bottom: '30px', zIndex: 2, color: '#fff', font: "600 22px/27px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>{rotuloDestino(destino)}</div>
-            <button type="button" className="r-btn" onClick={() => setDestino(null)} style={{ position: 'absolute', right: '10px', top: '10px', zIndex: 2, minHeight: '40px', padding: '0 14px', borderRadius: '999px', background: 'rgba(11,31,75,.55)', color: '#fff', fontWeight: 600, fontSize: '14px' }}>Trocar</button>
+            <div style={{ position: 'absolute', left: '14px', right: '96px', bottom: '30px', zIndex: 2, color: '#fff', font: "600 22px/27px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>{rotuloDestino(destino)}</div>
+            <button type="button" className="r-btn" onClick={() => setDestino(null)} style={{ position: 'absolute', right: '12px', bottom: '24px', zIndex: 2, minHeight: '40px', padding: '0 14px', borderRadius: '8px', background: 'rgba(11,31,75,.55)', color: '#fff', fontWeight: 600, fontSize: '14px' }}>Trocar</button>
           </div>
         ) : <EscolherDestino aoEscolher={setDestino} placeholder="Busque uma cidade" />}
         {destino && lugaresNaBase !== null ? (
