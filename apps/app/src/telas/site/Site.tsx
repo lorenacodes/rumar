@@ -105,7 +105,6 @@ export function Site() {
   }, []);
   const criar = () => navegar('/conta/criar');
   const entrar = () => navegar('/entrar');
-  const explorar = () => navegar('/inicio');
 
   // Blocos aparecem suavemente ao rolar (D-100). Sem IntersectionObserver ou com "reduzir movimento", já aparecem.
   useEffect(() => {
@@ -133,7 +132,7 @@ export function Site() {
             <p>Planeje, saiba quanto custa e vá.</p>
             <div className="site-acoes">
               <button type="button" className="r-btn site-criar grande" onClick={criar}>Começar grátis</button>
-              <button type="button" className="r-btn site-explorar" onClick={explorar}>Explorar sem conta ›</button>
+              <button type="button" className="r-btn site-explorar" onClick={entrar}>Já tenho conta ›</button>
             </div>
           </div>
           <FotosQueTrocam />

@@ -1344,3 +1344,10 @@ na viagem (planeja junto). Máximo de 20 pessoas por viagem. Quem não é dono g
 Tabela `convite_link` sem acesso direto; funções `criar_convite_link`, `ver_convite`, `entrar_por_convite`.
 No app instalado o link aponta para o site público (lorenacodes.github.io/rumar); trocar quando houver domínio.
 Também: "Urgente" nas etapas só aparece com prazo em até 14 dias (antes marcava tudo de prioridade alta, mesmo a 2 meses).
+
+## D-128 — O app só abre com conta (26/12/2026)
+Pedido da fundadora: no app instalado e no site, a primeira tela pede para entrar ou criar conta; não dá para usar sem conta.
+Abrem sem conta só: a entrada (/site), as telas de conta, a idade, o convite por link (prévia), privacidade e termos.
+Quem abre um link (ex.: um lugar) entra e volta direto para ele. "Explorar sem conta" virou "Já tenho conta".
+Custo conhecido: menos gente experimenta (parte desiste no cadastro) e a Apple pode questionar login obrigatório
+(regra 5.1.1) quando o app for para a App Store; o argumento é que viagem, grupo e gastos são da conta da pessoa.

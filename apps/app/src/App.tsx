@@ -30,7 +30,10 @@ import { Inicio } from './telas/s25/Inicio';
 import { Capacitor } from '@capacitor/core';
 import { useSessao } from './conta/servico';
 import { PainelConta, Site } from './telas/site/Site';
-import { temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
+import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
+
+/** Rotas que abrem sem conta (D-128). */
+const PUBLICAS = ['/site', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev'];
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
@@ -39,7 +42,7 @@ import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05
 function Raiz() {
   const navegar = useNavigate();
   // Telas de conta (entrar, criar, código, senha): no computador ganham um painel com foto ao lado (22/11).
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const telaDeConta = pathname === '/entrar' || pathname.startsWith('/conta/');
   useEffect(() => {
     document.documentElement.classList.toggle('modo-conta', telaDeConta);
@@ -52,6 +55,15 @@ function Raiz() {
       if (rota) navegar(rota, { replace: true });
     }
   }, [sessaoRaiz, pathname, navegar]);
+  // 26/12 (D-128): o app só abre com conta. Sem conta, só a entrada, as telas de conta, o convite e os textos legais.
+  // Quem chega por um link (ex.: um lugar) volta para ele depois de entrar.
+  const livre = PUBLICAS.some((r) => pathname === r || pathname.startsWith(r + '/')) || pathname === '/';
+  useEffect(() => {
+    if (sessaoRaiz === null && !livre) {
+      if (pathname !== '/inicio') guardarDepoisDaConta(pathname + search);
+      navegar('/site', { replace: true });
+    }
+  }, [sessaoRaiz, livre, pathname, search, navegar]);
   useEffect(() => ouvirLinks(navegar), [navegar]);
   // Regra 16.6: o voltar do Android faz o mesmo que a seta ← e nunca fecha o app sem querer.
   useEffect(() => {
@@ -73,7 +85,7 @@ function Raiz() {
     <>
       {telaDeConta ? <PainelConta /> : null}
       <Suspense fallback={<main className="tela" aria-busy="true" />}>
-        <Outlet />
+        {livre || sessaoRaiz ? <Outlet /> : <main className="tela" aria-busy="true" />}
       </Suspense>
       <AvisoAtualizar />
       <SemInternet />
@@ -124,7 +136,6 @@ function Comeco() {
   // A idade agora é pedida só ao criar a conta (a pessoa navega antes). A 1.1 continua em /idade.
   // No navegador, quem não tem conta aberta vê primeiro a página de apresentação do site (22/11).
   const sessao = useSessao();
-  if (Capacitor.isNativePlatform()) return <Navigate to="/inicio" replace />;
   if (sessao === undefined) return null;
   return sessao ? <Navigate to="/inicio" replace /> : <Navigate to="/site" replace />;
 }
