@@ -87,18 +87,11 @@ export function textoDoDia(d: DiaClima, fonte: FonteClima): string {
   return [`${d.max}° / ${d.min}°`, chuva && (tempo === 'Chuva' || tempo === 'Garoa') ? null : tempo, chuva].filter(Boolean).join(' · ');
 }
 
-/** Resumo para escolher a data e já pensar na mala (D-116): faixa de temperatura, dias de chuva e o que levar. */
-export function resumoDoClima(c: Clima): { faixa: string; chuva: string | null; levar: string[] } {
+/** Resumo para escolher a data (D-116): faixa de temperatura e dias de chuva. O que levar vem da lista de mala. */
+export function resumoDoClima(c: Clima): { faixa: string; chuva: string } {
   const min = Math.min(...c.dias.map((d) => d.min));
   const max = Math.max(...c.dias.map((d) => d.max));
-  const chuvosos = c.dias.filter((d) => (c.fonte === 'previsao' ? (d.chuva ?? 0) >= 50 : (d.chuvaMm ?? 0) >= 2)).length;
-  const levar: string[] = [];
-  if (max >= 28) levar.push('roupa leve');
-  if (min <= 15) levar.push('casaco');
-  if (chuvosos) levar.push('guarda-chuva');
-  return {
-    faixa: `Entre ${min}° e ${max}°.`,
-    chuva: chuvosos ? `Chuva em ${chuvosos} de ${c.dias.length} dias.` : 'Pouca chuva.',
-    levar,
-  };
+  // Mesmo corte da lista de mala (lib/mala.ts), para o resumo e a mala dizerem a mesma coisa.
+  const chuvosos = c.dias.filter((d) => (d.chuva ?? 0) >= 40 || (d.chuvaMm ?? 0) >= 5).length;
+  return { faixa: `${min}° a ${max}°.`, chuva: chuvosos ? `Chuva em ${chuvosos} de ${c.dias.length} dias.` : 'Pouca chuva.' };
 }

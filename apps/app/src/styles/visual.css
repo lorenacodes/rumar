@@ -468,3 +468,4 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .quando-ir.so-meses .quando-ir-mes { background: #f3f5f9; }
 .clima-data { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #eef4fb; font-size: 15px; line-height: 21px; color: var(--texto-sec); }
 .clima-data b { font: 600 16px/22px 'Open Sans'; color: var(--texto); }
+.clima-data .clima-levar { color: var(--texto); font-weight: 600; }

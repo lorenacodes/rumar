@@ -72,7 +72,7 @@ export function NovaViagem() {
     setDataIda(r.dataIda >= hoje() ? r.dataIda : hoje(60)); setNoites(r.noites); setViajantes(r.viajantes); setOrcamento(r.orcamento);
     setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal);
     if (r.destinoId && !params.get('d')) void destinoPorId(r.destinoId).then((d) => d && setDestino(d));
-    setRecuperado(true);
+    setRecuperado(true); setPasso(5); // D-115: volta ao resumo, onde parou
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const d = params.get('d');
@@ -216,7 +216,7 @@ export function NovaViagem() {
           {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Quando e qual passagem?' : passo === 3 ? 'Quanto custa a noite?' : passo === 4 ? 'Quanto gasta por dia?' : 'Sua viagem'}
         </h1>
         {passo === 1 && params.get('roteiro') ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>Sua viagem já nasce com os mesmos lugares, dia a dia.</p> : null}
-        {passo === 1 && recuperado ? <p role="status" style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Guardamos o que você tinha preenchido.</p> : null}
+        {recuperado ? <p role="status" style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Guardamos o que você tinha preenchido.</p> : null}
 
         {passo === 1 ? (
           <>

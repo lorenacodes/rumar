@@ -2,6 +2,7 @@
  *  Sem conta saindo de Aracaju (poucas passagens: oferece Salvador) e com conta (atalho no Início, cidade do perfil).
  *  Tocar num destino abre a Nova viagem com a data do voo, o valor e o aeroporto escolhido. */
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -38,7 +39,9 @@ if (await outra.count()) {
   await cartoes.first().click(); await p.waitForTimeout(9000);
   const u = new globalThis.URL(p.url().replace('#/', ''));
   confere('abre a Nova viagem com data do voo, valor e aeroporto', u.pathname.endsWith('/viagens/nova') && /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('ida') ?? '') && u.searchParams.get('g') === '1500' && /^[A-Z]{3}$/.test(u.searchParams.get('sai') ?? ''));
-  confere('Nova viagem com a data e o valor preenchidos', (await p.locator('#ida').inputValue()) === u.searchParams.get('ida') && (await p.locator('#guardado').inputValue()) === '1500');
+  await passo(p, 2); const idaCampo = await p.locator('#ida').inputValue();
+  await passo(p, 5); const guardadoCampo = await p.locator('#guardado').inputValue();
+  confere('Nova viagem com a data e o valor preenchidos', idaCampo === u.searchParams.get('ida') && guardadoCampo === '1500');
 } else console.log('   - Aracaju com passagens suficientes hoje; alternativa não conferida');
 await p.context().close();
 

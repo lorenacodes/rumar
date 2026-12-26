@@ -1,5 +1,6 @@
 /** "Seguir este roteiro": a Ana vê a viagem da Bia e cria a dela com os mesmos lugares, dia a dia. Regras do banco. */
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const SB = 'https://iunrivtuhwaytmwclmui.supabase.co'; const PK = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
@@ -31,7 +32,7 @@ await p.goto(URL + `#/pessoa/${bia.user.id}`); await p.waitForTimeout(5000);
 const cartao = p.locator('article', { hasText: 'Recife' }).first();
 await cartao.getByRole('button', { name: 'Seguir este roteiro' }).click(); await p.waitForTimeout(3000);
 confere('nova viagem avisa que nasce com os mesmos lugares', await p.getByText('Sua viagem já nasce com os mesmos lugares, dia a dia.').isVisible());
-await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(9000);
+await passo(p, 5); await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(9000);
 const nova = p.url().match(/#\/viagem\/([0-9a-f-]{36})/)?.[1];
 confere('abre a viagem nova no roteiro', Boolean(nova) && /aba=roteiro/.test(p.url()));
 const itens = nova ? await (await fetch(`${SB}/rest/v1/trip_items?trip_id=eq.${nova}&select=place_id,dia,nome_livre`, { headers: H(ana) })).json() : [];

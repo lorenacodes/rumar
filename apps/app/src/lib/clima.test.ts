@@ -20,15 +20,13 @@ describe('clima da viagem (D-088)', () => {
 
 describe('resumoDoClima (D-116)', () => {
   const dia = (max: number, min: number, chuvaMm: number) => ({ data: '2027-02-06', max, min, chuva: null, chuvaMm, codigo: null });
-  it('faixa, dias de chuva e o que levar', () => {
-    const r = resumoDoClima({ fonte: 'tipico', dias: [dia(31, 24, 0), dia(30, 23, 5), dia(29, 22, 0)] });
-    expect(r.faixa).toBe('Entre 22° e 31°.');
+  it('faixa e dias de chuva', () => {
+    const r = resumoDoClima({ fonte: 'tipico', dias: [dia(31, 24, 0), dia(30, 23, 6), dia(29, 22, 0)] });
+    expect(r.faixa).toBe('22° a 31°.');
     expect(r.chuva).toBe('Chuva em 1 de 3 dias.');
-    expect(r.levar).toEqual(['roupa leve', 'guarda-chuva']);
   });
   it('frio e seco', () => {
     const r = resumoDoClima({ fonte: 'tipico', dias: [dia(14, 4, 0)] });
     expect(r.chuva).toBe('Pouca chuva.');
-    expect(r.levar).toEqual(['casaco']);
   });
 });

@@ -34,7 +34,7 @@ export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataI
           ? `Guardando ${r(s.mensalParaBarato)} por mês, dá em ${nomeMes(s.barato.ida)}.`
           : `Passagem ${r(alvo.preco)} por pessoa, saindo ${diaMes(alvo.ida)}.`}
       </span>
-      {temDinheiro && !outros ? <span className="quando-ir-sub">Só com a passagem. Anote o resto abaixo.</span> : null}
+      {temDinheiro && !outros ? <span className="quando-ir-sub">Só com a passagem.</span> : null}
       {alvo.ida !== dataIda ? (
         <button type="button" className="r-btn quando-ir-botao" onClick={() => escolher(alvo)}>Ir em {diaMes(alvo.ida)}</button>
       ) : null}

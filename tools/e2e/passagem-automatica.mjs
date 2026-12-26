@@ -2,6 +2,7 @@
  *  nunca é trocado; resposta antiga não sobrescreve a nova. Preços vêm do cache do Aviasales: se a fonte não tiver
  *  voo no dia escolhido, o teste diz e confere só o resto. */
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -23,6 +24,7 @@ for (const logado of [true, false]) {
   await p.goto(URL + '#/viagens/nova?d=br-2927408'); await p.waitForTimeout(3000); // Salvador
   if (await p.locator('#saida').count()) { await p.locator('#saida').fill('São Paulo'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); await p.waitForTimeout(500); }
   for (let i = 0; i < 2; i++) await p.getByRole('button', { name: 'Mais uma noite' }).click(); // 7 noites: a duração com mais preços na fonte
+  await passo(p, 2);
   confere(`${nome}: campo começa vazio, sem "0"`, (await p.locator('#passagem').inputValue()) === '' && (await p.locator('#passagem').getAttribute('placeholder')) !== '0');
 
   // Procura um dia com voo na fonte (até 6 tentativas), trocando a data depressa para provocar respostas fora de ordem.
@@ -34,7 +36,6 @@ for (const logado of [true, false]) {
       const valor = preco(await quadro.locator('.voo-destaque').innerText());
       confere(`${nome}: voo do dia ${ida(d)} entrou sozinho na conta (R$ ${valor})`, (await p.locator('#passagem').inputValue()) === valor);
       confere(`${nome}: marcado "Na conta"`, await quadro.locator('.voo-destaque').getByText('Na conta').isVisible());
-      confere(`${nome}: texto diz que a passagem já foi achada`, await p.getByText('A passagem a gente já achou. Anote o resto.').isVisible());
       achou = true; break;
     }
   }

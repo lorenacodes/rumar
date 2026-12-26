@@ -2,6 +2,7 @@
  *  viagem cabe (passagem real de cada mês) e tocar num mês escolhe a data e põe a passagem na conta.
  *  Sem e com conta. Se a fonte não tiver preço para a rota, diz e confere só o resto. */
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -20,21 +21,21 @@ for (const logado of [false, true]) {
   }
   await p.goto(URL + '#/viagens/nova?d=br-2927408'); await p.waitForTimeout(3000); // Salvador
   confere(`${nome}: não pergunta mais "data fechada?"`, !(await p.getByText('A data já está fechada?').count()));
-  const ordem = await p.locator('main').evaluate((m) => { const t = m.innerText; return [t.indexOf('Quanto você tem?'), t.indexOf('Data de ida'), t.indexOf('Quanto custa?')]; });
-  confere(`${nome}: dinheiro vem antes da data, e a data antes do custo`, ordem[0] > -1 && ordem[0] < ordem[1] && ordem[1] < ordem[2]);
   for (let i = 0; i < 2; i++) await p.getByRole('button', { name: 'Mais uma noite' }).click();
   if (await p.locator('#saida').count()) { await p.locator('#saida').fill('São Paulo'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); }
+  await passo(p, 2);
+  confere(`${nome}: passo da passagem só tem data e passagem (D-115)`, !(await p.getByText('Quanto você tem?').count()) && await p.getByText('Data de ida').isVisible());
   await p.waitForTimeout(9000);
   const q = p.locator('section.quando-ir');
   if (!(await q.count())) { console.log(`   - ${nome}: a fonte não tem preço por mês para a rota; sugestão não conferida`); await p.context().close(); continue; }
-  confere(`${nome}: sem dinheiro informado, mostra o mês mais barato`, /^Mais barato em \w+/.test(await q.locator('.quando-ir-titulo').innerText()));
+  confere(`${nome}: sem dinheiro informado, só a faixa de meses (o voo vem logo abaixo)`, (await q.getAttribute('class')).includes('so-meses') && !(await q.locator('.quando-ir-titulo').count()));
   const precos = await q.locator('.quando-ir-mes').allInnerTexts();
   confere(`${nome}: meses com preço (${precos.length})`, precos.length >= 1 && precos.every((t) => reais(t) > 0));
 
-  await p.locator('#guardado').fill('100000'); await p.waitForTimeout(400);
+  await passo(p, 5); await p.locator('#guardado').fill('100000'); await passo(p, 2); await p.waitForTimeout(600);
   confere(`${nome}: com dinheiro de sobra, "Dá para ir em"`, /^Dá para ir em \w+\./.test(await q.locator('.quando-ir-titulo').innerText()));
-  confere(`${nome}: avisa que conta só a passagem`, await q.getByText('Só com a passagem. Anote o resto abaixo.').isVisible());
-  await p.locator('#guardado').fill('1'); await p.locator('#mensal').fill('1'); await p.waitForTimeout(400);
+  confere(`${nome}: avisa que conta só a passagem`, await q.getByText('Só com a passagem.').isVisible());
+  await passo(p, 5); await p.locator('#guardado').fill('1'); await p.locator('#mensal').fill('1'); await passo(p, 2); await p.waitForTimeout(600);
   confere(`${nome}: com pouco dinheiro, diz que ainda não dá e quanto guardar`, /Ainda não dá/.test(await q.innerText()) && /Guardando R\$\s?[\d.]+ por mês, dá em \w+/.test(await q.innerText()));
 
   const ultimo = q.locator('.quando-ir-mes').last();

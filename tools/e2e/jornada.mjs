@@ -9,6 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { apagarViagem } from './apagar.mjs';
+import { passo } from './lib/passos.mjs';
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -39,9 +40,9 @@ await p.getByRole('button', { name: /^Salvar/ }).click(); await p.waitForTimeout
 console.log('— Nova viagem: previsão, guardado, capacidade, diagnóstico');
 await p.goto(URL + '#/viagens/nova?d=fr-paris'); await p.waitForTimeout(1500);
 // D-112: sem a pergunta "data fechada?" (data digitada = fechada; escolhida pela sugestão = previsão).
-await p.locator('#ida').fill(mais(75));
-await p.getByText('Mais detalhes (opcional)').click();
+await passo(p, 2); await p.locator('#ida').fill(mais(75));
 await p.getByRole('button', { name: 'Já sei o valor total' }).click(); await p.locator('#orc').fill('9000');
+await p.getByText('Mais detalhes (opcional)').click();
 await p.locator('#guardado').fill('2000');
 await p.locator('#mensal').fill('300');
 await p.getByRole('tab', { name: 'Tenho', exact: true }).click();

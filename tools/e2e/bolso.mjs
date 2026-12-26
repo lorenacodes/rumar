@@ -1,5 +1,6 @@
 /** Bolso da viagem (D-077): custo por partes, previsão com gráfico, "Guardei dinheiro" na viagem. Apaga no fim. */
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const OUT = process.env.OUT;
@@ -14,13 +15,13 @@ await p.goto(URL + '#/viagens'); await p.waitForTimeout(2500);
 // D-100: virou ação secundária (link), mas com área de toque de pelo menos 44 px.
 confere('"Registrar viagem que já fiz" tem área de toque boa', (await p.getByRole('button', { name: 'Registrar viagem que já fiz' }).evaluate((e) => e.offsetHeight)) >= 44);
 await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000);
-await p.locator('#passagem').fill('800');
-await p.getByLabel(/Hospedagem por noite/).fill('300');
+await passo(p, 2); await p.locator('#passagem').fill('800');
+await passo(p, 3); await p.locator('#diaria').fill('300');
 await p.getByLabel(/Comida, passeios/).fill('150');
 const tranquilo = await p.getByText('Para viajar com tranquilidade').locator('..').innerText();
 confere('soma com 10% de reserva (3.520)', /3\.520/.test(tranquilo));
 await p.getByLabel(/Já guardei/).fill('500');
-await p.getByLabel(/Consigo guardar por mês/).fill('400');
+await passo(p, 5); await p.getByLabel(/Guardo por mês/).fill('400');
 await p.waitForTimeout(500);
 confere('previsão diz quando junta', await p.getByText(/Você junta tudo em|Na data, faltariam/).first().isVisible());
 confere('gráfico aparece', (await p.locator('figure svg[role=img]').count()) === 1);

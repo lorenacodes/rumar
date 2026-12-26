@@ -6,6 +6,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { apagarViagem } from './apagar.mjs';
+import { passo } from './lib/passos.mjs';
 const OUT = 'tools/e2e/out/comida'; mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
@@ -33,7 +34,7 @@ await p.screenshot({ path: `${OUT}/01-comida.png`, fullPage: true });
 confere('escolhas marcadas', (await p.getByRole('radio', { name: 'Vegetariana' }).getAttribute('aria-checked')) === 'true');
 await salvar();
 
-await p.goto(URL + '#/viagens/nova?d=br-3304557'); await p.waitForTimeout(3000);
+await p.goto(URL + '#/viagens/nova?d=br-3304557'); await p.waitForTimeout(3000); await passo(p, 5);
 await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForURL(/viagem\//, { timeout: 30000 }); await p.waitForTimeout(3000);
 const idComida = p.url().split('/viagem/')[1]?.split('?')[0];
 console.log('VIAGEM', idComida);

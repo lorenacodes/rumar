@@ -1,6 +1,7 @@
 /** Aba Hospedagem (24/12): "Fique perto do seu roteiro" com hospedagens reais da cidade, mais perto primeiro;
  *  "Vou ficar aqui" grava a escolha. Com conta (cria e apaga uma viagem de teste) e só olhando, a 390 e 1366 px. */
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -11,7 +12,7 @@ p.on('console', (m) => m.type() === 'error' && !/open-meteo|tiles|ERR_|routing|w
 await p.route(/wikimedia\.org/, (r) => r.abort());
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill(senha); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
-await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000);
+await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000); await passo(p, 5);
 await p.getByRole('button', { name: 'Criar viagem' }).click(); await p.waitForTimeout(9000);
 confere('viagem de teste criada', /#\/viagem\//.test(p.url()));
 const base = p.url().split('?')[0];

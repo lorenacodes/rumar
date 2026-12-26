@@ -1,5 +1,6 @@
 /** Datas que se cruzam: ao planejar nos mesmos dias de outra viagem, o app avisa (sem bloquear). */
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -16,7 +17,7 @@ for (const largura of [390, 320]) {
     return (await r.json())[0];
   });
   if (!futura) { confere('conta de teste tem viagem futura', false); continue; }
-  await p.goto(URL + '#/viagens/nova'); await p.waitForTimeout(3000);
+  await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000); await passo(p, 2);
   const dia = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   await p.locator('#ida').fill(dia(futura.data_ida, 1)); await p.waitForTimeout(500);
   const aviso = p.getByRole('status').filter({ hasText: 'nesses dias' });

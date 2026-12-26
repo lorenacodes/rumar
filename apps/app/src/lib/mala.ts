@@ -39,3 +39,11 @@ export function montarMala(e: EntradaMala): ItemMala[] {
 }
 
 export const ORDEM_GRUPOS: ItemMala['grupo'][] = ['Documentos', 'Dinheiro', 'Roupas', 'Clima', 'Praia', 'Saúde', 'Eletrônicos'];
+
+/** Do clima, o que vale lembrar já na hora de escolher a data (D-116): protetor, casaco, guarda-chuva... */
+const DO_CLIMA = ['protetor', 'oculos', 'garrafa', 'casaco', 'frio', 'chuva'];
+export function levarPeloClima(clima: Clima | null, noites: number, internacional: boolean): string[] {
+  if (!clima) return [];
+  return montarMala({ noites, internacional, praia: false, clima }).filter((i) => DO_CLIMA.includes(i.id))
+    .map((i) => i.nome.replace(/:.*/, '').replace(' ou capa de chuva', '').toLowerCase());
+}
