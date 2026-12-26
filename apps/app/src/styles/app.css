@@ -70,3 +70,8 @@ html[data-tema='claro'] .cartao-app { background: #fff; box-shadow: 0 1px 2px rg
 .campo-dinheiro-simbolo { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; font: 600 18px 'Open Sans'; color: var(--texto-sec); }
 .campo-dinheiro input.r-input { display: block; width: 100%; box-sizing: border-box; min-height: 52px; padding: 8px 14px 8px calc(22px + var(--simbolo, 2ch)); font: 600 18px 'Open Sans'; color: var(--texto); font-variant-numeric: tabular-nums; }
 html:not(.modo-design) .tela .campo-dinheiro input.r-input:not([type='checkbox']):not([type='radio']):not([type='file']) { padding-left: calc(22px + var(--simbolo, 2ch)) !important; }
+
+/* Para onde dá: logo da companhia ao lado do preço da passagem (pedido da fundadora, 26/12). */
+.pod-passagem { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pod-passagem .logo-cia { margin: 0; height: 20px; padding: 0 6px; border-radius: 6px; }
+.pod-passagem .logo-cia img { height: 13px; }
