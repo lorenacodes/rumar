@@ -1322,3 +1322,8 @@ Pedido da fundadora: campo sem "R$" e sem centavos parecia amador.
 - Símbolo da moeda fixo dentro do campo; valor sempre com centavos ("4.000,00").
 - Digitando, os números entram pelos centavos (5 → 0,05 → 0,50 → 5,00), como nos apps de banco. Colar "4000" vale R$ 4.000,00.
 - Entre telas (link), o valor vai como número simples (`?v=2500`).
+
+## D-125 — Aba Dinheiro com cara de app (26/12/2026)
+Custos virou um cartão (total, por pessoa, barra do orçamento, o que falta somar) e uma lista por categoria com o
+valor em reais e na moeda de lá. Saíram a tabela "em duas moedas" e o total repetido. Faixa, câmbio e divisão vão no
+"Como calculamos". Anotar gasto abre só quando a pessoa toca. O cartão "Somado até agora" some dentro da própria aba.

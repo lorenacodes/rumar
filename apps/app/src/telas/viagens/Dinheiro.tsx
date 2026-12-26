@@ -29,7 +29,7 @@ export function AbaDinheiro({ v, j, orc, resumo, pode, recarregar }: { v: Viagem
     <section style={{ marginTop: '14px' }}>
       <Segmentos rotulo="Partes do dinheiro" valor={sub} aoMudar={setSub}
         opcoes={[{ id: 'resumo', nome: 'Custos' }, { id: 'economia', nome: 'Economia' }, { id: 'levar', nome: 'Como levar' }, { id: 'viagem', nome: 'Na viagem' }]} />
-      {sub === 'resumo' ? <><TabelaMoedas j={j} orc={orc} gastos={v.gastos} limite={v.viagem.orcamento_centavos ? converter(v.viagem.orcamento_centavos, taxa(v.viagem.moeda_planejamento ?? 'BRL', j.moedaPlano)) ?? 0 : 0} />{resumo}</> : null}
+      {sub === 'resumo' ? resumo : null}
       {sub === 'economia' ? <Economia v={v} j={j} pode={pode} recarregar={recarregar} semPrecos={orc.provavelBRL === 0} /> : null}
       {sub === 'levar' ? <ComoLevar v={v} j={j} orc={orc} /> : null}
       {sub === 'viagem' ? <NaViagem v={v} j={j} orc={orc} pode={pode} recarregar={recarregar} /> : null}
@@ -37,64 +37,12 @@ export function AbaDinheiro({ v, j, orc, resumo, pode, recarregar }: { v: Viagem
   );
 }
 
-// ---------------------------------------------------------------- custos em duas moedas
-function Cotacao({ de, para }: { de: string; para: string }) {
+// ---------------------------------------------------------------- cotação (vai no Info de Custos)
+export function textoCotacao(de: string, para: string): string | null {
   if (de === para) return null;
   const t = taxa(de, para);
-  if (!t) return <Aviso cor="var(--ambar)">Não há cotação oficial de {NOME_MOEDA[de] ?? de} no app. Valores nessa moeda ficam fora da conversão; você pode informar a taxa ao anotar um gasto.</Aviso>;
-  return (
-    <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '6px' }}>
-      1 {de} = {dinheiro(t.valor * 100, para, 4)} · {t.fonte}, cotação de {dataBR(t.data)}. É a taxa de referência, não a do balcão.
-    </div>
-  );
-}
-
-function TabelaMoedas({ j, orc, gastos, limite }: { j: Jornada; orc: Orcamento; gastos: { categoria: string }[]; limite: number }) {
-  const falta = textoFalta(faltaNoCusto(orc, gastos));
-  const tBRL = taxa('BRL', j.moedaPlano);
-  const linhas = orc.categorias.map((c) => {
-    const porMoeda = new Map<string, number>();
-    for (const l of c.linhas) if (!l.semPreco) porMoeda.set(l.moeda, (porMoeda.get(l.moeda) ?? 0) + meio(l.min, l.max));
-    return { nome: c.nome, original: [...porMoeda.entries()].filter(([, val]) => val > 0), ref: converter(meio(c.minBRL, c.maxBRL), tBRL) };
-  });
-  const total = converter(orc.provavelBRL, tBRL);
-  return (
-    <div style={{ marginTop: '12px' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
-        <caption style={{ textAlign: 'left', font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', paddingBottom: '6px' }}>Custo provável em duas moedas</caption>
-        <thead>
-          <tr style={{ textAlign: 'left', color: 'var(--texto-sec)', fontSize: '12px' }}>
-            <th scope="col" style={{ padding: '4px 0' }}>Categoria</th>
-            <th scope="col" style={{ padding: '4px 0', textAlign: 'right' }}>Valor original</th>
-            <th scope="col" style={{ padding: '4px 0', textAlign: 'right' }}>Em {j.moedaPlano}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {linhas.map((l) => (
-            <tr key={l.nome} style={{ borderTop: '1px solid var(--linha)' }}>
-              <th scope="row" style={{ padding: '8px 0', textAlign: 'left', fontWeight: 500 }}>{l.nome}</th>
-              <td style={{ textAlign: 'right' }}>{l.original.length ? l.original.map(([m, val]) => dinheiro(val, m)).join(' + ') : '—'}</td>
-              <td style={{ textAlign: 'right', fontWeight: 600 }}>{l.ref ? dinheiro(l.ref, j.moedaPlano) : '—'}</td>
-            </tr>
-          ))}
-          <tr style={{ borderTop: '2px solid var(--texto)' }}>
-            <th scope="row" style={{ padding: '8px 0', textAlign: 'left' }}>Total</th>
-            <td />
-            <td style={{ textAlign: 'right', font: "600 16px 'Lexend Exa'" }}>{total ? `${dinheiro(total, j.moedaPlano)}${falta ? ' (parcial)' : ''}` : '—'}</td>
-          </tr>
-        </tbody>
-      </table>
-      {total && falta ? <div style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--ambar)', fontWeight: 600, marginTop: '6px' }}>Falta: {falta}.</div> : null}
-      {/* Comparação com o orçamento (saiu do topo da viagem): aqui, com o caminho para ajustar. */}
-      {total && limite ? (
-        total > limite
-          ? <div style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)', marginTop: '6px' }}>Passa do orçamento em <b style={{ color: 'var(--texto)' }}>{dinheiro(total - limite, j.moedaPlano)}</b>{falta ? ' (e falta somar)' : ''}. Ajuste em Etapas.</div>
-          : <div style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--verde)', fontWeight: 600, marginTop: '6px' }}>Cabe no seu orçamento{falta ? ' até agora' : ''}: sobram {dinheiro(limite - total, j.moedaPlano)}.</div>
-      ) : null}
-      <Cotacao de={j.moedaDestino} para={j.moedaPlano} />
-      <Info rotulo="Sobre a conversão" style={{ marginTop: '4px' }}>Pela cotação de referência, sem IOF nem taxas do banco (veja "Como levar"). Cada valor tem a fonte dele abaixo.</Info>
-    </div>
-  );
+  if (!t) return `Não há cotação oficial de ${NOME_MOEDA[de] ?? de} no app: esses valores ficam fora da conversão.`;
+  return `1 ${de} = ${dinheiro(t.valor * 100, para, 4)} · ${t.fonte}, cotação de ${dataBR(t.data)}. É a taxa de referência, não a do balcão.`;
 }
 
 // ---------------------------------------------------------------- economia
@@ -213,7 +161,7 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
   if (md === ref) return <div style={caixa}>Viagem em {NOME_MOEDA[md] ?? md}: não precisa trocar dinheiro.</div>;
   return (
     <div style={{ marginTop: '12px' }}>
-      <Cotacao de={md} para={ref} />
+      {textoCotacao(md, ref) ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '6px' }}>{textoCotacao(md, ref)}</div> : null}
       <Rotulo>Três valores diferentes</Rotulo>
       <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '14px', lineHeight: '20px' }}>
         <li><b>Cotação de referência</b>: a PTAX do Banco Central. Serve para comparar; ninguém compra a esse preço.</li>

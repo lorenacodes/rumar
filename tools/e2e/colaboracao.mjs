@@ -64,6 +64,7 @@ await ana.getByRole('tab', { name: 'Dinheiro' }).click(); await ana.waitForTimeo
 console.log('   ', (await texto(ana, 600)).slice(0, 420));
 for (const c of ['Lazer e passeios', 'Alimentação', 'Transporte']) { await ana.getByRole('button', { name: new RegExp(c) }).click(); await ana.waitForTimeout(200); }
 await foto(ana, 'viagem-orcamento');
+await ana.getByRole('button', { name: 'Anotar um gasto' }).click(); await ana.waitForTimeout(300);
 await ana.getByLabel('Descrição').fill('Passagem ida e volta (2 pessoas)'); await ana.getByLabel('Valor em reais').fill('9000');
 await ana.getByRole('button', { name: 'Adicionar gasto' }).click(); await ana.waitForTimeout(2000);
 console.log('    depois da passagem:', (await texto(ana, 200)).match(/R\$\s?[\d.]+/g)?.slice(0, 2).join(' / '));

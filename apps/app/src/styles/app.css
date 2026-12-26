@@ -75,3 +75,24 @@ html:not(.modo-design) .tela .campo-dinheiro input.r-input:not([type='checkbox']
 .pod-passagem { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pod-passagem .logo-cia { margin: 0; height: 20px; padding: 0 6px; border-radius: 6px; }
 .pod-passagem .logo-cia img { height: 13px; }
+
+/* Aba Dinheiro → Custos (D-125) */
+.custo-topo { padding: 18px 16px 12px; }
+.custo-rotulo { font-size: 13px; color: var(--texto-sec); }
+.custo-total { font: 700 32px/40px 'Lexend Exa'; margin-top: 2px; }
+.custo-sub { font-size: 14px; color: var(--texto-sec); }
+.custo-status { font-size: 14px; font-weight: 700; margin-top: 8px; }
+.custo-falta { font-size: 13px; color: var(--ambar); font-weight: 600; margin-top: 4px; }
+.custo-pe { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--linha); font-size: 14px; color: var(--texto-sec); }
+.custo-link { color: var(--azul); font-weight: 600; min-height: 40px; }
+.custo-sugestoes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 20px; }
+.custo-sugestoes li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.custo-cat { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 0 6px; text-align: left; color: var(--texto); }
+.custo-cat-nome { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 15px; }
+.custo-cat-nome small { font-size: 12px; color: var(--texto-sec); font-weight: 500; }
+.custo-cat-barra { display: block; height: 4px; border-radius: 999px; background: var(--linha); margin: 0 0 12px; overflow: hidden; }
+.custo-cat-barra > span { display: block; height: 100%; border-radius: 999px; background: var(--azul); }
+.custo-cat-valor { font: 600 15px 'Lexend Exa'; white-space: nowrap; }
+.custo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.custo-chips button { min-height: 40px; padding: 0 14px; border: 1px solid var(--linha); font: 600 14px 'Open Sans'; color: var(--texto); background: transparent; }
+.custo-chips button[aria-pressed='true'] { background: var(--marinho); border-color: transparent; color: #fff; }

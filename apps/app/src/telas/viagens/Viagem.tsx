@@ -32,8 +32,8 @@ import { converter, dinheiro, taxa } from '../../lib/moedas';
 import { NOME_NIVEL, TEXTO_NIVEL, type Nivel } from '../../lib/nivel';
 import { usePlano } from '../../state/plano';
 import { useViajante } from '../../state/viajante';
-import { AbaDinheiro, PlanejadoReal } from './Dinheiro';
-import { AbaEtapas } from './Etapas';
+import { AbaDinheiro, PlanejadoReal, textoCotacao } from './Dinheiro';
+import { AbaEtapas, Seta } from './Etapas';
 import { montarJornada } from './jornada';
 import { Abas } from '../../ui/abas';
 import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
@@ -187,7 +187,7 @@ export function Viagem() {
           </div>
         ) : null}
         {/* D-100: custo numa linha clara, sem caixa escura. O que falta somar fica na aba Dinheiro. */}
-        {orc && !registrada && v.papel ? (
+        {orc && !registrada && v.papel && aba !== 'dinheiro' ? (
           <button type="button" className="r-btn cartao-app" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '64px', marginTop: '12px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '18px', color: 'var(--texto)', textAlign: 'left' }}>
             <span>
               <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 && parcial ? 'Somado até agora' : 'Custo estimado'}{orc.o.semCambio ? ' (falta o câmbio)' : ''}</span>
@@ -236,7 +236,7 @@ export function Viagem() {
         {aba === 'roteiro' && !registrada ? <AbaRoteiro v={v} dia={dia} itens={itens} pode={pode} grupo={grupo} recarregar={recarregar} clima={clima} /> : null}
         {aba === 'mapa' ? (registrada ? <MapaOndeEstive v={v} itens={itens} /> : <AbaMapa v={v} dia={dia} itens={itens} />) : null}
         {aba === 'hospedagem' ? <AbaHospedagem v={v} itens={itens} pode={pode} recarregar={recarregar} destino={destino} /> : null}
-        {aba === 'dinheiro' && orc && j ? <AbaDinheiro v={v} j={j} orc={orc.o} pode={pode} recarregar={recarregar} resumo={<AbaOrcamento v={v} orc={orc} itens={itens} pode={pode} recarregar={recarregar} moeda={j.moedaPlano} />} /> : null}
+        {aba === 'dinheiro' && orc && j ? <AbaDinheiro v={v} j={j} orc={orc.o} pode={pode} recarregar={recarregar} resumo={<AbaOrcamento v={v} orc={orc} itens={itens} pode={pode} recarregar={recarregar} moeda={j.moedaPlano} cotacao={textoCotacao(j.moedaDestino, j.moedaPlano)} />} /> : null}
         {aba === 'grupo' ? <AbaGrupo v={v} pode={pode} recarregar={recarregar} /> : null}
         {v.papel === 'dono' && !v.offline && (aba === 'grupo' || (registrada && aba === 'roteiro')) ? <ApagarViagem id={v.viagem.id} /> : null}
         <div style={{ height: '24px' }} />
@@ -883,8 +883,15 @@ const th = { textAlign: 'left' as const, padding: '6px', borderBottom: '2px soli
 const td = { padding: '6px', borderBottom: '1px solid var(--linha)', verticalAlign: 'top' as const };
 
 // ---------------------------------------------------------------- Orçamento
-function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda }: { v: ViagemCompleta; orc: { o: ReturnType<typeof calcular>; limiteBRL: number | null; sugestoes: ReturnType<typeof sugerirAjustes> }; itens: { it: Item; l: Lugar }[]; pode: boolean; recarregar: () => void; moeda: string }) {
+const CATS_GASTO = [['passagem', 'Passagem'], ['hospedagem', 'Hospedagem'], ['alimentacao', 'Comida'], ['lazer', 'Passeios'], ['transporte', 'Transporte'], ['outros', 'Outros']] as const;
+const meioDe = (a: number, b: number) => Math.round((a + b) / 2);
+
+/** Custos (D-125, "cara de app"): um cartão com o total e o orçamento, uma lista por categoria (valor em reais e na
+ *  moeda de lá), anotar gasto só quando a pessoa pede e quanto cada um paga. Faixa, câmbio e fonte ficam no Info. */
+function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: ViagemCompleta; orc: { o: ReturnType<typeof calcular>; limiteBRL: number | null; sugestoes: ReturnType<typeof sugerirAjustes> }; itens: { it: Item; l: Lugar }[]; pode: boolean; recarregar: () => void; moeda: string; cotacao: string | null }) {
   const [limite, setLimite] = useState(textoDeCentavos(v.viagem.orcamento_centavos));
+  const [mudarOrc, setMudarOrc] = useState(false);
+  const [anotar, setAnotar] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
   const [desc, setDesc] = useState('');
   const [valor, setValor] = useState('');
@@ -893,93 +900,136 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda }: { v: ViagemCom
   const ativos = v.membros.filter((m) => m.status === 'ativo');
   const limiteC = orc.limiteBRL;
   const faltaAqui = textoFalta(faltaNoCusto(o, v.gastos));
+  const total = o.provavelBRL;
+  const passa = Boolean(limiteC && total > limiteC);
+  const maior = Math.max(1, ...o.categorias.map((c) => meioDe(c.minBRL, c.maxBRL)));
   const aplicar = async (de: string, para: string, dia: number) => {
     const it = itens.find((x) => x.l.id === de && x.it.dia === dia)?.it;
     if (it) await trocarItem(it, para);
     recarregar();
   };
+  const salvarOrc = () => void atualizarViagem(v.viagem.id, { orcamento_centavos: limite ? centavosDoTexto(limite) : null }).then(() => (setMudarOrc(false), recarregar()));
   return (
     <section style={{ marginTop: '14px' }}>
-      {o.provavelBRL > 0 ? (
-        <>
-          <div style={{ font: "600 26px 'Lexend Exa'" }}>{reais(o.provavelBRL)}</div>
-          <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Faixa: {reais(o.minBRL)} a {reais(o.maxBRL)} · {reais(o.porPessoaBRL)} por pessoa ({v.viagem.viajantes})</div>
-        </>
-      ) : (
-        <div style={{ padding: '12px 14px', background: 'var(--cartao-2)', fontSize: '15px', lineHeight: '22px' }}>
-          <b>Nada somado ainda.</b> Anote a passagem e a hospedagem abaixo.
+      <div className="cartao-app custo-topo">
+        <div className="custo-rotulo">{total ? `Custo provável${faltaAqui ? ' até agora' : ''}` : 'Nada somado ainda'}</div>
+        <div className="custo-total">{reais(total)}</div>
+        {total && v.viagem.viajantes > 1 ? <div className="custo-sub">{reais(o.porPessoaBRL)} por pessoa</div> : null}
+        {limiteC && total ? (
+          <>
+            <div aria-hidden="true" className="barra-app"><span style={{ width: `${Math.min(100, Math.round((total / limiteC) * 100))}%`, background: passa ? 'var(--vermelho)' : 'var(--verde)' }} /></div>
+            <div className="custo-status" style={{ color: passa ? 'var(--vermelho)' : 'var(--verde)' }}>
+              {passa ? `Passa ${reais(total - limiteC)} do orçamento` : `Sobram ${reais(limiteC - total)} do orçamento`}
+            </div>
+          </>
+        ) : null}
+        {faltaAqui ? <div className="custo-falta">Falta somar: {faltaAqui}.</div> : !total ? <div className="custo-falta">Anote a passagem e a hospedagem.</div> : null}
+        <div className="custo-pe">
+          {pode ? <button type="button" className="r-btn custo-link" aria-expanded={mudarOrc} onClick={() => setMudarOrc(!mudarOrc)}>{limiteC ? `Orçamento ${reais(limiteC)}` : 'Definir orçamento'}</button> : limiteC ? <span>Orçamento {reais(limiteC)}</span> : <span />}
+          <Info rotulo="Como calculamos">
+            {total ? `Faixa de ${reais(o.minBRL)} a ${reais(o.maxBRL)}; mostramos o meio. ` : ''}
+            {cotacao ? `${cotacao} ` : EURO && o.categorias.some((c) => c.linhas.some((l) => l.moeda === 'EUR' && !l.semPreco && l.max > 0)) ? `Euro a R$ ${EURO.venda.toFixed(4).replace('.', ',')} (Banco Central, PTAX de ${EURO.data.split('-').reverse().join('/')}). ` : ''}
+            Sem IOF nem taxas do banco (veja Como levar).
+            {ativos.length > 1 ? ` Divisão igual pelos ${v.viagem.viajantes} viajantes.` : ''}
+          </Info>
         </div>
-      )}
-      {!o.categorias.some((c) => c.linhas.some((l) => l.moeda === 'EUR' && !l.semPreco && l.max > 0)) ? null : EURO ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>Euro a R$ {EURO.venda.toFixed(4).replace('.', ',')} (Banco Central, PTAX de {EURO.data.split('-').reverse().join('/')})</div> : <Aviso cor="var(--ambar)">Câmbio do Banco Central ainda não carregado: os valores em euro não entram no total em reais.</Aviso>}
-      {limiteC ? (
-        <div style={{ marginTop: '10px', padding: '10px 12px', background: o.provavelBRL > limiteC ? 'var(--cartao-1)' : 'var(--cartao-2)' }}>
-          <b>{o.provavelBRL > limiteC
-            ? `Passa ${reais(o.provavelBRL - limiteC)} do orçamento${faltaAqui ? ' (e ainda falta somar)' : ''}.`
-            : o.provavelBRL === 0
-              ? `Orçamento: ${reais(limiteC)}. Anote os custos para comparar.`
-              : faltaAqui
-                ? `${reais(o.provavelBRL)} de ${reais(limiteC)} até agora. Falta: ${faltaAqui}.`
-                : `Cabe no orçamento. Sobram ${reais(limiteC - o.provavelBRL)}.`}</b>
+        {mudarOrc ? (
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', marginTop: '12px' }}>
+            <CampoDinheiro rotulo="Orçamento total" valor={limite} aoMudar={setLimite} moeda={moeda} autoFocus style={{ flex: 1 }} />
+            <button type="button" className="r-btn tarefa-acao" onClick={salvarOrc} style={{ height: '48px' }}>Salvar</button>
+          </div>
+        ) : null}
+      </div>
+      {!o.categorias.some((c) => c.linhas.some((l) => l.moeda === 'EUR' && !l.semPreco && l.max > 0)) || EURO ? null : <Aviso cor="var(--ambar)">Câmbio do Banco Central ainda não carregado: os valores em euro não entram no total em reais.</Aviso>}
+
+      {passa ? (
+        <div className="cartao-app" style={{ padding: '14px 16px', marginTop: '12px' }}>
+          <b style={{ fontSize: '15px' }}>Para caber</b>
           {sugestoes.length ? (
-            <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '14px', lineHeight: '20px' }}>
+            <ul className="custo-sugestoes">
               {sugestoes.map((s) => (
-                <li key={s.texto}>{s.texto}: economiza ≈ {reais(s.economiaBRL)}.{pode && s.troca ? <> <button type="button" className="r-btn" onClick={() => void aplicar(s.troca!.de, s.troca!.para, s.troca!.dia)} style={{ color: 'var(--azul)', fontWeight: 600 }}>Aplicar</button></> : null}</li>
+                <li key={s.texto}><span>{s.texto} <span style={{ color: 'var(--verde)', fontWeight: 600 }}>−{reais(s.economiaBRL)}</span></span>{pode && s.troca ? <button type="button" className="r-btn tarefa-acao" onClick={() => void aplicar(s.troca!.de, s.troca!.para, s.troca!.dia)}>Aplicar</button> : null}</li>
               ))}
             </ul>
-          ) : o.provavelBRL > limiteC ? <div style={{ fontSize: '14px', marginTop: '4px' }}>Para caber: menos noites, outra hospedagem ou menos atrações pagas.</div> : null}
+          ) : <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '4px' }}>Menos noites, outra hospedagem ou menos passeios pagos.</div>}
         </div>
       ) : null}
-      {pode ? (
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', marginTop: '10px' }}>
-          <label style={{ flex: 1, fontSize: '13px', color: 'var(--texto-sec)' }}>Orçamento total<CampoDinheiro valor={limite} aoMudar={setLimite} moeda={moeda} /></label>
-          <button type="button" className="r-btn" onClick={() => void atualizarViagem(v.viagem.id, { orcamento_centavos: limite ? centavosDoTexto(limite) : null }).then(recarregar)} style={{ ...acao, height: '44px' }}>Salvar</button>
-        </div>
-      ) : null}
-      <Rotulo>Por categoria</Rotulo>
-      {o.categorias.map((c) => (
-        <div key={c.id} style={{ borderBottom: '1px solid var(--linha)' }}>
-          <button type="button" className="r-btn" aria-expanded={aberta === c.id} onClick={() => setAberta(aberta === c.id ? null : c.id)} style={{ display: 'flex', justifyContent: 'space-between', width: '100%', minHeight: '52px', alignItems: 'center', textAlign: 'left' }}>
-            <span><b>{c.nome}</b>{c.linhas.some((l) => l.semPreco) ? <span style={{ fontSize: '12px', color: 'var(--ambar)' }}> · itens sem preço</span> : null}</span>
-            <span style={{ font: "600 15px 'Lexend Exa'" }}>{c.maxBRL ? (c.minBRL === c.maxBRL ? reais(c.minBRL) : `${reais(c.minBRL)}–${reais(c.maxBRL)}`) : '—'} {aberta === c.id ? '▴' : '▾'}</span>
-          </button>
-          {aberta === c.id ? (
-            <div style={{ paddingBottom: '10px' }}>
-              {c.aviso ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginBottom: '6px' }}>{c.aviso}</div> : null}
-              {c.linhas.map((l, i) => (
-                <div key={i} style={{ padding: '6px 0', borderTop: i ? '1px dashed var(--linha)' : 0, fontSize: '14px', lineHeight: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                    <span>{l.texto}</span>
-                    <b style={{ whiteSpace: 'nowrap' }}>{l.semPreco ? 'sem preço' : l.moeda === 'EUR' ? (l.min === l.max ? euros(l.min) : `${euros(l.min)}–${euros(l.max)}`) : reais(l.min)}</b>
-                  </div>
-                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontSize: '12px', color: 'var(--texto-sec)' }}>
-                    <Selo tipo={l.selo} /> {linkSeguro(l.url) ? <a href={linkSeguro(l.url)!} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{l.fonte}</a> : l.fonte}
-                  </div>
-                  {c.id === 'outros' && pode ? <button type="button" className="r-btn" onClick={() => void removerGasto(v.viagem.id, v.gastos[i]!.id).then(recarregar)} style={{ color: 'var(--vermelho)', fontSize: '13px', minHeight: '36px' }}>Remover</button> : null}
+
+      <Rotulo>Para onde vai o dinheiro</Rotulo>
+      <div className="cartao-app" style={{ padding: '0 16px' }}>
+        {o.categorias.map((c, ci) => {
+          const provavel = meioDe(c.minBRL, c.maxBRL);
+          const porMoeda = new Map<string, number>();
+          for (const l of c.linhas) if (!l.semPreco && l.moeda !== 'BRL') porMoeda.set(l.moeda, (porMoeda.get(l.moeda) ?? 0) + meioDe(l.min, l.max));
+          const original = [...porMoeda.entries()].filter(([, x]) => x > 0).map(([m, x]) => dinheiro(x, m)).join(' + ');
+          const semPreco = c.linhas.some((l) => l.semPreco);
+          return (
+            <div key={c.id} style={{ borderTop: ci ? '1px solid var(--linha)' : 0 }}>
+              <button type="button" className="r-btn custo-cat" aria-expanded={aberta === c.id} onClick={() => setAberta(aberta === c.id ? null : c.id)}>
+                <span className="custo-cat-nome">
+                  <b>{c.nome}</b>
+                  {semPreco ? <small style={{ color: 'var(--ambar)' }}>Tem item sem preço</small> : original ? <small>{original}</small> : null}
+                </span>
+                <span className="custo-cat-valor">{provavel ? reais(provavel) : '—'}</span>
+                <Seta aberta={aberta === c.id} />
+              </button>
+              {provavel ? <span aria-hidden="true" className="custo-cat-barra"><span style={{ width: `${Math.round((provavel / maior) * 100)}%` }} /></span> : null}
+              {aberta === c.id ? (
+                <div style={{ paddingBottom: '12px' }}>
+                  {c.aviso ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginBottom: '6px' }}>{c.aviso}</div> : null}
+                  {c.linhas.map((l, i) => (
+                    <div key={i} style={{ padding: '8px 0', borderTop: i ? '1px solid var(--linha)' : 0, fontSize: '14px', lineHeight: '20px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                        <span>{l.texto}</span>
+                        <b style={{ whiteSpace: 'nowrap' }}>{l.semPreco ? 'sem preço' : l.moeda === 'EUR' ? (l.min === l.max ? euros(l.min) : `${euros(l.min)}–${euros(l.max)}`) : reais(l.min)}</b>
+                      </div>
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontSize: '12px', color: 'var(--texto-sec)' }}>
+                        <Selo tipo={l.selo} /> {linkSeguro(l.url) ? <a href={linkSeguro(l.url)!} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{l.fonte}</a> : l.fonte}
+                      </div>
+                      {c.id === 'outros' && pode ? <button type="button" className="r-btn" onClick={() => void removerGasto(v.viagem.id, v.gastos[i]!.id).then(recarregar)} style={{ color: 'var(--vermelho)', fontSize: '13px', minHeight: '36px' }}>Remover</button> : null}
+                    </div>
+                  ))}
+                  {!c.linhas.length ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Nada ainda.</div> : null}
                 </div>
-              ))}
-              {!c.linhas.length ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Nada ainda.</div> : null}
+              ) : null}
             </div>
-          ) : null}
-        </div>
-      ))}
+          );
+        })}
+      </div>
+
       {pode ? (
-        <>
-          <Rotulo>Informar um gasto (passagem, seguro, compras…)</Rotulo>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px' }}>
-            <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Categoria do gasto" style={{ ...campo, font: "500 16px 'Open Sans'" }}>
-              <option value="passagem">Passagem</option><option value="hospedagem">Hospedagem</option><option value="alimentacao">Alimentação</option><option value="lazer">Lazer</option><option value="transporte">Transporte</option><option value="outros">Outros</option>
-            </select>
-            <input className="r-input" placeholder="Descrição (ex.: passagem ida e volta)" value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 80))} style={campo} aria-label="Descrição" />
+        anotar ? (
+          <div className="cartao-app" style={{ padding: '16px', marginTop: '12px', display: 'grid', gap: '10px' }}>
+            <b style={{ fontSize: '15px' }}>Anotar um gasto</b>
+            <div role="group" aria-label="Categoria do gasto" className="custo-chips">
+              {CATS_GASTO.map(([id, nome]) => <button key={id} type="button" className="r-btn" aria-pressed={cat === id} onClick={() => setCat(id)}>{nome}</button>)}
+            </div>
+            <input className="r-input" placeholder="O que foi (ex.: passagem ida e volta)" value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 80))} style={campo} aria-label="Descrição" />
             <CampoDinheiro rotulo="Valor em reais" valor={valor} aoMudar={setValor} />
-            <BotaoContorno onClick={() => { if (desc && valor) void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: centavosDoTexto(valor) }).then(() => (setDesc(''), setValor(''), recarregar())); }}>Adicionar gasto</BotaoContorno>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button type="button" className="r-btn tarefa-acao" style={{ flex: 1, height: '48px' }} onClick={() => setAnotar(false)}>Cancelar</button>
+              <span style={{ flex: 2 }}><BotaoPrincipal onClick={() => { if (desc && valor) void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: centavosDoTexto(valor) }).then(() => (setDesc(''), setValor(''), setAnotar(false), recarregar())); }}>Adicionar gasto</BotaoPrincipal></span>
+            </div>
           </div>
-        </>
+        ) : (
+          <div className="cartao-app lista-acoes" style={{ marginTop: '12px' }}>
+            <button type="button" className="r-btn lista-acao" onClick={() => setAnotar(true)}><span>Anotar um gasto</span><Seta /></button>
+          </div>
+        )
       ) : null}
-      {ativos.length > 1 ? (
+
+      {ativos.length > 1 && total ? (
         <>
-          <Rotulo>Divisão entre participantes</Rotulo>
-          {ativos.map((m) => <div key={m.user_id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '15px', padding: '4px 0' }}><span>{m.nome}</span><b>{reais(Math.round(o.provavelBRL / v.viagem.viajantes))}</b></div>)}
-          <div style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>Divisão igual pelo número de viajantes da viagem ({v.viagem.viajantes}).</div>
+          <Rotulo>Cada um paga</Rotulo>
+          <div className="cartao-app" style={{ padding: '2px 16px' }}>
+            {ativos.map((m, i) => (
+              <div key={m.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', borderTop: i ? '1px solid var(--linha)' : 0 }}>
+                <span aria-hidden="true" className="avatar-app">{(m.nome ?? '?').trim().charAt(0).toUpperCase()}</span>
+                <span style={{ flex: 1, fontSize: '15px' }}>{m.nome}</span>
+                <b style={{ font: "600 15px 'Lexend Exa'" }}>{reais(Math.round(total / v.viagem.viajantes))}</b>
+              </div>
+            ))}
+          </div>
         </>
       ) : null}
     </section>
