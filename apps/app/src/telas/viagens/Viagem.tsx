@@ -15,7 +15,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import CAMBIO from '../../dados/cambio.json';
 import PRECOS from '../../dados/precos-paris.json';
 import { DESTINO_CURADORIA, enderecoCurto, lugarPorId, lugaresDoDestino } from '../../lib/catalogo';
-import { candidatosRoteiro, destinoPorId, type Destino } from '../../lib/lugares';
+import { basePorId, candidatosRoteiro, destinoPorId, type Destino } from '../../lib/lugares';
 import { mesclar, paraQuem } from '../../lib/grupo';
 import { calcular, faltaNoCusto, sugerirAjustes, textoFalta, type Precos } from '../../lib/orcamento';
 import { linkGoogleMaps, modoDaRota, type Rota } from '../../lib/rotas';
@@ -38,7 +38,7 @@ import { AbaEtapas, Seta } from './Etapas';
 import { montarJornada } from './jornada';
 import { Abas } from '../../ui/abas';
 import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
-import { FotoLugar } from '../../ui/foto';
+import { FotoLugar, temFoto } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { AvisoPassagemDaViagem } from '../s25/AvisoPassagem';
@@ -555,10 +555,16 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                 {!ultimo ? <span aria-hidden="true" style={{ position: 'absolute', right: '-2px', top: '20px', bottom: '-6px', width: '2px', background: 'var(--linha)' }} /> : null}
               </div>
               <div style={{ minWidth: 0, paddingLeft: '8px', paddingBottom: ultimo ? 0 : '6px' }}>
-                <article style={{ background: 'var(--cartao-2)', borderRadius: '12px', padding: '10px' }}>
+                <article style={{ background: 'var(--cartao-2)', borderRadius: '12px', padding: '10px', overflow: 'hidden' }}>
+                  {/* 26/12 (fundadora): o roteiro mostra a foto do lugar grande, para dar vontade de ir. Só foto real. */}
+                  {basePorId(l.id)?.foto || temFoto(l.id) ? (
+                    <button type="button" className="r-btn roteiro-foto" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-hidden="true" tabIndex={-1}
+                      style={{ display: 'block', width: 'calc(100% + 20px)', margin: '-10px -10px 10px', overflow: 'hidden', borderRadius: '12px 12px 0 0' }}>
+                      <FotoLugar id={l.id} proporcao="16 / 9" credito={false} />
+                    </button>
+                  ) : null}
                   <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-label={`${l.nome}: detalhes`}
                     style={{ display: 'flex', gap: '10px', alignItems: 'center', width: '100%', textAlign: 'left' }}>
-                    <span style={{ width: '56px', flex: 'none', borderRadius: '8px', overflow: 'hidden' }}><FotoLugar id={l.id} proporcao="1 / 1" credito={false} compacto /></span>
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: 'block', font: "600 16px/21px 'Lexend Exa'", letterSpacing: '-0.02em', textDecoration: it.feito ? 'line-through' : 'none' }}>{l.nome}</span>
                       <span style={{ display: 'block', fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)' }}>{[NOME_CATEGORIA[l.categoria], l.area || enderecoCurto(l.endereco)].filter(Boolean).join(' · ')}</span>
