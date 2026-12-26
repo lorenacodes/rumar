@@ -88,6 +88,7 @@ const Descobrir = sob(() => import('./telas/descobrir/Descobrir'), 'Descobrir');
 const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
+const Convite = sob(() => import('./telas/convite/Convite'), 'Convite');
 const Pessoa = sob(() => import('./telas/social/Pessoa'), 'Pessoa');
 const Social = sob(() => import('./telas/social/Social'), 'Social');
 const FeedViagens = sob(() => import('./telas/social/FeedViagens'), 'FeedViagens');
@@ -165,6 +166,7 @@ const filhos: RouteObject[] = [
   { path: '/viagens/ja-fiz', element: <JaFiz /> },
   { path: '/viagens/galera', element: <FeedViagens /> },
   { path: '/viagem/:id', element: <Viagem /> },
+  { path: '/convite/:codigo', element: <Convite /> },
   { path: '/perfil/amigos', element: <Social /> },
   { path: '/perfil/avaliacoes', element: <MinhasAvaliacoes /> },
   { path: '/perfil/fotos', element: <MinhasFotos /> },

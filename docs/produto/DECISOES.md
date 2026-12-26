@@ -1335,3 +1335,12 @@ para ninguém escrever nome ou telefone). Aparece no passo da passagem quando n�
 700 km. O app mostra o menor valor de cada lugar e quantas pessoas contaram, nunca quem. "Usar" põe ida e volta (o
 dobro). Uma linha por pessoa e trecho, últimos 12 meses; contas de teste só aparecem para elas. Tabela
 `preco_onibus` (RLS: cada um mexe no seu) e função `onibus_de_quem_foi`.
+
+## D-127 — Convite por link e Sair da viagem (26/12/2026)
+Testando como usuária nova: "Convidar amigos" só listava amigos do app; quem ainda não tem o app não tinha como entrar.
+Agora a dona da viagem toca em "Chamar por link" (Grupo) e manda pelo WhatsApp ou copia. O link vale 30 dias, é um
+código aleatório e só a dona gera. Quem abre vê foto do destino, quem chamou e as datas, cria conta ou entra e cai direto
+na viagem (planeja junto). Máximo de 20 pessoas por viagem. Quem não é dono ganhou "Sair da viagem" no Grupo.
+Tabela `convite_link` sem acesso direto; funções `criar_convite_link`, `ver_convite`, `entrar_por_convite`.
+No app instalado o link aponta para o site público (lorenacodes.github.io/rumar); trocar quando houver domínio.
+Também: "Urgente" nas etapas só aparece com prazo em até 14 dias (antes marcava tudo de prioridade alta, mesmo a 2 meses).

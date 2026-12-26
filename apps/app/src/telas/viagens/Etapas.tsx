@@ -213,7 +213,9 @@ function LinhaTarefa({ t, pode, hoje, aoMarcar, aoAbrir, destaque }: { t: Tarefa
   const [aberta, setAberta] = useState(Boolean(destaque));
   const marcavel = pode && !t.informativa && !t.automatica;
   const atrasada = !t.feita && t.prazo && t.prazo < hoje;
-  const urgente = !t.informativa && !t.feita && t.prioridade === 'alta';
+  // 26/12: "Urgente" com prazo a dois meses assusta à toa. Com prazo, só nos últimos 14 dias.
+  const perto = !t.prazo || (Date.parse(t.prazo) - Date.parse(hoje)) / 86_400_000 <= 14;
+  const urgente = !t.informativa && !t.feita && t.prioridade === 'alta' && perto;
   return (
     <div className={`tarefa${destaque ? ' tarefa--destaque' : ''}${t.feita && !t.informativa ? ' tarefa--feita' : ''}`}>
       {t.informativa ? (

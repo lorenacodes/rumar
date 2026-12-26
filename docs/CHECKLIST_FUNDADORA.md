@@ -159,7 +159,7 @@
 
 ## 7. Antes de publicar na Google Play
 
-- [ ] **7.1 Domínio `bovair.com.br`** (≈ R$ 40/ano, no seu CPF) — depois do dia 30. Também serve para o e-mail (1.1).
+- [ ] **7.1 Domínio `bovair.com.br`** (≈ R$ 40/ano, no seu CPF) — depois do dia 30. Também serve para o e-mail (1.1). Quando existir, eu troco o endereço do convite por link (hoje usa lorenacodes.github.io/rumar).
 - [ ] **7.2 Conta de desenvolvedor Google Play** (US$ 25 ≈ R$ 145, uma vez). Conta pessoal nova exige
       **teste fechado com 12 pessoas por 14 dias**.
 - [ ] **7.3 Juntar 12+ testadores** com Android (nome e e-mail do Google de cada um).

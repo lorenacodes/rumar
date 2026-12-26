@@ -27,6 +27,7 @@ import {
   textoMotivo,
   apagarViagem,
   copiaRapida,
+  sairDaViagem,
 } from '../../lib/viagens';
 import { converter, dinheiro, taxa } from '../../lib/moedas';
 import { NOME_NIVEL, TEXTO_NIVEL, type Nivel } from '../../lib/nivel';
@@ -40,6 +41,7 @@ import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospe
 import { FotoLugar } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
+import { compartilharConvite, linkDeConvite } from '../../lib/convite';
 import { Info } from '../../ui/info';
 import { linkSeguro } from '../../lib/seguro';
 import { minhasNotas } from '../../lib/avaliacoes';
@@ -239,11 +241,26 @@ export function Viagem() {
         {aba === 'dinheiro' && orc && j ? <AbaDinheiro v={v} j={j} orc={orc.o} pode={pode} recarregar={recarregar} resumo={<AbaOrcamento v={v} orc={orc} itens={itens} pode={pode} recarregar={recarregar} moeda={j.moedaPlano} cotacao={textoCotacao(j.moedaDestino, j.moedaPlano)} />} /> : null}
         {aba === 'grupo' ? <AbaGrupo v={v} pode={pode} recarregar={recarregar} /> : null}
         {v.papel === 'dono' && !v.offline && (aba === 'grupo' || (registrada && aba === 'roteiro')) ? <ApagarViagem id={v.viagem.id} /> : null}
+        {v.papel !== 'dono' && !v.offline && aba === 'grupo' ? <SairDaViagem id={v.viagem.id} /> : null}
         <div style={{ height: '24px' }} />
         </div>
       </div>
       <Abas ativa="viagem" />
     </main>
+  );
+}
+
+/** Quem não é dono (entrou por convite ou link) pode sair; a viagem continua para os outros (26/12). */
+function SairDaViagem({ id }: { id: string }) {
+  const navegar = useNavigate();
+  const sair = async () => {
+    if (!window.confirm('Sair desta viagem? Ela continua para o resto do grupo.')) return;
+    await sairDaViagem(id); navegar('/viagens', { replace: true });
+  };
+  return (
+    <div style={{ marginTop: '28px', textAlign: 'center' }}>
+      <button type="button" className="r-btn" onClick={() => void sair()} style={{ minHeight: '44px', color: 'var(--vermelho)', font: "600 15px 'Open Sans'" }}>Sair da viagem</button>
+    </div>
   );
 }
 
@@ -1038,6 +1055,16 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
 
 // ---------------------------------------------------------------- Grupo
 function AbaGrupo({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; recarregar: () => void }) {
+  const [gerandoLink, setGerandoLink] = useState(false);
+  const [avisoLink, setAvisoLink] = useState<string | null>(null);
+  const chamarPorLink = async () => {
+    setGerandoLink(true); setAvisoLink(null);
+    const link = await linkDeConvite(v.viagem.id);
+    setGerandoLink(false);
+    if (!link) return setAvisoLink('Não deu para gerar o link. Tente de novo.');
+    const r = await compartilharConvite(v.viagem.destino, link);
+    setAvisoLink(r === 'copiado' ? 'Link copiado. Cole no WhatsApp.' : r === 'ok' ? 'Link enviado. Vale 30 dias.' : null);
+  };
   const navegar = useNavigate();
   const [amigos, setAmigos] = useState<Amizade[]>([]);
   const [refazendo, setRefazendo] = useState(false);
@@ -1068,6 +1095,10 @@ function AbaGrupo({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; r
       {dono ? (
         <>
           <Rotulo>Convidar amigos</Rotulo>
+          {/* 26/12: convite por link para quem ainda não está no app (WhatsApp etc.). */}
+          <BotaoPrincipal onClick={() => void chamarPorLink()} disabled={gerandoLink}>{gerandoLink ? 'Gerando link…' : 'Chamar por link'}</BotaoPrincipal>
+          {avisoLink ? <p role="status" style={{ fontSize: '14px', color: avisoLink.startsWith('Não') ? 'var(--vermelho)' : 'var(--verde)', margin: '6px 0 0' }}>{avisoLink}</p> : null}
+          {amigos.some((a) => !naViagem.has(a.outro.user_id)) ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: '12px 0 2px' }}>Ou chame um amigo do app:</div> : null}
           {amigos.filter((a) => !naViagem.has(a.outro.user_id)).map((a) => (
             <div key={a.outro.user_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '52px', borderBottom: '1px solid var(--linha)', gap: '6px' }}>
               <b style={{ flex: 1 }}>{a.outro.display_name}</b>
@@ -1075,7 +1106,7 @@ function AbaGrupo({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; r
               <button type="button" className="r-btn" onClick={() => void convidar(v.viagem.id, a.outro.user_id, 'leitor').then(recarregar)} style={acao}>Só ver</button>
             </div>
           ))}
-          {!amigos.length ? <p style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: 0 }}>Adicione amigos em Perfil → Amigos para convidar. <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} style={botaoTexto}>Encontrar amigos</button></p> : null}
+          {!amigos.length ? <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} style={{ ...botaoTexto, display: 'block', marginTop: '8px' }}>Encontrar amigos no app</button> : null}
           <Rotulo>Quem pode ver</Rotulo>
           <Segmentos rotulo="Visibilidade" valor={v.viagem.visibilidade} aoMudar={(vis) => void atualizarViagem(v.viagem.id, { visibilidade: vis }).then(recarregar)}
             opcoes={[{ id: 'privada', nome: 'Só o grupo' }, { id: 'amigos', nome: 'Amigos' }, { id: 'publica', nome: 'Todos' }]} />
