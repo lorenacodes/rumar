@@ -22,7 +22,7 @@ import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
 import { CampoDinheiro, deUrl } from '../../ui/CampoDinheiro';
 import { gastoDeQuemFoi, hospedagemDeQuemFoi, paraCampo, type HospedagemQuemFoi, type QuemFoi } from '../../lib/quemFoi';
-import { buscarMeses, buscarVoos, podeEscolherSozinho, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
+import { buscarMeses, buscarVoos, linkGoogleVoos, podeEscolherSozinho, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
 import { QuandoIr } from './QuandoIr';
 import { ClimaDaData } from './ClimaDaData';
 import { QuadroVoos } from './QuadroVoos';
@@ -128,12 +128,15 @@ export function NovaViagem() {
   // "sai" (D-113): quem escolheu um voo saindo do aeroporto grande mais perto (ex.: Aracaju → Salvador).
   const sai = params.get('sai');
   const aeroporto = sai && /^[A-Z]{3}$/.test(sai) ? sai : saida?.aeroportos?.[0]?.iata;
+  // A pessoa vê na hora que estamos buscando (26/12: "não aparece de imediato as passagens").
+  const [buscandoVoo, setBuscandoVoo] = useState(false);
   useEffect(() => {
     setVoo(null);
-    if (!destino || !aeroporto || !dataIda) return;
+    if (!destino || !aeroporto || !dataIda) { setBuscandoVoo(false); return; }
+    setBuscandoVoo(true);
     // Resposta de uma busca antiga (data trocada no meio) não pode sobrescrever a atual.
     let valida = true;
-    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites, viajantes).then((v) => { if (valida) setVoo(v); }), 400);
+    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites, viajantes).then((v) => { if (valida) { setVoo(v); setBuscandoVoo(false); } }), 250);
     return () => { valida = false; clearTimeout(t); };
   }, [destino, aeroporto, dataIda, noites, viajantes]);
   // Quando dá para ir (D-112): a passagem mais barata de cada mês, para cruzar com o dinheiro da pessoa.
@@ -182,7 +185,8 @@ export function NovaViagem() {
   const metaPrev = Math.round(custo * 1.1); // + 10% de reserva para imprevistos (igual à meta da viagem)
   const prev = custo ? preverPoupanca({ hoje: hoje(), dataIda, meta: metaPrev, guardado: num(guardado), mensal: num(mensal) }) : null;
   const f0 = (c: number) => dinheiro(c, moedaReferencia, 0);
-  const buscaVoo = destino ? `https://www.google.com/travel/flights?q=${encodeURIComponent(`voos para ${destino.nome} em ${dataIda}`)}` : '';
+  const voltaVoo = new Date(Date.parse(`${dataIda}T12:00:00Z`) + noites * 864e5).toISOString().slice(0, 10);
+  const buscaVoo = destino ? linkGoogleVoos(saida?.nome ?? aeroporto, destino.nome, { ida: dataIda, volta: voltaVoo }) : '';
   // D-121: a busca de hotéis já abre com as datas e as pessoas da viagem (o Booking aceita isso no endereço).
   const saidaHotel = new Date(Date.parse(`${dataIda}T12:00:00Z`) + noites * 864e5).toISOString().slice(0, 10);
   const buscaHotel = destino ? `https://www.booking.com/searchresults.pt-br.html?${new URLSearchParams({ ss: destino.nome, checkin: dataIda, checkout: saidaHotel, group_adults: String(viajantes), no_rooms: '1', group_children: '0' })}` : '';
@@ -315,10 +319,12 @@ export function NovaViagem() {
             {!sabeTotal ? (
               <>
             {voo && moedaReferencia === 'BRL' ? <Rotulo>Passagem ida e volta</Rotulo> : null}
+            {!voo && buscandoVoo && moedaReferencia === 'BRL' ? <div className="voos voos-buscando" role="status">Buscando passagens…</div> : null}
+            {!voo && !buscandoVoo && aeroporto && dataIda && moedaReferencia === 'BRL' ? <p className="voos-vazio" role="status">Sem passagem vista para esse dia. Veja o preço de hoje no botão.</p> : null}
             {voo && moedaReferencia === 'BRL' ? <QuadroVoos semDoMes={!!meses?.some((m) => m.voo)} voos={voo} passagem={num(passagem)} usar={(v) => { setPassagem(paraCampo(v.preco)); if (v.ida !== dataIda) escolherVoo(v); }} pessoas={viajantes} /> : null}
             {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
             <Parte id="passagem" rotulo={voo && (voo.exato || voo.opcoes.length) ? 'Achou mais barato? Digite o valor por pessoa' : voo ? 'Ou digite o valor por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
-              link={voo ? undefined : buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} dica="Valor da passagem" />
+              link={voo && (voo.exato || voo.opcoes.length) ? undefined : buscaVoo} textoLink="Preço de hoje" moeda={moedaReferencia} dica="Valor da passagem" />
                 <button type="button" className="r-btn" onClick={() => { setSabeTotal(true); setPasso(5); }} style={linkBtn}>Já sei o valor total da viagem</button>
               </>
             ) : null}

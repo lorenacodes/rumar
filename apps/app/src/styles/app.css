@@ -97,3 +97,9 @@ html:not(.modo-design) .tela .campo-dinheiro input.r-input:not([type='checkbox']
 .custo-chips button { min-height: 40px; padding: 0 14px; border: 1px solid var(--linha); font: 600 14px 'Open Sans'; color: var(--texto); background: transparent; }
 .custo-chips button[aria-pressed='true'] { background: var(--marinho); border-color: transparent; color: #fff; }
 html[data-tema="claro"]:not(.modo-design) .quando-ir.so-meses { padding: 14px; }
+
+/* Passagem: enquanto busca e quando não há voo visto (26/12) */
+.voos-buscando { margin-top: 12px; padding: 18px 16px; border-radius: 12px; background: var(--cartao-1); color: var(--texto-sec); font-size: 15px; animation: voos-pulsa 1.2s ease-in-out infinite; }
+@keyframes voos-pulsa { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .voos-buscando { animation: none; } }
+.voos-vazio { margin: 12px 0 0; font-size: 14px; color: var(--texto-sec); }
