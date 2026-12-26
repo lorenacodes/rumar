@@ -49,7 +49,7 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
   }, [params, sessao, destinoId]);
   const caixa = { marginTop: '16px' } as const;
   // D-100: um botão azul por tela. Aqui só é azul quando a pessoa veio da viagem para escolher lugares; senão Avaliar é o principal.
-  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Open Sans'", ...(params.get('viagem') ? { background: 'var(--azul)', color: '#fff' } : { background: '#f1f2f4', color: 'var(--texto)' }) } as const;
+  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Open Sans'", ...(params.get('viagem') ? { background: 'var(--azul)', color: '#fff' } : { background: 'var(--cartao-1)', color: 'var(--texto)' }) } as const;
   if (sessao === undefined) return null;
   if (!sessao) {
     return (

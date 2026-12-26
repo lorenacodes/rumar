@@ -187,7 +187,7 @@ export function Viagem() {
         ) : null}
         {/* D-100: custo numa linha clara, sem caixa escura. O que falta somar fica na aba Dinheiro. */}
         {orc && !registrada && v.papel ? (
-          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '56px', marginTop: '8px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '16px', background: '#f6f7f9', color: 'var(--texto)', textAlign: 'left' }}>
+          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '56px', marginTop: '8px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '16px', background: 'var(--cartao-2)', color: 'var(--texto)', textAlign: 'left' }}>
             <span>
               <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 && parcial ? 'Somado até agora' : 'Custo estimado'}{orc.o.semCambio ? ' (falta o câmbio)' : ''}</span>
               <b style={{ font: "700 18px 'Lexend Exa'" }}>{orc.o.provavelBRL > 0 ? reais(orc.o.provavelBRL) : 'Nada somado ainda'}</b>

@@ -1246,3 +1246,15 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - No passo da passagem: "Nessas datas: 24° a 32°. Chuva em 1 de 4 dias. Leve protetor solar, óculos de sol..."
 - Até 15 dias: previsão. Mais longe: como foi nas mesmas datas no ano passado (Open-Meteo, grátis). O ⓘ explica.
 - O que levar vem da mesma regra da lista de mala (lib/mala.ts), para as duas nunca se contradizerem.
+
+## D-117 — Tema escuro (27/12/2026)
+- Pedido da fundadora. Segue o celular por padrão; no Perfil, "Aparência": Automático, Claro ou Escuro (fica neste
+  aparelho, `lib/tema.ts`).
+- É a versão escura do visual limpo (D-099), não a paleta marinho do design antigo (telas 31.2 a 31.4), que o app
+  já não usa no claro: fundo quase preto #0e1117, cartões #1b2029, texto #eef0f4, links #8fb0ff, botões #3b6cf0
+  com texto branco. O modo-design (comparação com o design) não muda.
+- Cores fixas de fundo em CSS e telas viraram variáveis (`--superficie`, `--cartao-1/2`, `--destaque-claro`, `--acao`).
+- O botão principal por classe (tela da idade) estava amarelo com texto branco no claro: virou azul como os outros.
+- O mapa continua claro (as imagens do mapa vêm prontas do provedor).
+- Teste: `tools/e2e/tema-escuro.mjs` (abre escuro com o celular escuro, a escolha no Perfil fica, e a auditoria de
+  acessibilidade com contraste passa no escuro).

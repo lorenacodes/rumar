@@ -9,7 +9,8 @@ const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js', { paths: ['apps/app'] }), 'utf8');
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
-const ctx = await b.newContext({ viewport: { width: 360, height: 780 } });
+// TEMA=escuro roda a mesma auditoria no tema escuro (D-117).
+const ctx = await b.newContext({ viewport: { width: 360, height: 780 }, colorScheme: process.env.TEMA === 'escuro' ? 'dark' : 'light' });
 const p = await ctx.newPage();
 const achados = new Map();
 async function auditar(nome) {

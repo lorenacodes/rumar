@@ -9,8 +9,10 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
 import { capturarErros } from './lib/erros';
+import { iniciarTema } from './lib/tema';
 
 capturarErros();
+iniciarTema();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { escolherTema, escolhaTema, type EscolhaTema } from '../../lib/tema';
 import { Check } from '../../ui/check';
 import { Navigate, useNavigate } from 'react-router-dom';
 
@@ -35,6 +36,22 @@ function Avatar({ nome, foto, lado, fonte }: { nome: string; foto?: string | nul
   return (
     <div className="avatar-perfil" style={{ width: lado, height: lado, flex: 'none', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: fonte, overflow: 'hidden' }} aria-hidden>
       {foto ? <img src={foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : iniciais(nome)}
+    </div>
+  );
+}
+
+/** Tema (D-117): automático segue o aparelho; claro ou escuro fica fixo neste aparelho. */
+function Aparencia() {
+  const [tema, setTema] = useState<EscolhaTema>(escolhaTema());
+  const opcoes: [EscolhaTema, string][] = [['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']];
+  return (
+    <div className="aparencia">
+      <span id="aparencia-titulo">Aparência</span>
+      <div role="radiogroup" aria-labelledby="aparencia-titulo">
+        {opcoes.map(([v, nome]) => (
+          <button key={v} type="button" role="radio" aria-checked={tema === v} className="r-btn" onClick={() => { escolherTema(v); setTema(v); }}>{nome}</button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -106,6 +123,7 @@ function SecaoViajante() {
       <Linha minHeight="44px" titulo="Minhas fotos" detalhe="De viagens e de lugares" fixo onClick={() => navegar('/perfil/fotos')} />
       {!demo ? <Linha minHeight="44px" titulo="Cidade de onde saio" detalhe={origem ? origem.nome : 'Escolher, para ver o preço da passagem'} onClick={() => navegar('/perfil/nome')} /> : null}
       <Linha minHeight="44px" titulo="País e moeda" detalhe={`${paisPorCodigo(paisResidencia)?.nome ?? paisResidencia} · ${moedaReferencia}`} onClick={() => navegar('/perfil-moeda')} />
+      <Aparencia />
       <Linha minHeight="44px" titulo="Destinos favoritos" detalhe="Lugares que quero conhecer" fixo onClick={() => navegar('/destinos')} />
       <Linha minHeight="44px" titulo="Lugares que quero ir" detalhe={salvos.length ? `${salvos.length} ${salvos.length === 1 ? 'lugar' : 'lugares'}` : 'Nenhum ainda'} onClick={() => navegar('/descobrir?ver=salvos')} />
     </div>
