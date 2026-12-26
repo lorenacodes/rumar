@@ -1281,3 +1281,9 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   vai no botão de três pontos. Passeios para inspirar só aparecem quando ainda não há viagens no feed.
 - Capa no perfil: decidido deixar sem por enquanto (27/12/2026). Se os testadores pedirem, fazer capa opcional, baixa,
   escolhida pela pessoa entre as fotos das próprias viagens.
+
+## D-120 — Mapa de onde já esteve e convite para foto de perfil (27/12/2026)
+- No perfil (meu e dos outros), entre a próxima viagem e a grade: mapa com uma foto redonda em cada cidade
+  visitada (foto da viagem ou, sem ela, a da cidade) e "N cidades · N países". O mapa não arrasta (não briga com
+  a rolagem); tocar numa foto abre a cidade. Mapa do OpenFreeMap (OpenStreetMap), gratuito e sem chave.
+- Meu perfil sem foto: um "+" na bolinha do avatar leva para pôr a foto.

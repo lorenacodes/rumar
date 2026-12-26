@@ -8,6 +8,8 @@ const bia = await entrar('e2e.bia@bovair.com.br'); const ana = await entrar('e2e
 const H = (l) => ({ apikey: PK, Authorization: `Bearer ${l.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' });
 const erros = []; const confere = (r, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${r}`); if (!ok) erros.push(r); };
 const nova = async (corpo) => (await (await fetch(`${SB}/rest/v1/trips`, { method: 'POST', headers: H(bia), body: JSON.stringify({ user_id: bia.user.id, destino_id: null, noites: 3, viajantes: 1, visibilidade: 'amigos', ...corpo }) })).json())[0]?.id;
+// Sobras de uma rodada que parou no meio atrapalhariam a contagem: começa limpo.
+await fetch(`${SB}/rest/v1/trips?user_id=eq.${bia.user.id}&destino=in.(Olinda,Gramado)`, { method: 'DELETE', headers: H(bia) });
 const feita = await nova({ destino: 'Olinda', data_ida: '2026-08-10', diagnostico: { registrada: true } });
 const futura = await nova({ destino: 'Gramado', data_ida: '2027-07-10', diagnostico: {} });
 const nota = (l, trip, corpo) => fetch(`${SB}/rest/v1/avaliacoes_cidade`, { method: 'POST', headers: H(l), body: JSON.stringify({ user_id: l.user.id, trip_id: trip, ...corpo }) });
@@ -38,6 +40,8 @@ await pb.goto(URL + '#/pessoa/eu'); await pb.waitForTimeout(5000);
 confere('futura fica em "Próximos destinos", fora dos cartões', (await pb.locator('section[aria-label="Próximos destinos"]').innerText()).includes('Gramado') && (await pb.locator('article', { hasText: 'Gramado' }).count()) === 0);
 const cartao = pb.getByRole('button', { name: /Olinda.*abrir/ });
 confere('viagem feita aparece na grade', (await cartao.count()) === 1);
+confere('mapa de onde já esteve mostra Olinda', (await pb.getByRole('button', { name: 'Olinda no mapa' }).waitFor({ timeout: 15000 }).then(() => true, () => false)) && /cidade/.test(await pb.locator('.mapa-viajante-resumo').innerText()));
+confere('sem foto de perfil: convite para pôr foto', await pb.getByRole('button', { name: 'Pôr foto de perfil' }).isVisible());
 await cartao.click(); await pb.waitForTimeout(800);
 const folha = pb.getByRole('dialog', { name: 'Olinda' });
 await folha.getByRole('radio', { name: '5' }).click();

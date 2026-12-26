@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { hojeLocal } from '../../lib/datas';
+import { fotosDePerfil } from '../../lib/amigos';
 import { fotosDasViagens } from '../../lib/fotosPessoa';
 import { amigosDoPerfil, lugaresAmados, MAX_COMENTARIO_CIDADE, notasDaCidade, salvarNotaCidade, type Conexoes, type LugarAmado, type NotaCidade } from '../../lib/perfilVivido';
 import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
@@ -12,6 +13,7 @@ import { Abas } from '../../ui/abas';
 import { Avatar } from '../../ui/avatar';
 import { FotoLugar } from '../../ui/foto';
 import { GradeDeFotos } from '../../ui/GradeDeFotos';
+import { MapaDoViajante } from '../../ui/MapaDoViajante';
 import { BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { periodo } from '../viagens/comum';
 import '../../styles/perfil.css';
@@ -48,12 +50,16 @@ export function Pessoa() {
   const [pedido, setPedido] = useState<'nada' | 'enviado' | 'recebido'>('nada');
   // No meu perfil: quem pediu para ser meu amigo e espera resposta.
   const [pedidos, setPedidos] = useState<Amizade[]>([]);
+  // Onde fica cada cidade das viagens (para o mapa de onde já esteve).
+  const [semFoto, setSemFoto] = useState(false);
+  const [coords, setCoords] = useState<Map<string, { lat: number; lon: number; pais: string }>>(new Map());
 
   useEffect(() => { if (param === 'eu') void eu().then((u) => (u ? setId(u) : navegar('/entrar', { replace: true }))); else setId(param); }, [param]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const carregar = () => {
     if (!id) return;
     void perfilVitrine(id).then(setP);
+    void fotosDePerfil([id]).then((m) => setSemFoto(!m.get(id)));
     void lugaresAmados(id).then(setAmados);
     void amigosDoPerfil(id).then(setConexoes);
     void minhasAmizades().then((l) => {
@@ -72,6 +78,7 @@ export function Pessoa() {
         const ids = lista.map((x) => x.id);
         void fotosDasViagens(ids, 4).then(setCapas);
         void notasDaCidade(id, ids).then(setNotas);
+        void coordenadas(lista).then(setCoords);
         // O que importa no perfil: por onde a pessoa passou (os lugares mais conhecidos do roteiro).
         const { data } = await supabase.from('trip_items').select('trip_id, place_id').in('trip_id', ids).limit(2000);
         const linhas = (data ?? []) as { trip_id: string; place_id: string }[];
@@ -117,6 +124,10 @@ export function Pessoa() {
   const aberto = carimbo ? vividas.find((v) => v.id === carimbo) ?? null : null;
   const grade = vividas.filter((v) => v !== agoraV);
   // O total da função não conta quem está vendo; se somos amigos, eu também conto.
+  // Mapa: uma foto por cidade onde já esteve (a viagem mais recente de cada uma).
+  const pontosMapa = [...new Map(vividas.filter((v) => coords.has(v.id)).map((v) => [v.destino.split(',')[0], v] as const)).values()]
+    .map((v) => ({ id: v.id, ...coords.get(v.id)!, cidade: v.destino.split(',')[0]!, foto: capas.get(v.id)?.[0]?.url ?? null }));
+  const nPaises = new Set(vividas.map((v) => coords.get(v.id)?.pais).filter(Boolean)).size;
   const nAmigos = (conexoes?.total ?? 0) + (!p.eu && p.amigos ? 1 : 0);
   const rotuloLugares = p.eu ? 'Lugares que amei' : 'Lugares que amou';
 
@@ -134,7 +145,12 @@ export function Pessoa() {
       </div>
       <div style={{ padding: '0 16px 28px' }}>
         <header className="perfil-ig-topo">
-          <Avatar userId={id} nome={nome} tamanho={84} />
+          {p.eu && semFoto ? (
+            <button type="button" className="r-btn perfil-ig-semfoto" onClick={() => navegar('/perfil/nome')} aria-label="Pôr foto de perfil">
+              <Avatar userId={id} nome={nome} tamanho={84} />
+              <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="3" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>
+            </button>
+          ) : <Avatar userId={id} nome={nome} tamanho={84} />}
           <dl aria-label="Números" className="perfil-ig-numeros">
             <div><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></div>
             <div><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></div>
@@ -170,6 +186,11 @@ export function Pessoa() {
         )}
 
         {agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={p.eu} /> : null}
+
+        {pontosMapa.length ? (
+          <MapaDoViajante pontos={pontosMapa} aoEscolher={setCarimbo}
+            resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} />
+        ) : null}
 
         <div role="tablist" aria-label="Ver" className="perfil-ig-abas">
           {(['viagens', 'lugares', 'fotos'] as const).map((a) => (
@@ -247,6 +268,26 @@ export function Pessoa() {
       <Abas ativa="passaporte" />
     </main>
   );
+}
+
+/** Latitude, longitude e país da cidade de cada viagem: pelo destino ligado ou, se não houver, pelo nome. */
+async function coordenadas(lista: Viagem[]): Promise<Map<string, { lat: number; lon: number; pais: string }>> {
+  type D = { id: string; nome: string; lat: number | null; lon: number | null; pais: string; peso: number | null };
+  const ids = [...new Set(lista.map((v) => v.destino_id).filter((x): x is string => Boolean(x)))];
+  const nomes = [...new Set(lista.filter((v) => !v.destino_id).map((v) => v.destino.split(',')[0]!.trim()))];
+  const [porId, porNome] = await Promise.all([
+    ids.length ? supabase.from('destinos').select('id, nome, lat, lon, pais, peso').in('id', ids) : Promise.resolve({ data: [] }),
+    nomes.length ? supabase.from('destinos').select('id, nome, lat, lon, pais, peso').in('nome', nomes) : Promise.resolve({ data: [] }),
+  ]);
+  const mId = new Map(((porId.data ?? []) as D[]).map((d) => [d.id, d]));
+  const mNome = new Map<string, D>();
+  for (const d of ((porNome.data ?? []) as D[]).sort((a, b) => (a.peso ?? 0) - (b.peso ?? 0))) mNome.set(d.nome, d);
+  const r = new Map<string, { lat: number; lon: number; pais: string }>();
+  for (const v of lista) {
+    const d = v.destino_id ? mId.get(v.destino_id) : mNome.get(v.destino.split(',')[0]!.trim());
+    if (d && typeof d.lat === 'number' && typeof d.lon === 'number') r.set(v.id, { lat: d.lat, lon: d.lon, pais: d.pais });
+  }
+  return r;
 }
 
 /** Próximas viagens. No meu perfil vêm no topo: a primeira em destaque, com foto e quantos dias faltam. */

@@ -190,3 +190,16 @@
 .perfil-ig-mais { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--azul) !important; padding: 8px !important; }
 .perfil-ig-mais span { font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; }
 .perfil-ig-fantasma { display: block; aspect-ratio: 1; background: var(--cartao-1); }
+/* Mapa de onde já esteve (D-120). */
+.mapa-viajante { position: relative; height: 180px; margin-top: 16px; border-radius: 14px; overflow: hidden; background: var(--cartao-2); }
+.mapa-viajante-resumo { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: #0b1f4b; font-size: 13px; font-weight: 700; }
+.mapa-viajante-erro { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--texto-sec); }
+.mapa-viajante-pino { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); background: #1f4fd8 center / cover no-repeat; cursor: pointer; }
+.mapa-viajante .maplibregl-ctrl-attrib { font-size: 10px; }
+.perfil-ig-semfoto { position: relative; padding: 0; border-radius: 50%; flex: none; }
+.perfil-ig-semfoto > span:last-child { position: absolute; right: 0; bottom: 2px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--acao, var(--azul)); color: #fff; box-shadow: 0 0 0 3px var(--fundo); }
+.mapa-viajante-pino { overflow: hidden; background: var(--cartao-2); }
+.mapa-viajante-pino img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mapa-viajante-pino > div { height: 100%; }
+.mapa-viajante-credito { position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: #4a5575; background: rgba(255, 255, 255, .8); padding: 1px 6px; border-radius: 6px; }
+.mapa-viajante-pino span[aria-label="Sem foto conferida"] { background: #1f4fd8; color: #fff !important; font-size: 15px !important; }
