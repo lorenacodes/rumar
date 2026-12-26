@@ -1279,3 +1279,5 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   dentro do botão "Amigos").
 - Feed: quem e onde em cima, foto de ponta a ponta, uma linha (datas, motivo, lugares) e quando. "Denunciar foto"
   vai no botão de três pontos. Passeios para inspirar só aparecem quando ainda não há viagens no feed.
+- Capa no perfil: decidido deixar sem por enquanto (27/12/2026). Se os testadores pedirem, fazer capa opcional, baixa,
+  escolhida pela pessoa entre as fotos das próprias viagens.
