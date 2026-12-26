@@ -113,6 +113,11 @@
   Google em cada lugar é preciso a API do Google Places, que é paga depois de uma cota grátis por mês. O agente confere o
   preço atual e traz a conta em reais antes; nada é ligado sem você aprovar.
 
+- [ ] **Preço de ônibus automático (26/12).** Não existe API pública de preço de ônibus no Brasil. Hoje o botão
+  "Ver ônibus" abre a busca já com a data e quem viajou conta quanto pagou. Para o app mostrar o preço sozinho, é preciso
+  virar parceira de quem vende: mandar e-mail para a área comercial/parcerias da Quero Passagem, ClickBus ou Buser
+  pedindo acesso à API de parceiros (perguntar se tem custo). Se aprovarem, o agente liga em seguida.
+
 ## 4. Dinheiro (primeira receita)
 - [ ] **Ônibus (26/12/2026).** Não achamos API oficial com preço de ônibus no Brasil (ClickBus, Buser, Quero Passagem).
   O Travelpayouts lista a Busbud como parceira de ônibus (comissão de 5% numa página de 2023; conferir no painel).

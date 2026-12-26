@@ -28,7 +28,11 @@ export async function buscarVoos(origem: string, destino: { lat: number; lon: nu
 let ultimaDistancia: number | null = null;
 export const distanciaDaUltimaBusca = () => ultimaDistancia;
 /** Busca de ônibus no Google, em português: não temos preço de ônibus, então não mostramos valor. */
-export const linkOnibus = (de: string, para: string) => `https://www.google.com/search?${new URLSearchParams({ q: `passagem de ônibus ${de} para ${para}`, hl: 'pt-BR' })}`;
+/** Busca de ônibus já com a data (26/12: não há API pública de preço de ônibus no Brasil; ver CHECKLIST). */
+export const linkOnibus = (de: string, para: string, data?: string) => {
+  const d = data && /^\d{4}-\d{2}-\d{2}$/.test(data) ? ` ${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}` : '';
+  return `https://www.google.com/search?${new URLSearchParams({ q: `passagem de ônibus ${de} para ${para}${d}`, hl: 'pt-BR' })}`;
+};
 
 /** "17/02 23:50" (ou só "17/02" quando a fonte não diz a hora). */
 export const diaHora = (dia: string, h: string | null) => `${diaMes(dia)}${h ? ` ${h}` : ''}`;
