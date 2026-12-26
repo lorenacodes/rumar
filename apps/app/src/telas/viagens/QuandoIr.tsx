@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import { dinheiro } from '../../lib/moedas';
 import { diaMes, sugerirMes, type MesVoo, type Voo } from '../../lib/voos';
 import { Info } from '../../ui/info';
@@ -14,6 +16,12 @@ export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataI
   /** Passo da passagem (D-115): só a faixa de meses, para trocar a data; o voo aparece logo abaixo. */
   soMeses?: boolean;
 }) {
+  const faixa = useRef<HTMLDivElement>(null);
+  // O mês escolhido fica à vista na faixa (pode estar além da borda da tela).
+  useEffect(() => {
+    const el = faixa.current?.querySelector<HTMLElement>('.escolhido');
+    if (el && faixa.current) faixa.current.scrollLeft = el.offsetLeft - faixa.current.offsetLeft - 16;
+  }, [dataIda, meses]);
   const s = sugerirMes({ meses, hoje, guardado, mensal, pessoas, outros });
   if (!s) return null;
   const temDinheiro = guardado > 0 || mensal > 0;
@@ -39,7 +47,7 @@ export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataI
         <button type="button" className="r-btn quando-ir-botao" onClick={() => escolher(alvo)}>Ir em {diaMes(alvo.ida)}</button>
       ) : null}
       </>}
-      <div className="quando-ir-meses" role="list">
+      <div className="quando-ir-meses" role="list" ref={faixa}>
         {meses.filter((m) => m.voo).map((m) => (
           <button key={m.mes} type="button" role="listitem" className={m.voo!.ida === dataIda ? 'r-btn quando-ir-mes escolhido' : 'r-btn quando-ir-mes'}
             onClick={() => escolher(m.voo!)} aria-label={`${nomeMes(m.mes)}: passagem ${r(m.voo!.preco)}, saindo ${diaMes(m.voo!.ida)}`}>

@@ -9,7 +9,7 @@ p.on('pageerror', (e) => erros.push(e.message));
 await p.goto(URL + '#/descobrir?d=br-2611606'); await p.waitForTimeout(3500);
 await p.getByRole('button', { name: /Montar meu roteiro/ }).click(); await p.waitForTimeout(3000);
 confere('Descobrir leva à Nova viagem com o destino', /viagens\/nova/.test(p.url()) && /Recife/.test(await p.locator('main').innerText()));
-await passo(p, 2); await p.locator('#passagem').fill('1200'); await passo(p, 5);
+await passo(p, 2); await p.locator('#passagem').fill('1200'); await passo(p, 4);
 const botao = p.getByRole('button', { name: 'Criar conta grátis e salvar' });
 confere('sem conta, o botão diz que vai criar a conta', await botao.isVisible());
 await botao.click(); await p.waitForTimeout(1500);

@@ -29,7 +29,7 @@ await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout
 const hoje = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
 await p.goto(URL + '#/viagens/nova?d=fr-paris'); await p.waitForTimeout(2000);
 if (!p.url().includes('/viagens/nova')) throw new Error(`Nova viagem redirecionou para ${p.url()} (perfil da conta de teste incompleto?)`);
-await passo(p, 2); await p.locator('#ida').fill(hoje); await passo(p, 5);
+await passo(p, 2); await p.locator('#ida').fill(hoje); await passo(p, 4);
 await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(7000);
 const id = p.url().split('/viagem/')[1]?.split('?')[0];
 confere(`viagem criada (${id})`, Boolean(id));

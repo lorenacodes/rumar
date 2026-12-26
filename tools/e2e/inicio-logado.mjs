@@ -33,7 +33,7 @@ try {
   // Tempo cria uma viagem que começa hoje
   const hoje = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10); // horário de Brasília
   await tempo.goto(URL + '#/viagens/nova?d=br-2927408'); await tempo.waitForTimeout(2500);
-  await passo(tempo, 2); await tempo.locator('#ida').fill(hoje); await passo(tempo, 5);
+  await passo(tempo, 2); await tempo.locator('#ida').fill(hoje); await passo(tempo, 4);
   await tempo.getByRole('button', { name: /Criar viagem/ }).click(); await tempo.waitForURL(/viagem\//, { timeout: 30000 }); await tempo.waitForTimeout(2000);
   await tempo.goto(URL + '#/inicio'); await tempo.waitForTimeout(5000);
   await tempo.screenshot({ path: `${OUT}/inicio-logado.png` });

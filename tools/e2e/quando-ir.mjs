@@ -32,10 +32,10 @@ for (const logado of [false, true]) {
   const precos = await q.locator('.quando-ir-mes').allInnerTexts();
   confere(`${nome}: meses com preço (${precos.length})`, precos.length >= 1 && precos.every((t) => reais(t) > 0));
 
-  await passo(p, 5); await p.locator('#guardado').fill('100000'); await passo(p, 2); await p.waitForTimeout(600);
+  await passo(p, 4); await p.locator('#guardado').fill('100000'); await passo(p, 2); await p.waitForTimeout(600);
   confere(`${nome}: com dinheiro de sobra, "Dá para ir em"`, /^Dá para ir em \w+\./.test(await q.locator('.quando-ir-titulo').innerText()));
   confere(`${nome}: avisa que conta só a passagem`, await q.getByText('Só com a passagem.').isVisible());
-  await passo(p, 5); await p.locator('#guardado').fill('1'); await p.locator('#mensal').fill('1'); await passo(p, 2); await p.waitForTimeout(600);
+  await passo(p, 4); await p.locator('#guardado').fill('1'); await p.locator('#mensal').fill('1'); await passo(p, 2); await p.waitForTimeout(600);
   confere(`${nome}: com pouco dinheiro, diz que ainda não dá e quanto guardar`, /Ainda não dá/.test(await q.innerText()) && /Guardando R\$\s?[\d.]+ por mês, dá em \w+/.test(await q.innerText()));
 
   const ultimo = q.locator('.quando-ir-mes').last();

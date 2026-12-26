@@ -11,9 +11,13 @@ export function FotosQuePassam({ destinoId, nome }: { destinoId: string | null; 
   const tirar = (foto: string) => { setFotos((fs) => fs.filter((f) => f.foto !== foto)); setI(0); };
   useEffect(() => {
     if (!destinoId) return;
-    void supabase.from('lugares').select('foto, nome').eq('destino_id', destinoId).eq('ativo', true).not('foto', 'is', null)
-      .in('categoria', ['praias', 'atracoes', 'historico', 'museus', 'parques', 'cultura', 'mercados']).order('fama', { ascending: false, nullsFirst: false }).limit(6)
-      .then(({ data }) => setFotos((data ?? []) as { foto: string; nome: string }[]));
+    // Fotos que dão vontade de ir primeiro (praia, parque, atração); histórico e museu completam.
+    const ordem = ['praias', 'parques', 'atracoes', 'mercados', 'cultura', 'historico', 'museus'];
+    void supabase.from('lugares').select('foto, nome, categoria').eq('destino_id', destinoId).eq('ativo', true).not('foto', 'is', null)
+      .in('categoria', ordem).order('fama', { ascending: false, nullsFirst: false }).limit(18)
+      .then(({ data }) => setFotos(((data ?? []) as { foto: string; nome: string; categoria: string }[])
+        .map((f, i) => ({ f, i })).sort((a, b) => ordem.indexOf(a.f.categoria) - ordem.indexOf(b.f.categoria) || a.i - b.i)
+        .slice(0, 6).map(({ f }) => ({ foto: f.foto, nome: f.nome }))));
   }, [destinoId]);
   useEffect(() => {
     if (fotos.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;

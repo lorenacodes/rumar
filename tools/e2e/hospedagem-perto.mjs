@@ -12,7 +12,7 @@ p.on('console', (m) => m.type() === 'error' && !/open-meteo|tiles|ERR_|routing|w
 await p.route(/wikimedia\.org/, (r) => r.abort());
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill(senha); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
-await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000); await passo(p, 5);
+await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000); await passo(p, 4);
 await p.getByRole('button', { name: 'Criar viagem' }).click(); await p.waitForTimeout(9000);
 confere('viagem de teste criada', /#\/viagem\//.test(p.url()));
 const base = p.url().split('?')[0];

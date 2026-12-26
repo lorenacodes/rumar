@@ -25,7 +25,7 @@ for (const logado of [true, false]) {
   if (await p.locator('#saida').count()) { await p.locator('#saida').fill('São Paulo'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); await p.waitForTimeout(500); }
   for (let i = 0; i < 2; i++) await p.getByRole('button', { name: 'Mais uma noite' }).click(); // 7 noites: a duração com mais preços na fonte
   await passo(p, 2);
-  confere(`${nome}: campo começa vazio, sem "0"`, (await p.locator('#passagem').inputValue()) === '' && (await p.locator('#passagem').getAttribute('placeholder')) !== '0');
+  confere(`${nome}: campo sem "0" (vazio ou com o voo visto)`, (await p.locator('#passagem').inputValue()) !== '0' && (await p.locator('#passagem').getAttribute('placeholder')) !== '0');
 
   // Procura um dia com voo na fonte (até 6 tentativas), trocando a data depressa para provocar respostas fora de ordem.
   let achou = false;

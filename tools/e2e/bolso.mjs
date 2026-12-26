@@ -21,7 +21,7 @@ await p.getByLabel(/Comida, passeios/).fill('150');
 const tranquilo = await p.getByText('Para viajar com tranquilidade').locator('..').innerText();
 confere('soma com 10% de reserva (3.520)', /3\.520/.test(tranquilo));
 await p.getByLabel(/Já guardei/).fill('500');
-await passo(p, 5); await p.getByLabel(/Guardo por mês/).fill('400');
+await passo(p, 4); await p.getByLabel(/Guardo por mês/).fill('400');
 await p.waitForTimeout(500);
 confere('previsão diz quando junta', await p.getByText(/Você junta tudo em|Na data, faltariam/).first().isVisible());
 confere('gráfico aparece', (await p.locator('figure svg[role=img]').count()) === 1);

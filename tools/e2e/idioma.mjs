@@ -19,7 +19,7 @@ const confere = (rotulo, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${rotulo
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click();
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })()));
 await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
-await p.goto(URL + '#/viagens/nova?d=fr-paris'); await p.waitForTimeout(2000); await passo(p, 5);
+await p.goto(URL + '#/viagens/nova?d=fr-paris'); await p.waitForTimeout(2000); await passo(p, 4);
 await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(7000);
 await p.getByRole('button', { name: /Antes de partir/ }).click(); await p.waitForTimeout(500);
 let t = await texto();

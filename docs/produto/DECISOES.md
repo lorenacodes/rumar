@@ -1227,17 +1227,22 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Fotos de hotel: só 569 de 13.159 hospedagens da base têm foto. Não montamos lista de hotéis no app; para
   escolher hotel, o link de busca (com fotos e avaliações do site) faz melhor.
 
-## D-115 — Criar viagem em 5 passos (27/12/2026)
+## D-115 — Criar viagem em 4 passos (27/12/2026)
 - Pedido da fundadora: a tela era "um emaranhado". Agora é um passo a passo, um assunto por tela, com barra de
   progresso e "Voltar" para o passo anterior:
-  1. Para onde: destino, noites e pessoas lado a lado, "Saindo de X · Trocar" (ou "De onde você sai?").
-  2. Quando e qual passagem: data, faixa com a passagem mais barata de cada mês (tocar troca a data) e o voo com
-     **companhia em destaque** ("Azul · direto"), hora de ida e volta, "Usar" (se o voo é de outra data, a data
-     da viagem muda junto) e "Ver".
-  3. Onde ficar: valor da noite (o quarto todo), "Pesquisar hotéis", "quem foi pagou" quando houver.
-  4. Dia a dia: valor por pessoa, "quem foi gastou" quando houver. 3 e 4 podem ser pulados.
-  5. Sua viagem: resumo (destino, data, cada parte com "Alterar" ou "Falta anotar"), "Quanto você tem?", total e
-     quando dá para juntar. Botão final igual ao de antes (criar conta / jeito de viajar / criar viagem).
-- Companhia: a fonte "últimos preços" (v2) não informa companhia. Na lista de voos, os com companhia vêm primeiro;
-  em "Para onde dá" o voo sem companhia só fica se for 15% mais barato. Cartões de "Para onde dá" mostram a companhia.
-- Rótulos sem "(BRL)" quando a moeda é real.
+  1. Para onde: foto do destino (praia, parque e atração primeiro), noites e pessoas, "Saindo de X · Trocar".
+  2. Quando e qual passagem: data, clima e o que levar (D-116), faixa com a passagem mais barata de cada mês
+     (tocar troca a data) e o voo com **companhia em destaque** ("Azul · direto"), horários, "Usar" e "Ver".
+     Sem data escolhida pela pessoa, a viagem já começa no voo mais barato visto.
+  3. Hotel e dia a dia: valor da noite e do dia, "quem foi pagou" quando houver. Pode pular.
+  4. Sua viagem: resumo com "Alterar" em cada parte (ou "Falta anotar"), "Quanto você tem?", total e quando dá.
+     Quem cria a conta no meio volta direto aqui.
+- Companhia: a fonte "últimos preços" (v2) não informa companhia. Na lista, voos com companhia vêm primeiro; em
+  "Para onde dá" o voo sem companhia só fica se for 15% mais barato. Os cartões de "Para onde dá" mostram a companhia.
+- Sem repetição: o cartão "a partir de" do mês saiu (a faixa de meses já mostra); a conta "passagem + hospedagem"
+  saiu do total (o resumo já mostra).
+
+## D-116 — Clima na data e o que levar (27/12/2026)
+- No passo da passagem: "Nessas datas: 24° a 32°. Chuva em 1 de 4 dias. Leve protetor solar, óculos de sol..."
+- Até 15 dias: previsão. Mais longe: como foi nas mesmas datas no ano passado (Open-Meteo, grátis). O ⓘ explica.
+- O que levar vem da mesma regra da lista de mala (lib/mala.ts), para as duas nunca se contradizerem.
