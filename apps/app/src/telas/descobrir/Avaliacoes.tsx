@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CampoDinheiro } from '../../ui/CampoDinheiro';
 import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
@@ -116,8 +117,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
 
   // Gasto por pessoa: em restaurante, café e bar vem logo depois da nota (é o que mais ajuda quem vai depois).
   const blocoGasto = (
-    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Quanto gastou por pessoa? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>({moeda}, opcional)</span>
-      <input className="r-input" inputMode="decimal" value={gasto} onChange={(e) => setGasto(e.target.value.replace(/[^\d.,]/g, ''))} placeholder="0,00" style={campo} />
+    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Quanto gastou por pessoa? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
+      <CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={moeda} />
       {comida ? <span style={{ display: 'block', fontWeight: 400, fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Ajuda quem vai depois a saber quanto levar.</span> : null}
     </label>
   );

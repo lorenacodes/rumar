@@ -24,4 +24,5 @@ export async function hospedagemDeQuemFoi(destinoId: string): Promise<Hospedagem
 }
 
 /** Valor para o campo (reais, sem centavos quebrados): "185" ou "185,50". */
-export const paraCampo = (c: number) => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100));
+/** Centavos → texto do campo de dinheiro ("1.261,00"). */
+export const paraCampo = (c: number) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

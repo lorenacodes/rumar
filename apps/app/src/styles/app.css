@@ -64,3 +64,9 @@ html[data-tema='claro'] .cartao-app { background: #fff; box-shadow: 0 1px 2px rg
 
 /* Redondos de verdade (não são botões-pílula, D-25/12): iniciais de pessoa. */
 .avatar-app { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50% !important; background: var(--azul); color: #fff; font: 700 16px 'Lexend Exa'; }
+
+/* Campo de dinheiro: símbolo fixo dentro do campo, número alinhado logo depois (ui/CampoDinheiro.tsx). */
+.campo-dinheiro { position: relative; display: block; min-width: 0; }
+.campo-dinheiro-simbolo { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; font: 600 18px 'Open Sans'; color: var(--texto-sec); }
+.campo-dinheiro input.r-input { display: block; width: 100%; box-sizing: border-box; min-height: 52px; padding: 8px 14px 8px calc(22px + var(--simbolo, 2ch)); font: 600 18px 'Open Sans'; color: var(--texto); font-variant-numeric: tabular-nums; }
+html:not(.modo-design) .tela .campo-dinheiro input.r-input:not([type='checkbox']):not([type='radio']):not([type='file']) { padding-left: calc(22px + var(--simbolo, 2ch)) !important; }

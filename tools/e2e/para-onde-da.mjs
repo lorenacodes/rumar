@@ -16,7 +16,7 @@ let p = await nova(390);
 await idade(p);
 confere('Início começa pela pergunta do dinheiro', await p.getByText('Quanto você tem para viajar?').isVisible());
 await p.getByLabel('Quanto você tem para viajar, em reais').fill('1500'); await p.getByRole('button', { name: 'Ver para onde dá' }).click(); await p.waitForTimeout(1500);
-confere('abre "Para onde dá" com o valor', p.url().includes('#/para-onde-da?v=1500') && (await p.locator('#valor').inputValue()) === '1500');
+confere('abre "Para onde dá" com o valor', p.url().includes('#/para-onde-da?v=1500') && (await p.locator('#valor').inputValue()) === '1.500,00');
 await p.locator('#saida').fill('Aracaju'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); await p.waitForTimeout(14000);
 const status = await p.locator('main').innerText();
 const cartoes = p.locator('.pod-cartao');
@@ -41,7 +41,7 @@ if (await outra.count()) {
   confere('abre a Nova viagem com data do voo, valor e aeroporto', u.pathname.endsWith('/viagens/nova') && /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('ida') ?? '') && u.searchParams.get('g') === '1500' && /^[A-Z]{3}$/.test(u.searchParams.get('sai') ?? ''));
   await passo(p, 2); const guardadoCampo = await p.locator('#guardado').inputValue();
   await passo(p, 3); const idaCampo = await p.locator('#ida').inputValue();
-  confere('Nova viagem com a data e o valor preenchidos', idaCampo === u.searchParams.get('ida') && guardadoCampo === '1500');
+  confere('Nova viagem com a data e o valor preenchidos', idaCampo === u.searchParams.get('ida') && guardadoCampo === '1.500,00');
 } else console.log('   - Aracaju com passagens suficientes hoje; alternativa não conferida');
 await p.context().close();
 

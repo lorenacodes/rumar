@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CampoDinheiro, paraUrl } from '../../ui/CampoDinheiro';
 import { useNavigate } from 'react-router-dom';
 
 import { useDemo } from '../../dev/demo';
@@ -248,9 +249,8 @@ function OQueFaz() {
       {/* D-113: o começo do app é a pergunta do dinheiro; a resposta é para onde dá, com passagem real. */}
       <h2 className="oquefaz-limpo-titulo">Quanto você tem para viajar?</h2>
       <p className="oquefaz-limpo-sub">A gente mostra para onde dá.</p>
-      <form className="pergunta-valor" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${encodeURIComponent(valor)}` : ''}`); }}>
-        <input className="r-input" inputMode="decimal" aria-label="Quanto você tem para viajar, em reais" placeholder="R$ 2.000" value={valor}
-          onChange={(e) => setValor(e.target.value.replace(/[^\d.,]/g, ''))} />
+      <form className="pergunta-valor" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${paraUrl(valor)}` : ''}`); }}>
+        <CampoDinheiro rotulo="Quanto você tem para viajar, em reais" placeholder="2.000,00" valor={valor} aoMudar={setValor} style={{ flex: 1 }} />
         <button type="submit" className="r-btn botao-largo oquefaz-limpo-botao">Ver para onde dá</button>
       </form>
       <button type="button" className="r-btn pergunta-valor-outro" onClick={() => navegar('/viagens/nova')}>Já sei para onde vou</button>

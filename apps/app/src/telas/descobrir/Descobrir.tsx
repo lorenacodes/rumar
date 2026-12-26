@@ -1,3 +1,4 @@
+import { centavosDoTexto } from '../../ui/CampoDinheiro';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { useEffect, useMemo, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
@@ -149,7 +150,7 @@ export function Descobrir() {
   }, [destino, escolher]);
 
   const moeda = destino ? paisPorCodigo(destino.pais)?.moeda ?? 'BRL' : 'BRL';
-  const centavos = (s: string) => (s ? Math.round(Number(s.replace(',', '.')) * 100) : null);
+  const centavos = (s: string) => (s ? centavosDoTexto(s) : null);
   const comPreco = Boolean(min || max);
   // Feed (D-031): o jeito padrão de explorar; qualquer busca ou filtro troca para a lista.
   const feed = filtro === 'para-voce' && !lista && !mapa && !termo.trim() && !nFiltros;

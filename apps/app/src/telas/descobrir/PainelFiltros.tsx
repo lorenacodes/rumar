@@ -1,3 +1,4 @@
+import { CampoDinheiro } from '../../ui/CampoDinheiro';
 import { NOME_COZINHA, ORDEM_COZINHAS, type Cozinha } from '../../lib/comida';
 import { NOME_FAIXA, type Faixa } from '../../lib/nivel';
 
@@ -43,10 +44,10 @@ export function PainelFiltros({ f, mudar, comida, moeda, aoFechar, total, temPre
         </>
       ) : null}
       {temPreco ? (<>
-      <Titulo t={`Preço por pessoa (${moeda})`} />
+      <Titulo t="Preço por pessoa" />
       <div style={{ display: 'flex', gap: '10px' }}>
-        <label style={{ flex: 1, fontSize: '12px', color: 'var(--texto-sec)' }}>Mínimo<input inputMode="decimal" className="r-input" value={f.min} onChange={(e) => mudar({ ...f, min: e.target.value.replace(/[^\d,]/g, '') })} style={campo} /></label>
-        <label style={{ flex: 1, fontSize: '12px', color: 'var(--texto-sec)' }}>Máximo<input inputMode="decimal" className="r-input" value={f.max} onChange={(e) => mudar({ ...f, max: e.target.value.replace(/[^\d,]/g, '') })} style={campo} /></label>
+        <label style={{ flex: 1, fontSize: '12px', color: 'var(--texto-sec)' }}>Mínimo<CampoDinheiro valor={f.min} aoMudar={(min) => mudar({ ...f, min })} moeda={moeda} /></label>
+        <label style={{ flex: 1, fontSize: '12px', color: 'var(--texto-sec)' }}>Máximo<CampoDinheiro valor={f.max} aoMudar={(max) => mudar({ ...f, max })} moeda={moeda} /></label>
       </div>
       </>) : null}
       <p style={{ fontSize: '12px', lineHeight: '17px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Especial: reconhecido ou com nota alta. Em conta: simples e barato.</p>

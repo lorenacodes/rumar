@@ -19,6 +19,6 @@ await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000);
 confere('ao voltar, avisa que guardou', await p.getByText('Guardamos o que você tinha preenchido.').isVisible());
 confere('volta no resumo, com a passagem na conta', /R\$\s?1\.200/.test(await p.locator('.nv-resumo').innerText()));
 await passo(p, 3);
-confere('o valor da passagem voltou preenchido', (await p.locator('#passagem').inputValue()).replace(/\D/g, '') === '1200');
+confere('o valor da passagem voltou preenchido', (await p.locator('#passagem').inputValue()).replace(/\D/g, '') === '120000');
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');
 await b.close(); process.exit(erros.length ? 1 : 0);

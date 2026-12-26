@@ -42,7 +42,7 @@ for (const logado of [false, true]) {
   await passo(p, 4); await p.locator('#diaria').fill('200'); await passo(p, 3); await p.waitForTimeout(600);
   confere(`${nome}: com hotel anotado, volta a dizer "Dá para ir em"`, /^Dá para ir em \w+\./.test(await q.locator('.quando-ir-titulo').innerText()) && !(await q.locator('.quando-ir-barra').count()));
   await passo(p, 4); await p.locator('#diaria').fill(''); await passo(p, 3); await p.waitForTimeout(300);
-  await passo(p, 2); await p.locator('#guardado').fill('1'); await p.locator('#mensal').fill('1'); await passo(p, 3); await p.waitForTimeout(600);
+  await passo(p, 2); await p.locator('#guardado').fill('1,00'); await p.locator('#mensal').fill('1,00'); await passo(p, 3); await p.waitForTimeout(600);
   confere(`${nome}: com pouco dinheiro, diz que ainda não dá e quanto guardar`, /Ainda não dá/.test(await q.innerText()) && /Guardando R\$\s?[\d.]+ por mês, dá em \w+/.test(await q.innerText()));
 
   const ultimo = q.locator('.quando-ir-mes').last();
@@ -51,7 +51,7 @@ for (const logado of [false, true]) {
   const data = await p.locator('#ida').inputValue();
   confere(`${nome}: tocar no mês escolhe a data (${data})`, (await ultimo.getAttribute('aria-label')).includes(`saindo ${data.slice(8, 10)}/${data.slice(5, 7)}`));
   confere(`${nome}: mês escolhido fica marcado`, (await ultimo.getAttribute('class')).includes('escolhido'));
-  confere(`${nome}: a passagem do mês entra na conta (R$ ${valor})`, Number(await p.locator('#passagem').inputValue()) === valor);
+  confere(`${nome}: a passagem do mês entra na conta (R$ ${valor})`, Math.round(Number((await p.locator('#passagem').inputValue()).replace(/\./g, '').replace(',', '.'))) === valor);
   await p.context().close();
 }
 await b.close();

@@ -1315,3 +1315,10 @@ Pedido da fundadora: "muita cara de sistema". Começamos pela tela da viagem, on
 - **Grupo:** pessoas com inicial; a lista "Últimas alterações" saiu da tela (cara de sistema, pedido da fundadora). O histórico continua salvo.
 - **Visual geral:** cartões brancos com sombra leve (tema claro); voltar só com ícone; barra de baixo translúcida. Cantos seguem a regra de 25/12 (8 px e 12 px, sem pílula); redondos só marcas de feito, pontos da trilha e iniciais.
 - Próximo: aba Dinheiro (hoje parece planilha), depois o passo a passo de nova viagem.
+
+## D-124 — Campo de dinheiro de app de banco (26/12/2026)
+Pedido da fundadora: campo sem "R$" e sem centavos parecia amador.
+- Componente único `ui/CampoDinheiro.tsx` em todos os campos de valor (nova viagem, Etapas, Dinheiro, hospedagem, Início, Para onde dá, avaliações, filtros de preço).
+- Símbolo da moeda fixo dentro do campo; valor sempre com centavos ("4.000,00").
+- Digitando, os números entram pelos centavos (5 → 0,05 → 0,50 → 5,00), como nos apps de banco. Colar "4000" vale R$ 4.000,00.
+- Entre telas (link), o valor vai como número simples (`?v=2500`).

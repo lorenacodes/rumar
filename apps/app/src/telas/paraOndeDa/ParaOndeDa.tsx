@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CampoDinheiro, deUrl, paraUrl } from '../../ui/CampoDinheiro';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { carregarPerfil, salvarCidadeDeSaida } from '../../conta/servico';
@@ -24,7 +25,7 @@ const POR_VEZ = 12;
 export function ParaOndeDa() {
   const navegar = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [valor, setValor] = useState(params.get('v') ?? '');
+  const [valor, setValor] = useState(deUrl(params.get('v')));
   const [noites, setNoites] = useState(5);
   const [pessoas, setPessoas] = useState(1);
   const { origem } = usePlano();
@@ -52,7 +53,7 @@ export function ParaOndeDa() {
     return () => { valida = false; };
   }, [aeroporto, noites, pessoas]);
   // O valor vai para o endereço: voltar da viagem aberta mantém a resposta.
-  useEffect(() => { const t = setTimeout(() => setParams(valor ? { v: valor } : {}, { replace: true }), 400); return () => clearTimeout(t); }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const t = setTimeout(() => setParams(valor ? { v: paraUrl(valor) } : {}, { replace: true }), 400); return () => clearTimeout(t); }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setQuantos(POR_VEZ), [valor, noites, pessoas, daOutra]);
   useEffect(() => setDaOutra(false), [aeroporto]);
 
@@ -72,7 +73,7 @@ export function ParaOndeDa() {
   const r = (c: number) => dinheiro(c, 'BRL', 0);
   const abrir = (d: DestinoVoo) => {
     const n = Math.round((Date.parse(d.voo.volta) - Date.parse(d.voo.ida)) / 86_400_000);
-    navegar(`/viagens/nova?d=${d.destino.id}&ida=${d.voo.ida}&noites=${n}&pessoas=${pessoas}${usandoOutra ? `&sai=${alt!.iata}` : ''}${valor ? `&g=${encodeURIComponent(valor)}` : ''}`);
+    navegar(`/viagens/nova?d=${d.destino.id}&ida=${d.voo.ida}&noites=${n}&pessoas=${pessoas}${usandoOutra ? `&sai=${alt!.iata}` : ''}${valor ? `&g=${paraUrl(valor)}` : ''}`);
   };
   const perguntarSaida = !saida || trocar;
 
@@ -81,9 +82,8 @@ export function ParaOndeDa() {
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         <Voltar para="/inicio" />
         <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Para onde dá?</h1>
-        <Rotulo><label htmlFor="valor">Quanto você tem para a viagem (R$)</label></Rotulo>
-        <input id="valor" className="r-input" inputMode="decimal" placeholder="Ex.: 2000" value={valor} autoFocus={!valor}
-          onChange={(e) => setValor(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+        <Rotulo><label htmlFor="valor">Quanto você tem para a viagem</label></Rotulo>
+        <CampoDinheiro id="valor" placeholder="2.000,00" valor={valor} autoFocus={!valor} aoMudar={setValor} />
         <div className="pod-ajustes">
           <Contador rotulo="Noites" valor={noites} menor={2} maior={14} aoMudar={setNoites} nome="noite" />
           <Contador rotulo="Pessoas" valor={pessoas} menor={1} maior={9} aoMudar={setPessoas} nome="pessoa" />

@@ -34,7 +34,7 @@ for (const logado of [true, false]) {
     const quadro = p.locator('section.voos');
     if (await quadro.count() && /No seu dia/.test(await quadro.innerText())) {
       const valor = preco(await quadro.locator('.voo-destaque').innerText());
-      confere(`${nome}: voo do dia ${ida(d)} entrou sozinho na conta (R$ ${valor})`, (await p.locator('#passagem').inputValue()) === valor);
+      confere(`${nome}: voo do dia ${ida(d)} entrou sozinho na conta (R$ ${valor})`, Math.round(Number((await p.locator('#passagem').inputValue()).replace(/\./g, '').replace(',', '.'))) === Number(valor));
       confere(`${nome}: marcado "Na conta"`, await quadro.locator('.voo-destaque').getByText('Na conta').isVisible());
       const logo = quadro.locator('.voo-destaque .logo-cia img');
       confere(`${nome}: companhia com logo ou nome`, (await logo.count()) ? await logo.evaluate((e) => e.complete && e.naturalWidth > 0 && !!e.alt) : /Azul|Gol|Latam|Voepass|TAP|direto|parada/.test(await quadro.locator('.voo-companhia').first().innerText()));
@@ -44,7 +44,7 @@ for (const logado of [true, false]) {
   if (!achou) console.log(`   - ${nome}: a fonte não tem voo no dia nessas datas; preenchimento automático não conferido`);
 
   await p.locator('#passagem').fill('999'); await p.locator('#ida').fill(ida(60)); await p.waitForTimeout(8000);
-  confere(`${nome}: valor digitado não é trocado ao mudar a data`, (await p.locator('#passagem').inputValue()) === '999');
+  confere(`${nome}: valor digitado não é trocado ao mudar a data`, (await p.locator('#passagem').inputValue()) === '999,00');
   await p.context().close();
 }
 await b.close();

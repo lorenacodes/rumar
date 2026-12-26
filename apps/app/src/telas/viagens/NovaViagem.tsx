@@ -20,6 +20,7 @@ import { GraficoPrevisao } from '../../ui/GraficoPrevisao';
 import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
+import { CampoDinheiro, deUrl } from '../../ui/CampoDinheiro';
 import { gastoDeQuemFoi, hospedagemDeQuemFoi, paraCampo, type HospedagemQuemFoi, type QuemFoi } from '../../lib/quemFoi';
 import { buscarMeses, buscarVoos, podeEscolherSozinho, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
 import { QuandoIr } from './QuandoIr';
@@ -98,7 +99,7 @@ export function NovaViagem() {
     const pess = Number(params.get('pessoas'));
     if (pess >= 1 && pess <= 10) setViajantes(pess);
     const g = params.get('g');
-    if (g && /^[\d.,]+$/.test(g)) setGuardado(g);
+    if (g && /^[\d.,]+$/.test(g)) setGuardado(deUrl(g));
     if (d) void destinoPorId(d).then(setDestino);
     else if (ultimo) setDestino(ultimo);
   }, [params, ultimo]);
@@ -286,11 +287,11 @@ export function NovaViagem() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <div>
             <Rotulo><label htmlFor="guardado">Já guardei{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
-            <input id="guardado" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={guardado} onChange={(e) => setGuardado(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+            <CampoDinheiro id="guardado" valor={guardado} aoMudar={setGuardado} moeda={moedaReferencia} />
           </div>
           <div>
             <Rotulo><label htmlFor="mensal">Guardo por mês{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
-            <input id="mensal" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+            <CampoDinheiro id="mensal" valor={mensal} aoMudar={setMensal} moeda={moedaReferencia} />
           </div>
         </div>
           </>
@@ -380,7 +381,7 @@ export function NovaViagem() {
             {sabeTotal ? (
               <>
                 <Rotulo><label htmlFor="orc">Valor total da viagem{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
-                <input id="orc" className="r-input" inputMode="decimal" placeholder="0" value={orcamento} onChange={(e) => setOrcamento(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+                <CampoDinheiro id="orc" valor={orcamento} aoMudar={setOrcamento} moeda={moedaReferencia} />
                 <button type="button" className="r-btn" onClick={() => { setSabeTotal(false); setPasso(3); }} style={linkBtn}>Calcular por partes</button>
               </>
             ) : null}
@@ -465,7 +466,7 @@ function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { i
     <div>
       <Rotulo><label htmlFor={id}>{rotulo}{moeda !== 'BRL' ? ` (${moeda})` : ''}</label></Rotulo>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-        <input id={id} className="r-input" inputMode="decimal" placeholder={dica ?? 'Valor'} value={valor} onChange={(e) => aoMudar(e.target.value.replace(/[^\d.,]/g, ''))} style={{ ...campo, flex: 1 }} />
+        <CampoDinheiro id={id} valor={valor} aoMudar={aoMudar} moeda={moeda} rotulo={dica} style={{ flex: 1 }} />
         {link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 14px', borderRadius: '22px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 14px 'Open Sans'", textDecoration: 'none' }}>{textoLink}</a> : null}
       </div>
     </div>

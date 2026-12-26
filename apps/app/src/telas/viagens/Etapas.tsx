@@ -12,6 +12,7 @@ import { botaoTexto, campo, Rotulo, Segmentos } from './comum';
 import type { Jornada, TarefaVista } from './jornada';
 import { mesAno, preverPoupanca } from '../../lib/previsao';
 import { GraficoPrevisao } from '../../ui/GraficoPrevisao';
+import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 
 /**
  * O bolso da viagem (D-077), no topo: quando a pessoa junta o dinheiro (gráfico), o botão "Guardei"
@@ -39,7 +40,7 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
   const ultimo = v.aportes.map((a) => a.data).sort().at(-1) ?? null;
   const diasSem = ultimo ? Math.round((Date.parse(j.ctx.hoje) - Date.parse(ultimo)) / 86_400_000) : null;
   const lembrar = j.plano.falta > 0 && (diasSem === null || diasSem >= 30);
-  const num = (t: string) => Math.round(Number(t.replace(/\./g, '').replace(',', '.')) * 100) || 0;
+  const num = centavosDoTexto;
   const guardar = async () => {
     const c = num(valor); if (c <= 0) return;
     if (await adicionarAporte(v.viagem.id, c, null)) { setSalvo(`Boa! ${f0(c)} a mais para ${v.viagem.destino}.`); setValor(''); setAberto(false); recarregar(); }
@@ -66,7 +67,7 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
       {salvo ? <p role="status" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--verde)', margin: '6px 0 0' }}>{salvo}</p> : null}
       {pode && j.plano.falta ? (aberto ? (
         <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-          <input className="r-input" inputMode="decimal" autoFocus placeholder={`Quanto guardou (${m})`} aria-label={`Quanto guardou em ${m}`} value={valor} onChange={(e) => setValor(e.target.value.replace(/[^\d.,]/g, ''))} style={{ ...campo, flex: 1 }} />
+          <CampoDinheiro autoFocus rotulo={`Quanto guardou em ${m}`} valor={valor} aoMudar={setValor} moeda={m} style={{ flex: 1 }} />
           <button type="button" className="r-btn" onClick={() => void guardar()} style={{ flex: 'none', minHeight: '48px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>Salvar</button>
         </div>
       ) : (
@@ -350,12 +351,12 @@ function PainelEditar({ v, j, fechar, recarregar }: { v: ViagemCompleta; j: Jorn
   const [data, setData] = useState(vg.data_ida);
   const [definida, setDefinida] = useState<'sim' | 'nao'>(vg.data_definida === false ? 'nao' : 'sim');
   const [noites, setNoites] = useState(String(vg.noites));
-  const [orc, setOrc] = useState(vg.orcamento_centavos ? String(vg.orcamento_centavos / 100) : '');
-  const [inicial, setInicial] = useState(vg.guardado_centavos ? String(vg.guardado_centavos / 100) : '');
-  const [mensal, setMensal] = useState(vg.capacidade_mensal_centavos ? String(vg.capacidade_mensal_centavos / 100) : '');
+  const [orc, setOrc] = useState(textoDeCentavos(vg.orcamento_centavos));
+  const [inicial, setInicial] = useState(textoDeCentavos(vg.guardado_centavos));
+  const [mensal, setMensal] = useState(textoDeCentavos(vg.capacidade_mensal_centavos));
   const [reserva, setReserva] = useState(String(vg.reserva_pct ?? 10));
   const [erro, setErro] = useState<string | null>(null);
-  const num = (s: string) => (s ? Math.round(Number(s.replace(',', '.')) * 100) : null);
+  const num = (s: string) => (s ? centavosDoTexto(s) : null);
   const salvar = async () => {
     const n = Number(noites);
     if (!data || !(n >= 1 && n <= 60)) return setErro('Confira a data e o número de noites (1 a 60).');
@@ -381,12 +382,12 @@ function PainelEditar({ v, j, fechar, recarregar }: { v: ViagemCompleta; j: Jorn
       <Rotulo><label htmlFor="e-noites">Noites</label></Rotulo>
       <input id="e-noites" inputMode="numeric" className="r-input" value={noites} onChange={(e) => setNoites(e.target.value.replace(/\D/g, ''))} style={campo} />
       <p style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Mudar as noites não refaz o roteiro sozinho: os dias novos ficam vazios para você preencher.</p>
-      <Rotulo><label htmlFor="e-orc">Orçamento total ({m})</label></Rotulo>
-      <input id="e-orc" inputMode="decimal" className="r-input" value={orc} onChange={(e) => setOrc(e.target.value.replace(/[^\d,]/g, ''))} style={campo} />
-      <Rotulo><label htmlFor="e-ini">Já tinha guardado ({m})</label></Rotulo>
-      <input id="e-ini" inputMode="decimal" className="r-input" value={inicial} onChange={(e) => setInicial(e.target.value.replace(/[^\d,]/g, ''))} style={campo} />
-      <Rotulo><label htmlFor="e-mes">Consigo guardar por mês ({m})</label></Rotulo>
-      <input id="e-mes" inputMode="decimal" className="r-input" value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d,]/g, ''))} style={campo} />
+      <Rotulo><label htmlFor="e-orc">Orçamento total</label></Rotulo>
+      <CampoDinheiro id="e-orc" valor={orc} aoMudar={setOrc} moeda={m} />
+      <Rotulo><label htmlFor="e-ini">Já tinha guardado</label></Rotulo>
+      <CampoDinheiro id="e-ini" valor={inicial} aoMudar={setInicial} moeda={m} />
+      <Rotulo><label htmlFor="e-mes">Consigo guardar por mês</label></Rotulo>
+      <CampoDinheiro id="e-mes" valor={mensal} aoMudar={setMensal} moeda={m} />
       <Rotulo><label htmlFor="e-res">Reserva de emergência (% sobre o total)</label></Rotulo>
       <input id="e-res" inputMode="numeric" className="r-input" value={reserva} onChange={(e) => setReserva(e.target.value.replace(/\D/g, '').slice(0, 2))} style={campo} />
       <p style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Uma folga para imprevistos. Você escolhe o tamanho; o app não define um valor "certo".</p>

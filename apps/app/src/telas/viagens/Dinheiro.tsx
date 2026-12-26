@@ -1,4 +1,5 @@
 import { Info } from '../../ui/info';
+import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { faltaNoCusto, textoFalta, type Orcamento } from '../../lib/orcamento';
@@ -16,7 +17,7 @@ import { CATEGORIAS_DO_DIA, limiteDoDia } from '../../lib/limiteDoDia';
 type Sub = 'resumo' | 'economia' | 'levar' | 'viagem';
 const CAT: Record<string, string> = { passagem: 'Passagem', hospedagem: 'Hospedagem', alimentacao: 'Alimentação', lazer: 'Lazer e passeios', transporte: 'Transporte', compras: 'Compras', documentos: 'Documentos', outros: 'Outros' };
 const FORMA: Record<string, string> = { cartao: 'Cartão', dinheiro: 'Dinheiro vivo', conta: 'Conta internacional', pix: 'Pix / débito no Brasil' };
-const num = (s: string) => (s ? Math.round(Number(s.replace(/\./g, '').replace(',', '.')) * 100) : 0);
+const num = (s: string) => centavosDoTexto(s);
 const meio = (a: number, b: number) => Math.round((a + b) / 2);
 const caixa = { padding: '12px', background: 'var(--cartao-2)', marginTop: '10px', fontSize: '14px', lineHeight: '20px' } as const;
 const botao = { minHeight: '44px', padding: '0 14px', border: '1px solid var(--linha)', font: "600 14px 'Open Sans'" } as const;
@@ -101,7 +102,7 @@ function Economia({ v, j, pode, recarregar, semPrecos }: { v: ViagemCompleta; j:
   const [valor, setValor] = useState('');
   const [nota, setNota] = useState('');
   const [retirada, setRetirada] = useState(false);
-  const [mensal, setMensal] = useState(v.viagem.capacidade_mensal_centavos ? String(v.viagem.capacidade_mensal_centavos / 100) : '');
+  const [mensal, setMensal] = useState(textoDeCentavos(v.viagem.capacidade_mensal_centavos));
   const [semanal, setSemanal] = useState(false);
   const m = j.moedaPlano;
   const f = (c: number) => dinheiro(c, m);
@@ -141,7 +142,7 @@ function Economia({ v, j, pode, recarregar, semPrecos }: { v: ViagemCompleta; j:
 
       <Rotulo><label htmlFor="cap">Quanto você consegue guardar por mês ({m})</label></Rotulo>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
-        <input id="cap" inputMode="decimal" className="r-input" value={mensal} disabled={!pode} onChange={(e) => setMensal(e.target.value.replace(/[^\d,]/g, ''))} style={{ ...campo, flex: 1 }} />
+        <CampoDinheiro id="cap" valor={mensal} disabled={!pode} aoMudar={setMensal} moeda={m} style={{ flex: 1 }} />
         {pode ? <button type="button" className="r-btn" style={botao} onClick={() => void atualizarViagem(v.viagem.id, { capacidade_mensal_centavos: mensal ? num(mensal) : null }, 'Atualizou quanto consegue guardar por mês.').then(recarregar)}>Salvar</button> : null}
       </div>
       {p.compativel === true ? <div style={{ ...caixa, background: 'var(--cartao-2)' }}>Cabe: guardando {f(v.viagem.capacidade_mensal_centavos ?? 0)} por mês, você chega à meta até a data.</div> : null}
@@ -166,7 +167,7 @@ function Economia({ v, j, pode, recarregar, semPrecos }: { v: ViagemCompleta; j:
       {pode ? (
         <div style={{ display: 'grid', gap: '8px', marginTop: '8px' }}>
           <Segmentos rotulo="Tipo de registro" valor={retirada ? 'r' : 'd'} aoMudar={(x) => setRetirada(x === 'r')} opcoes={[{ id: 'd', nome: 'Guardei' }, { id: 'r', nome: 'Tirei' }]} />
-          <input inputMode="decimal" className="r-input" placeholder={`Valor (${m})`} value={valor} onChange={(e) => setValor(e.target.value.replace(/[^\d,]/g, ''))} aria-label={`Valor em ${m}`} style={campo} />
+          <CampoDinheiro rotulo={`Valor em ${m}`} valor={valor} aoMudar={setValor} moeda={m} />
           <input className="r-input" placeholder="Nota (opcional)" value={nota} onChange={(e) => setNota(e.target.value.slice(0, 80))} aria-label="Nota" style={campo} />
           <BotaoContorno onClick={() => { const c = num(valor); if (c > 0) void adicionarAporte(v.viagem.id, retirada ? -c : c, nota.trim() || null).then(() => (setValor(''), setNota(''), recarregar())); }}>Registrar</BotaoContorno>
         </div>
@@ -195,9 +196,9 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
   const ref = j.moedaPlano;
   // Gasto previsto NO destino: alimentação, lazer e transporte na moeda local (hospedagem costuma ser paga antes).
   const previstoLocal = useMemo(() => orc.categorias.filter((c) => c.id !== 'hospedagem' && c.id !== 'outros').flatMap((c) => c.linhas).filter((l) => !l.semPreco && l.moeda === md).reduce((s, l) => s + meio(l.min, l.max), 0), [orc, md]);
-  const [gasto, setGasto] = useState(String(Math.round(previstoLocal / 100)));
-  const [especie, setEspecie] = useState('0');
-  const [reserva, setReserva] = useState(String(Math.round((previstoLocal * (v.viagem.reserva_pct ?? 10)) / 100 / 100)));
+  const [gasto, setGasto] = useState(textoDeCentavos(Math.round(previstoLocal / 100) * 100));
+  const [especie, setEspecie] = useState('');
+  const [reserva, setReserva] = useState(textoDeCentavos(Math.round((previstoLocal * (v.viagem.reserva_pct ?? 10)) / 100 / 100) * 100));
   const [vet, setVet] = useState('');
   const g = num(gasto);
   const e = Math.min(num(especie), g);
@@ -240,10 +241,10 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
 
       <Rotulo>Simulador</Rotulo>
       <div style={{ display: 'grid', gap: '6px' }}>
-        <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto pretende gastar no destino ({md})<input inputMode="decimal" className="r-input" value={gasto} onChange={(x) => setGasto(x.target.value.replace(/[^\d,]/g, ''))} style={campo} /></label>
+        <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto pretende gastar no destino<CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={md} /></label>
         <div style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>Começa com a alimentação, os passeios e o transporte do roteiro ({dinheiro(previstoLocal, md)}). Mude à vontade.</div>
-        <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto levar em dinheiro vivo ({md})<input inputMode="decimal" className="r-input" value={especie} onChange={(x) => setEspecie(x.target.value.replace(/[^\d,]/g, ''))} style={campo} /></label>
-        <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Reserva de emergência ({md})<input inputMode="decimal" className="r-input" value={reserva} onChange={(x) => setReserva(x.target.value.replace(/[^\d,]/g, ''))} style={campo} /></label>
+        <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto levar em dinheiro vivo<CampoDinheiro valor={especie} aoMudar={setEspecie} moeda={md} /></label>
+        <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Reserva de emergência<CampoDinheiro valor={reserva} aoMudar={setReserva} moeda={md} /></label>
         {ref === 'BRL' ? <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>VET informado pela sua instituição (R$ por 1 {md}, opcional)<input inputMode="decimal" className="r-input" placeholder="Ex.: 6,85" value={vet} onChange={(x) => setVet(x.target.value.replace(/[^\d,]/g, ''))} style={campo} /></label> : null}
       </div>
       <table style={{ width: '100%', fontSize: '14px', borderCollapse: 'collapse', marginTop: '10px' }}>
@@ -313,7 +314,7 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
           <Rotulo>Anotar um gasto</Rotulo>
           <div style={{ display: 'grid', gap: '8px' }}>
             <div style={{ display: 'flex', gap: '8px' }}>
-              <input inputMode="decimal" className="r-input" placeholder="Valor" value={valor} onChange={(e) => setValor(e.target.value.replace(/[^\d,]/g, ''))} aria-label="Valor do gasto" style={{ ...campo, flex: 1 }} />
+              <CampoDinheiro rotulo="Valor do gasto" valor={valor} aoMudar={setValor} moeda={moeda} style={{ flex: 1 }} />
               <select value={moeda} onChange={(e) => setMoeda(e.target.value)} aria-label="Moeda" style={{ ...campo, width: '96px', font: "500 16px 'Open Sans'" }}>{moedas.map((m) => <option key={m} value={m}>{m}</option>)}</select>
             </div>
             <input className="r-input" placeholder="O que foi (ex.: almoço)" value={descricao} onChange={(e) => setDescricao(e.target.value.slice(0, 80))} aria-label="Descrição" style={campo} />

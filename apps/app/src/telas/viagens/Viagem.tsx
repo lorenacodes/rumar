@@ -1,4 +1,5 @@
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
+import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { BlocoNetworking } from '../descobrir/Networking';
@@ -774,7 +775,7 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
   };
   const lista = (busca?.hoteis ?? [])
     .map((h) => ({ h, km: distanciaKm(centro, h) }))
-    .filter(({ h }) => (!min || h.porNoite >= Number(min) * 100) && (!max || h.porNoite <= Number(max) * 100))
+    .filter(({ h }) => (!min || h.porNoite >= centavosDoTexto(min)) && (!max || h.porNoite <= centavosDoTexto(max)))
     .sort((a, b) => (ordem === 'preco' ? a.h.porNoite - b.h.porNoite : ordem === 'nota' ? (b.h.nota ?? 0) - (a.h.nota ?? 0) : a.km - b.km));
   const emReais = (c: number) => (euro ? ` (≈ ${reais(Math.round(c * euro))})` : '');
   const sel = lista.filter((x) => comparar.includes(x.h.id));
@@ -826,8 +827,8 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
       {busca ? (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
-            <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Diária mínima (€)<input inputMode="numeric" className="r-input" value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ''))} style={campo} /></label>
-            <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Diária máxima (€)<input inputMode="numeric" className="r-input" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ''))} style={campo} /></label>
+            <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Diária mínima<CampoDinheiro valor={min} aoMudar={setMin} moeda="EUR" /></label>
+            <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Diária máxima<CampoDinheiro valor={max} aoMudar={setMax} moeda="EUR" /></label>
           </div>
           <div style={{ marginTop: '10px' }}>
             <Segmentos rotulo="Ordenar" valor={ordem} aoMudar={setOrdem} opcoes={[{ id: 'preco', nome: 'Menor preço' }, { id: 'nota', nome: 'Melhor nota' }, { id: 'distancia', nome: 'Perto do roteiro' }]} />
@@ -883,7 +884,7 @@ const td = { padding: '6px', borderBottom: '1px solid var(--linha)', verticalAli
 
 // ---------------------------------------------------------------- Orçamento
 function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda }: { v: ViagemCompleta; orc: { o: ReturnType<typeof calcular>; limiteBRL: number | null; sugestoes: ReturnType<typeof sugerirAjustes> }; itens: { it: Item; l: Lugar }[]; pode: boolean; recarregar: () => void; moeda: string }) {
-  const [limite, setLimite] = useState(v.viagem.orcamento_centavos ? String(v.viagem.orcamento_centavos / 100) : '');
+  const [limite, setLimite] = useState(textoDeCentavos(v.viagem.orcamento_centavos));
   const [aberta, setAberta] = useState<string | null>(null);
   const [desc, setDesc] = useState('');
   const [valor, setValor] = useState('');
@@ -930,8 +931,8 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda }: { v: ViagemCom
       ) : null}
       {pode ? (
         <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', marginTop: '10px' }}>
-          <label style={{ flex: 1, fontSize: '13px', color: 'var(--texto-sec)' }}>Orçamento total ({moeda})<input inputMode="numeric" className="r-input" value={limite} onChange={(e) => setLimite(e.target.value.replace(/\D/g, ''))} style={campo} /></label>
-          <button type="button" className="r-btn" onClick={() => void atualizarViagem(v.viagem.id, { orcamento_centavos: limite ? Number(limite) * 100 : null }).then(recarregar)} style={{ ...acao, height: '44px' }}>Salvar</button>
+          <label style={{ flex: 1, fontSize: '13px', color: 'var(--texto-sec)' }}>Orçamento total<CampoDinheiro valor={limite} aoMudar={setLimite} moeda={moeda} /></label>
+          <button type="button" className="r-btn" onClick={() => void atualizarViagem(v.viagem.id, { orcamento_centavos: limite ? centavosDoTexto(limite) : null }).then(recarregar)} style={{ ...acao, height: '44px' }}>Salvar</button>
         </div>
       ) : null}
       <Rotulo>Por categoria</Rotulo>
@@ -969,8 +970,8 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda }: { v: ViagemCom
               <option value="passagem">Passagem</option><option value="hospedagem">Hospedagem</option><option value="alimentacao">Alimentação</option><option value="lazer">Lazer</option><option value="transporte">Transporte</option><option value="outros">Outros</option>
             </select>
             <input className="r-input" placeholder="Descrição (ex.: passagem ida e volta)" value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 80))} style={campo} aria-label="Descrição" />
-            <input className="r-input" inputMode="numeric" placeholder="Valor em R$" value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, ''))} style={campo} aria-label="Valor em reais" />
-            <BotaoContorno onClick={() => { if (desc && valor) void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: Number(valor) * 100 }).then(() => (setDesc(''), setValor(''), recarregar())); }}>Adicionar gasto</BotaoContorno>
+            <CampoDinheiro rotulo="Valor em reais" valor={valor} aoMudar={setValor} />
+            <BotaoContorno onClick={() => { if (desc && valor) void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: centavosDoTexto(valor) }).then(() => (setDesc(''), setValor(''), recarregar())); }}>Adicionar gasto</BotaoContorno>
           </div>
         </>
       ) : null}
