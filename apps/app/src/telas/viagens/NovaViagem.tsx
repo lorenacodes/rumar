@@ -21,7 +21,7 @@ import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
 import { gastoDeQuemFoi, hospedagemDeQuemFoi, paraCampo, type HospedagemQuemFoi, type QuemFoi } from '../../lib/quemFoi';
-import { buscarMeses, buscarVoos, type MesVoo, type Voo, type Voos } from '../../lib/voos';
+import { buscarMeses, buscarVoos, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
 import { QuandoIr } from './QuandoIr';
 import { ClimaDaData } from './ClimaDaData';
 import { QuadroVoos } from './QuadroVoos';
@@ -86,7 +86,7 @@ export function NovaViagem() {
     setDataIda(r.dataIda >= hoje() ? r.dataIda : hoje(60)); setNoites(r.noites); setViajantes(r.viajantes); setOrcamento(r.orcamento);
     setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal);
     if (r.destinoId && !params.get('d')) void destinoPorId(r.destinoId).then((d) => d && setDestino(d));
-    dataDaPessoa.current = true; setRecuperado(true); setPasso(4); // D-115: volta ao resumo, onde parou
+    dataDaPessoa.current = true; setRecuperado(true); setPasso(5); // D-115: volta ao resumo, onde parou
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const d = params.get('d');
@@ -144,16 +144,14 @@ export function NovaViagem() {
     const t = setTimeout(() => void buscarMeses(aeroporto, destino, hoje(), noites, viajantes).then((m) => { if (valida) setMeses(m); }), 400);
     return () => { valida = false; clearTimeout(t); };
   }, [destino, aeroporto, noites, viajantes]);
-  // D-115: sem data escolhida pela pessoa, a viagem já começa no voo mais barato visto (em vez de "sem voo no seu dia").
+  // D-121: a data só é sugerida depois que a pessoa diz quanto tem: o primeiro mês em que a viagem cabe no bolso.
+  // Sem dinheiro informado, o app não escolhe nada sozinho.
   useEffect(() => {
-    if (dataDaPessoa.current || !meses) return;
-    // Prefere um voo com as noites que a pessoa escolheu.
-    const nts = (v: Voo) => Math.round((Date.parse(v.volta) - Date.parse(v.ida)) / 86_400_000);
-    const voos = meses.flatMap((m) => (m.voo ? [m.voo] : [])).sort((a, b) => (nts(a) === noites ? 0 : 1) - (nts(b) === noites ? 0 : 1) || a.preco - b.preco);
+    if (passo !== 3 || dataDaPessoa.current || !meses || sabeTotal || (!num(guardado) && !num(mensal))) return;
+    const s = sugerirMes({ meses, hoje: hoje(), guardado: num(guardado), mensal: num(mensal), pessoas: viajantes, outros: custoHosp + custoDia });
     dataDaPessoa.current = true;
-    // Sem voo com essas noites, vale o voo visto inteiro (as noites mudam e aparecem no passo), para a passagem entrar na conta.
-    if (voos[0] && !sabeTotal) escolherVoo(voos[0]);
-  }, [meses]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (s?.voo) escolherVoo(s.voo);
+  }, [meses, passo]); // eslint-disable-line react-hooks/exhaustive-deps
   const escolherVoo = (v: Voo) => {
     setDataIda(v.ida);
     setNoites(Math.round((Date.parse(v.volta) - Date.parse(v.ida)) / 86_400_000));
@@ -182,7 +180,9 @@ export function NovaViagem() {
   const prev = custo ? preverPoupanca({ hoje: hoje(), dataIda, meta: metaPrev, guardado: num(guardado), mensal: num(mensal) }) : null;
   const f0 = (c: number) => dinheiro(c, moedaReferencia, 0);
   const buscaVoo = destino ? `https://www.google.com/travel/flights?q=${encodeURIComponent(`voos para ${destino.nome} em ${dataIda}`)}` : '';
-  const buscaHotel = destino ? `https://www.google.com/travel/hotels/${encodeURIComponent(destino.nome)}` : '';
+  // D-121: a busca de hotéis já abre com as datas e as pessoas da viagem (o Booking aceita isso no endereço).
+  const saidaHotel = new Date(Date.parse(`${dataIda}T12:00:00Z`) + noites * 864e5).toISOString().slice(0, 10);
+  const buscaHotel = destino ? `https://www.booking.com/searchresults.pt-br.html?${new URLSearchParams({ ss: destino.nome, checkin: dataIda, checkout: saidaHotel, group_adults: String(viajantes), no_rooms: '1', group_children: '0' })}` : '';
 
   const criar = async () => {
     if (!destino) return setErro('Escolha o destino.');
@@ -223,7 +223,7 @@ export function NovaViagem() {
     </div>
   );
 
-  const PASSOS = ['Para onde', 'Passagem', 'Hotel e dia a dia', 'Sua viagem'] as const;
+  const PASSOS = ['Para onde', 'Seu dinheiro', 'Quando', 'Hotel e dia a dia', 'Sua viagem'] as const;
   const continuar = () => {
     if (passo === 1 && !destino) return setErro('Escolha o destino.');
     setErro(null); setPasso(passo + 1); window.scrollTo({ top: 0 });
@@ -237,7 +237,7 @@ export function NovaViagem() {
           {PASSOS.map((n, i) => <span key={n} className={i < passo ? 'feito' : ''} />)}
         </div>
         <h1 style={{ margin: '14px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
-          {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Quando e qual passagem?' : passo === 3 ? 'Hotel e dia a dia' : 'Sua viagem'}
+          {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Quanto você tem?' : passo === 3 ? 'Quando e qual passagem?' : passo === 4 ? 'Hotel e dia a dia' : 'Sua viagem'}
         </h1>
         {passo === 1 && params.get('roteiro') ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>Sua viagem já nasce com os mesmos lugares, dia a dia.</p> : null}
         {recuperado ? <p role="status" style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Guardamos o que você tinha preenchido.</p> : null}
@@ -280,6 +280,22 @@ export function NovaViagem() {
 
         {passo === 2 ? (
           <>
+            <p style={ajuda}>Com isso, mostramos quando dá para ir. Pode pular.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div>
+            <Rotulo><label htmlFor="guardado">Já guardei{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
+            <input id="guardado" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={guardado} onChange={(e) => setGuardado(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+          </div>
+          <div>
+            <Rotulo><label htmlFor="mensal">Guardo por mês{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
+            <input id="mensal" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
+          </div>
+        </div>
+          </>
+        ) : null}
+
+        {passo === 3 ? (
+          <>
             {destino ? <p style={ajuda}>{rotuloDestino(destino)} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</p> : null}
         <Rotulo><label htmlFor="ida">Data de ida</label></Rotulo>
         <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => { dataDaPessoa.current = true; setDataIda(e.target.value); setDefinida('sim'); }} style={campo} />
@@ -300,13 +316,13 @@ export function NovaViagem() {
             {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
             <Parte id="passagem" rotulo={voo ? 'Ou digite o valor que você achou, por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
               link={voo ? undefined : buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} dica="Valor da passagem" />
-                <button type="button" className="r-btn" onClick={() => { setSabeTotal(true); setPasso(4); }} style={linkBtn}>Já sei o valor total da viagem</button>
+                <button type="button" className="r-btn" onClick={() => { setSabeTotal(true); setPasso(5); }} style={linkBtn}>Já sei o valor total da viagem</button>
               </>
             ) : null}
           </>
         ) : null}
 
-        {passo === 3 ? (
+        {passo === 4 ? (
           <>
             <p style={ajuda}>Pode pular e anotar depois.</p>
             <Parte id="diaria" rotulo="Valor da noite, o quarto todo" valor={diaria} aoMudar={setDiaria} link={buscaHotel} textoLink="Pesquisar hotéis" moeda={moedaReferencia} dica="Valor da noite" />
@@ -333,7 +349,7 @@ export function NovaViagem() {
           </>
         ) : null}
 
-        {passo === 4 ? (
+        {passo === 5 ? (
           <>
             {destino ? (
               <div className="nv-resumo">
@@ -341,10 +357,15 @@ export function NovaViagem() {
                   <b>{rotuloDestino(destino)}</b>
                   <span>{dataIda.split('-').reverse().slice(0, 2).join('/')} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
                 </div>
+                <div className="nv-resumo-linha">
+                  <span>Seu dinheiro</span>
+                  <b className={num(guardado) || num(mensal) ? '' : 'falta'}>{num(guardado) || num(mensal) ? [num(guardado) ? f0(num(guardado)) : null, num(mensal) ? `${f0(num(mensal))}/mês` : null].filter(Boolean).join(' + ') : 'Falta anotar'}</b>
+                  <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label="Alterar seu dinheiro">Alterar</button>
+                </div>
                 {!sabeTotal ? ([
-                  ['Passagem', custoPassagem, 2],
-                  ['Hospedagem', custoHosp, 3],
-                  ['Dia a dia', custoDia, 3],
+                  ['Passagem', custoPassagem, 3],
+                  ['Hospedagem', custoHosp, 4],
+                  ['Dia a dia', custoDia, 4],
                 ] as const).map(([nome, valor, ir]) => (
                   <div key={nome} className="nv-resumo-linha">
                     <span>{nome}</span>
@@ -354,22 +375,11 @@ export function NovaViagem() {
                 )) : null}
               </div>
             ) : null}
-            <h2 className="nv-sub">Quanto você tem?</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-          <div>
-            <Rotulo><label htmlFor="guardado">Já guardei{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
-            <input id="guardado" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={guardado} onChange={(e) => setGuardado(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
-          </div>
-          <div>
-            <Rotulo><label htmlFor="mensal">Guardo por mês{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
-            <input id="mensal" className="r-input" inputMode="decimal" placeholder={moedaReferencia === 'BRL' ? 'R$ 0' : '0'} value={mensal} onChange={(e) => setMensal(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
-          </div>
-        </div>
             {sabeTotal ? (
               <>
                 <Rotulo><label htmlFor="orc">Valor total da viagem{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
                 <input id="orc" className="r-input" inputMode="decimal" placeholder="0" value={orcamento} onChange={(e) => setOrcamento(e.target.value.replace(/[^\d.,]/g, ''))} style={campo} />
-                <button type="button" className="r-btn" onClick={() => { setSabeTotal(false); setPasso(2); }} style={linkBtn}>Calcular por partes</button>
+                <button type="button" className="r-btn" onClick={() => { setSabeTotal(false); setPasso(3); }} style={linkBtn}>Calcular por partes</button>
               </>
             ) : null}
         {custo ? (
@@ -435,7 +445,7 @@ export function NovaViagem() {
       </div>
       <Rodape>
         {passo < PASSOS.length ? (
-          <BotaoPrincipal onClick={continuar}>{passo === 1 ? 'Continuar' : passo === 3 && !num(diaria) && !num(diaADia) ? 'Pular' : 'Continuar'}</BotaoPrincipal>
+          <BotaoPrincipal onClick={continuar}>{passo === 1 ? 'Continuar' : (passo === 4 && !num(diaria) && !num(diaADia)) || (passo === 2 && !num(guardado) && !num(mensal)) ? 'Pular' : 'Continuar'}</BotaoPrincipal>
         ) : (
           <BotaoPrincipal onClick={() => void criar()} disabled={criando}>{criando ? 'Montando o roteiro…' : sessao === null ? 'Criar conta grátis e salvar' : preferencias ? 'Criar viagem' : 'Responder meu jeito de viajar'}</BotaoPrincipal>
         )}
