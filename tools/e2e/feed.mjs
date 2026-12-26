@@ -54,7 +54,7 @@ await p.goto(URL + '#/descobrir?d=br-3304557'); await p.getByRole('heading', { n
 const posts = p.locator('article.postal');
 confere(`feed aparece por padrão (${await posts.count()} posts)`, (await posts.count()) >= 8);
 confere('selos por categoria no topo', (await p.locator('.mural-selo').count()) >= 6);
-confere('primeiros posts têm foto com crédito', (await posts.first().locator('.postal-frente img').count()) === 1 && (await posts.first().getByText(/Foto: Commons/).count()) === 1);
+confere('primeiros posts têm foto e o crédito fica em Fonte das fotos', (await posts.first().locator('.postal-frente img').count()) === 1 && (await p.getByRole('button', { name: 'Fonte das fotos' }).count()) >= 1);
 await p.screenshot({ path: `${OUT}/01-feed-sem-conta.png` });
 const nome = await posts.nth(1).getAttribute('aria-label');
 await posts.nth(1).locator('.postal-frente').dblclick(); await p.waitForTimeout(400);
