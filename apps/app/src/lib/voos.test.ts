@@ -56,3 +56,11 @@ describe('escolher a data sozinho (D-121)', () => {
     expect(podeEscolherSozinho(null, 5)).toBe(false);
   });
 });
+
+describe('onde comprar', () => {
+  it('Google Voos em português e reais, com cidades e datas', async () => {
+    const { linkGoogleVoos } = await import('./voos');
+    const l = linkGoogleVoos('AJU', 'REC', { ida: '2027-06-15', volta: '2027-06-22' });
+    expect(l).toBe('https://www.google.com/travel/flights?q=Flights%20to%20REC%20from%20AJU%20on%202027-06-15%20through%202027-06-22&hl=pt-BR&gl=BR&curr=BRL');
+  });
+});

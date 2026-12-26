@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { dinheiro } from '../../lib/moedas';
-import { detalheVoo, diaHora, diaMes, maisBarato, type Voo, type Voos } from '../../lib/voos';
+import { detalheVoo, diaHora, diaMes, linkGoogleVoos, maisBarato, type Voo, type Voos } from '../../lib/voos';
 import { Check } from '../../ui/check';
 import { LogoCia } from '../../ui/LogoCia';
 import { Info } from '../../ui/info';
@@ -35,7 +35,7 @@ export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false }: 
         {passagem !== v.preco
           ? <button type="button" className="r-btn voo-usar" onClick={() => usar(v)}>Usar</button>
           : <span className="voo-na-conta"><Check />Na conta</span>}
-        <a href={v.link} target="_blank" rel="noopener noreferrer sponsored">Ver</a>
+        <a href={linkGoogleVoos(voos.de, voos.para, v)} target="_blank" rel="noopener noreferrer" aria-label={`Ver no Google Voos: ida ${diaMes(v.ida)}, volta ${diaMes(v.volta)}`}>Ver</a>
       </div>
     </div>
   );
@@ -65,7 +65,7 @@ export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false }: 
       ) : null}
       {!voos.exato && !voos.opcoes.length && semDoMes ? <p className="voos-titulo">Sem voo visto no seu dia. Toque num mês acima.</p> : null}
       <Info rotulo="De onde vem">
-        Preços por pessoa vistos no Aviasales nos últimos dias. Podem ter mudado.{pessoas > 1 ? ` O total multiplica por ${pessoas}; com mais gente o preço pode subir.` : ''} Hora só aparece quando a fonte informa. Comprando pelo link, o Bo Vair ganha uma comissão.
+        Preços por pessoa vistos no Aviasales nos últimos dias. Podem ter mudado.{pessoas > 1 ? ` O total multiplica por ${pessoas}; com mais gente o preço pode subir.` : ''} Hora só aparece quando a fonte informa. "Ver" abre o Google Voos, em reais: lá o preço pode ser outro.
       </Info>
     </section>
   );

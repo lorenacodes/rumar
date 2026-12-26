@@ -6,7 +6,16 @@ import { mesesAte } from './poupanca';
 import { supabase } from './supabase';
 
 export interface Voo { preco: number; ida: string; volta: string; idaHora: string | null; voltaHora: string | null; escalas: number | null; companhia: string | null; /** Código IATA da companhia, para a logo. */ cia?: string | null; vistoEm: string | null; link: string }
-export interface Voos { exato: Voo | null; opcoes: Voo[]; doMes: Voo | null }
+export interface Voos { exato: Voo | null; opcoes: Voo[]; doMes: Voo | null; /** Códigos IATA usados na busca (cidade). */ de?: string; para?: string }
+
+/**
+ * Onde comprar (26/12/2026, decisão da fundadora): Google Voos, em português e em reais. O Aviasales (fonte dos
+ * preços) abria em inglês e em dólar e ignorava idioma e moeda no link. O preço lá pode mudar: é outra busca.
+ */
+export function linkGoogleVoos(de: string | undefined, para: string | undefined, v: Pick<Voo, 'ida' | 'volta'>): string {
+  const q = de && para ? `Flights to ${para} from ${de} on ${v.ida} through ${v.volta}` : `Flights on ${v.ida} through ${v.volta}`;
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&curr=BRL`;
+}
 
 export async function buscarVoos(origem: string, destino: { lat: number; lon: number }, dataIda: string, noites: number, pessoas = 1): Promise<Voos | null> {
   const { data, error } = await supabase.functions.invoke('voos', { body: { origem, lat: destino.lat, lon: destino.lon, ida: dataIda, noites, pessoas } });
