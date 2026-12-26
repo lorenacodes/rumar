@@ -1287,3 +1287,11 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
   visitada (foto da viagem ou, sem ela, a da cidade) e "N cidades · N países". O mapa não arrasta (não briga com
   a rolagem); tocar numa foto abre a cidade. Mapa do OpenFreeMap (OpenStreetMap), gratuito e sem chave.
 - Meu perfil sem foto: um "+" na bolinha do avatar leva para pôr a foto.
+
+## D-121 — Dinheiro antes da data, roteiro por região e refeições (26/12/2026)
+- Criar viagem: passo 2 "Quanto você tem?" (pode pular). A data só é sugerida depois que a pessoa diz o dinheiro; sem dinheiro, o app não escolhe data sozinho.
+- "Pesquisar hotéis" abre o Booking já com cidade, datas e número de pessoas (link externo, sem venda no app — D-106).
+- Roteiro: cada dia cheio fica numa região da cidade (lugares agrupados por distância); café e doceria só no lanche da tarde; lugar de vida noturna só à noite; clube de sócios (iate, tênis, campo) fora; motivo "praia" em vez de "parques e natureza".
+- Perfil de viagem pergunta quais refeições a pessoa faz fora (café, almoço, lanche, jantar). Sem resposta: almoço e jantar. Em grupo vale a refeição que alguém faz fora.
+- Café da manhã aparece todo dia (a partir do 2º), salvo se o hotel inclui ou a pessoa não toma café fora; sem café a 1,5 km, procura até 3 km; sem nenhum, botão "Ver cafés no mapa".
+- Topo da viagem: fotos dos lugares do roteiro, na ordem dos dias; tocar passa para a próxima. Sem roteiro com foto, fotos da cidade.
