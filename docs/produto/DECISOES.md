@@ -1305,3 +1305,13 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Logo da companhia aérea no voo (pics.avs.io, da Travelpayouts, a mesma fonte dos preços); sem logo, fica o nome.
 - Com hospedagem e dia a dia anotados, volta "Dá para ir em <mês>" (soma tudo + 10% de reserva).
 - Não estimamos hotel e comida sem fonte: o "quanto gasta quem foi" só aparece com 5 ou mais viajantes na cidade.
+
+## D-123 — Cara de app, não de sistema (26/12/2026)
+Pedido da fundadora: "muita cara de sistema". Começamos pela tela da viagem, onde a pessoa passa mais tempo.
+- **Viagens:** convite compacto com quem chamou ("Bia te chamou para planejar junto"), botões Entrar/Recusar alinhados.
+- **Fotos sem repetir:** Viagens escolhe uma foto diferente por viagem (lugar do roteiro); Início tira das fileiras o que já está nos destaques; Descobrir não repete a mesma foto (lugar duplicado na base).
+- **Aba Etapas:** anel de progresso; "Próximo passo" em cartão; tarefas fechadas mostram só título, selo "Urgente" e prazo; descrição e fonte ao tocar (fonte no "Fonte", D-035); linha do tempo vira trilha com bolinhas; ações no fim em lista com seta. O aviso vermelho "Documentos pendentes" saiu (vira o selo Urgente na tarefa: um aviso por item).
+- **Dinheiro na aba Etapas:** sem valor mensal informado, barra do que já tem em vez de gráfico vazio.
+- **Grupo:** pessoas com inicial; a lista "Últimas alterações" saiu da tela (cara de sistema, pedido da fundadora). O histórico continua salvo.
+- **Visual geral:** cartões brancos com sombra leve (tema claro); voltar só com ícone; barra de baixo translúcida. Cantos seguem a regra de 25/12 (8 px e 12 px, sem pílula); redondos só marcas de feito, pontos da trilha e iniciais.
+- Próximo: aba Dinheiro (hoje parece planilha), depois o passo a passo de nova viagem.

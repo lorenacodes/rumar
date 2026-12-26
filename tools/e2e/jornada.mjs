@@ -53,6 +53,8 @@ const id = p.url().split('/viagem/')[1]?.split('?')[0];
 console.log('   viagem', id);
 await foto('etapas');
 await p.getByRole('button', { name: /Documentos/ }).first().click(); await p.waitForTimeout(400);
+// Cara de app (26/12): a fonte fica no "Fonte" de cada tarefa; abre a do próximo passo.
+await p.getByRole('button', { name: 'Fonte', exact: true }).first().click(); await p.waitForTimeout(300);
 let t = await texto();
 await foto('etapas-documentos');
 confere('abre em Etapas com dias faltando', /Faltam \d+ dias/.test(t));
@@ -60,7 +62,7 @@ confere('pede renovação do passaporte (regra Schengen)', /Renovar o passaporte
 confere('visto: brasileiros não precisam', /não precisam para turismo/.test(t));
 confere('ETIAS como "ainda não está em funcionamento"', /ETIAS.*ainda não está em funcionamento/.test(t));
 confere('seguro pendente', /Contratar seguro-viagem/.test(t));
-confere('alerta de documentos', /Documentos pendentes/.test(t));
+confere('documento urgente marcado', /Urgente/.test(t));
 confere('meta e valor por mês no quadro do dinheiro', /R\$\s?[\d.,]+ de R\$/.test(t) && /por mês/.test(t));
 confere('fontes com data', /conferido em 17\/11\/2026/.test(t));
 confere('capacidade mensal não cobre a meta: alerta', /não cobre a meta até a data/.test(t));

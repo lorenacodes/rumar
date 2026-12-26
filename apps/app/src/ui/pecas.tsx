@@ -48,6 +48,7 @@ export function VoltarComTexto({ texto, para }: { texto: string; para?: string }
 export function Rodape({ children, padding = '10px 20px 22px', style }: { children: ReactNode; padding?: string; style?: CSSProperties }) {
   return (
     <div
+      className="rodape"
       style={{
         // Preso embaixo sem cobrir o conteúdo (ver .tela em tela.css).
         position: 'sticky',

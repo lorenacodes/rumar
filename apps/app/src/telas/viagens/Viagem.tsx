@@ -159,7 +159,7 @@ export function Viagem() {
   return (
     <main className="tela" data-tela="viagem" data-real="viagem">
       {/* Topo com fotos do destino passando: a viagem começa pelo desejo, não pelos números. */}
-      <div className="viagem-capa" style={{ position: 'relative', height: 'calc(230px + env(safe-area-inset-top))', background: 'var(--marinho)', overflow: 'hidden' }}>
+      <div className="viagem-capa" style={{ position: 'relative', height: 'calc(300px + env(safe-area-inset-top))', background: 'var(--marinho)', overflow: 'hidden' }}>
         <FotosQuePassam destinoId={v.viagem.destino_id ?? null} nome={v.viagem.destino} lugares={[...v.itens].sort((a, b) => a.dia - b.dia || a.ordem - b.ordem).map((x) => x.place_id)} />
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.35) 55%, rgba(11,31,75,.15) 100%)' }} />
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}><Voltar para="/viagens" sobreFoto /></div>
@@ -187,7 +187,7 @@ export function Viagem() {
         ) : null}
         {/* D-100: custo numa linha clara, sem caixa escura. O que falta somar fica na aba Dinheiro. */}
         {orc && !registrada && v.papel ? (
-          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '56px', marginTop: '8px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '16px', background: 'var(--cartao-2)', color: 'var(--texto)', textAlign: 'left' }}>
+          <button type="button" className="r-btn cartao-app" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '64px', marginTop: '12px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '18px', color: 'var(--texto)', textAlign: 'left' }}>
             <span>
               <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 && parcial ? 'Somado até agora' : 'Custo estimado'}{orc.o.semCambio ? ' (falta o câmbio)' : ''}</span>
               <b style={{ font: "700 18px 'Lexend Exa'" }}>{orc.o.provavelBRL > 0 ? reais(orc.o.provavelBRL) : 'Nada somado ainda'}</b>
@@ -416,8 +416,8 @@ function QuemVe({ v, recarregar }: { v: ViagemCompleta; recarregar: () => void }
   if (v.papel !== 'dono') return <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '2px' }}>{NOME[v.viagem.visibilidade]}</div>;
   return (
     <div style={{ marginTop: '4px' }}>
-      <button type="button" className="r-btn" aria-expanded={aberto} onClick={() => setAberto(!aberto)} style={{ minHeight: '36px', fontSize: '13px', fontWeight: 500, color: 'var(--texto-sec)' }}>
-        {NOME[v.viagem.visibilidade]} · Mudar
+      <button type="button" className="r-btn" aria-expanded={aberto} onClick={() => setAberto(!aberto)} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', minHeight: '34px', marginTop: '6px', padding: '0 12px', borderRadius: '999px', background: 'var(--cartao-1)', fontSize: '13px', fontWeight: 600, color: 'var(--texto)' }}>
+        {NOME[v.viagem.visibilidade]}<span style={{ color: 'var(--texto-sec)', fontWeight: 500 }}> · Mudar</span>
       </button>
       {aberto ? (
         <div role="radiogroup" aria-label="Quem pode ver" style={{ display: 'grid', gap: '6px', marginTop: '4px' }}>
@@ -1000,17 +1000,20 @@ function AbaGrupo({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; r
   return (
     <section style={{ marginTop: '14px' }}>
       <Rotulo style={{ marginTop: 0 }}>Quem participa</Rotulo>
-      {v.membros.map((m) => {
+      <div className="cartao-app" style={{ padding: '2px 16px' }}>
+      {v.membros.map((m, i) => {
         const respondeu = v.pessoas.find((p) => p.nome === m.nome)?.preferencias;
         return (
-          <div key={m.user_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '52px', borderBottom: '1px solid var(--linha)' }}>
-            <span>
+          <div key={m.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '60px', borderTop: i ? '1px solid var(--linha)' : 0 }}>
+            <span aria-hidden="true" className="avatar-app">{(m.nome ?? '?').trim().charAt(0).toUpperCase()}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
               <b>{m.nome}</b>
               <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{m.status === 'convidado' ? 'Convite enviado' : PAPEL[m.papel]}{m.status === 'ativo' ? (respondeu ? ' · jeito de viajar respondido' : ' · ainda sem jeito de viajar') : ''}</span>
             </span>
           </div>
         );
       })}
+      </div>
       {dono ? (
         <>
           <Rotulo>Convidar amigos</Rotulo>
@@ -1037,12 +1040,6 @@ function AbaGrupo({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; r
           </div>
         </>
       ) : null}
-      <Rotulo>Últimas alterações</Rotulo>
-      {v.eventos.map((e) => (
-        <div key={e.id} style={{ fontSize: '14px', lineHeight: '20px', padding: '4px 0', borderBottom: '1px dashed var(--linha)' }}>
-          <b>{v.membros.find((m) => m.user_id === e.autor)?.nome ?? 'Alguém'}</b>: {e.texto} <span style={{ color: 'var(--texto-sec)', fontSize: '12px' }}>{new Date(e.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
-        </div>
-      ))}
     </section>
   );
 }

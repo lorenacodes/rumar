@@ -18,7 +18,7 @@ export function Mala({ tripId, noites, internacional, praia, clima, trabalho }: 
   });
   const prontos = itens.filter((i) => feitos.includes(i.id)).length;
   return (
-    <section aria-label="Mala" style={{ marginTop: '12px', padding: '14px 16px', background: 'var(--cartao-2)' }}>
+    <section aria-label="Mala" className="cartao-app" style={{ marginTop: '14px', padding: '16px' }}>
       <button type="button" className="r-btn" aria-expanded={aberta} onClick={() => setAberta(!aberta)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', minHeight: '44px', textAlign: 'left' }}>
         <span>
           <b style={{ display: 'block', font: "600 17px 'Lexend Exa'" }}>Mala</b>

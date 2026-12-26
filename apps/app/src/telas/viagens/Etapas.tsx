@@ -23,11 +23,11 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
   const [salvo, setSalvo] = useState<string | null>(null);
   const m = j.moedaPlano;
   const f0 = (c: number) => dinheiro(c, m, 0);
-  const caixa = { marginTop: '12px', padding: '14px 16px', background: 'var(--cartao-2)' } as const;
+  const caixa = { marginTop: '14px', padding: '16px' } as const;
   if (j.ctx.encerrada || j.etapa === 'durante' || j.etapa === 'volta') return null;
   if (!j.plano) {
     return (
-      <div style={caixa}>
+      <div className="cartao-app" style={caixa}>
         <b style={{ display: 'block', font: "600 17px/23px 'Lexend Exa'" }}>Quanto custa essa viagem?</b>
         <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '2px' }}>Anote passagem e hospedagem para ver quando você vai.</div>
         {pode ? <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ marginTop: '10px', minHeight: '44px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>Anotar custos</button> : null}
@@ -45,7 +45,7 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
     if (await adicionarAporte(v.viagem.id, c, null)) { setSalvo(`Boa! ${f0(c)} a mais para ${v.viagem.destino}.`); setValor(''); setAberto(false); recarregar(); }
   };
   return (
-    <section aria-label="Dinheiro da viagem" style={caixa}>
+    <section aria-label="Dinheiro da viagem" className="cartao-app" style={caixa}>
       <b style={{ display: 'block', font: "600 17px/23px 'Lexend Exa'" }}>
         {j.plano.falta === 0 ? 'Dinheiro da viagem garantido.'
           : lembrar ? 'Guardou algo para a viagem este mês?'
@@ -58,7 +58,11 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
         {j.plano.falta && !mensal ? ` · guarde ${f0(prev.mensalNecessario)} por mês` : ''}
         {j.plano.falta && mensal && !prev.cabe ? ` · guarde ${f0(prev.mensalNecessario)} por mês${prev.dataMeta ? ` ou viaje em ${mesAno(prev.dataMeta)}` : ''}` : ''}
       </div>
-      {j.plano.falta ? <GraficoPrevisao p={prev} meta={j.plano.meta} moeda={m} dataViagem={v.viagem.data_ida} /> : null}
+      {/* Sem quanto guarda por mês, o gráfico seria uma linha parada: no lugar, a barra do que já tem. */}
+      {j.plano.falta && mensal ? <GraficoPrevisao p={prev} meta={j.plano.meta} moeda={m} dataViagem={v.viagem.data_ida} /> : null}
+      {j.plano.falta && !mensal ? (
+        <div aria-hidden="true" className="barra-app"><span style={{ width: `${Math.min(100, Math.round((j.guardado / Math.max(1, j.plano.meta)) * 100))}%` }} /></div>
+      ) : null}
       {salvo ? <p role="status" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--verde)', margin: '6px 0 0' }}>{salvo}</p> : null}
       {pode && j.plano.falta ? (aberto ? (
         <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
@@ -91,7 +95,6 @@ export function AbaEtapas({ v, j, pode, recarregar, irPara, resumoFinal }: { v: 
   // Depois da ida, preparo atrasado não ajuda: mostra só o que vale para agora (durante/volta).
   const comecou = j.etapa === 'durante' || j.etapa === 'volta';
   const proximas = acionaveis.filter((t) => !t.feita && (comecou ? t.etapa === j.etapa : t.etapa !== 'durante' && t.etapa !== 'volta')).sort((a, b) => (a.prazo ?? '9999').localeCompare(b.prazo ?? '9999') || ordemPrior(a) - ordemPrior(b)).slice(0, 3);
-  const alertasDoc = comecou ? [] : tarefas.filter((t) => t.etapa === 'documentos' && !t.feita && !t.informativa && t.prioridade === 'alta');
   const vencidas = comecou ? [] : acionaveis.filter((t) => !t.feita && t.prazo && t.prazo < j.ctx.hoje);
   const idxAtual = ETAPAS.findIndex((e) => e.id === j.etapa);
 
@@ -110,34 +113,31 @@ export function AbaEtapas({ v, j, pode, recarregar, irPara, resumoFinal }: { v: 
 
   return (
     <section style={{ marginTop: '14px' }}>
-      {/* D-100: sem caixa escura; a contagem já está na foto do topo, aqui fica a etapa e o progresso. */}
-      <div>
-        <div style={{ font: "700 22px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{situacao}</div>
-        <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '2px' }}>
-          Etapa atual: <b style={{ color: 'var(--texto)' }}>{ETAPAS[idxAtual]?.nome}</b> · {feitas} de {acionaveis.length} tarefas feitas
-          {!j.ctx.dataDefinida ? ' · data prevista' : ''}
+      {/* Cara de app (26/12): anel de progresso + contagem, em vez de linha de texto e barra fina. */}
+      <div className="etapas-topo">
+        <Anel feitas={feitas} total={acionaveis.length} />
+        <div style={{ minWidth: 0 }}>
+          <div className="etapas-situacao">{situacao}</div>
+          <div className="etapas-agora">Agora: <b>{ETAPAS[idxAtual]?.nome}</b>{!j.ctx.dataDefinida ? ' · data prevista' : ''}</div>
         </div>
-        <div aria-hidden="true" style={{ height: '4px', borderRadius: '2px', overflow: 'hidden', background: 'var(--linha)', marginTop: '10px' }}>
-          <div style={{ height: '4px', width: `${Math.round((feitas / Math.max(1, acionaveis.length)) * 100)}%`, background: 'var(--azul)' }} />
-        </div>
-        {/* O dinheiro (guardado e quanto por mês) fica no bloco logo abaixo: sem repetir aqui. */}
       </div>
 
       <BolsoDaViagem v={v} j={j} pode={pode} recarregar={recarregar} irPara={irPara} />
 
-      {alertasDoc.length ? <Aviso>Documentos pendentes: {alertasDoc.map((t) => t.titulo).join('; ')}.</Aviso> : null}
       {vencidas.length ? <Aviso cor="var(--ambar)">Passou do prazo: {vencidas.map((t) => t.titulo).join('; ')}.</Aviso> : null}
       {j.plano?.compativel === false ? <Aviso cor="var(--ambar)">O que você consegue guardar por mês não cobre a meta até a data. Veja as alternativas em Dinheiro → Economia.</Aviso> : null}
 
       {proximas.length && !j.ctx.encerrada ? (
         <>
-          <Rotulo>Próximas tarefas</Rotulo>
-          {proximas.map((t) => <LinhaTarefa key={t.chave} t={t} pode={pode} hoje={j.ctx.hoje} aoMarcar={marcar} aoAbrir={abrir} compacta />)}
+          <h2 className="etapas-titulo">Próximo passo</h2>
+          <div className="cartao-app tarefas-lista">
+            {proximas.map((t, i) => <LinhaTarefa key={t.chave} t={t} pode={pode} hoje={j.ctx.hoje} aoMarcar={marcar} aoAbrir={abrir} destaque={i === 0} />)}
+          </div>
         </>
       ) : null}
 
-      <Rotulo>Linha do tempo</Rotulo>
-      <ol aria-label="Etapas da viagem" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      <h2 className="etapas-titulo">Linha do tempo</h2>
+      <ol aria-label="Etapas da viagem" className="trilha">
         {ETAPAS.map((e, i) => {
           const daEtapa = tarefas.filter((t) => t.etapa === e.id);
           if (!daEtapa.length && e.id !== vista) return null;
@@ -145,16 +145,17 @@ export function AbaEtapas({ v, j, pode, recarregar, irPara, resumoFinal }: { v: 
           const estado = i < idxAtual && !pend ? 'feita' : e.id === j.etapa ? 'atual' : pend === 0 && daEtapa.length ? 'feita' : 'futura';
           const aberta = vista === e.id;
           return (
-            <li key={e.id} style={{ borderBottom: '1px solid var(--linha)' }}>
-              <button type="button" className="r-btn" aria-expanded={aberta} onClick={() => setVista(e.id)} style={{ display: 'flex', justifyContent: 'space-between', width: '100%', minHeight: '48px', alignItems: 'center', textAlign: 'left' }}>
-                <span>
-                  <b style={{ font: "600 16px 'Lexend Exa'" }}>{estado === 'feita' ? <Check cor="var(--verde)" /> : estado === 'atual' ? '● ' : '○ '}{e.nome}</b>
-                  <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{pend ? `${pend} ${pend === 1 ? 'pendente' : 'pendentes'}` : daEtapa.length ? 'Tudo feito' : 'Sem tarefas'}{e.id === j.etapa ? ' · você está aqui' : ''}</span>
+            <li key={e.id} className={`trilha-etapa trilha-etapa--${estado}`}>
+              <button type="button" className="r-btn trilha-cab" aria-expanded={aberta} onClick={() => setVista(e.id)}>
+                <span className="trilha-ponto" aria-hidden="true">{estado === 'feita' ? <Check cor="#fff" /> : null}</span>
+                <span className="trilha-nome">
+                  <b>{e.nome}</b>
+                  <small>{pend ? `${pend} ${pend === 1 ? 'pendente' : 'pendentes'}` : daEtapa.length ? 'Tudo feito' : 'Sem tarefas'}{e.id === j.etapa ? ' · você está aqui' : ''}</small>
                 </span>
-                <span aria-hidden="true">{aberta ? '▴' : '▾'}</span>
+                <Seta aberta={aberta} />
               </button>
               {aberta ? (
-                <div style={{ paddingBottom: '12px' }}>
+                <div className="cartao-app tarefas-lista trilha-tarefas">
                   {daEtapa.map((t) => <LinhaTarefa key={t.chave} t={t} pode={pode} hoje={j.ctx.hoje} aoMarcar={marcar} aoAbrir={abrir} />)}
                   {pode ? <TarefasPessoais v={v} etapa={e.id} tarefas={daEtapa.filter((t) => t.pessoal)} recarregar={recarregar} /> : null}
                   {e.id === 'volta' ? resumoFinal : null}
@@ -166,10 +167,10 @@ export function AbaEtapas({ v, j, pode, recarregar, irPara, resumoFinal }: { v: 
       </ol>
 
       {pode ? (
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '14px' }}>
-          <button type="button" className="r-btn" style={botao} onClick={() => setPainel('editar')}>Mudar datas e valores</button>
-          {internacional(j.ctx) ? <button type="button" className="r-btn" style={botao} onClick={() => setPainel('diagnostico')}>Documentos que já tenho</button> : <button type="button" className="r-btn" style={botao} onClick={() => setPainel('diagnostico')}>O que já tenho</button>}
-          {!j.ctx.encerrada ? <button type="button" className="r-btn" style={botao} onClick={() => setPainel('encerrar')}>Encerrar a viagem</button> : null}
+        <div className="cartao-app lista-acoes">
+          <button type="button" className="r-btn lista-acao" onClick={() => setPainel('editar')}>Mudar datas e valores<Seta /></button>
+          <button type="button" className="r-btn lista-acao" onClick={() => setPainel('diagnostico')}>{internacional(j.ctx) ? 'Documentos que já tenho' : 'O que já tenho'}<Seta /></button>
+          {!j.ctx.encerrada ? <button type="button" className="r-btn lista-acao lista-acao--perigo" onClick={() => setPainel('encerrar')}>Encerrar a viagem<Seta /></button> : null}
         </div>
       ) : null}
       {painel === 'diagnostico' ? <PainelDiagnostico v={v} j={j} fechar={() => setPainel(null)} recarregar={recarregar} /> : null}
@@ -182,34 +183,68 @@ export function AbaEtapas({ v, j, pode, recarregar, irPara, resumoFinal }: { v: 
 
 const ordemPrior = (t: TarefaVista) => (t.prioridade === 'alta' ? 0 : t.prioridade === 'media' ? 1 : 2);
 
-function LinhaTarefa({ t, pode, hoje, aoMarcar, aoAbrir, compacta }: { t: TarefaVista; pode: boolean; hoje: string; aoMarcar: (t: TarefaVista, f: boolean) => void; aoAbrir: (t: TarefaVista) => void; compacta?: boolean }) {
-  const [aberta, setAberta] = useState(false);
+/** Anel de progresso: tarefas feitas de todas. */
+function Anel({ feitas, total }: { feitas: number; total: number }) {
+  const r = 24, c = 2 * Math.PI * r, f = total ? feitas / total : 0;
+  return (
+    <span className="anel" role="img" aria-label={`${feitas} de ${total} tarefas feitas`}>
+      <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r={r} fill="none" stroke="var(--linha)" strokeWidth="6" />
+        <circle cx="30" cy="30" r={r} fill="none" stroke="var(--verde)" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${c * f} ${c}`} transform="rotate(-90 30 30)" />
+      </svg>
+      <span aria-hidden="true"><b>{feitas}</b>/{total}</span>
+    </span>
+  );
+}
+
+/** Seta de "abrir": para a direita; para baixo/cima quando `aberta` é passado. */
+export function Seta({ aberta }: { aberta?: boolean }) {
+  const giro = aberta === undefined ? 0 : aberta ? -90 : 90;
+  return (
+    <svg className="seta-app" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ transform: `rotate(${giro}deg)` }}>
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LinhaTarefa({ t, pode, hoje, aoMarcar, aoAbrir, destaque }: { t: TarefaVista; pode: boolean; hoje: string; aoMarcar: (t: TarefaVista, f: boolean) => void; aoAbrir: (t: TarefaVista) => void; destaque?: boolean }) {
+  // Cara de app (26/12): fechada mostra só título e prazo; detalhe e fonte ao tocar. O próximo passo já vem aberto.
+  const [aberta, setAberta] = useState(Boolean(destaque));
   const marcavel = pode && !t.informativa && !t.automatica;
   const atrasada = !t.feita && t.prazo && t.prazo < hoje;
+  const urgente = !t.informativa && !t.feita && t.prioridade === 'alta';
   return (
-    <div style={{ display: 'flex', gap: '10px', padding: '8px 0', borderTop: '1px dashed var(--linha)' }}>
+    <div className={`tarefa${destaque ? ' tarefa--destaque' : ''}${t.feita && !t.informativa ? ' tarefa--feita' : ''}`}>
       {t.informativa ? (
-        <span aria-hidden="true" style={{ width: '28px', flex: 'none', textAlign: 'center', fontSize: '18px', color: 'var(--azul)' }}><svg width="18" height="18" viewBox="0 0 24 24" style={{ verticalAlign: 'middle' }}><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12 10.5v6M12 7.2v.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></span>
+        <span className="tarefa-marca tarefa-marca--info" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 10.5v7M12 6.5v.1" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></span>
       ) : (
-        <input type="checkbox" checked={t.feita} disabled={!marcavel} onChange={(e) => aoMarcar(t, e.target.checked)} aria-label={`${t.feita ? 'Desmarcar' : 'Marcar como feita'}: ${t.titulo}`} style={{ width: '24px', height: '24px', margin: '2px', flex: 'none', accentColor: 'var(--verde)' }} />
+        <span className="tarefa-marca">
+          <input type="checkbox" checked={t.feita} disabled={!marcavel} onChange={(e) => aoMarcar(t, e.target.checked)} aria-label={`${t.feita ? 'Desmarcar' : 'Marcar como feita'}: ${t.titulo}`} />
+          <span className="tarefa-bola" aria-hidden="true">{t.feita ? <Check cor="#fff" /> : null}</span>
+        </span>
       )}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <button type="button" className="r-btn" aria-expanded={aberta} onClick={() => setAberta(!aberta)} style={{ textAlign: 'left', width: '100%', minHeight: '32px' }}>
-          <b style={{ fontSize: '15px', textDecoration: t.feita && !t.informativa ? 'line-through' : 'none', color: t.feita && !t.informativa ? 'var(--texto-sec)' : 'var(--texto)' }}>{t.titulo}</b>
-          {!t.informativa && !t.feita ? <span style={{ fontSize: '12px', marginLeft: '6px', color: t.prioridade === 'alta' ? 'var(--vermelho)' : 'var(--texto-sec)' }}>· prioridade {PRIOR[t.prioridade]?.toLowerCase()}</span> : null}
-          {t.prazo || t.prazoTexto ? (
-            <span style={{ display: 'block', fontSize: '13px', color: atrasada ? 'var(--vermelho)' : 'var(--texto-sec)' }}>
-              {t.prazo ? `Até ${dataBR(t.prazo)}` : ''}{t.prazo && t.tipoPrazo ? ' · ' : ''}{t.tipoPrazo ? TIPO[t.tipoPrazo] : ''}
+      <div className="tarefa-corpo">
+        <button type="button" className="r-btn tarefa-abrir" aria-expanded={aberta} onClick={() => setAberta(!aberta)}>
+          <span className="tarefa-titulo">{t.titulo}</span>
+          {urgente || t.prazo ? (
+            <span className="tarefa-meta">
+              {urgente ? <span className="tarefa-urgente">Urgente</span> : null}
+              {t.prazo ? <span style={atrasada ? { color: 'var(--vermelho)' } : undefined}>Até {dataBR(t.prazo)}</span> : null}
             </span>
           ) : null}
         </button>
-        {aberta || (!compacta && !t.feita) ? (
-          <div style={{ fontSize: '14px', lineHeight: '20px', marginTop: '2px' }}>
+        {aberta ? (
+          <div className="tarefa-detalhe">
             {t.descricao ? <div>{t.descricao}</div> : null}
             {t.orientacao ? <div style={{ color: 'var(--texto-sec)', marginTop: '4px' }}>{t.orientacao}</div> : null}
             {t.prazoTexto ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Prazo: {t.prazoTexto}.</div> : null}
-            {t.fonte ? <div style={{ fontSize: '13px', marginTop: '4px' }}>Fonte: <a href={t.fonte.url} target="_blank" rel="noreferrer" style={{ color: 'var(--azul)' }}>{t.fonte.nome}</a> <span style={{ color: 'var(--texto-sec)' }}>(conferido em {dataBR(t.fonte.consultadoEm)})</span></div> : null}
-            {t.ir && !t.feita ? <button type="button" className="r-btn" onClick={() => aoAbrir(t)} style={botaoTexto}>{t.ir === 'diagnostico' ? 'Responder' : t.ir === 'editar' ? 'Mudar a data' : t.ir === 'encerrar' ? 'Encerrar' : t.ir === 'idioma' ? 'Ver as aulas' : 'Abrir'}</button> : null}
+            {t.ir && !t.feita ? <button type="button" className="r-btn tarefa-acao" onClick={() => aoAbrir(t)}>{t.ir === 'diagnostico' ? 'Responder' : t.ir === 'editar' ? 'Mudar a data' : t.ir === 'encerrar' ? 'Encerrar' : t.ir === 'idioma' ? 'Ver as aulas' : 'Abrir'}</button> : null}
+            {t.fonte || t.tipoPrazo ? (
+              <Info rotulo="Fonte" style={{ marginTop: '2px' }}>
+                {t.tipoPrazo ? <>{TIPO[t.tipoPrazo]}. </> : null}
+                {t.fonte ? <>Fonte: <a href={t.fonte.url} target="_blank" rel="noreferrer" style={{ color: 'var(--azul)' }}>{t.fonte.nome}</a> (conferido em {dataBR(t.fonte.consultadoEm)})</> : null}
+              </Info>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -243,10 +278,12 @@ function TarefasPessoais({ v, etapa, tarefas, recarregar }: { v: ViagemCompleta;
           ))}
         </div>
       ) : null}
-      <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-end' }}>
-        <input className="r-input" placeholder="Nova tarefa sua" value={titulo} onChange={(e) => setTitulo(e.target.value.slice(0, 120))} aria-label="Nova tarefa pessoal" style={{ ...campo, flex: 1, fontSize: '15px' }} />
-        <input type="date" className="r-input" value={prazo} onChange={(e) => setPrazo(e.target.value)} aria-label="Prazo da tarefa (opcional)" style={{ ...campo, width: '140px', fontSize: '14px' }} />
+      <div className="tarefa-nova">
+        <input className="r-input" placeholder="Adicionar tarefa sua" value={titulo} onChange={(e) => setTitulo(e.target.value.slice(0, 120))} aria-label="Nova tarefa pessoal" style={{ ...campo, flex: 1, fontSize: '15px' }} />
+        {titulo.trim() ? <>
+        <input type="date" className="r-input" value={prazo} onChange={(e) => setPrazo(e.target.value)} aria-label="Prazo da tarefa (opcional)" style={{ ...campo, width: '132px', fontSize: '14px' }} />
         <button type="button" className="r-btn" style={botao} onClick={() => { if (titulo.trim()) void criarTarefa(v.viagem.id, { etapa, titulo: titulo.trim(), prazo: prazo || null, ordem: (lista.at(-1)?.ordem ?? -1) + 1 }).then(() => (setTitulo(''), setPrazo(''), recarregar())); }}>Criar</button>
+        </> : null}
       </div>
     </div>
   );
