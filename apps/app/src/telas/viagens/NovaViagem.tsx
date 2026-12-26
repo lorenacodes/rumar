@@ -134,11 +134,12 @@ export function NovaViagem() {
   // D-115: sem data escolhida pela pessoa, a viagem já começa no voo mais barato visto (em vez de "sem voo no seu dia").
   useEffect(() => {
     if (dataDaPessoa.current || !meses) return;
-    // Só a data muda: as noites que a pessoa escolheu ficam. Prefere o voo com essas mesmas noites.
+    // Prefere um voo com as noites que a pessoa escolheu.
     const nts = (v: Voo) => Math.round((Date.parse(v.volta) - Date.parse(v.ida)) / 86_400_000);
     const voos = meses.flatMap((m) => (m.voo ? [m.voo] : [])).sort((a, b) => (nts(a) === noites ? 0 : 1) - (nts(b) === noites ? 0 : 1) || a.preco - b.preco);
     dataDaPessoa.current = true;
-    if (voos[0] && !sabeTotal) { setDataIda(voos[0].ida); setDefinida('nao'); }
+    // Sem voo com essas noites, vale o voo visto inteiro (as noites mudam e aparecem no passo), para a passagem entrar na conta.
+    if (voos[0] && !sabeTotal) escolherVoo(voos[0]);
   }, [meses]); // eslint-disable-line react-hooks/exhaustive-deps
   const escolherVoo = (v: Voo) => {
     setDataIda(v.ida);
