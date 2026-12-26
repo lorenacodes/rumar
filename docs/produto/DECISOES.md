@@ -1351,3 +1351,14 @@ Abrem sem conta só: a entrada (/site), as telas de conta, a idade, o convite po
 Quem abre um link (ex.: um lugar) entra e volta direto para ele. "Explorar sem conta" virou "Já tenho conta".
 Custo conhecido: menos gente experimenta (parte desiste no cadastro) e a Apple pode questionar login obrigatório
 (regra 5.1.1) quando o app for para a App Store; o argumento é que viagem, grupo e gastos são da conta da pessoa.
+
+## D-129 — Alerta de passagem barata (26/12/2026)
+Pedido da fundadora: avisar quando a passagem de uma viagem planejada estiver muito abaixo do valor, procurando o tempo todo.
+- De hora em hora (pg_cron → função `alerta-passagens`), para cada pessoa de cada viagem futura (saindo do aeroporto do
+  perfil dela): o voo mais barato para a viagem (dia marcado ±3 dias; sem data, o mês) e o preço comum da rota no mês
+  (mediana dos ida e volta vistos no Aviasales/Travelpayouts, noites ±2).
+- Avisa se estiver 20% ou mais abaixo do comum, com 8+ preços vistos. Só avisa de novo se cair mais 5%. "Já comprei" desliga.
+- Onde aparece: cartão com foto no topo do Início ("42% abaixo do comum"), com "Ver passagem" e "Já comprei";
+  o ⓘ explica o cálculo. Notificação no celular depende do Firebase (checklist da fundadora).
+- Limite honesto: a fonte é o cache do Aviasales (preços vistos nas últimas horas/dias), não busca ao vivo;
+  buscar mais vezes que de hora em hora não traz preço novo. Custo: R$ 0 (Travelpayouts grátis, pg_cron e funções no plano grátis).

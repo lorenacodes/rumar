@@ -41,6 +41,10 @@
       Testa e me fala o que achou? https://lorenacodes.github.io/rumar/"
       Eu meço toda semana quantas pessoas criaram viagem e quantas voltaram (sem olhar dado de ninguém).
 
+- [ ] **Notificação no celular (passagem barata, D-129).** O aviso já aparece no Início. Para chegar como notificação
+      no celular: criar um projeto grátis no Firebase (console.firebase.google.com) com o app Android `com.bovair.app`,
+      baixar o `google-services.json` e me avisar; eu peço a chave pelo formulário seguro. Custo: R$ 0.
+
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por

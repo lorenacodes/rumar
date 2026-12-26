@@ -24,6 +24,7 @@ import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { DESTINOS_COM_FOTO, FotoDestino } from '../../ui/foto';
 import { Info } from '../../ui/info';
+import { AvisosPassagem } from './AvisoPassagem';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
 
@@ -403,6 +404,8 @@ export function Inicio() {
         {sessao && pend ? (
           <Pendencias convites={pend.convites} pedidos={pend.pedidos} semUsuario={pend.semUsuario} semJeito={!preferencias} />
         ) : null}
+
+        {sessao && !useDemoInicio ? <AvisosPassagem /> : null}
 
         {sessao && viagem && hoje ? (
           <button type="button" className="r-btn cartao-foto-grande" onClick={() => navegar(`/viagem/${viagem.id}?aba=roteiro`)} aria-label={`Hoje em ${viagem.destino}: ver o roteiro do dia`}
