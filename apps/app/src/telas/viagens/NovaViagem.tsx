@@ -184,8 +184,11 @@ export function NovaViagem() {
   const custoDia = num(diaADia) * viajantes * (noites + 1);
   const custo = sabeTotal ? num(orcamento) : custoPassagem + custoHosp + custoDia;
   const nivelOrc = nivelDoOrcamento(custo, viajantes, noites, moedaReferencia, intl);
+  // 26/12: sem hospedagem ou dia a dia, o total é só parte da viagem. Não dá para chamar de "para viajar com
+  // tranquilidade" nem dizer quanto guardar por mês: quem é novo leria como o preço da viagem inteira.
+  const faltaSomar = sabeTotal ? [] : [!custoPassagem && 'passagem', !custoHosp && 'hospedagem', !custoDia && 'dia a dia'].filter(Boolean) as string[];
   const metaPrev = Math.round(custo * 1.1); // + 10% de reserva para imprevistos (igual à meta da viagem)
-  const prev = custo ? preverPoupanca({ hoje: hoje(), dataIda, meta: metaPrev, guardado: num(guardado), mensal: num(mensal) }) : null;
+  const prev = custo && !faltaSomar.length ? preverPoupanca({ hoje: hoje(), dataIda, meta: metaPrev, guardado: num(guardado), mensal: num(mensal) }) : null;
   const f0 = (c: number) => dinheiro(c, moedaReferencia, 0);
   // Sai da mesma cidade do destino (26/12: a fundadora em Salvador criando viagem para Salvador): avisa e deixa trocar.
   const semAcento = (t?: string | null) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -411,12 +414,12 @@ export function NovaViagem() {
             ) : null}
         {custo ? (
           <div role="status" style={{ marginTop: '12px', padding: '14px 16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
-            <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)' }}>Para viajar com tranquilidade</div>
-            <div style={{ font: "600 28px 'Lexend Exa'", marginTop: '2px' }}>{f0(metaPrev)}</div>
+            <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)' }}>{faltaSomar.length ? 'Somado até agora' : 'Para viajar com tranquilidade'}</div>
+            <div style={{ font: "600 28px 'Lexend Exa'", marginTop: '2px' }}>{f0(faltaSomar.length ? custo : metaPrev)}</div>
             <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '4px' }}>
-              Com 10% para imprevistos
+              {faltaSomar.length ? `Falta somar ${faltaSomar.join(' e ')}.` : 'Com 10% para imprevistos'}
             </div>
-            {nivelOrc ? <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '6px' }}>≈ {dinheiro(nivelOrc.porPessoaDia, moedaReferencia, 0)} por pessoa por dia: o roteiro será de nível <b style={{ color: '#fff' }}>{NOME_NIVEL[nivelOrc.nivel]}</b>.</div> : null}
+            {nivelOrc && !faltaSomar.length ? <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '6px' }}>≈ {dinheiro(nivelOrc.porPessoaDia, moedaReferencia, 0)} por pessoa por dia: o roteiro será de nível <b style={{ color: '#fff' }}>{NOME_NIVEL[nivelOrc.nivel]}</b>.</div> : null}
             {/* O que falta anotar aparece no resumo acima (um aviso por item). */}
           </div>
         ) : null}
