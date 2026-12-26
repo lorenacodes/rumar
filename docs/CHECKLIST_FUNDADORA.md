@@ -108,6 +108,11 @@
       Privado: ninguém copia, mas as automações passam a custar ≈ **R$ 200 a 300/mês** e o link do iPhone (Pages)
       deixa de ser grátis. Se escolher privado, me avise antes: eu reduzo a busca diária de fotos para caber.
 
+- [ ] **Endereço e fotos do Google nos lugares (26/12).** Metade dos lugares (cerca de 58 mil) não tem endereço, e
+  restaurante quase nunca tem foto real. O botão "Como chegar" já abre o Google Maps de graça. Para endereço e foto do
+  Google em cada lugar é preciso a API do Google Places, que é paga depois de uma cota grátis por mês. O agente confere o
+  preço atual e traz a conta em reais antes; nada é ligado sem você aprovar.
+
 ## 4. Dinheiro (primeira receita)
 - [ ] **Ônibus (26/12/2026).** Não achamos API oficial com preço de ônibus no Brasil (ClickBus, Buser, Quero Passagem).
   O Travelpayouts lista a Busbud como parceira de ônibus (comissão de 5% numa página de 2023; conferir no painel).
