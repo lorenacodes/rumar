@@ -304,7 +304,7 @@ export function NovaViagem() {
         <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => { dataDaPessoa.current = true; setDataIda(e.target.value); setDefinida('sim'); }} style={campo} />
         {conflitos.length ? (
           <div role="status" style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
-            <b style={{ display: 'block', fontSize: '14px' }}>Você já tem {conflitos.map(textoConflito).join(' e ')} nesses dias.</b>
+            <b style={{ display: 'block', fontSize: '14px' }}>{(() => { const nomes = [...new Set(conflitos.map(textoConflito))]; return nomes.length > 2 ? `Você já tem ${nomes.length} viagens nesses dias.` : `Você já tem ${nomes.join(' e ')} nesses dias.`; })()}</b>
             <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Se estiver comparando, pode criar.</span>
           </div>
         ) : null}
@@ -317,7 +317,7 @@ export function NovaViagem() {
             {voo && moedaReferencia === 'BRL' ? <Rotulo>Passagem ida e volta</Rotulo> : null}
             {voo && moedaReferencia === 'BRL' ? <QuadroVoos semDoMes={!!meses?.some((m) => m.voo)} voos={voo} passagem={num(passagem)} usar={(v) => { setPassagem(paraCampo(v.preco)); if (v.ida !== dataIda) escolherVoo(v); }} pessoas={viajantes} /> : null}
             {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
-            <Parte id="passagem" rotulo={voo ? 'Ou digite o valor que você achou, por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
+            <Parte id="passagem" rotulo={voo && (voo.exato || voo.opcoes.length) ? 'Achou mais barato? Digite o valor por pessoa' : voo ? 'Ou digite o valor por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
               link={voo ? undefined : buscaVoo} textoLink="Pesquisar voos" moeda={moedaReferencia} dica="Valor da passagem" />
                 <button type="button" className="r-btn" onClick={() => { setSabeTotal(true); setPasso(5); }} style={linkBtn}>Já sei o valor total da viagem</button>
               </>

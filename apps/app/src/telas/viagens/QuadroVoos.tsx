@@ -29,13 +29,14 @@ export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false }: 
       <span className="voo-preco">
         <b>{dinheiro(v.preco, 'BRL', 0)}</b>
         <small>por pessoa</small>
+        {v.vistoEm ? <small>visto {diaMes(v.vistoEm)}</small> : null}
         {pessoas > 1 ? <small>{dinheiro(v.preco * pessoas, 'BRL', 0)} para {pessoas}</small> : null}
       </span>
       <div className="voo-acoes">
         {passagem !== v.preco
           ? <button type="button" className="r-btn voo-usar" onClick={() => usar(v)}>Usar</button>
           : <span className="voo-na-conta"><Check />Na conta</span>}
-        <a href={linkGoogleVoos(voos.de, voos.para, v)} target="_blank" rel="noopener noreferrer" aria-label={`Ver no Google Voos: ida ${diaMes(v.ida)}, volta ${diaMes(v.volta)}`}>Ver</a>
+        <a href={linkGoogleVoos(voos.de, voos.para, v)} target="_blank" rel="noopener noreferrer" aria-label={`Ver preço de hoje no Google Voos: ida ${diaMes(v.ida)}, volta ${diaMes(v.volta)}`}>Preço de hoje</a>
       </div>
     </div>
   );
@@ -65,7 +66,7 @@ export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false }: 
       ) : null}
       {!voos.exato && !voos.opcoes.length && semDoMes ? <p className="voos-titulo">Sem voo visto no seu dia. Toque num mês acima.</p> : null}
       <Info rotulo="De onde vem">
-        Preços por pessoa vistos no Aviasales nos últimos dias. Podem ter mudado.{pessoas > 1 ? ` O total multiplica por ${pessoas}; com mais gente o preço pode subir.` : ''} Hora só aparece quando a fonte informa. "Ver" abre o Google Voos, em reais: lá o preço pode ser outro.
+        Preços por pessoa vistos no Aviasales nos últimos dias. Podem ter mudado.{pessoas > 1 ? ` O total multiplica por ${pessoas}; com mais gente o preço pode subir.` : ''} Hora só aparece quando a fonte informa. "Preço de hoje" abre o Google Voos, que busca agora: se achar mais barato, digite o valor abaixo.
       </Info>
     </section>
   );

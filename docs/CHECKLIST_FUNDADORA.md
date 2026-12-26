@@ -89,6 +89,9 @@
 - [ ] **2.2 (Depois, para a App Store)** conta Apple Developer: US$ 99/ano ≈ R$ 575. Só quando for lançar no iPhone.
 
 ## 3. Decisão que mexe no custo
+- [ ] **Preço de passagem ao vivo (26/12/2026).** Hoje o app mostra preços vistos nos últimos dias (Aviasales); o
+  Google Voos mostra o de agora e às vezes é mais barato. Para o app sempre mostrar o menor, precisa de uma busca ao
+  vivo (API paga ou com aprovação). Decidir se vale pesquisar custo e aprovação; até lá, o app avisa e deixa digitar.
 
 - [ ] **3.1 Repositório público ou privado?** Público (como está): automações grátis, mas qualquer um vê o código.
       Privado: ninguém copia, mas as automações passam a custar ≈ **R$ 200 a 300/mês** e o link do iPhone (Pages)

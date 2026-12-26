@@ -96,3 +96,4 @@ html:not(.modo-design) .tela .campo-dinheiro input.r-input:not([type='checkbox']
 .custo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .custo-chips button { min-height: 40px; padding: 0 14px; border: 1px solid var(--linha); font: 600 14px 'Open Sans'; color: var(--texto); background: transparent; }
 .custo-chips button[aria-pressed='true'] { background: var(--marinho); border-color: transparent; color: #fff; }
+html[data-tema="claro"]:not(.modo-design) .quando-ir.so-meses { padding: 14px; }
