@@ -1,10 +1,11 @@
 /** Pesquisa de lugares (Fase 1): ficha mostra selo, o que torna especial, história e fontes; filtro "Pouco conhecidos". */
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 const erros = []; const confere = (r, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${r}`); if (!ok) erros.push(r); };
 for (const largura of [390, 320]) {
-  const p = await (await b.newContext({ viewport: { width: largura, height: 900 } })).newPage();
+  const p = await (await logar(await b.newContext({ viewport: { width: largura, height: 900 } }))).newPage();
   p.on('pageerror', (e) => erros.push(e.message));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1200);
   // Ficha de um lugar pesquisado (Sítio da Trindade: regional, com história e fonte).

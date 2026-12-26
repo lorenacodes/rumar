@@ -1377,3 +1377,5 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - Onde aparece: bloco "Na cidade nessas datas" no topo do Roteiro da viagem, só quando há evento. Nada no Início.
 - Próximo passo possível: Ticketmaster (chave grátis) para shows fora do Brasil; depende da fundadora criar a conta.
 - Manutenção: a cada ano, inserir as datas do ano seguinte (as de regra se calculam; as "a confirmar" ganham data oficial).
+- Testes: `rascunho-viagem` e `viagens-sem-conta` saíram (testavam o uso sem conta, que deixou de existir com o D-128).
+  Os outros entram com contas e2e.* pela API (`tools/e2e/lib/conta.mjs`); `semCidade()` limpa a cidade do perfil antes.

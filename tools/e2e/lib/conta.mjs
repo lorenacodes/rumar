@@ -29,3 +29,13 @@ export async function comConta(contexto, conta = 'e2e.tempo') {
   await contexto.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [`sb-${REF}-auth-token`, JSON.stringify(s)]);
   return contexto;
 }
+
+/** Tira a cidade de saída do perfil da conta de teste (o app guarda a cidade escolhida; testes que pedem a cidade começam sem). */
+export async function semCidade(conta) {
+  const s = await sessaoDe(conta);
+  const r = await fetch(`${URL_SB}/rest/v1/profiles?user_id=eq.${s.user.id}`, {
+    method: 'PATCH', headers: { apikey: CHAVE, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ origin: null, origin_city: null }),
+  });
+  if (!r.ok) throw new Error(`semCidade ${conta}: ${r.status} ${await r.text()}`);
+}

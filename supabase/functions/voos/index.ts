@@ -118,14 +118,14 @@ async function precosVistos(t: string, de: string, para: string, ida: string): P
       }))),
   ]);
   const todos = (await Promise.all(pedidos)).flat();
-  // Mesmas datas de ida e volta: vale o voo com horário e companhia (é um voo de verdade, com link direto);
-  // entre dois iguais nisso, o mais barato.
+  // Mesmas datas de ida e volta: vale o MAIS BARATO (26/12, regra da fundadora: sempre o menor valor).
+  // Só no empate de preço fica o que tem horário e companhia.
   const completo = (v: Voo) => (v.idaHora ? 1 : 0);
   const porDatas = new Map<string, Voo>();
   for (const v of todos) {
     const k = `${v.ida}|${v.volta}`;
     const atual = porDatas.get(k);
-    if (!atual || completo(v) > completo(atual) || (completo(v) === completo(atual) && v.preco < atual.preco)) porDatas.set(k, v);
+    if (!atual || v.preco < atual.preco || (v.preco === atual.preco && completo(v) > completo(atual))) porDatas.set(k, v);
   }
   return [...porDatas.values()].sort((a, b) => a.preco - b.preco);
 }
@@ -196,7 +196,7 @@ async function paraOndeDa(t: string, de: string, desde: string, noites: number):
   }
   const nts = (v: Voo) => dias(v.ida, v.volta);
   const perto = (v: Voo) => (Math.abs(nts(v) - noites) <= 2 ? 0 : 1);
-  const peso = (v: Voo) => v.preco * (v.companhia ? 1 : 1.15); // sem companhia só ganha se for bem mais barato
+  const peso = (v: Voo) => v.preco * 100 + (v.companhia ? 0 : 1); // sempre o mais barato; no empate, o com companhia
   const melhor = new Map<string, Voo>();
   for (const c of todos) {
     if (c.destino === de || c.voo.ida < minimo || nts(c.voo) < 2 || nts(c.voo) > 21) continue;
@@ -256,8 +256,8 @@ Deno.serve(async (req) => {
   const voos = await precosVistos(t, de, para, p.ida);
   const volta = somar(p.ida, noites);
   const exato = voos.find((v) => v.ida === p.ida && v.volta === volta) ?? null;
-  // Voo com companhia vem primeiro (é um voo de verdade, com link direto); sem companhia só completa a lista.
-  const comCia = (l: Voo[]) => [...l.filter((v) => v.companhia), ...l.filter((v) => !v.companhia)];
+  // Sempre o mais barato primeiro (26/12); no empate, o com companhia.
+  const comCia = (l: Voo[]) => [...l].sort((a, b) => a.preco - b.preco || (a.companhia ? 0 : 1) - (b.companhia ? 0 : 1));
   const opcoes = comCia(voos
     .filter((v) => v !== exato && Math.abs(dias(p.ida, v.ida)) <= 3 && Math.abs(dias(v.ida, v.volta) - noites) <= 1))
     .slice(0, 4).sort((a, b) => a.preco - b.preco);

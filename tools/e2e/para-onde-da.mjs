@@ -3,7 +3,7 @@
  *  Tocar num destino abre a Nova viagem com a data do voo, o valor e o aeroporto escolhido. */
 import { chromium } from 'playwright';
 import { passo } from './lib/passos.mjs';
-import { comConta as logar } from './lib/conta.mjs';
+import { comConta as logar, semCidade } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -14,6 +14,7 @@ const idade = async (p) => { await p.goto(URL + '#/idade'); await p.locator('#na
 
 // D-128: sem conta o app não abre. Conta sem cidade no perfil (e2e.bia) chega com o valor pelo link.
 console.log('— Conta sem cidade no perfil, saindo de Aracaju');
+await semCidade('e2e.bia');
 let p = await nova(390, 'e2e.bia');
 await idade(p);
 await p.goto(URL + '#/para-onde-da?v=1500'); await p.waitForTimeout(1500);

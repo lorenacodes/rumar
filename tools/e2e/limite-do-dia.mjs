@@ -17,7 +17,7 @@ const falhas = [];
 const confere = (r, ok) => { console.log(`   ${ok ? 'ok' : 'FALHOU'} ${r}`); if (!ok) falhas.push(r); };
 const reais = (s) => Number(s.replace(/[^\d,]/g, '').replace(',', '.'));
 
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await logar(ctx);
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); // entra pela tela, com e2e.cidades
 const p = await ctx.newPage();
 const erros = [];
 p.on('console', (m) => m.type() === 'error' && !/tiles|glyph|sprite|ERR_/.test(m.text()) && erros.push(m.text().slice(0, 140)));

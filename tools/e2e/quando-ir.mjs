@@ -3,6 +3,7 @@
  *  Sem e com conta. Se a fonte não tiver preço para a rota, diz e confere só o resto. */
 import { chromium } from 'playwright';
 import { passo } from './lib/passos.mjs';
+import { comConta as logar, semCidade } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -12,7 +13,10 @@ const reais = (t) => Number((t.match(/R\$\s?([\d.]+)/)?.[1] ?? '0').replace(/\./
 for (const logado of [false, true]) {
   const nome = logado ? 'com conta' : 'sem conta';
   console.log(`— ${nome}`);
-  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' })).newPage();
+  // D-128: "sem conta" agora é uma conta de teste sem cidade no perfil (e2e.cidades), já entrada.
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' });
+  if (!logado) { await semCidade('e2e.cidades'); await logar(ctx, 'e2e.cidades'); }
+  const p = await ctx.newPage();
   p.on('pageerror', (e) => erros.push(`${nome}: ${e.message}`));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1000);
   if (logado) {
