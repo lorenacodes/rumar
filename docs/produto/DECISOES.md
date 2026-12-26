@@ -1381,3 +1381,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   Os outros entram com contas e2e.* pela API (`tools/e2e/lib/conta.mjs`); `semCidade()` limpa a cidade do perfil antes.
 - D-121 (ajuste 26/12, pedido da fundadora): sem dinheiro informado, a data de ida começa no mês de passagem mais barata.
   Se o voo tem as noites pedidas (±1), já fica escolhido; senão só a data muda e as noites ficam as dela.
+- D-131 (26/12, fundadora): roteiro com o que faz a pessoa viajar. Noite (bar, show, balada) também no ritmo
+  equilibrado; no máximo 1 museu e 2 de cultura por dia; sem lanchonete nas refeições (salvo econômico); cartão-postal
+  (fama ≥ 5) e experiências pesquisadas sobem para todos; lugar sem fama só entra sem alternativa; o mesmo lugar
+  (id ou nome) não repete no roteiro automático — a pessoa pode repetir à mão. Fotos ilustrativas (D-093) desligadas.

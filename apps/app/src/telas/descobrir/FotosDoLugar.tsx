@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
 import { linkSeguro } from '../../lib/seguro';
-import { fotoIlustrativa } from '../../lib/ilustrativa';
+import { fotoIlustrativa, ILUSTRATIVAS_LIGADAS } from '../../lib/ilustrativa';
 import { basePorId } from '../../lib/lugares';
 import { FotoLugar } from '../../ui/foto';
 import { denunciar } from '../../lib/avaliacoes';
@@ -40,7 +40,7 @@ export function CapaAlternativa({ placeId, nome }: { placeId: string; nome: stri
   }
   // 3º restaurante, café ou bar: foto ilustrativa do tipo de comida, marcada (D-093).
   const base = enviada === null && g === null ? basePorId(placeId) : null;
-  if (base && fotoIlustrativa(base)) return <FotoLugar id={placeId} proporcao="4 / 3" />;
+  if (base && ILUSTRATIVAS_LIGADAS && fotoIlustrativa(base)) return <FotoLugar id={placeId} proporcao="4 / 3" />;
   return null;
 }
 

@@ -4,7 +4,7 @@ import FOTOS_EMBUTIDAS from '../dados/fotos.json';
 import { useDemo } from '../dev/demo';
 import { supabase } from '../lib/supabase';
 import { basePorId } from '../lib/lugares';
-import { fotoIlustrativa, type FotoTipo } from '../lib/ilustrativa';
+import { fotoIlustrativa, ILUSTRATIVAS_LIGADAS, type FotoTipo } from '../lib/ilustrativa';
 
 /**
  * Fotos dos destinos e lugares (Wikimedia Commons, com autor e licença).
@@ -106,7 +106,7 @@ export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto =
   const tem = temFoto(id);
   const base = !tem ? basePorId(id) : null;
   if (base?.foto) return <FotoDaBase url={base.foto} pagina={base.foto_pagina} creditoTexto={base.foto_credito ?? null} nome={base.nome} proporcao={proporcao} credito={credito} />;
-  const ilustrativa = !tem && base ? fotoIlustrativa(base) : null;
+  const ilustrativa = !tem && base && ILUSTRATIVAS_LIGADAS ? fotoIlustrativa(base) : null;
   if (ilustrativa) return <FotoIlustrativa foto={ilustrativa} proporcao={proporcao} compacto={compacto} />;
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: tem ? 'linear-gradient(155deg,#1F4FD8,#8FB0F5 55%,var(--amarelo))' : 'var(--cartao-2)' }}>

@@ -1,7 +1,7 @@
 import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { hojeLocal } from '../../lib/datas';
-import { fotoIlustrativa } from '../../lib/ilustrativa';
+import { fotoIlustrativa, ILUSTRATIVAS_LIGADAS } from '../../lib/ilustrativa';
 import { Check } from '../../ui/check';
 import { Info } from '../../ui/info';
 import { useNavigate } from 'react-router-dom';
@@ -42,7 +42,7 @@ interface Post {
 const deBase = (b: LugarBase): Post => ({
   id: b.id, nome: b.nome, tipo: nomeTipo(b.tipo), bairro: b.bairro, foto: b.foto, fotoPagina: b.foto_pagina, curioso: b.curioso ?? null, curadoria: false, categoria: b.categoria,
   gratuito: b.gratuito === true, horario: b.horario, cozinha: b.cozinha, lat: b.lat, lon: b.lon, lugar: paraLugar(b),
-  ilustrativa: b.foto ? null : (fotoIlustrativa(b)?.arquivo ?? null),
+  ilustrativa: b.foto || !ILUSTRATIVAS_LIGADAS ? null : (fotoIlustrativa(b)?.arquivo ?? null),
 });
 const deCuradoria = (l: Lugar): Post => ({
   id: l.id, nome: l.nome, tipo: NOME_CATEGORIA[l.categoria], bairro: l.area || null, foto: null, fotoPagina: null, curadoria: true, categoria: null,

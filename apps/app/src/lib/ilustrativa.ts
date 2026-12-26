@@ -6,6 +6,9 @@
  */
 import FOTOS from '../dados/fotos-tipos.json';
 
+/** 26/12 (fundadora): as fotos ilustrativas não combinavam com os lugares. Desligadas: só foto real do lugar. */
+export const ILUSTRATIVAS_LIGADAS = false;
+
 export interface FotoTipo { arquivo: string; titulo: string; autor: string; licenca: string; licencaUrl: string | null; pagina: string }
 
 const fotos = FOTOS as Record<string, FotoTipo>;
