@@ -130,29 +130,42 @@ async function precosVistos(t: string, de: string, para: string, ida: string): P
   return [...porDatas.values()].sort((a, b) => a.preco - b.preco);
 }
 
-/** O mais barato de cada mês, a partir do mês de "desde" (v3: um pedido por mês, com horário e companhia). */
+/** O mais barato de cada mês, a partir do mês de "desde". Junta v3 (com horário e companhia) e v2 "últimos preços"
+ *  (26/12: o mês mostra o mesmo menor preço que a busca do dia acha, senão o cartão do mês ficava mais caro). */
 async function porMes(t: string, de: string, para: string, desde: string, noites: number, n: number): Promise<{ mes: string; voo: Voo | null }[]> {
   const meses = Array.from({ length: n }, (_, i) => {
     const d = new Date(`${desde.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + i); return d.toISOString().slice(0, 7);
   });
   const minimo = somar(desde, 2); // sair daqui a pelo menos 2 dias
   const h = { headers: { 'X-Access-Token': t } };
+  const ler = (url: string) => fetch(url, h).then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] }));
   return Promise.all(meses.map(async (mes) => {
-    const d = await fetch(`${API}/aviasales/v3/prices_for_dates?origin=${de}&destination=${para}&departure_at=${mes}&one_way=false&currency=brl&sorting=price&limit=1000`, h)
-      .then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] }));
+    const [d3, d2] = await Promise.all([
+      ler(`${API}/aviasales/v3/prices_for_dates?origin=${de}&destination=${para}&departure_at=${mes}&one_way=false&currency=brl&sorting=price&limit=1000`),
+      ler(`${API}/v2/prices/latest?origin=${de}&destination=${para}&beginning_of_period=${mes}-01&period_type=month&one_way=false&currency=brl&limit=1000`),
+    ]);
+    const lista: Voo[] = [
+      ...((d3.data ?? []) as V3[]).filter((x) => x.return_at).map((v): Voo => {
+        const visto = /search_date=(\d{2})(\d{2})(\d{4})/.exec(v.link);
+        return {
+          preco: Math.round(v.price * 100), ida: v.departure_at.slice(0, 10), volta: v.return_at!.slice(0, 10),
+          idaHora: hora(v.departure_at), voltaHora: hora(v.return_at),
+          escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline, cia: v.airline || null,
+          vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null,
+          link: `https://www.aviasales.com${v.link}${v.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`,
+        };
+      }),
+      ...((d2.data ?? []) as V2[]).filter((v) => v.return_date).map((v): Voo => ({
+        preco: Math.round(v.value * 100), ida: v.depart_date, volta: v.return_date!, idaHora: null, voltaHora: null, escalas: v.number_of_changes ?? null,
+        companhia: null, vistoEm: v.found_at?.slice(0, 10) ?? null, link: linkBusca(de, para, v.depart_date, v.return_date!),
+      })),
+    ].filter((v) => v.ida.slice(0, 7) === mes && v.ida >= minimo)
+      // Mais barato primeiro; no empate, o que tem companhia.
+      .sort((a, b) => a.preco - b.preco || (a.companhia ? 0 : 1) - (b.companhia ? 0 : 1));
     // Noites ±1; em rota com poucos voos (ex.: Aracaju → Recife), aceita ±2, como o "doMes" do modo do dia.
-    const lista = ((d.data ?? []) as V3[]).filter((x) => x.return_at && x.departure_at.slice(0, 10) >= minimo);
-    const difer = (x: V3) => Math.abs(dias(x.departure_at.slice(0, 10), x.return_at!.slice(0, 10)) - noites);
-    const v = lista.find((x) => difer(x) <= 1) ?? lista.find((x) => difer(x) <= 2);
-    if (!v) return { mes, voo: null };
-    const visto = /search_date=(\d{2})(\d{2})(\d{4})/.exec(v.link);
-    return { mes, voo: {
-      preco: Math.round(v.price * 100), ida: v.departure_at.slice(0, 10), volta: v.return_at!.slice(0, 10),
-      idaHora: hora(v.departure_at), voltaHora: hora(v.return_at),
-      escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline, cia: v.airline || null,
-      vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null,
-      link: `https://www.aviasales.com${v.link}${v.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`,
-    } };
+    const difer = (v: Voo) => Math.abs(dias(v.ida, v.volta) - noites);
+    const voo = lista.find((v) => difer(v) <= 1) ?? lista.find((v) => difer(v) <= 2) ?? null;
+    return { mes, voo };
   }));
 }
 

@@ -29,9 +29,11 @@ for (const logado of [false, true]) {
   if (await p.locator('#saida').count()) { await p.locator('#saida').fill('São Paulo'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); }
   await passo(p, 3);
   confere(`${nome}: passo da passagem só tem data e passagem (D-115)`, !(await p.getByText('Quanto você tem?').count()) && await p.getByText('Data de ida').isVisible());
-  const idaAntes = await p.locator('#ida').inputValue();
   await p.waitForTimeout(9000);
-  confere(`${nome}: sem dinheiro informado, o app não troca a data sozinho (D-121)`, (await p.locator('#ida').inputValue()) === idaAntes);
+  // D-121 (ajuste 26/12): sem dinheiro informado, a data vai para o mês de passagem mais barata.
+  const meses0 = await p.locator('.quando-ir-mes').evaluateAll((bs) => bs.map((b) => ({ v: Number((b.textContent.match(/R\$\s?([\d.]+)/)?.[1] ?? '0').replace(/\./g, '')), esc: b.className.includes('escolhido') })));
+  const menor = Math.min(...meses0.map((m) => m.v));
+  confere(`${nome}: sem dinheiro informado, a data começa no mês mais barato (R$ ${menor})`, meses0.length > 0 && meses0.some((m) => m.esc && m.v === menor));
   const q = p.locator('section.quando-ir');
   if (!(await q.count())) { console.log(`   - ${nome}: a fonte não tem preço por mês para a rota; sugestão não conferida`); await p.context().close(); continue; }
   confere(`${nome}: sem dinheiro informado, só a faixa de meses (o voo vem logo abaixo)`, (await q.getAttribute('class')).includes('so-meses') && !(await q.locator('.quando-ir-titulo').count()));

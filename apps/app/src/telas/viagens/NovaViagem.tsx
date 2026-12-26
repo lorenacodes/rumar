@@ -47,6 +47,7 @@ export function NovaViagem() {
   // Passo a passo (D-115): um assunto por tela.
   const [passo, setPasso] = useState(1);
   const dataDaPessoa = useRef(false);
+  const mesBaratoPosto = useRef(false);
   // D-118: ao trocar de passo, o conteúdo (tudo abaixo da barra) desliza para o lado em que a pessoa foi.
   const conteudoRef = useRef<HTMLDivElement>(null);
   const passoAntes = useRef(1);
@@ -157,8 +158,10 @@ export function NovaViagem() {
   useEffect(() => {
     if (passo !== 3 || dataDaPessoa.current || !meses || sabeTotal) return;
     if (!num(guardado) && !num(mensal)) {
+      // Só uma vez; não trava a sugestão por dinheiro, se ela informar depois.
+      if (mesBaratoPosto.current) return;
       const barato = meses.flatMap((m) => (m.voo ? [m.voo] : [])).sort((x, y) => x.preco - y.preco)[0];
-      dataDaPessoa.current = true;
+      mesBaratoPosto.current = true;
       // Voo com as noites da viagem (±1): usa o voo. Senão, só leva a data para esse dia e mantém as noites dela.
       if (barato && podeEscolherSozinho(barato, noites)) escolherVoo(barato);
       else if (barato) setDataIda(barato.ida);
