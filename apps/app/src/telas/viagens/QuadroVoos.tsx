@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { dinheiro } from '../../lib/moedas';
 import { detalheVoo, diaHora, diaMes, maisBarato, type Voo, type Voos } from '../../lib/voos';
 import { Check } from '../../ui/check';
+import { LogoCia } from '../../ui/LogoCia';
 import { Info } from '../../ui/info';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -21,7 +22,7 @@ export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false }: 
   const Linha = ({ v, destaque }: { v: Voo; destaque?: boolean }) => (
     <div className={destaque ? 'voo voo-destaque' : 'voo'}>
       <div className="voo-texto">
-        {detalheVoo(v) ? <b className="voo-companhia">{detalheVoo(v)}</b> : null}
+        {detalheVoo(v) ? <b className="voo-companhia"><LogoCia cia={v.cia} nome={v.companhia} resto={detalheVoo(v, true)} /></b> : null}
         <span>Ida {diaHora(v.ida, v.idaHora)}</span>
         <span>Volta {diaHora(v.volta, v.voltaHora)}</span>
       </div>

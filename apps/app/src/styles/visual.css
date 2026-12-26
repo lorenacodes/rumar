@@ -410,6 +410,19 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .quando-ir { margin-top: 12px; padding: 14px; border-radius: 8px; background: var(--cartao-1); display: flex; flex-direction: column; gap: 6px; }
 .quando-ir-titulo { font: 600 18px/24px 'Lexend Exa'; letter-spacing: -0.01em; }
 .quando-ir-sub { font-size: 15px; line-height: 21px; color: var(--texto-sec); }
+.quando-ir-sobra { font-size: 15px; line-height: 21px; color: var(--texto); }
+.quando-ir-sobra b { font-weight: 700; }
+.quando-ir-alerta { display: block; margin-top: 4px; font-weight: 600; color: var(--vermelho); }
+.quando-ir-conta { display: flex; flex-direction: column; gap: 8px; }
+.quando-ir-barra { height: 12px; border-radius: 999px; background: var(--verde); overflow: hidden; }
+.quando-ir-barra-passagem { display: block; height: 100%; background: var(--marinho); border-radius: 999px 0 0 999px; }
+.quando-ir-legenda { display: flex; justify-content: space-between; font-size: 14px; color: var(--texto-sec); }
+.quando-ir-legenda b { color: var(--texto); }
+.quando-ir-legenda span:last-child b { color: var(--verde); }
+.quando-ir-total { font-size: 14px; color: var(--texto-sec); }
+.quando-ir-mes small { display: block; font-size: 12px; color: var(--texto-sec); }
+.quando-ir-mes small.folga { color: var(--verde); font-weight: 700; }
+.quando-ir-mes small.falta { color: var(--vermelho); }
 .quando-ir-botao { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--acao); color: #fff; font: 600 15px 'Open Sans'; margin-top: 4px; }
 .quando-ir-meses { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
 .quando-ir-mes { flex: none; min-width: 76px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 10px; border-radius: 8px; background: var(--superficie); color: var(--texto); font-size: 13px; }
@@ -448,7 +461,9 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .atalho-para-onde { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: 12px; padding: 14px 16px; border-radius: 8px; background: var(--cartao-1); text-align: left; }
 .atalho-para-onde b { font: 600 17px/23px 'Lexend Exa'; color: var(--texto); }
 .atalho-para-onde span { font-size: 14px; line-height: 20px; color: var(--texto-sec); }
-.voo-companhia { font: 700 16px/22px 'Open Sans'; color: var(--texto); }
+.voo-companhia { font: 700 16px/22px 'Open Sans'; color: var(--texto); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.logo-cia { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 8px; background: #fff; }
+.logo-cia img { display: block; width: auto; height: 20px; }
 .nv-saida { display: flex; align-items: center; gap: 4px; margin: 14px 0 0; font-size: 15px; color: var(--texto-sec); }
 .nv-saida button { min-height: 44px; padding: 0 8px; color: var(--azul); font: 600 15px 'Open Sans'; }
 .nv-passos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 14px; }

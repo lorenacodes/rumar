@@ -31,7 +31,7 @@ const HUBS = ['SAO', 'RIO', 'BSB', 'BHZ', 'SSA', 'REC', 'FOR', 'POA', 'CWB', 'FL
 const COMPANHIAS: Record<string, string> = { AD: 'Azul', G3: 'Gol', LA: 'Latam', JJ: 'Latam', '2Z': 'Voepass', TP: 'TAP', AR: 'Aerolíneas', CM: 'Copa', AV: 'Avianca' };
 
 interface CidadeTP { code: string; country_code: string; coordinates: { lat: number; lon: number } | null; has_flightable_airport: boolean }
-interface Voo { preco: number; ida: string; volta: string; idaHora: string | null; voltaHora: string | null; escalas: number | null; companhia: string | null; vistoEm: string | null; link: string }
+interface Voo { preco: number; ida: string; volta: string; idaHora: string | null; voltaHora: string | null; escalas: number | null; companhia: string | null; /** Código IATA da companhia (para a logo). */ cia?: string | null; vistoEm: string | null; link: string }
 let cidades: CidadeTP[] | null = null;
 let cidadeDoAeroporto: Map<string, string> | null = null;
 let token: string | null = null;
@@ -104,7 +104,7 @@ async function precosVistos(t: string, de: string, para: string, ida: string): P
         return {
           preco: Math.round(v.price * 100), ida: v.departure_at.slice(0, 10), volta: v.return_at!.slice(0, 10),
           idaHora: hora(v.departure_at), voltaHora: hora(v.return_at),
-          escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline,
+          escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline, cia: v.airline || null,
           vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null,
           link: `https://www.aviasales.com${v.link}${v.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`,
         };
@@ -147,7 +147,7 @@ async function porMes(t: string, de: string, para: string, desde: string, noites
     return { mes, voo: {
       preco: Math.round(v.price * 100), ida: v.departure_at.slice(0, 10), volta: v.return_at!.slice(0, 10),
       idaHora: hora(v.departure_at), voltaHora: hora(v.return_at),
-      escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline,
+      escalas: Math.max(v.transfers ?? 0, v.return_transfers ?? 0), companhia: COMPANHIAS[v.airline] ?? v.airline, cia: v.airline || null,
       vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null,
       link: `https://www.aviasales.com${v.link}${v.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`,
     } };
@@ -179,14 +179,14 @@ async function paraOndeDa(t: string, de: string, desde: string, noites: number):
     if (!x.destination || !x.return_at) continue;
     const visto = /search_date=(\d{2})(\d{2})(\d{4})/.exec(x.link);
     todos.push(voo(x.destination, x.price, x.departure_at, x.return_at, {
-      escalas: Math.max(x.transfers ?? 0, x.return_transfers ?? 0), companhia: COMPANHIAS[x.airline] ?? x.airline,
+      escalas: Math.max(x.transfers ?? 0, x.return_transfers ?? 0), companhia: COMPANHIAS[x.airline] ?? x.airline, cia: x.airline || null,
       vistoEm: visto ? `${visto[3]}-${visto[2]}-${visto[1]}` : null,
       link: `https://www.aviasales.com${x.link}${x.link.includes('?') ? '&' : '?'}marker=${MARCADOR}`,
     }));
   }
   for (const [destino, porEscala] of Object.entries((cheap as { data?: Record<string, Record<string, { price: number; departure_at: string; return_at?: string; airline?: string; transfers?: number }>> }).data ?? {})) {
     for (const x of Object.values(porEscala)) {
-      if (x.return_at) todos.push(voo(destino, x.price, x.departure_at, x.return_at, { escalas: x.transfers ?? null, companhia: x.airline ? COMPANHIAS[x.airline] ?? x.airline : null }));
+      if (x.return_at) todos.push(voo(destino, x.price, x.departure_at, x.return_at, { escalas: x.transfers ?? null, companhia: x.airline ? COMPANHIAS[x.airline] ?? x.airline : null, cia: x.airline ?? null }));
     }
   }
   for (const x of ((v2 as { data?: (V2 & { destination?: string })[] }).data ?? [])) {

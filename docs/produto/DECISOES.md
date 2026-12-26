@@ -1295,3 +1295,13 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Perfil de viagem pergunta quais refeições a pessoa faz fora (café, almoço, lanche, jantar). Sem resposta: almoço e jantar. Em grupo vale a refeição que alguém faz fora.
 - Café da manhã aparece todo dia (a partir do 2º), salvo se o hotel inclui ou a pessoa não toma café fora; sem café a 1,5 km, procura até 3 km; sem nenhum, botão "Ver cafés no mapa".
 - Topo da viagem: fotos dos lugares do roteiro, na ordem dos dias; tocar passa para a próxima. Sem roteiro com foto, fotos da cidade.
+
+## D-122 — Sem hotel anotado, o app não diz "dá para ir" (26/12/2026)
+- Pedido da fundadora: dizer "dá para ir" olhando só a passagem engana (hotel, comida e passeios ainda não entraram).
+- Sem hospedagem e dia a dia anotados (pedido: "ser estratégico em como organizar os valores"): título "Em <mês>, sobram
+  R$ Y por dia."; barra que divide o que a pessoa terá na data entre passagem e sobra; "Você terá R$ X em <mês>"; aviso em
+  vermelho se a passagem leva mais da metade. Cada mês da faixa mostra passagem e quanto sobra por dia (o de mais folga em
+  verde; mês que não dá mostra "falta R$ X"). Sem botão "Ir em": os meses lado a lado são a escolha.
+- Logo da companhia aérea no voo (pics.avs.io, da Travelpayouts, a mesma fonte dos preços); sem logo, fica o nome.
+- Com hospedagem e dia a dia anotados, volta "Dá para ir em <mês>" (soma tudo + 10% de reserva).
+- Não estimamos hotel e comida sem fonte: o "quanto gasta quem foi" só aparece com 5 ou mais viajantes na cidade.

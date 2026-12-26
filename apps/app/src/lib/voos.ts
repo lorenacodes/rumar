@@ -5,7 +5,7 @@
 import { mesesAte } from './poupanca';
 import { supabase } from './supabase';
 
-export interface Voo { preco: number; ida: string; volta: string; idaHora: string | null; voltaHora: string | null; escalas: number | null; companhia: string | null; vistoEm: string | null; link: string }
+export interface Voo { preco: number; ida: string; volta: string; idaHora: string | null; voltaHora: string | null; escalas: number | null; companhia: string | null; /** Código IATA da companhia, para a logo. */ cia?: string | null; vistoEm: string | null; link: string }
 export interface Voos { exato: Voo | null; opcoes: Voo[]; doMes: Voo | null }
 
 export async function buscarVoos(origem: string, destino: { lat: number; lon: number }, dataIda: string, noites: number, pessoas = 1): Promise<Voos | null> {
@@ -22,9 +22,9 @@ export const diaHora = (dia: string, h: string | null) => `${diaMes(dia)}${h ? `
 export const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /** "direto · Azul", "1 parada", "" */
-export function detalheVoo(v: Voo): string {
+export function detalheVoo(v: Voo, semNome = false): string {
   const e = v.escalas === null ? '' : v.escalas === 0 ? 'direto' : v.escalas === 1 ? '1 parada' : `${v.escalas} paradas`;
-  return [v.companhia ?? '', e].filter(Boolean).join(' · ');
+  return [semNome ? '' : v.companhia ?? '', e].filter(Boolean).join(' · ');
 }
 
 /** Mais barato que vale avisar: as opções vêm do mais barato; precisa economizar R$ 50 ou mais. */

@@ -36,6 +36,8 @@ for (const logado of [true, false]) {
       const valor = preco(await quadro.locator('.voo-destaque').innerText());
       confere(`${nome}: voo do dia ${ida(d)} entrou sozinho na conta (R$ ${valor})`, (await p.locator('#passagem').inputValue()) === valor);
       confere(`${nome}: marcado "Na conta"`, await quadro.locator('.voo-destaque').getByText('Na conta').isVisible());
+      const logo = quadro.locator('.voo-destaque .logo-cia img');
+      confere(`${nome}: companhia com logo ou nome`, (await logo.count()) ? await logo.evaluate((e) => e.complete && e.naturalWidth > 0 && !!e.alt) : /Azul|Gol|Latam|Voepass|TAP|direto|parada/.test(await quadro.locator('.voo-companhia').first().innerText()));
       achou = true; break;
     }
   }
