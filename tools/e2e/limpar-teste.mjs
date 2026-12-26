@@ -2,6 +2,7 @@
  * Limpa as viagens acumuladas nas contas de teste e2e (nunca contas reais), pela API, com a própria conta dona.
  * Mantém só o que os testes usam: um Salvador em andamento, um Paris futuro e um Recife já feito (por conta);
  * em e2e.cidades, também um Recife futuro.
+ * Rodar SOZINHO, antes da bateria (nunca junto com os outros testes: apagaria viagens que eles estão usando).
  */
 const URL = 'https://iunrivtuhwaytmwclmui.supabase.co';
 const KEY = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
