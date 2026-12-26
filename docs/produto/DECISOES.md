@@ -1385,3 +1385,8 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   equilibrado; no máximo 1 museu e 2 de cultura por dia; sem lanchonete nas refeições (salvo econômico); cartão-postal
   (fama ≥ 5) e experiências pesquisadas sobem para todos; lugar sem fama só entra sem alternativa; o mesmo lugar
   (id ou nome) não repete no roteiro automático — a pessoa pode repetir à mão. Fotos ilustrativas (D-093) desligadas.
+- D-132 (26/12, fundadora): em cidade de praia, a praia entra no roteiro de todos os perfis (no máximo 1 por dia,
+  salvo quem escolheu praia), com o motivo "praia da cidade" e o aviso "Vá de roupa de banho e leve toalha.".
+  Experiências pesquisadas de noite (largo boêmio, roda de samba) só entram no horário da noite. Curadoria do que
+  faz viajar começou por 13 cidades (Salvador, Recife, Rio, SP, Florianópolis, BH, Curitiba, Brasília, Buenos Aires,
+  Lisboa, Santiago, Paris, Montevidéu), via SQL.

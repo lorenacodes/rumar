@@ -234,8 +234,10 @@ export function afinidade(l: Lugar, p: Preferencias): { pontos: number; motivos:
   const praia = l.tags.includes('beach');
   if (praia && p.estilo === 'praia') pontos += 6;
   if (praia && (p.estilo === 'relaxante' || p.estilo === 'equilibrado')) pontos += 2;
+  // 26/12 (fundadora): em cidade de praia, a praia entra no roteiro de todo mundo (no máximo 1 por dia).
+  if (praia && p.estilo !== 'praia' && p.estilo !== 'relaxante' && p.estilo !== 'equilibrado') pontos += 5;
   const motivos: string[] = [];
-  if (pontos >= 3) motivos.push(praia && (p.estilo === 'praia' || p.estilo === 'relaxante') ? 'você quer praia e descanso' : `seu estilo ${NOME_ESTILO[p.estilo].toLowerCase()}`);
+  if (pontos >= 3) motivos.push(praia ? (p.estilo === 'praia' || p.estilo === 'relaxante' ? 'você quer praia e descanso' : 'praia da cidade') : `seu estilo ${NOME_ESTILO[p.estilo].toLowerCase()}`);
   const gostos = p.gostos.filter((g) => GOSTO[g].categorias?.includes(l.categoria) || GOSTO[g].tags?.some((t) => l.tags.includes(t)));
   pontos += gostos.length * 3;
   // Praia é praia (não "parques e natureza").
@@ -435,7 +437,7 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
       const opcoes = candidatos
         .filter((c) => !usados.has(c.l.id) && !usados.has(nomeChave(c.l.nome)) && serve(c.l, slot) && (refeicao || c.pontos > 0))
         // 26/12 (fundadora): ninguém viaja só para ver museu. No máximo 1 museu e 2 de cultura por dia.
-        .filter((c) => refeicao || !((c.l.tags.includes('museums_art') && (noDia.get('museu') ?? 0) >= 1) || (c.l.categoria === 'cultura' && (noDia.get('cultura') ?? 0) >= 2)))
+        .filter((c) => refeicao || !((c.l.tags.includes('museums_art') && (noDia.get('museu') ?? 0) >= 1) || (c.l.categoria === 'cultura' && (noDia.get('cultura') ?? 0) >= 2) || (c.l.tags.includes('beach') && (noDia.get('praia') ?? 0) >= 1 && p.estilo !== 'praia')))
         // Lanchonete (hot dog, fast food) não é almoço nem jantar de viagem, salvo no econômico.
         .filter((c) => !refeicao || p.orcamento === 'economico' || (c.l.nivel !== -1 && !(c.l.cozinhas ?? []).some((z) => String(z) === 'hamburguer' && !p.cozinhasAmo?.includes(z))))
         .map((c) => {
@@ -461,6 +463,7 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
       usados.add(nomeChave(escolha.l.nome)); // 26/12: o mesmo lugar cadastrado duas vezes (Farol da Barra) não repete
       noDia.set(escolha.l.categoria, (noDia.get(escolha.l.categoria) ?? 0) + 1);
       if (escolha.l.tags.includes('museums_art')) noDia.set('museu', (noDia.get('museu') ?? 0) + 1);
+      if (escolha.l.tags.includes('beach')) noDia.set('praia', (noDia.get('praia') ?? 0) + 1);
       naViagem.set(escolha.l.categoria, (naViagem.get(escolha.l.categoria) ?? 0) + 1);
       for (const z of escolha.l.cozinhas ?? []) cozinhaNaViagem.set(z, (cozinhaNaViagem.get(z) ?? 0) + 1);
       bairro ??= escolha.l.area || null;
