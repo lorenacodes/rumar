@@ -93,3 +93,42 @@ describe('variedade no roteiro (cidades da base)', () => {
     expect(new Set(dia2).size).toBeGreaterThan(1);
   });
 });
+
+describe('dias por região (D-121)', () => {
+  const prefs = { ...base, ritmo: 'balanced' as const };
+  const longa = { destino: 'Paris', dataIda: '2027-07-12', noites: 5 };
+  const passeiosDoDia = (d: ReturnType<typeof planejar>[number]) => d.paradas.map((x) => x.lugar).filter((l): l is Lugar & { lat: number; lon: number } => typeof l?.lat === 'number' && l.categoria !== 'gastronomia' && l.categoria !== 'bares');
+  const media = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+
+  it('os passeios de um dia ficam mais perto entre si do que de outros dias', () => {
+    const dias = planejar(LUGARES, prefs, longa).filter((d) => d.tipo === 'cheio').map(passeiosDoDia).filter((x) => x.length >= 2);
+    const dentro: number[] = []; const fora: number[] = [];
+    dias.forEach((a, i) => dias.forEach((b, j) => { for (const x of a) for (const y of b) if (x !== y) (i === j ? dentro : fora).push(distanciaKm(x, y)); }));
+    expect(media(dentro)).toBeLessThan(media(fora));
+  });
+
+  it('clube de sócios não entra', () => {
+    const clube = { ...LUGARES[0]!, id: 'clube', nome: 'Cabanga Iate Clube' };
+    expect(filtrar([clube], base)).toHaveLength(0);
+  });
+
+  it('café e doceria só no lanche da tarde', () => {
+    const cafes = planejar(LUGARES, { ...base, gostos: ['cafes'] }, longa).flatMap((d) => d.paradas).filter((x) => x.lugar?.categoria === 'cafes');
+    expect(cafes.every((x) => x.hora === '16:30')).toBe(true);
+  });
+});
+
+describe('refeições que a pessoa faz fora (D-121)', () => {
+  const v = { destino: 'Paris', dataIda: '2027-07-12', noites: 3 };
+  const papeis = (p: Preferencias) => planejar(LUGARES, p, v).filter((d) => d.tipo === 'cheio').flatMap((d) => d.paradas.map((x) => x.papel));
+  it('sem almoço fora, o dia não tem almoço', () => {
+    expect(papeis({ ...base, refeicoes: ['jantar'] })).not.toContain('almoco');
+  });
+  it('com lanche da tarde, entra um lanche', () => {
+    expect(papeis({ ...base, refeicoes: ['almoco', 'lanche', 'jantar'] })).toContain('lanche');
+  });
+  it('sem resposta, segue almoço e jantar', () => {
+    const r = papeis(base);
+    expect(r).toContain('almoco'); expect(r).toContain('jantar'); expect(r).not.toContain('lanche');
+  });
+});

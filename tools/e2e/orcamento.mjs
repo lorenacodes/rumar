@@ -38,7 +38,7 @@ console.log('— Nova viagem com R$ 15.000');
 // Data dada pelo link: o app não troca a data nem as noites sozinho, e a conta por dia fica fixa.
 const daqui60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
 await p.goto(URL + `#/viagens/nova?d=br-3304557&ida=${daqui60}`); await p.waitForTimeout(2000);
-await passo(p, 2); await p.getByRole('button', { name: 'Já sei o valor total' }).click(); await p.locator('#orc').fill('15000'); await p.waitForTimeout(300);
+await passo(p, 3); await p.getByRole('button', { name: 'Já sei o valor total' }).click(); await p.locator('#orc').fill('15000'); await p.waitForTimeout(300);
 const t1 = await texto();
 confere('campo de orçamento fora do "Mais detalhes"', await p.locator('#orc').isVisible());
 confere('prévia: R$ 2.500 por pessoa por dia, nível Conforto', /2\.500 por pessoa por dia: o roteiro será de nível Conforto/.test(t1));

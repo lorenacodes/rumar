@@ -39,8 +39,8 @@ if (await outra.count()) {
   await cartoes.first().click(); await p.waitForTimeout(9000);
   const u = new globalThis.URL(p.url().replace('#/', ''));
   confere('abre a Nova viagem com data do voo, valor e aeroporto', u.pathname.endsWith('/viagens/nova') && /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('ida') ?? '') && u.searchParams.get('g') === '1500' && /^[A-Z]{3}$/.test(u.searchParams.get('sai') ?? ''));
-  await passo(p, 2); const idaCampo = await p.locator('#ida').inputValue();
-  await passo(p, 4); const guardadoCampo = await p.locator('#guardado').inputValue();
+  await passo(p, 2); const guardadoCampo = await p.locator('#guardado').inputValue();
+  await passo(p, 3); const idaCampo = await p.locator('#ida').inputValue();
   confere('Nova viagem com a data e o valor preenchidos', idaCampo === u.searchParams.get('ida') && guardadoCampo === '1500');
 } else console.log('   - Aracaju com passagens suficientes hoje; alternativa não conferida');
 await p.context().close();

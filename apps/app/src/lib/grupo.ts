@@ -37,6 +37,8 @@ export function mesclar(pessoas: Pessoa[]): Preferencias | null {
     cozinhasAmo: [...new Set(com.flatMap((p) => p.cozinhasAmo ?? []))],
     cozinhasEvito: [...new Set(com.flatMap((p) => p.cozinhasEvito ?? []))],
     provar: com.filter((p) => p.provar !== false).length * 2 >= com.length,
+    // Refeições (D-121): o grupo come junto; vale a refeição que alguém faz fora.
+    refeicoes: com.every((p) => p.refeicoes) ? [...new Set(com.flatMap((p) => p.refeicoes!))] : undefined,
   };
 }
 

@@ -160,8 +160,8 @@ export function Viagem() {
     <main className="tela" data-tela="viagem" data-real="viagem">
       {/* Topo com fotos do destino passando: a viagem começa pelo desejo, não pelos números. */}
       <div className="viagem-capa" style={{ position: 'relative', height: 'calc(230px + env(safe-area-inset-top))', background: 'var(--marinho)', overflow: 'hidden' }}>
-        <FotosQuePassam destinoId={v.viagem.destino_id ?? null} nome={v.viagem.destino} />
-        <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.35) 55%, rgba(11,31,75,.15) 100%)' }} />
+        <FotosQuePassam destinoId={v.viagem.destino_id ?? null} nome={v.viagem.destino} lugares={[...v.itens].sort((a, b) => a.dia - b.dia || a.ordem - b.ordem).map((x) => x.place_id)} />
+        <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.35) 55%, rgba(11,31,75,.15) 100%)' }} />
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}><Voltar para="/viagens" sobreFoto /></div>
         <div style={{ position: 'absolute', left: '20px', right: '20px', bottom: '16px', zIndex: 2, color: '#fff' }}>
           <div style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
@@ -405,6 +405,7 @@ function rotuloDoHorario(it: Item, l: Lugar): string {
   const h = it.hora?.slice(0, 2) ?? '';
   if (l.categoria === 'gastronomia') return h && h < '11' ? 'Café' : (h ? h < '17' : it.periodo === 'afternoon') ? 'Almoço' : 'Jantar';
   if (l.categoria === 'cafes' && h && h < '11') return 'Café da manhã';
+  if (l.categoria === 'cafes' && h && h >= '17') return 'Lanche';
   return FAIXA[it.periodo] ?? '';
 }
 
@@ -438,18 +439,27 @@ function QuemVe({ v, recarregar }: { v: ViagemCompleta; recarregar: () => void }
  * Café da manhã (D-054): quando o hotel não serve (ou a pessoa ainda não disse), sugere cafés
  * perto do hotel; sem hotel escolhido, perto da primeira parada do dia.
  */
-function CafeDaManha({ v, dia, primeira, usados, pode, recarregar }: { v: ViagemCompleta; dia: number; primeira: Lugar | null; usados: Set<string>; pode: boolean; recarregar: () => void }) {
+function CafeDaManha({ v, dia, primeira, usados, pode, recarregar, refeicoes }: { v: ViagemCompleta; dia: number; primeira: Lugar | null; usados: Set<string>; pode: boolean; recarregar: () => void; refeicoes?: string[] }) {
   const h = v.hospedagem;
+  // Quem disse que não toma café da manhã fora não vê a sugestão (D-121).
+  if (refeicoes && !refeicoes.includes('cafe')) return null;
   const jaTem = v.itens.some((x) => x.dia === dia && (x.hora ?? '99') < '10:30' && lugaresDoDestino(destinoDe(v)).find((o) => o.id === x.place_id)?.categoria === 'cafes');
   if (!pode || h?.cafe_incluso === true || jaTem) return null;
   const origem = h && typeof h.lat === 'number' && typeof h.lon === 'number' ? { lat: h.lat, lon: h.lon } : temCoord(primeira) ? primeira : null;
   if (!origem) return null;
-  const perto = lugaresDoDestino(destinoDe(v)).filter((o) => o.categoria === 'cafes' && temCoord(o) && !usados.has(o.id))
-    .map((o) => ({ o, km: distanciaKm(origem, o as { lat: number; lon: number }) })).filter((x) => x.km <= 1.5).sort((a, b) => a.km - b.km).slice(0, 2);
-  if (!perto.length) return null;
+  // D-121: aparece todo dia. Até 1,5 km; sem nada, até 3 km. Café de outro dia pode repetir (só não o do mesmo dia).
+  const doDia = new Set(v.itens.filter((x) => x.dia === dia).map((x) => x.place_id));
+  const todos = lugaresDoDestino(destinoDe(v)).filter((o) => o.categoria === 'cafes' && temCoord(o) && !doDia.has(o.id))
+    .map((o) => ({ o, km: distanciaKm(origem, o as { lat: number; lon: number }), outroDia: usados.has(o.id) }))
+    .sort((a, b) => Number(a.outroDia) - Number(b.outroDia) || a.km - b.km);
+  const perto = (todos.some((x) => x.km <= 1.5) ? todos.filter((x) => x.km <= 1.5) : todos.filter((x) => x.km <= 3)).slice(0, 2);
   return (
     <div style={{ marginTop: '12px', padding: '10px 12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
       <div style={{ fontSize: '15px', fontWeight: 600 }}>Café da manhã {h ? 'perto do hotel' : 'perto da primeira parada'}</div>
+      {!perto.length ? (
+        <a className="r-btn" href={`https://www.google.com/maps/search/caf%C3%A9+da+manh%C3%A3/@${origem.lat},${origem.lon},16z`} target="_blank" rel="noreferrer"
+          style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', fontSize: '14px', fontWeight: 600, color: 'var(--azul)' }}>Ver cafés no mapa</a>
+      ) : null}
       {perto.map(({ o, km }) => (
         <div key={o.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minHeight: '44px' }}>
           <span style={{ minWidth: 0, fontSize: '14px' }}><b>{o.nome}</b> <span style={{ color: 'var(--texto-sec)' }}>· {textoDistancia(km).replace(' em linha reta', '')}</span></span>
@@ -498,7 +508,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       })()}
       {!doDia.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>Dia livre. Adicione lugares quando quiser.</p> : null}
 
-      {dia > 1 ? <CafeDaManha v={v} dia={dia} primeira={doDia[0]?.l ?? null} usados={usados} pode={pode} recarregar={recarregar} /> : null}
+      {dia > 1 ? <CafeDaManha v={v} dia={dia} primeira={doDia[0]?.l ?? null} usados={usados} pode={pode} recarregar={recarregar} refeicoes={grupo?.refeicoes} /> : null}
       <ol aria-label={`Paradas do dia ${dia}`} style={{ listStyle: 'none', margin: '14px 0 0', padding: 0 }}>
         {doDia.map(({ it, l }, i) => {
           const prox = doDia[i + 1]?.l;

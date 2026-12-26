@@ -23,19 +23,22 @@ for (const logado of [false, true]) {
   confere(`${nome}: não pergunta mais "data fechada?"`, !(await p.getByText('A data já está fechada?').count()));
   for (let i = 0; i < 2; i++) await p.getByRole('button', { name: 'Mais uma noite' }).click();
   if (await p.locator('#saida').count()) { await p.locator('#saida').fill('São Paulo'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); }
-  await passo(p, 2);
+  await passo(p, 3);
   confere(`${nome}: passo da passagem só tem data e passagem (D-115)`, !(await p.getByText('Quanto você tem?').count()) && await p.getByText('Data de ida').isVisible());
+  const idaAntes = await p.locator('#ida').inputValue();
   await p.waitForTimeout(9000);
+  confere(`${nome}: sem dinheiro informado, o app não troca a data sozinho (D-121)`, (await p.locator('#ida').inputValue()) === idaAntes);
   const q = p.locator('section.quando-ir');
   if (!(await q.count())) { console.log(`   - ${nome}: a fonte não tem preço por mês para a rota; sugestão não conferida`); await p.context().close(); continue; }
   confere(`${nome}: sem dinheiro informado, só a faixa de meses (o voo vem logo abaixo)`, (await q.getAttribute('class')).includes('so-meses') && !(await q.locator('.quando-ir-titulo').count()));
   const precos = await q.locator('.quando-ir-mes').allInnerTexts();
   confere(`${nome}: meses com preço (${precos.length})`, precos.length >= 1 && precos.every((t) => reais(t) > 0));
 
-  await passo(p, 4); await p.locator('#guardado').fill('100000'); await passo(p, 2); await p.waitForTimeout(600);
+  await passo(p, 2); await p.locator('#guardado').fill('100000'); await passo(p, 3); await p.waitForTimeout(600);
   confere(`${nome}: com dinheiro de sobra, "Dá para ir em"`, /^Dá para ir em \w+\./.test(await q.locator('.quando-ir-titulo').innerText()));
+  confere(`${nome}: com dinheiro, a data já é a do mês sugerido (sem botão "Ir em")`, !(await q.getByRole('button', { name: /^Ir em/ }).count()));
   confere(`${nome}: avisa que conta só a passagem`, await q.getByText('Só com a passagem.').isVisible());
-  await passo(p, 4); await p.locator('#guardado').fill('1'); await p.locator('#mensal').fill('1'); await passo(p, 2); await p.waitForTimeout(600);
+  await passo(p, 2); await p.locator('#guardado').fill('1'); await p.locator('#mensal').fill('1'); await passo(p, 3); await p.waitForTimeout(600);
   confere(`${nome}: com pouco dinheiro, diz que ainda não dá e quanto guardar`, /Ainda não dá/.test(await q.innerText()) && /Guardando R\$\s?[\d.]+ por mês, dá em \w+/.test(await q.innerText()));
 
   const ultimo = q.locator('.quando-ir-mes').last();

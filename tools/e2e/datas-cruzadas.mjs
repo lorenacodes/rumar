@@ -17,7 +17,7 @@ for (const largura of [390, 320]) {
     return (await r.json())[0];
   });
   if (!futura) { confere('conta de teste tem viagem futura', false); continue; }
-  await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000); await passo(p, 2);
+  await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000); await passo(p, 3);
   const dia = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   await p.locator('#ida').fill(dia(futura.data_ida, 1)); await p.waitForTimeout(500);
   const aviso = p.getByRole('status').filter({ hasText: 'nesses dias' });

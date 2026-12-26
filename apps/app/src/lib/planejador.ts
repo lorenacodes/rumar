@@ -80,6 +80,8 @@ export interface Preferencias {
   cozinhasAmo?: Cozinha[];
   cozinhasEvito?: Cozinha[];
   provar?: boolean;
+  /** Refeições que a pessoa faz fora (D-121). Sem resposta: almoço e jantar, e o café da manhã sugerido à parte. */
+  refeicoes?: Refeicao[];
   /** Fugir do comum (D-078): experiências diferentes, curiosas e reconhecidas; o genérico perde espaço. */
   diferente?: boolean;
   /** Viaja também a trabalho / para networking, e a área (D-046). */
@@ -97,8 +99,9 @@ export interface Viagem {
 }
 
 /** O que a parada é no dia (D-053): passeio ou refeição. */
-export type Papel = 'passeio' | 'almoco' | 'jantar' | 'noite';
-export const NOME_PAPEL: Record<Papel, string> = { passeio: 'Passeio', almoco: 'Almoço', jantar: 'Jantar', noite: 'Noite' };
+export type Papel = 'passeio' | 'almoco' | 'jantar' | 'noite' | 'lanche';
+export type Refeicao = 'cafe' | 'almoco' | 'lanche' | 'jantar';
+export const NOME_PAPEL: Record<Papel, string> = { passeio: 'Passeio', almoco: 'Almoço', jantar: 'Jantar', noite: 'Noite', lanche: 'Lanche' };
 
 export interface Parada {
   periodo: Periodo;
@@ -186,6 +189,8 @@ export function rotaMapa(de: { lat: number; lon: number }, para: { lat: number; 
 }
 
 /** Tira o que a pessoa disse que quer evitar e o que não cabe no orçamento. */
+const CLUBE_FECHADO = /\b(iate|late) clube\b|\bclube (n[aá]utico|de campo|de t[eê]nis|de golfe)\b|\b(t[eê]nis|golf|country|esporte|sport) clube\b|\bcountry club\b|\byacht club\b/i;
+
 export function filtrar(lugares: Lugar[], p: Preferencias): Lugar[] {
   return lugares.filter((l) => {
     if (p.evitar.includes('lotados') && l.lotado) return false;
@@ -195,6 +200,8 @@ export function filtrar(lugares: Lugar[], p: Preferencias): Lugar[] {
     // Quem não quer programa cultural (D-053): museus, monumentos e centro histórico saem.
     if (p.evitar.includes('cultura') && (l.categoria === 'cultura' || l.tags.includes('museums_art'))) return false;
     if (p.orcamento === 'economico' && l.custo >= 3) return false;
+    // D-121: clube de sócios (iate, tênis, campo) não é passeio aberto ao público.
+    if (CLUBE_FECHADO.test(l.nome)) return false;
     // Comida (D-041): o que a pessoa não come ou não gosta não entra no roteiro.
     const cz = l.cozinhas ?? [];
     if (cz.length) {
@@ -229,7 +236,8 @@ export function afinidade(l: Lugar, p: Preferencias): { pontos: number; motivos:
   if (pontos >= 3) motivos.push(praia && (p.estilo === 'praia' || p.estilo === 'relaxante') ? 'você quer praia e descanso' : `seu estilo ${NOME_ESTILO[p.estilo].toLowerCase()}`);
   const gostos = p.gostos.filter((g) => GOSTO[g].categorias?.includes(l.categoria) || GOSTO[g].tags?.some((t) => l.tags.includes(t)));
   pontos += gostos.length * 3;
-  if (gostos.length) motivos.push(gostos.map((g) => GOSTO[g].nome).join(' e '));
+  // Praia é praia (não "parques e natureza").
+  if (gostos.length) motivos.push(gostos.map((g) => (g === 'parques' && praia ? 'praia' : GOSTO[g].nome)).join(' e '));
   if (l.menor) pontos -= 4;
   // Nível de gasto: vem do orçamento da viagem (lib/nivel) ou do jeito de viajar.
   // Paris tem custo conferido (0 a 3); os lugares da base só têm o sinal pelo tipo/cozinha.
@@ -334,6 +342,7 @@ const T1: Slot = { papel: 'passeio', per: 'afternoon', hora: '14:30' };
 const T2: Slot = { papel: 'passeio', per: 'afternoon', hora: '16:30' };
 const JA: Slot = { papel: 'jantar', per: 'evening', hora: '19:30' };
 const NO: Slot = { papel: 'noite', per: 'night', hora: '21:30' };
+const LA: Slot = { papel: 'lanche', per: 'afternoon', hora: '17:30' };
 
 /**
  * O dia (D-053): passeios intercalados com almoço e jantar. O ritmo diz quantos passeios:
@@ -350,13 +359,24 @@ export function slotsDoDia(p: Preferencias, tipo: Dia['tipo']): Slot[] {
     if (!lista.includes(NO)) lista.push(NO);
   }
   if (semNoite) lista = lista.filter((x) => x !== NO);
+  // D-121: só as refeições que a pessoa faz fora. Lanche da tarde entra antes do jantar.
+  if (p.refeicoes) {
+    if (!p.refeicoes.includes('almoco')) lista = lista.filter((x) => x !== AL);
+    if (!p.refeicoes.includes('jantar')) lista = lista.filter((x) => x !== JA);
+    if (p.refeicoes.includes('lanche') && lista.includes(T1)) { const i = lista.indexOf(JA); lista.splice(i < 0 ? lista.length : i, 0, LA); }
+  }
   return lista;
 }
 
 /** Quais lugares servem para cada papel. */
 function serve(l: Lugar, s: Slot): boolean {
   if (s.papel === 'almoco' || s.papel === 'jantar') return l.categoria === 'gastronomia' && l.slots.includes(s.per);
+  if (s.papel === 'lanche') return l.categoria === 'cafes' && l.slots.includes('afternoon');
   if (s.papel === 'noite') return (l.categoria === 'bares' || l.categoria === 'entretenimento') && (l.slots.includes('night') || l.slots.includes('evening'));
+  // D-121: café e doceria só no lanche da tarde (não às 11h, logo antes do almoço); lugar da noite só à noite.
+  // Quem marcou lanche ganha o café no lanche; quem não marcou ainda pode ter um café no fim da tarde.
+  if (l.categoria === 'cafes') return s.hora === '16:30';
+  if (l.tags.includes('nightlife')) return false;
   return l.categoria !== 'gastronomia' && l.categoria !== 'bares' && l.slots.includes(s.per);
 }
 const horaTexto = (h: string) => h.replace(/^0/, '').replace(':00', 'h').replace(':', 'h');
@@ -384,6 +404,10 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
   const total = viagem.noites + 1;
   const modo = p.deslocamento === 'transporte' ? 'transit' : 'walking';
   const pesoDistancia = p.deslocamento === 'caminhar' ? 3 : p.deslocamento === 'transporte' ? 0.8 : 1.6;
+  // D-121: cada dia cheio fica numa região da cidade. Os passeios que combinam com a pessoa são agrupados pela
+  // distância (um grupo por dia) e cada dia puxa para o centro do seu grupo: o que é perto vai no mesmo dia.
+  const diasCheios = Math.max(0, viagem.noites - 1);
+  const regioes = regioesDosDias(candidatos.filter((c) => c.pontos > 0 && c.l.categoria !== 'gastronomia' && c.l.categoria !== 'bares' && temCoord(c.l)), diasCheios);
 
   for (let n = 1; n <= total; n++) {
     const tipo: Dia['tipo'] = n === 1 ? 'chegada' : n === total ? 'partida' : 'cheio';
@@ -393,10 +417,11 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
     let doHotel = Boolean(viagem.inicio);
     let bairro: string | null = null;
     const noDia = new Map<string, number>();
+    const centro = tipo === 'cheio' ? regioes[n - 2] ?? null : null;
 
     for (const slot of slots) {
       const per = slot.per;
-      const refeicao = slot.papel === 'almoco' || slot.papel === 'jantar';
+      const refeicao = slot.papel === 'almoco' || slot.papel === 'jantar' || slot.papel === 'lanche';
       // Todo mundo come: refeição não precisa "combinar com o estilo", só não pode ser o que a pessoa evita.
       const opcoes = candidatos
         .filter((c) => !usados.has(c.l.id) && serve(c.l, slot) && (refeicao || c.pontos > 0))
@@ -406,7 +431,8 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
             - 4 * (noDia.get(c.l.categoria) ?? 0) - 1 * (naViagem.get(c.l.categoria) ?? 0)
             + ((c.l as Lugar & { destaque?: boolean }).destaque ? 2 : 0)
             - 2.5 * Math.max(0, ...(c.l.cozinhas ?? []).map((z) => cozinhaNaViagem.get(z) ?? 0));
-          return { ...c, km, total: c.pontos + ajuste };
+          const longe = centro && temCoord(c.l) ? distanciaKm(centro, c.l) : 0;
+          return { ...c, km, total: c.pontos + ajuste - longe * pesoDistancia * (anterior ? 0.6 : 1.2) };
         })
         .sort((a, b) => b.total - a.total || a.l.id.localeCompare(b.l.id));
       const escolha = opcoes[0];
@@ -450,6 +476,38 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
     dias.push({ numero: n, ...dataDoDia(viagem.dataIda, n), tipo, tema, resumo, paradas, mapa });
   }
   return dias;
+}
+
+/**
+ * Regiões dos dias (D-121): agrupa os lugares pela distância (k-médias, k = dias cheios), começando pelo de mais
+ * pontos e pelos mais afastados dele. Os grupos com mais pontos vêm primeiro. Determinístico.
+ */
+export function regioesDosDias(cands: { l: Lugar; pontos: number }[], k: number): { lat: number; lon: number }[] {
+  const pts = cands.slice(0, Math.max(k * 6, 12)).map((c) => ({ lat: c.l.lat!, lon: c.l.lon!, peso: Math.max(1, c.pontos) }));
+  if (k <= 0 || pts.length < k) return [];
+  const centros = [{ lat: pts[0]!.lat, lon: pts[0]!.lon }];
+  while (centros.length < k) {
+    const longe = pts.reduce((m, q) => {
+      const d = Math.min(...centros.map((c) => distanciaKm(c, q)));
+      return d * q.peso > m.d ? { q, d: d * q.peso } : m;
+    }, { q: pts[0]!, d: -1 }).q;
+    centros.push({ lat: longe.lat, lon: longe.lon });
+  }
+  let grupos: (typeof pts)[] = [];
+  for (let it = 0; it < 10; it++) {
+    grupos = centros.map(() => []);
+    for (const q of pts) {
+      let melhor = 0;
+      centros.forEach((c, i) => { if (distanciaKm(c, q) < distanciaKm(centros[melhor]!, q)) melhor = i; });
+      grupos[melhor]!.push(q);
+    }
+    grupos.forEach((g, i) => {
+      const soma = g.reduce((a, q) => a + q.peso, 0);
+      if (soma) centros[i] = { lat: g.reduce((a, q) => a + q.lat * q.peso, 0) / soma, lon: g.reduce((a, q) => a + q.lon * q.peso, 0) / soma };
+    });
+  }
+  return centros.map((c, i) => ({ c, forca: grupos[i]!.reduce((a, q) => a + q.peso, 0) }))
+    .sort((a, b) => b.forca - a.forca).map((x) => x.c);
 }
 
 function juntar(itens: string[]): string {

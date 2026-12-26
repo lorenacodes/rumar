@@ -37,7 +37,7 @@ for (const [w, h] of [[390, 844], [1366, 800]]) {
   const nome = (await cartoes.first().getAttribute('aria-label')).replace('Planejar viagem para ', '');
   await cartoes.first().click(); await p.waitForTimeout(2500);
   confere(`abre a Nova viagem com ${nome}`, /#\/viagens\/nova\?d=/.test(p.url()) && (await p.locator('main').innerText()).includes(nome));
-  await passo(p, 4);
+  await passo(p, 5);
   confere('Nova viagem deixa seguir sem conta', await p.getByRole('button', { name: /Criar conta grátis e salvar/ }).isVisible());
 
   if (w >= 1100) {

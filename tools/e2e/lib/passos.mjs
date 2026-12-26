@@ -1,5 +1,5 @@
-// Nova viagem em 5 passos (D-115): leva a tela até o passo pedido.
-// 1 Para onde · 2 Passagem · 3 Onde ficar · 4 Dia a dia · 5 Sua viagem
+// Nova viagem em 5 passos (D-121): leva a tela até o passo pedido.
+// 1 Para onde · 2 Seu dinheiro · 3 Quando e passagem · 4 Hotel e dia a dia · 5 Sua viagem
 export async function passo(p, n) {
   for (let i = 0; i < 10; i++) {
     const barra = p.locator('.nv-passos');

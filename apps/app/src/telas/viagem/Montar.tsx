@@ -8,7 +8,7 @@ import { Check } from '../../ui/check';
 import { useNavigate } from 'react-router-dom';
 
 import { CIDADE } from '../../lib/catalogo';
-import type { Estilo, Evitar, Gosto, Preferencias } from '../../lib/planejador';
+import type { Estilo, Evitar, Gosto, Preferencias, Refeicao } from '../../lib/planejador';
 import { useViajante } from '../../state/viajante';
 import { BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
 
@@ -46,7 +46,12 @@ const PADRAO: Preferencias = {
   estilo: 'equilibrado', gostos: [], ritmo: 'balanced', evitar: [], orcamento: 'intermediario',
   gratuitos: false, periodo: 'ambos', local: false, deslocamento: 'ambos',
   dieta: 'tudo', cozinhasAmo: [], cozinhasEvito: [], provar: true, networking: false, area: null,
+  refeicoes: ['cafe', 'almoco', 'jantar'],
 };
+
+const REFEICOES: { id: Refeicao; nome: string }[] = [
+  { id: 'cafe', nome: 'Café da manhã' }, { id: 'almoco', nome: 'Almoço' }, { id: 'lanche', nome: 'Lanche da tarde' }, { id: 'jantar', nome: 'Jantar' },
+];
 
 const hojeMais = (dias: number): string => hojeLocal(dias);
 
@@ -171,6 +176,11 @@ export function Montar({ soPerfil = false }: { soPerfil?: boolean }) {
         {etapa === 'comida' ? (
           <>
             <h1 style={titulo}>E na comida?</h1>
+            <Rotulo>Quais refeições você faz fora?</Rotulo>
+            <Grupo rotulo="Refeições que faço fora">
+              {REFEICOES.map((r) => <Marcar key={r.id} marcada={(p.refeicoes ?? PADRAO.refeicoes!).includes(r.id)} aoTocar={() => muda({ refeicoes: alterna(p.refeicoes ?? PADRAO.refeicoes!, r.id) })}>{r.nome}</Marcar>)}
+            </Grupo>
+            <Rotulo>Alimentação</Rotulo>
             <div role="radiogroup" aria-label="Alimentação" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '14px' }}>
               {(['tudo', 'vegetariana', 'vegana', 'pescetariana'] as Dieta[]).map((d) => <Marcar key={d} unico marcada={(p.dieta ?? 'tudo') === d} aoTocar={() => muda({ dieta: d })}>{NOME_DIETA[d]}</Marcar>)}
             </div>

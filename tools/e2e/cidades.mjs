@@ -100,7 +100,7 @@ await p.locator('#busca-destino-geral').fill('Salvador'); await p.waitForTimeout
 await p.getByRole('list', { name: 'Cidades encontradas' }).getByRole('button').filter({ hasText: /BA\b/ }).first().click(); await p.waitForTimeout(2000);
 t = await texto();
 confere('nova viagem mostra lugares coletados', /lugares para o seu roteiro/.test(t));
-await passo(p, 4); await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(9000);
+await passo(p, 5); await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(9000);
 await p.getByRole('tab', { name: 'Roteiro' }).click(); await p.waitForTimeout(1500);
 t = await texto();
 const paradas = await p.locator('main article').count();

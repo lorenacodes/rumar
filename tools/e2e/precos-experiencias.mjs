@@ -10,7 +10,7 @@ p.on('pageerror', (e) => erros.push(e.message));
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill(process.env.E2E_SENHA); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
 await p.goto(URL + '#/viagens/nova?d=br-2611606'); await p.waitForTimeout(3000);
-await passo(p, 2); await p.getByRole('button', { name: 'Já sei o valor total' }).click(); await p.locator('#orc').fill('6000');
+await passo(p, 3); await p.getByRole('button', { name: 'Já sei o valor total' }).click(); await p.locator('#orc').fill('6000');
 await p.getByRole('button', { name: 'Criar viagem' }).click(); await p.waitForURL(/#\/viagem\//, { timeout: 30000 }); await p.waitForTimeout(6000);
 const id = p.url().split('/viagem/')[1]?.split('?')[0];
 const roteiro = [];
