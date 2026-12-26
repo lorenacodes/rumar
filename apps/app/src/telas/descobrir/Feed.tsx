@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { fotoIlustrativa } from '../../lib/ilustrativa';
 import { Check } from '../../ui/check';
+import { Info } from '../../ui/info';
 import { useNavigate } from 'react-router-dom';
 
 import '../../styles/feed.css';
@@ -55,7 +56,7 @@ const SELO: Partial<Record<CategoriaLugar, string>> = {
 };
 const hojeCurto = () => new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '').toUpperCase();
 
-function Postal({ p, cidade, aoAbrir, viagemDoDestino }: { p: Post; cidade: string; aoAbrir: () => void; viagemDoDestino: string | null }) {
+function Postal({ p, cidade, aoAbrir, viagemDoDestino, someSemFoto = false }: { p: Post; cidade: string; aoAbrir: () => void; viagemDoDestino: string | null; someSemFoto?: boolean }) {
   const { salvos, alternarSalvo, preferencias } = useViajante();
   const quero = salvos.includes(p.id);
   const [carimbou, setCarimbou] = useState(false);
@@ -76,6 +77,8 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino }: { p: Post; cidade: stri
   };
   const [fotoFalhou, setFotoFalhou] = useState(false);
   const temImagem = p.curadoria ? temFoto(p.id) : Boolean(p.foto) && !fotoFalhou;
+  // No mural geral (todas as cidades), card cuja foto não carregou some: quem chega pela primeira vez acha que quebrou.
+  if (someSemFoto && fotoFalhou) return null;
   const selo = (p.categoria && SELO[p.categoria]) || 'Lugar';
   const fatos = [
     p.cozinha ? `Cozinha ${p.cozinha.replace(/_/g, ' ').replace(/;/g, ', ')}` : null,
@@ -109,9 +112,7 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino }: { p: Post; cidade: stri
         {quero ? <span className={`postal-carimbo${carimbou ? ' novo' : ''}`} aria-hidden="true"><small>{cidade.slice(0, 16)}</small>Quero ir<small>{hojeCurto()}</small></span> : null}
       </div>
       {temImagem && p.creditoEnviada ? <div style={{ textAlign: 'right', fontSize: '11px', lineHeight: '24px', color: 'var(--texto-sec)', padding: '0 4px' }}>Foto: {p.creditoEnviada}</div> : null}
-      {temImagem && p.fotoPagina ? (
-        <a href={p.fotoPagina} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'right', fontSize: '11px', lineHeight: '24px', color: 'var(--texto-sec)', padding: '0 4px' }}>Foto: Commons</a>
-      ) : null}
+      {/* 26/12: sem "Foto: Commons" em cada card; autor e licença ficam na página do lugar e no Info abaixo do mural. */}
 
       <div className="postal-verso">
         <div>
@@ -162,6 +163,7 @@ function Mosaico<T>({ itens, chave, render }: { itens: T[]; chave: (t: T) => str
   const n = useColunas();
   const colunas = Array.from({ length: n }, (_, c) => itens.map((t, i) => [t, i] as const).filter(([, i]) => i % n === c));
   return (
+    <>
     <div className="mural-pins" style={{ ['--colunas' as string]: n }}>
       {colunas.map((col, c) => (
         <div key={c} className="mural-coluna">
@@ -169,6 +171,8 @@ function Mosaico<T>({ itens, chave, render }: { itens: T[]; chave: (t: T) => str
         </div>
       ))}
     </div>
+    <Info rotulo="Fonte das fotos" style={{ marginTop: '8px' }}>Fotos: Wikimedia Commons ou de quem foi. Autor e licença na página de cada lugar.</Info>
+    </>
   );
 }
 
@@ -329,7 +333,7 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
   return (
     <section aria-label="Lugares para conhecer">
       {/* D-100: no mural geral, só as fotos (sem fileira de categorias). Categorias ficam dentro de cada cidade. */}
-      <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={nome.get(basePorId(p.id)?.destino_id ?? '') ?? ''} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={null} />} />
+      <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={nome.get(basePorId(p.id)?.destino_id ?? '') ?? ''} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={null} someSemFoto />} />
       {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />
       {fim && !carregando ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', textAlign: 'center', margin: '16px 0 0' }}>{posts.length ? 'Você viu tudo por aqui.' : 'Nada nesta categoria ainda.'}</p> : null}

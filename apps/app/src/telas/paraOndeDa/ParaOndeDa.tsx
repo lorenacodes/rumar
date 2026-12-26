@@ -91,7 +91,7 @@ export function ParaOndeDa() {
         </div>
         {perguntarSaida ? (
           <div style={{ marginTop: '12px' }}>
-            <input id="saida" className="r-input" placeholder="De qual cidade você sai?" aria-label="Cidade de onde você sai" value={campoSaida.texto}
+            <input id="saida" className="r-input" placeholder="De qual cidade você sai?" aria-label="Cidade de onde você sai" autoFocus={!saida} value={campoSaida.texto}
               onChange={(e) => campoSaida.digitar(e.target.value)} onFocus={campoSaida.focar} {...campoSaida.atributos} aria-expanded={campoSaida.sugestoes.length > 0} style={campo} />
             <SugestoesCidade campo={campoSaida} />
           </div>
@@ -109,7 +109,8 @@ export function ParaOndeDa() {
             <button type="button" className="r-btn" onClick={() => { setDaOutra(true); window.scrollTo({ top: 0 }); }}>Ver saindo de {alt.nome}</button>
           </div>
         ) : null}
-        {!aeroporto ? null
+        {!saida ? <p className="pod-status" role="status">Diga de onde sai e mostramos para onde dá.</p>
+          : !aeroporto ? null
           : lista === undefined ? <p className="pod-status" role="status">Procurando passagens…</p>
           : !lista?.length ? <p className="pod-status" role="status">Sem passagens vistas saindo de {deOnde} agora.</p>
           : !centavos ? (

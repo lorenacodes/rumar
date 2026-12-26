@@ -14,7 +14,8 @@ import { souModerador } from '../../lib/fotosEnviadas';
 import { NOME_ESTILO } from '../../lib/planejador';
 import { useViajante } from '../../state/viajante';
 import { Abas } from '../../ui/abas';
-import { Aviso, BotaoPrincipal, Campo, Rodape, Voltar } from '../../ui/pecas';
+import { Aviso, BotaoContorno, BotaoPrincipal, Campo, Rodape, Voltar } from '../../ui/pecas';
+import { FotoDestino } from '../../ui/foto';
 import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
 import { Nota, Titulo } from '../../ui/textos';
 
@@ -130,13 +131,34 @@ function SecaoViajante() {
   );
 }
 
+/**
+ * Perfil sem conta (26/12): quem é novo toca em Perfil procurando "Criar conta", não "Entrar".
+ * Mantém a barra de baixo e mostra o que ganha com a conta.
+ */
+function PerfilSemConta() {
+  const navegar = useNavigate();
+  return (
+    <main className="tela" data-tela="5.13-sem-conta">
+      <div style={{ padding: '22px 20px 0' }}>
+        <div style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: '12px', overflow: 'hidden', background: 'var(--cartao-2)' }}>
+          <FotoDestino nome="Fernando de Noronha" credito={false} />
+        </div>
+        <h1 style={{ margin: '18px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Seu perfil de viajante.</h1>
+        <p style={{ fontSize: '16px', lineHeight: '24px', margin: '6px 0 0', color: 'var(--texto-sec)' }}>Guarde viagens, fotos e lugares que quer ir.</p>
+        <div style={{ marginTop: '20px' }}><BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta grátis</BotaoPrincipal></div>
+        <div style={{ marginTop: '8px' }}><BotaoContorno onClick={() => navegar('/entrar')}>Já tenho conta · Entrar</BotaoContorno></div>
+      </div>
+    </main>
+  );
+}
+
 /** 5.13 Meu perfil. */
 export function Tela5_13() {
   const navegar = useNavigate();
   const demo = useDemo();
   const estado = useExigirSessao();
   const perfil = usePerfil();
-  if (estado === 'sem') return <Navigate to="/entrar" replace />;
+  if (estado === 'sem') return <PerfilSemConta />;
   if (estado === 'carregando' || perfil === undefined) return <main className="tela" aria-busy="true" />;
   const p = perfil ?? { display_name: 'Viajante', origin_city: null, email: '' };
   const emBreve = (tela: string) => () => navegar(`/em-breve/${tela}`);
