@@ -327,6 +327,13 @@ export function Descobrir() {
 
             {feed && preferencias?.networking ? <BlocoNetworking destinoId={destino.id} cidade={destino.nome} area={preferencias.area} /> : null}
             {feed ? <Experiencias destino={destino} cidade={destino.nome} preferencias={preferencias ?? null} /> : null}
+            {/* Comida no mural (26/12): o convite a cadastrar fica antes, porque o mural rola sem fim. */}
+            {feed && destino && (filtro === 'restaurantes' || filtro === 'bares' || filtro === 'cafes') ? (
+              <p style={{ margin: '10px 0 0', fontSize: '15px', color: 'var(--texto-sec)' }}>
+                Não achou onde comeu?{' '}
+                <a href={`#/cadastrar-lugar?d=${destino.id}${filtro === 'bares' || filtro === 'cafes' ? `&tipo=${filtro}` : ''}`} style={{ color: 'var(--azul)', fontWeight: 600 }}>Cadastre aqui</a>
+              </p>
+            ) : null}
             {feed ? <FeedLugares key={filtro} destino={destino} aoAbrir={abrir} viagem={viagem} categoria={filtro === 'para-voce' ? null : filtro} /> : null}
             {!feed && filtro === 'para-voce' && !termo && !comPreco && !gratis && itens.length ? (
               <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '12px 0 0' }}>
