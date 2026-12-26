@@ -225,8 +225,10 @@ export function FeedLugares({ destino, aoAbrir, viagem }: { destino: Destino; ao
         novos.sort((a, b) => pontos(b) - pontos(a));
       }
       setPosts((atual) => {
-        const vistos = new Set(atual.map((x) => x.nome.toLowerCase()));
-        return [...atual, ...novos.filter((x) => (vistos.has(x.nome.toLowerCase()) ? false : (vistos.add(x.nome.toLowerCase()), true)))];
+        // Sem repetir nome nem foto (26/12): o mesmo lugar às vezes vem duas vezes da base com nomes diferentes (MASP).
+        const vistos = new Set(atual.flatMap((x) => [x.nome.toLowerCase(), x.foto ?? '']).filter(Boolean));
+        const novo = (x: Post) => { const k = [x.nome.toLowerCase(), x.foto ?? ''].filter(Boolean); if (k.some((c) => vistos.has(c))) return false; k.forEach((c) => vistos.add(c)); return true; };
+        return [...atual, ...novos.filter(novo)];
       });
       setFim(acabou);
       setCarregando(false);
@@ -308,7 +310,7 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
         const pontos = (x: Post) => (x.lugar ? afinidade(x.lugar, preferencias).pontos : 0);
         novos = [...novos].sort((a, b) => pontos(b) - pontos(a));
       }
-      setPosts((atual) => [...atual, ...novos.filter((x) => !atual.some((y) => y.id === x.id))]);
+      setPosts((atual) => [...atual, ...novos.filter((x) => !atual.some((y) => y.id === x.id || (!!x.foto && y.foto === x.foto)))]);
       setFim(acabou);
       setCarregando(false);
     });

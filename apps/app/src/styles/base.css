@@ -280,6 +280,7 @@ input {
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-cartao-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) :is(.viagem-cartao, .viagem-destaque):hover img { transform: scale(1.04); }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque img { transition: transform 0.4s ease; }
+  html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque img { max-height: 360px; }
 }
 
 /* Aba Hospedagem: "Fique perto do seu roteiro" em 2 colunas no computador (24/12). */

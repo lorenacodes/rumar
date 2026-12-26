@@ -11,6 +11,7 @@ import { destinoPorNome } from '../../lib/lugares';
 import { DESTINOS_COM_FOTO, FotoDestino, FotoLugar } from '../../ui/foto';
 import { Info } from '../../ui/info';
 import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
+import { perfilPublico } from '../../lib/social';
 import { periodo, Rotulo } from './comum';
 
 /** Viagens: as minhas (e convites), as que os amigos compartilharam, e criar uma nova. */
@@ -65,6 +66,48 @@ export function Viagens() {
   useEffect(() => {
     if (sessao) carregar();
   }, [sessao]);
+  // Foto de cada cartão (pedido da fundadora, 26/12): um lugar do roteiro daquela viagem, sem repetir foto na tela.
+  // Sem roteiro com foto, a da cidade (só uma vez; a segunda viagem para a mesma cidade usa outro lugar dela).
+  const [fotos, setFotos] = useState<Map<string, { foto: string; nome: string }>>(new Map());
+  const [quemChamou, setQuemChamou] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    const todas = [...(dados?.minhas ?? []), ...(dados?.deAmigos ?? [])];
+    if (!todas.length) return;
+    void (async () => {
+      const ids = todas.map((v) => v.id);
+      const destinos = [...new Set(todas.map((v) => v.destino_id).filter((d): d is string => Boolean(d)))];
+      const [itens, daCidade] = await Promise.all([
+        supabase.from('trip_items').select('trip_id, place_id').in('trip_id', ids).not('place_id', 'like', 'livre-%').limit(2000),
+        destinos.length ? supabase.from('lugares').select('id, nome, foto, fama, destino_id').in('destino_id', destinos).eq('ativo', true).not('foto', 'is', null)
+          .in('categoria', ['praias', 'parques', 'atracoes', 'mercados', 'cultura', 'historico', 'museus']).order('fama', { ascending: false, nullsFirst: false }).limit(60) : Promise.resolve({ data: [] }),
+      ]);
+      const linhas = (itens.data ?? []) as { trip_id: string; place_id: string }[];
+      const lugIds = [...new Set(linhas.map((l) => l.place_id))].slice(0, 400);
+      const { data: lug } = lugIds.length ? await supabase.from('lugares').select('id, nome, foto, fama').in('id', lugIds).not('foto', 'is', null) : { data: [] };
+      type L = { id: string; nome: string; foto: string; fama: number | null; destino_id?: string };
+      const porId = new Map(((lug ?? []) as L[]).map((l) => [l.id, l]));
+      const cidade = (daCidade.data ?? []) as L[];
+      const usadas = new Set<string>();
+      const m = new Map<string, { foto: string; nome: string }>();
+      for (const v of todas) {
+        const doRoteiro = linhas.filter((l) => l.trip_id === v.id).map((l) => porId.get(l.place_id)).filter((x): x is L => Boolean(x))
+          .sort((a, b) => (b.fama ?? 0) - (a.fama ?? 0));
+        const opcoes = [...doRoteiro, ...cidade.filter((c) => c.destino_id === v.destino_id)];
+        const escolha = opcoes.find((o) => !usadas.has(o.foto));
+        if (escolha) { usadas.add(escolha.foto); m.set(v.id, { foto: escolha.foto, nome: escolha.nome }); }
+      }
+      setFotos(m);
+      const donos = [...new Set((dados?.minhas ?? []).filter((v) => v.status === 'convidado').map((v) => v.user_id))];
+      const nomes = await Promise.all(donos.map((d) => perfilPublico(d).then((p) => [d, p?.display_name?.split(' ')[0] ?? ''] as const)));
+      setQuemChamou(new Map(nomes.filter(([, n]) => n)));
+    })();
+  }, [dados]);
+  /** Foto do cartão: a escolhida acima; sem ela, a da cidade. */
+  const Foto = ({ v, proporcao }: { v: Viagem; proporcao: string }) => {
+    const f = fotos.get(v.id);
+    return f ? <img src={f.foto} alt="" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: proporcao, objectFit: 'cover' }} />
+      : <FotoLugar id={v.destino} proporcao={proporcao} credito={false} compacto />;
+  };
 
   if (sessao === null) return <ViagensSemConta />;
 
@@ -87,7 +130,7 @@ export function Viagens() {
     <button type="button" className="r-btn viagem-cartao" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${extra ?? situacao(v).texto}`}
       style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 0' }}>
       <span style={{ position: 'relative', display: 'block', borderRadius: '20px', overflow: 'hidden' }}>
-        <FotoLugar id={v.destino} proporcao="16 / 7" credito={false} compacto />
+        <Foto v={v} proporcao="16 / 7" />
         <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '32px 16px 12px', background: 'linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 100%)', color: '#fff' }}>
           <span style={{ display: 'block', font: "700 20px/24px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.destino}</span>
           <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>{periodo(v.data_ida, v.noites)} · {extra ?? situacao(v).texto}</span>
@@ -108,7 +151,7 @@ export function Viagens() {
       <button type="button" className="r-btn viagem-destaque" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${situacao(v).texto}`}
         style={{ display: 'block', width: '100%', textAlign: 'left', padding: '4px 0 8px' }}>
         <span style={{ position: 'relative', display: 'block', borderRadius: '18px', overflow: 'hidden' }}>
-          <FotoLugar id={v.destino} proporcao="4 / 3" credito={false} compacto />
+          <Foto v={v} proporcao="16 / 10" />
           <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '80px 18px 16px', background: 'linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,0) 100%)', color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.45)' }}>
             <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>{rotuloFoto(v)}</span>
             <span style={{ display: 'block', font: "700 32px/36px 'Lexend Exa'", letterSpacing: '-0.03em' }}>{v.destino}</span>
@@ -122,8 +165,7 @@ export function Viagens() {
   return (
     <main className="tela" data-tela="viagens" data-real="viagens">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Viagens</div>
-        <h1 style={titulo}>Suas viagens.</h1>
+        <h1 style={titulo}>Viagens</h1>
         <div className="viagens-acoes">
         <div style={{ marginTop: '12px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal></div>
         {/* Segunda ação à vista (D-077): botão tonal do mesmo tamanho, não um link perdido. */}
@@ -135,12 +177,18 @@ export function Viagens() {
         {convites.length ? (
           <div className="viagens-grupo viagens-convites">
             <Rotulo>Convites</Rotulo>
+            {/* Convite compacto (26/12): foto pequena, quem chamou e duas ações. A viagem dela vem logo abaixo, à vista. */}
             {convites.map((v) => (
-              <div key={v.id} style={{ borderBottom: '1px solid var(--linha)', paddingBottom: '8px' }}>
-                <Cartao v={v} extra={`Convite para ${v.papel === 'editor' ? 'planejar junto' : 'acompanhar'}`} />
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="button" className="r-btn" onClick={() => void aceitarConvite(v.id).then(carregar)} style={{ flex: 1, height: '44px', background: 'var(--amarelo)', font: "600 15px 'Open Sans'" }}>Entrar na viagem</button>
-                  <button type="button" className="r-btn" onClick={() => void sairDaViagem(v.id).then(carregar)} style={{ flex: 1, height: '44px', border: '1px solid var(--linha)', font: "600 15px 'Open Sans'" }}>Recusar</button>
+              <div key={v.id} className="convite">
+                <span className="convite-foto"><Foto v={v} proporcao="1 / 1" /></span>
+                <div className="convite-texto">
+                  <b>{v.destino}</b>
+                  <span>{quemChamou.get(v.user_id) ? `${quemChamou.get(v.user_id)} te chamou para ` : 'Convite para '}{v.papel === 'editor' ? 'planejar junto' : 'acompanhar'}</span>
+                  <span className="convite-data">{periodo(v.data_ida, v.noites)}</span>
+                  <div className="convite-acoes">
+                    <button type="button" className="r-btn convite-entrar" onClick={() => void aceitarConvite(v.id).then(carregar)}>Entrar</button>
+                    <button type="button" className="r-btn convite-recusar" onClick={() => void sairDaViagem(v.id).then(carregar)}>Recusar</button>
+                  </div>
                 </div>
               </div>
             ))}

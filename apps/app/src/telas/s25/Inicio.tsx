@@ -374,8 +374,10 @@ export function Inicio() {
     }, 5000);
     return () => { window.clearInterval(t); el.removeEventListener('pointerdown', mexeu); el.removeEventListener('wheel', mexeu); el.removeEventListener('touchstart', mexeu); };
   }, [destaques]);
-  const brasil = COM_FOTO.filter((d) => d.pais === 'Brasil');
-  const fora = COM_FOTO.filter((d) => d.pais !== 'Brasil');
+  // Sem foto repetida (26/12): o que já está no carrossel de destaques não volta nas fileiras de baixo.
+  const noTopo = new Set(destaques.slice(0, 10).map((d) => d.nome));
+  const brasil = COM_FOTO.filter((d) => d.pais === 'Brasil' && !noTopo.has(d.nome));
+  const fora = COM_FOTO.filter((d) => d.pais !== 'Brasil' && !noTopo.has(d.nome));
   const primeiroNome = (nome ?? '').split(' ')[0];
   const dias = viagem ? diasAte(viagem.data_ida) : null;
 
@@ -464,13 +466,13 @@ export function Inicio() {
           <div style={{ marginTop: '14px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Planejar uma viagem</BotaoPrincipal></div>
         ) : null}
 
-        <Rot t="No Brasil" />
-        <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div>
+        {brasil.length ? <><Rot t="No Brasil" />
+        <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div></> : null}
         {sessao ? <ViagensDaGalera /> : null}
         {sessao ? <AmigosEstiveram /> : null}
         <Curiosos />
-        <Rot t="Lá fora" />
-        <div role="list" aria-label="Destinos no exterior" className="fileira" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div>
+        {fora.length ? <><Rot t="Lá fora" />
+        <div role="list" aria-label="Destinos no exterior" className="fileira" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div></> : null}
 
         {/* Favoritos agora ficam no coração do topo; aqui fica só a busca para quem não entrou. */}
         {!sessao ? (
