@@ -5,6 +5,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { passo } from './lib/passos.mjs';
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -36,6 +37,7 @@ for (const [w, h] of [[390, 844], [1366, 800]]) {
   const nome = (await cartoes.first().getAttribute('aria-label')).replace('Planejar viagem para ', '');
   await cartoes.first().click(); await p.waitForTimeout(2500);
   confere(`abre a Nova viagem com ${nome}`, /#\/viagens\/nova\?d=/.test(p.url()) && (await p.locator('main').innerText()).includes(nome));
+  await passo(p, 4);
   confere('Nova viagem deixa seguir sem conta', await p.getByRole('button', { name: /Criar conta grátis e salvar/ }).isVisible());
 
   if (w >= 1100) {

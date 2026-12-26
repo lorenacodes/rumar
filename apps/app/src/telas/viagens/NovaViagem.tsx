@@ -134,9 +134,11 @@ export function NovaViagem() {
   // D-115: sem data escolhida pela pessoa, a viagem já começa no voo mais barato visto (em vez de "sem voo no seu dia").
   useEffect(() => {
     if (dataDaPessoa.current || !meses) return;
-    const barato = meses.flatMap((m) => (m.voo ? [m.voo] : [])).sort((a, b) => a.preco - b.preco)[0];
+    // Só a data muda: as noites que a pessoa escolheu ficam. Prefere o voo com essas mesmas noites.
+    const nts = (v: Voo) => Math.round((Date.parse(v.volta) - Date.parse(v.ida)) / 86_400_000);
+    const voos = meses.flatMap((m) => (m.voo ? [m.voo] : [])).sort((a, b) => (nts(a) === noites ? 0 : 1) - (nts(b) === noites ? 0 : 1) || a.preco - b.preco);
     dataDaPessoa.current = true;
-    if (barato) escolherVoo(barato);
+    if (voos[0] && !sabeTotal) { setDataIda(voos[0].ida); setDefinida('nao'); }
   }, [meses]); // eslint-disable-line react-hooks/exhaustive-deps
   const escolherVoo = (v: Voo) => {
     setDataIda(v.ida);
@@ -256,7 +258,7 @@ export function NovaViagem() {
           </div>
         ) : destino && saida ? (
           <p className="nv-saida">Saindo de {sai && /^[A-Z]{3}$/.test(sai) ? sai : saida.nome}
-            <button type="button" className="r-btn" onClick={() => { setTrocarSaida(true); campoSaida.digitar(''); }}>Trocar</button>
+            <button type="button" className="r-btn" onClick={() => { setTrocarSaida(true); campoSaida.digitar(''); }} aria-label="Trocar cidade de saída">Trocar</button>
           </p>
         ) : null}
           </>
