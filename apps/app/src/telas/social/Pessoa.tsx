@@ -125,7 +125,7 @@ export function Pessoa() {
       {/* D-119: perfil no jeito de rede social. Topo curto, números numa linha e a grade de fotos das viagens. */}
       <div className="perfil-barra">
         {p.eu ? <span /> : <Voltar para="/perfil/amigos" />}
-        {p.eu ? <b>{p.username ? `@${p.username}` : nome}</b> : <span />}
+        {p.eu && p.username ? <b>@{p.username}</b> : <span />}
         {p.eu ? (
           <button type="button" className="r-btn perfil-icone claro" onClick={() => navegar('/perfil')} aria-label="Configurações da conta">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
@@ -218,6 +218,19 @@ export function Pessoa() {
                   );
                 })}
               </ul>
+            ) : viagens && p.eu ? (
+              <ul className="perfil-ig-grade" aria-label="Viagens feitas">
+                {[0, 1, 2].map((k) => (
+                  <li key={k}>
+                    {k === 0 ? (
+                      <button type="button" className="r-btn perfil-ig-mais" onClick={() => navegar('/viagens/ja-fiz')}>
+                        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg>
+                        <span>Mostre por onde você já passou</span>
+                      </button>
+                    ) : <span className="perfil-ig-fantasma" aria-hidden="true" />}
+                  </li>
+                ))}
+              </ul>
             ) : viagens ? (
               <p className="perfil-ig-vazio">
                 {p.eu ? 'Mostre por onde você já passou.' : viagens.length ? `${primeiro} ainda não mostrou viagens feitas.` : p.amigos ? `${primeiro} ainda não mostrou viagens.` : 'Viagens para amigos aparecem quando vocês forem amigos.'}
@@ -249,12 +262,11 @@ function ProximosDestinos({ planos, hoje, topo, agora, eu: souEu }: { planos: Vi
       <h2 className="perfil-h2" style={{ marginBottom: '8px' }}>{agora ? 'Viajando agora' : souEu ? 'Sua próxima viagem' : 'Próxima viagem'}</h2>
       {topo && primeira ? (
         <button type="button" className="r-btn perfil-proxima" onClick={() => navegar(`/viagem/${primeira.id}?aba=roteiro`)} aria-label={`Ver a viagem para ${primeira.destino}`}>
-          <span className="perfil-proxima-foto"><FotoLugar id={primeira.destino} proporcao="1" credito={false} compacto /></span>
-          <span style={{ flex: 1, minWidth: 0 }}>
+          <FotoLugar id={primeira.destino} proporcao="16 / 9" credito={false} compacto />
+          <span className="perfil-proxima-texto">
             <b>{primeira.destino.split(',')[0]}</b>
             <span>{quando}</span>
           </span>
-          <span aria-hidden="true" className="perfil-seta">›</span>
         </button>
       ) : null}
       {chips.length ? (

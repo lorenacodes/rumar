@@ -138,10 +138,6 @@
 .perfil-pedidos { display: grid; gap: 8px; margin-top: 16px; }
 .perfil-pedido { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--cartao-1); font-size: 15px; line-height: 20px; }
 .perfil-aceitar { flex: none; min-height: 40px; padding: 0 16px; border-radius: 8px; background: var(--acao, var(--azul)); color: #fff; font-weight: 700; font-size: 14px; }
-.perfil-proxima { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 14px; background: var(--cartao-1); text-align: left; color: var(--texto); }
-.perfil-proxima-foto { flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; display: block; }
-.perfil-proxima b { display: block; font: 600 18px/23px 'Lexend Exa'; letter-spacing: -0.02em; }
-.perfil-proxima span span, .perfil-proxima > span:nth-child(2) > span { display: block; font-size: 14px; color: var(--texto-sec); }
 /* Perfil no jeito de rede social (D-119). */
 .perfil-barra { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 6px; }
 .perfil-barra > b { text-align: center; font: 600 16px/20px 'Lexend Exa'; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -185,3 +181,12 @@
 .feed-post-quando { margin: 2px 0 0; font-size: 12px; color: var(--texto-sec); }
 .perfil-ig-numeros dd { position: relative; }
 .perfil-ig-ponto { position: absolute; top: 0; right: -10px; width: 8px; height: 8px; border-radius: 50%; background: var(--vermelho); }
+/* Próxima viagem em foto (dá vontade de ir) e grade vazia que convida. */
+.perfil-proxima { position: relative; display: block; width: 100%; padding: 0; border-radius: 14px; overflow: hidden; text-align: left; background: var(--cartao-2); }
+.perfil-proxima > :first-child img { display: block; }
+.perfil-proxima-texto { z-index: 1; position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); }
+.perfil-proxima-texto b { display: block; font: 600 22px/27px 'Lexend Exa'; letter-spacing: -0.02em; }
+.perfil-proxima-texto span { display: block; font-size: 14px; color: rgba(255, 255, 255, .92); }
+.perfil-ig-mais { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--azul) !important; padding: 8px !important; }
+.perfil-ig-mais span { font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; }
+.perfil-ig-fantasma { display: block; aspect-ratio: 1; background: var(--cartao-1); }
