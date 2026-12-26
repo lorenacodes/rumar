@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CampoDinheiro } from '../../ui/CampoDinheiro';
+import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
@@ -38,6 +38,8 @@ function Camera() {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M9 6l1.5-2h3L15 6" /></svg>;
 }
 
+const PUBLICADA = 'Avaliação publicada. Obrigado!';
+const PUBLICADA_COM_VALOR = 'Avaliação publicada. Seu valor ajuda quem vem depois.';
 export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = false }: { placeId: string; nome: string; moeda: string; comida?: boolean; hospedagem?: boolean }) {
   // Foto certa para cada lugar (25/12): prato no restaurante, hotel na hospedagem.
   const rotuloFoto = comida ? 'Foto do prato' : hospedagem ? 'Foto do hotel' : 'Foto do lugar';
@@ -86,7 +88,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (!sessao) return navegar('/entrar');
     if (minha) {
       setNota(minha.nota); setComentario(minha.comentario ?? ''); setAcessivel(minha.acessivel); setWifi(minha.wifi ?? null);
-      setGasto(minha.gasto_centavos != null ? String(minha.gasto_centavos / 100).replace('.', ',') : '');
+      setGasto(minha.gasto_centavos != null ? textoDeCentavos(minha.gasto_centavos) : '');
     }
     setAberto(true); setMsg(null);
   };
@@ -98,13 +100,14 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (!nota) return setMsg('Escolha de 1 a 5 estrelas.');
     if (arquivos.length && !declaro) return setMsg('Confirme que as fotos são suas.');
     setSalvando(true);
-    const centavos = gasto ? Math.round(Number(gasto.replace(/\./g, '').replace(',', '.')) * 100) : null;
+    const centavos = gasto ? centavosDoTexto(gasto) : null;
     const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel, wifi, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm: null });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
     setSalvando(false); setAberto(false); setArquivos([]); setDeclaro(false);
-    setMsg(falhou ? `Avaliação publicada. ${falhou} ${falhou === 1 ? 'arquivo não foi' : 'arquivos não foram'} enviados.` : 'Avaliação publicada. Obrigado!');
+    // 26/12: "Seu valor ajuda quem vem depois" (a fundadora gostou no ônibus e pediu aqui também).
+    setMsg(falhou ? `Avaliação publicada. ${falhou} ${falhou === 1 ? 'arquivo não foi' : 'arquivos não foram'} enviados.` : centavos ? PUBLICADA_COM_VALOR : PUBLICADA);
     carregar();
   };
   const r = lista ? resumir(lista) : null;
@@ -119,7 +122,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const blocoGasto = (
     <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Quanto gastou por pessoa? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
       <CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={moeda} />
-      {comida ? <span style={{ display: 'block', fontWeight: 400, fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Ajuda quem vai depois a saber quanto levar.</span> : null}
+      {comida ? <span style={{ display: 'block', fontWeight: 400, fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Seu valor ajuda quem vem depois.</span> : null}
     </label>
   );
   return (
@@ -141,7 +144,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
 
       {msg ? <p role="status" style={{ fontSize: '14px', fontWeight: 600, color: msg.startsWith('Avaliação') ? 'var(--verde)' : 'var(--vermelho)', margin: '8px 0 0' }}>{msg}</p> : null}
 
-      {msg === 'Avaliação publicada. Obrigado!' && !jaTem ? (
+      {(msg === PUBLICADA || msg === PUBLICADA_COM_VALOR) && !jaTem ? (
         // Sem foto na avaliação: é quando a pessoa mais topa mandar uma (D-069).
         <button type="button" className="r-btn" onClick={() => window.dispatchEvent(new Event('bovair:mandar-foto'))}
           style={{ marginTop: '8px', minHeight: '44px', padding: '0 16px', borderRadius: '22px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 15px 'Open Sans'" }}>Tem uma foto daqui? Mandar foto</button>

@@ -40,6 +40,8 @@ await t.getByLabel(/Quanto gastou/).fill('25');
 await t.screenshot({ path: `${OUT}/01-formulario.png`, fullPage: true });
 await t.getByRole('button', { name: 'Publicar' }).click(); await t.waitForTimeout(3000);
 await t.waitForTimeout(5000);
+confere('agradece quem conta o valor', (await t.getByText('Seu valor ajuda quem vem depois.', { exact: false }).count()) >= 1);
+await t.getByRole('region', { name: 'Avaliações' }).screenshot({ path: `${OUT}/02-publicada.png` }).catch(() => {});
 confere('a avaliação mostra as 2 fotos', (await t.getByRole('region', { name: 'Avaliações' }).locator('li img').count()) === 2);
 confere('publicada e aparece na lista', (await t.getByText('Teste automático: lindo e gratuito.').count()) === 1 && (await t.getByRole('button', { name: 'Editar minha avaliação' }).count()) === 1);
 console.log('— Sem conta: vê a avaliação');
