@@ -5,7 +5,7 @@ import { hojeLocal } from '../../lib/datas';
 import { fotosDasViagens } from '../../lib/fotosPessoa';
 import { amigosDoPerfil, lugaresAmados, MAX_COMENTARIO_CIDADE, notasDaCidade, salvarNotaCidade, type Conexoes, type LugarAmado, type NotaCidade } from '../../lib/perfilVivido';
 import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
-import { desfazerAmizade, minhasAmizades, pedirAmizade, responderAmizade, type Amizade } from '../../lib/social';
+import { desfazerAmizade, minhasAmizades, pedirAmizade, type Amizade } from '../../lib/social';
 import { supabase } from '../../lib/supabase';
 import { eu, listarViagens, textoMotivo, viagensDoPerfil, type Viagem } from '../../lib/viagens';
 import { Abas } from '../../ui/abas';
@@ -140,7 +140,7 @@ export function Pessoa() {
             <div><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></div>
             <div>
               {p.eu ? (
-                <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label="Ver meus amigos"><dd>{nAmigos}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
+                <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{nAmigos}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
               ) : <><dd>{nAmigos}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></>}
             </div>
           </dl>
@@ -169,17 +169,6 @@ export function Pessoa() {
           </section>
         )}
 
-        {p.eu && pedidos.length ? (
-          <section aria-label="Pedidos de amizade" className="perfil-pedidos">
-            {pedidos.map((a) => (
-              <div key={a.outro.user_id} className="perfil-pedido">
-                <Avatar userId={a.outro.user_id} nome={a.outro.display_name} tamanho={40} />
-                <span style={{ flex: 1, minWidth: 0 }}><b>{a.outro.display_name.split(' ')[0]}</b> quer ser seu amigo</span>
-                <button type="button" className="r-btn perfil-aceitar" onClick={() => void responderAmizade(a.outro.user_id, true).then(carregar)}>Aceitar</button>
-              </div>
-            ))}
-          </section>
-        ) : null}
         {agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={p.eu} /> : null}
 
         <div role="tablist" aria-label="Ver" className="perfil-ig-abas">
