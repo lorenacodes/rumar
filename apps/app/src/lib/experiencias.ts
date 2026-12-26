@@ -75,6 +75,12 @@ export async function lugaresDeExperiencia(destinoId: string): Promise<Set<strin
   return new Set(todas.filter((e) => e.destino_id === destinoId && e.place_id).map((e) => e.place_id!));
 }
 
+/** place_ids das experiências de noite (bar, roda de samba, largo boêmio): no roteiro, só no horário da noite. */
+export async function lugaresDeNoite(destinoId: string): Promise<Set<string>> {
+  const { todas } = await carregar();
+  return new Set(todas.filter((e) => e.destino_id === destinoId && e.place_id && e.tipo === 'noite').map((e) => e.place_id!));
+}
+
 /** Preços das experiências com fonte, para o custo da viagem (D-090): só as ligadas a um lugar do roteiro. */
 export async function precosDeExperiencias(destinoId: string): Promise<Record<string, { min: number; max: number; selo: 'referencia'; fonte: string; url: string; moeda: 'BRL' }>> {
   const { todas } = await carregar();

@@ -48,6 +48,8 @@ export interface Lugar {
   nivel?: -1 | 0 | 1;
   /** É uma experiência pesquisada pelo Bo Vair (D-080). */
   experiencia?: boolean;
+  /** Experiência de noite (largo boêmio, roda de samba): só entra no horário da noite. */
+  soNoite?: boolean;
   /** Curiosidade do lugar (Wikidata), quando é um lugar curioso (D-038). */
   curioso?: string | null;
   /** Fama (nº de Wikipédias com artigo): lugares reconhecidos sobem (D-036). */
@@ -375,6 +377,7 @@ export function slotsDoDia(p: Preferencias, tipo: Dia['tipo']): Slot[] {
 
 /** Quais lugares servem para cada papel. */
 function serve(l: Lugar, s: Slot): boolean {
+  if (l.soNoite) return s.papel === 'noite';
   if (s.papel === 'almoco' || s.papel === 'jantar') return l.categoria === 'gastronomia' && l.slots.includes(s.per);
   // (o filtro de lanchonete para quem não é econômico fica no montar, que conhece a pessoa)
   if (s.papel === 'lanche') return l.categoria === 'cafes' && l.slots.includes('afternoon');
