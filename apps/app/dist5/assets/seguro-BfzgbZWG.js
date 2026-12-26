@@ -1,1 +1,0 @@
-function e(e){if(!e)return null;let t=e.trim(),n=/^[a-z][a-z0-9+.-]*:/i.test(t)?t:`https://${t.replace(/^\/+/,``)}`;try{let e=new URL(n);return e.protocol===`https:`||e.protocol===`http:`?e.href:null}catch{return null}}export{e as t};

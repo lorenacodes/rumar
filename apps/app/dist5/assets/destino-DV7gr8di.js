@@ -1,1 +1,0 @@
-import{a as e,i as t,r as n}from"./viajante-D80yw9RZ.js";var r=e()(t(e=>({destino:null,escolher:t=>e({destino:t})}),{name:`bovair.destino`,storage:n(()=>localStorage),version:1}));export{r as t};

@@ -19,3 +19,4 @@ tools/design/out/
 dist3
 __pycache__/
 dist4
+apps/app/dist5/
