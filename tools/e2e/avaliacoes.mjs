@@ -36,7 +36,7 @@ await t.getByLabel('Escolher fotos ou vídeos').setInputFiles(['tools/e2e/foto-t
 confere('no máximo 3 mídias', (await t.locator('#avaliar img').count()) === 3);
 await t.getByRole('button', { name: 'Tirar este arquivo' }).first().click();
 await t.getByLabel(/São minhas/).check();
-await t.getByLabel(/Quanto gastou/).fill('0');
+await t.getByLabel(/Quanto gastou/).fill('25');
 await t.screenshot({ path: `${OUT}/01-formulario.png`, fullPage: true });
 await t.getByRole('button', { name: 'Publicar' }).click(); await t.waitForTimeout(3000);
 await t.waitForTimeout(5000);

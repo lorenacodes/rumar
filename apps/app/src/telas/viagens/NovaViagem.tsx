@@ -466,7 +466,7 @@ function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { i
     <div>
       <Rotulo><label htmlFor={id}>{rotulo}{moeda !== 'BRL' ? ` (${moeda})` : ''}</label></Rotulo>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-        <CampoDinheiro id={id} valor={valor} aoMudar={aoMudar} moeda={moeda} rotulo={dica} style={{ flex: 1 }} />
+        <CampoDinheiro id={id} valor={valor} aoMudar={aoMudar} moeda={moeda} style={{ flex: 1 }} />
         {link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 14px', borderRadius: '22px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 14px 'Open Sans'", textDecoration: 'none' }}>{textoLink}</a> : null}
       </div>
     </div>
