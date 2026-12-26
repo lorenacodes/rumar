@@ -9,8 +9,10 @@ import { Info } from '../../ui/info';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /** Passagens vistas para as datas da viagem (D-107): o voo do dia, o aviso do mais barato e outras opções. */
-export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false, doMes = null }: {
+export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false, doMes = null, noites }: {
   voos: Voos; passagem: number; usar: (v: Voo) => void; pessoas: number;
+  /** Noites da viagem: se o voo do mês tem outras, o título diz (26/12). */
+  noites?: number;
   /** Voo mais barato do mês da data escolhida: quando o dia não tem voo, mostra esse para usar com um toque. */
   doMes?: Voo | null;
   /** A faixa de meses (D-115) já mostra o mais barato do mês: o cartão "a partir de" seria repetido. */
@@ -68,7 +70,10 @@ export function QuadroVoos({ voos, passagem, usar, pessoas, semDoMes = false, do
       ) : null}
       {!voos.exato && !voos.opcoes.length && semDoMes ? (doMes ? (
         <>
-          <p className="voos-titulo">Não vimos voo com essas datas. O mais barato do mês:</p>
+          <p className="voos-titulo">{(() => {
+            const n = Math.round((Date.parse(doMes.volta) - Date.parse(doMes.ida)) / 86_400_000);
+            return noites && n !== noites ? `Sem voo de ${noites} noites nesse mês. O mais barato é de ${n} noites:` : 'Não vimos voo com essas datas. O mais barato do mês:';
+          })()}</p>
           <Linha v={doMes} destaque />
         </>
       ) : <p className="voos-titulo">Sem voo visto no seu dia. Toque num mês acima.</p>) : null}

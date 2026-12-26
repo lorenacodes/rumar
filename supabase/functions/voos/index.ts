@@ -164,7 +164,11 @@ async function porMes(t: string, de: string, para: string, desde: string, noites
       .sort((a, b) => a.preco - b.preco || (a.companhia ? 0 : 1) - (b.companhia ? 0 : 1));
     // Noites ±1; em rota com poucos voos (ex.: Aracaju → Recife), aceita ±2, como o "doMes" do modo do dia.
     const difer = (v: Voo) => Math.abs(dias(v.ida, v.volta) - noites);
-    const voo = lista.find((v) => difer(v) <= 1) ?? lista.find((v) => difer(v) <= 2) ?? null;
+    // 26/12: sem nada perto das noites pedidas, o voo do mês com a duração mais parecida (2 a 21 noites), para o
+    // mês não sumir da faixa (ex.: Aracaju → Recife em junho só tinha 7 noites e a pessoa pedia 3).
+    const parecido = () => lista.filter((v) => dias(v.ida, v.volta) >= 2 && dias(v.ida, v.volta) <= 21)
+      .sort((a, b) => difer(a) - difer(b) || a.preco - b.preco)[0] ?? null;
+    const voo = lista.find((v) => difer(v) <= 1) ?? lista.find((v) => difer(v) <= 2) ?? parecido();
     return { mes, voo };
   }));
 }
@@ -274,8 +278,13 @@ Deno.serve(async (req) => {
   const opcoes = comCia(voos
     .filter((v) => v !== exato && Math.abs(dias(p.ida, v.ida)) <= 3 && Math.abs(dias(v.ida, v.volta) - noites) <= 1))
     .slice(0, 4).sort((a, b) => a.preco - b.preco);
+  // doMes: o mais barato do mês com noites ±2; sem nenhum, o de duração mais parecida (26/12: antes a pessoa escolhia
+  // junho e não via nada, porque junho só tinha voo de 7 noites).
+  const doMesmoMes = voos.filter((v) => v.ida.slice(0, 7) === p.ida.slice(0, 7) && v.ida >= somar(new Date().toISOString().slice(0, 10), 2));
+  const difN = (v: Voo) => Math.abs(dias(v.ida, v.volta) - noites);
   const doMes = exato || opcoes.length ? null
-    : comCia(voos.filter((v) => v.ida.slice(0, 7) === p.ida.slice(0, 7) && Math.abs(dias(v.ida, v.volta) - noites) <= 2))[0] ?? null;
+    : comCia(doMesmoMes.filter((v) => difN(v) <= 2))[0]
+      ?? [...doMesmoMes].filter((v) => dias(v.ida, v.volta) >= 2 && dias(v.ida, v.volta) <= 21).sort((a, b) => difN(a) - difN(b) || a.preco - b.preco)[0] ?? null;
   const ajustar = (v: Voo | null) => (v ? { ...v, link: comPessoas(v.link, pessoas) } : null);
   return json({ exato: ajustar(exato), opcoes: opcoes.map(ajustar), doMes: ajustar(doMes), de, para, km: distancia, fonte: 'Aviasales (Travelpayouts)' });
 });
