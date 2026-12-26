@@ -30,6 +30,8 @@
   é possível: foto real, o que só existe naquele lugar, o próximo passo fácil e o "dá para fazer". Evitar telas que só
   informam ou listam pendências; avisos no máximo um por item. Sem inventar números: desejo com dado real e fonte.
 - **Mostrar as telas enquanto faz (27/12/2026).** A cada mudança visível, mandar print da tela (celular, 390 px) logo que ficar pronta, sem esperar o fim da entrega. Com conta e sem conta quando mudar algo nos dois.
+- **Publicar na hora (26/12/2026).** Cada mudança pronta (tsc ok e conferida em print) vai direto para `main`, sem esperar a
+  bateria completa. A bateria roda depois, em segundo plano; o que falhar é corrigido e publicado de novo em seguida.
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito
