@@ -1379,3 +1379,5 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - Manutenção: a cada ano, inserir as datas do ano seguinte (as de regra se calculam; as "a confirmar" ganham data oficial).
 - Testes: `rascunho-viagem` e `viagens-sem-conta` saíram (testavam o uso sem conta, que deixou de existir com o D-128).
   Os outros entram com contas e2e.* pela API (`tools/e2e/lib/conta.mjs`); `semCidade()` limpa a cidade do perfil antes.
+- D-121 (ajuste 26/12, pedido da fundadora): sem dinheiro informado, a data de ida começa no mês de passagem mais barata.
+  Se o voo tem as noites pedidas (±1), já fica escolhido; senão só a data muda e as noites ficam as dela.

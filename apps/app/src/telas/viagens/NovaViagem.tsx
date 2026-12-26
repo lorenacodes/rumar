@@ -152,8 +152,18 @@ export function NovaViagem() {
   }, [destino, aeroporto, noites, viajantes]);
   // D-121: a data só é sugerida depois que a pessoa diz quanto tem: o primeiro mês em que a viagem cabe no bolso.
   // Sem dinheiro informado, o app não escolhe nada sozinho.
+  // 26/12 (fundadora): sem dinheiro informado, a data começa no mês de passagem mais barata (antes ficava uma data
+  // qualquer, às vezes no mês mais caro). Ela pode trocar tocando em outro mês.
   useEffect(() => {
-    if (passo !== 3 || dataDaPessoa.current || !meses || sabeTotal || (!num(guardado) && !num(mensal))) return;
+    if (passo !== 3 || dataDaPessoa.current || !meses || sabeTotal) return;
+    if (!num(guardado) && !num(mensal)) {
+      const barato = meses.flatMap((m) => (m.voo ? [m.voo] : [])).sort((x, y) => x.preco - y.preco)[0];
+      dataDaPessoa.current = true;
+      // Voo com as noites da viagem (±1): usa o voo. Senão, só leva a data para esse dia e mantém as noites dela.
+      if (barato && podeEscolherSozinho(barato, noites)) escolherVoo(barato);
+      else if (barato) setDataIda(barato.ida);
+      return;
+    }
     const s = sugerirMes({ meses, hoje: hoje(), guardado: num(guardado), mensal: num(mensal), pessoas: viajantes, outros: custoHosp + custoDia });
     dataDaPessoa.current = true;
     // Só escolhe sozinho se o voo tem as noites da viagem (±1). Voo mais curto ou mais longo fica no botão "Ir em",
