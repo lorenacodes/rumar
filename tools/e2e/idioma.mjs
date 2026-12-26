@@ -24,11 +24,12 @@ await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTi
 await p.getByRole('button', { name: /Antes de partir/ }).click(); await p.waitForTimeout(500);
 let t = await texto();
 confere('tarefa "Aprender frases básicas em francês" na linha do tempo', /Aprender frases básicas em francês/.test(t));
+await p.getByRole('button', { name: /Aprender frases básicas em francês/ }).first().click(); await p.waitForTimeout(300); // tarefa fechada: abre para ver a ação
 await p.getByRole('button', { name: 'Ver as aulas' }).click(); await p.waitForTimeout(4000);
 t = await texto();
 confere('viagem para Paris abre a trilha de francês', /#\/idiomas\/fr\?viagem=/.test(p.url()) && /Francês para viagem/.test(t));
 confere('trilha por módulos, sem semanas', (await p.locator('.idi-modulo').count()) === 8 && !/semana/i.test(t));
-confere('voltar leva à viagem', /Viagem/.test(await p.locator('main').innerText()));
+confere('voltar leva à viagem', (await p.getByRole('button', { name: /Voltar para Viagem/ }).count()) > 0); // voltar só com ícone (D-123): o nome fica para leitor de tela
 // Limpeza: apaga a viagem de teste criada aqui.
 const idViagem = new globalThis.URL(p.url().replace('#', '')).searchParams.get('viagem');
 if (idViagem) { await p.goto(URL + `#/viagem/${idViagem}?aba=grupo`); await p.waitForTimeout(3000); p.on('dialog', (d) => d.accept().catch(() => undefined)); const apagar = p.getByRole('button', { name: /Apagar viagem/ }); if (await apagar.count()) { await apagar.first().click(); await p.waitForTimeout(2500); } }
