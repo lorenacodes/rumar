@@ -225,6 +225,7 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
   const [data, setData] = useState(hojeISO());
   const [taxaPaga, setTaxaPaga] = useState('');
   const [erro, setErro] = useState<string | null>(null);
+  const [anotado, setAnotado] = useState<string | null>(null);
   const ref = j.moedaPlano;
   const moedas = [...new Set([j.moedaDestino, ref, 'BRL'])];
   // Divisão do grupo (D-065): só aparece com 2 ou mais participantes.
@@ -250,6 +251,8 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
     });
     if (!ok) return setErro('Não deu para salvar. Confira a internet.');
     setValor(''); setDescricao(''); setTaxaPaga(''); setErro(null); setEntre([]); setPagoPor('');
+    // Comida, passeios, transporte e hospedagem entram no "quanto gasta quem foi" (D-105/D-114), sem dizer quem.
+    setAnotado(['alimentacao', 'lazer', 'transporte', 'hospedagem'].includes(categoria) ? 'Anotado. Seu valor ajuda quem vem depois.' : 'Anotado.');
     recarregar();
   };
 
@@ -294,6 +297,7 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
               </>
             ) : null}
             {erro ? <Aviso>{erro}</Aviso> : null}
+            {anotado && !erro ? <span role="status" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--verde)' }}>{anotado}</span> : null}
             <BotaoContorno onClick={() => void salvar()}>Anotar gasto</BotaoContorno>
           </div>
         </>
