@@ -36,24 +36,24 @@ async function sessao(email, largura, escuro = false) {
 const pb = await sessao('e2e.bia@bovair.com.br', 390);
 await pb.goto(URL + '#/pessoa/eu'); await pb.waitForTimeout(5000);
 confere('futura fica em "Próximos destinos", fora dos cartões', (await pb.locator('section[aria-label="Próximos destinos"]').innerText()).includes('Gramado') && (await pb.locator('article', { hasText: 'Gramado' }).count()) === 0);
-const cartao = pb.locator('article', { hasText: 'Olinda' }).first();
-confere('viagem feita aparece em cartão', (await cartao.count()) === 1);
-await cartao.getByRole('button', { name: 'Dar nota à cidade' }).click(); await pb.waitForTimeout(800);
+const cartao = pb.getByRole('button', { name: /Olinda.*abrir/ });
+confere('viagem feita aparece na grade', (await cartao.count()) === 1);
+await cartao.click(); await pb.waitForTimeout(800);
 const folha = pb.getByRole('dialog', { name: 'Olinda' });
 await folha.getByRole('radio', { name: '5' }).click();
 await folha.locator('#comentario-cidade').fill('Ladeiras lindas e frevo na rua.');
 await folha.getByRole('button', { name: 'Salvar nota' }).click(); await pb.waitForTimeout(2000);
 confere('nota salva aparece na folha', (await folha.innerText()).includes('5 de 5 para a cidade'));
 await folha.getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(500);
-confere('cartão mostra a nota e a frase', (await cartao.getByRole('img', { name: '5 de 5' }).count()) === 1 && (await cartao.innerText()).includes('Ladeiras lindas'));
+await cartao.click(); await pb.waitForTimeout(800);
+confere('ao abrir de novo: nota e frase', (await folha.getByRole('img', { name: '5 de 5' }).count()) === 1 && (await folha.innerText()).includes('Ladeiras lindas'));
+await folha.getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(500);
 await pb.getByRole('tab', { name: 'Lugares' }).click(); await pb.waitForTimeout(2500);
 confere('aba Lugares abre (lista ou convite)', (await pb.locator('[role="tabpanel"]').innerText()).length > 10);
 
 // Ana (amiga, 320 px, modo escuro): vê a nota, sem editar, sem editar.
 const pa = await sessao('e2e.ana@bovair.com.br', 320, true);
 await pa.goto(URL + `#/pessoa/${bia.user.id}`); await pa.waitForTimeout(5000);
-const cartaoA = pa.locator('article', { hasText: 'Olinda' }).first();
-confere('Ana vê a nota da cidade da Bia', (await cartaoA.getByRole('img', { name: '5 de 5' }).count()) === 1);
 confere('Ana não vê "Dar nota à cidade"', (await pa.getByRole('button', { name: 'Dar nota à cidade' }).count()) === 0);
 await pa.getByRole('button', { name: /Olinda.*abrir/ }).click(); await pa.waitForTimeout(800);
 confere('carimbo abre a cidade com a nota', (await pa.getByRole('dialog', { name: 'Olinda' }).innerText()).includes('5 de 5'));

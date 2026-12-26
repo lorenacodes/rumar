@@ -246,6 +246,10 @@ input {
   html:not(.modo-site):not(.modo-conta) .viagem-lado > button > span:last-child { text-align: left !important; align-self: flex-start !important; }
   html:not(.modo-site):not(.modo-conta) .viagem-corpo > .viagem-principal { display: block; grid-column: 1; grid-row: 1; min-width: 0; }
   html:not(.modo-site):not(.modo-conta) .viagem-principal > div:first-child { margin-top: 0 !important; }
+  /* Perfil (D-119): coluna central de 935 px, como as redes sociais; grade de 3 com espaço. */
+  html:not(.modo-site):not(.modo-conta) .tela.perfil-ig > :is(.perfil-barra, div) { max-width: 935px; margin-inline: auto; width: 100%; box-sizing: border-box; }
+  html:not(.modo-site):not(.modo-conta) .perfil-ig-grade { margin: 0; gap: 4px; }
+  html:not(.modo-site):not(.modo-conta) .perfil-ig-abas { margin-inline: 0; }
   /* Perfil: capa larga com cantos; viagens em duas colunas. */
   html:not(.modo-site):not(.modo-conta) .tela[data-tela='pessoa'] > .perfil-capa { height: 300px; margin-top: 20px; border-radius: 12px; padding: 0; }
   html:not(.modo-site):not(.modo-conta) .perfil-lista-viagens { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 24px; }

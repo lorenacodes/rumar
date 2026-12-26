@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { denunciar } from '../../lib/avaliacoes';
 import { feedViagens, type PostViagem } from '../../lib/feed';
 import { tempoRelativo } from '../../lib/datas';
-import { textoMotivo } from '../../lib/viagens';
 import { fotosDasViagens } from '../../lib/fotosPessoa';
 import { inspiracao, type PasseioInspira } from '../../lib/inspiracao';
 import type { LugarBase } from '../../lib/lugares';
@@ -12,6 +11,7 @@ import { useSessao } from '../../conta/servico';
 import { Abas } from '../../ui/abas';
 import { Avatar } from '../../ui/avatar';
 import { BotaoPrincipal, Voltar } from '../../ui/pecas';
+import { textoMotivo } from '../../lib/viagens';
 import { periodo } from '../viagens/comum';
 
 /** Feed de viagens (D-071): de amigos e de quem mostrou para todos. Toque abre o roteiro e o álbum. */
@@ -42,9 +42,7 @@ export function FeedViagens() {
   return (
     <main className="tela" data-tela="feed-viagens" data-real="feed-viagens">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
-        <Voltar para="/inicio" />
-        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Viagens da galera</h1>
-        <p style={{ fontSize: '15px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>Veja onde o pessoal foi e se inspire.</p>
+        <div className="feed-barra"><Voltar para="/inicio" /><h1>Viagens da galera</h1><span /></div>
 
         {sessao === null ? (
           <div style={{ marginTop: '20px' }}><BotaoPrincipal onClick={() => navegar('/entrar')}>Entre para ver</BotaoPrincipal></div>
@@ -57,42 +55,49 @@ export function FeedViagens() {
             </div>
           </div>
         ) : (
-          <div role="feed" aria-label="Viagens da galera" style={{ display: 'grid', gap: '22px', marginTop: '16px' }}>
+          <div role="feed" aria-label="Viagens da galera" style={{ display: 'grid', gap: '26px', marginTop: '8px' }}>
             {posts.filter((p) => !denunciados.has(p.trip_id)).map((p) => {
               const eu = p.user_id === meuId;
-              const extra = [periodo(p.data_ida, p.noites), textoMotivo(p), p.fotos ? `${p.fotos} ${p.fotos === 1 ? 'foto' : 'fotos'}` : null, p.lugares ? `${p.lugares} ${p.lugares === 1 ? 'lugar' : 'lugares'}` : null].filter(Boolean).join(' · ');
               return (
-                <article key={p.trip_id} aria-label={`${p.nome} em ${p.destino}`}>
-                  <button type="button" className="r-btn" onClick={() => navegar(`/pessoa/${eu ? 'eu' : p.user_id}`)} aria-label={eu ? 'Ver meu perfil' : `Ver o perfil de ${p.nome}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', textAlign: 'left' }}>
-                    <Avatar userId={p.user_id} nome={p.nome} tamanho={32} />
-                    <span>
-                      <b style={{ display: 'block', fontSize: '15px' }}>{eu ? 'Você' : p.nome}</b>
-                      <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{[eu ? null : p.amigo ? 'Amigo' : 'Viajante', tempoRelativo(p.quando)].filter(Boolean).join(' · ')}</span>
-                    </span>
-                  </button>
-                  <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${p.trip_id}?aba=roteiro`)} aria-label={`Ver a viagem de ${p.nome} para ${p.destino}`}
-                    style={{ display: 'block', width: '100%', marginTop: '6px', textAlign: 'left' }}>
+                <article key={p.trip_id} aria-label={`${p.nome} em ${p.destino}`} className="feed-post">
+                  <div className="feed-post-topo">
+                    <button type="button" className="r-btn" onClick={() => navegar(`/pessoa/${eu ? 'eu' : p.user_id}`)} aria-label={eu ? 'Ver meu perfil' : `Ver o perfil de ${p.nome}`}>
+                      <Avatar userId={p.user_id} nome={p.nome} tamanho={32} />
+                      <span style={{ minWidth: 0 }}>
+                        <b>{eu ? 'Você' : p.nome}</b>
+                        <span>{p.destino}</span>
+                      </span>
+                    </button>
+                    {p.foto_id && !eu ? (
+                      <button type="button" className="r-btn feed-mais" onClick={() => void denunciarFoto(p)} aria-label="Denunciar foto">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" /><circle cx="12" cy="12" r="1.8" fill="currentColor" /><circle cx="19" cy="12" r="1.8" fill="currentColor" /></svg>
+                      </button>
+                    ) : null}
+                  </div>
+                  <button type="button" className="r-btn feed-post-foto" onClick={() => navegar(`/viagem/${p.trip_id}?aba=roteiro`)} aria-label={`Ver a viagem de ${p.nome} para ${p.destino}`}>
                     {(album.get(p.trip_id)?.length ?? 0) > 1 ? (
                       <Carrossel fotos={album.get(p.trip_id)!} />
                     ) : (
-                      <span style={{ display: 'block', aspectRatio: '4 / 5', borderRadius: '16px', overflow: 'hidden', background: 'var(--cartao-2)' }}>
+                      <span style={{ display: 'block', aspectRatio: '4 / 5', background: 'var(--cartao-2)' }}>
                         <img src={p.url} alt="" loading="lazy" onError={() => setPosts((l) => l?.filter((x) => x !== p) ?? null)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                       </span>
                     )}
-                    <b style={{ display: 'block', font: "600 20px/25px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '8px' }}>{p.destino}</b>
-                    {extra ? <span style={{ display: 'block', fontSize: '14px', color: 'var(--texto-sec)' }}>{extra}</span> : null}
                   </button>
-                  {p.foto_id && !eu ? (
-                    <button type="button" className="r-btn" onClick={() => void denunciarFoto(p)} style={{ minHeight: '40px', fontSize: '13px', color: 'var(--texto-sec)' }}>Denunciar foto</button>
-                  ) : null}
+                  <p className="feed-post-linha">{[periodo(p.data_ida, p.noites), textoMotivo(p), p.lugares ? `${p.lugares} ${p.lugares === 1 ? 'lugar' : 'lugares'}` : null].filter(Boolean).join(' · ')}</p>
+                  <p className="feed-post-quando">{[eu ? null : p.amigo ? 'Amigo' : null, tempoRelativo(p.quando)].filter(Boolean).join(' · ')}</p>
                 </article>
               );
             })}
             {!fim ? <button type="button" className="r-btn" onClick={() => void mais()} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Ver mais viagens</button> : null}
           </div>
         )}
-        {/* Poucas viagens da galera: o feed se completa com passeios e lugares reais da base, com foto. */}
-        {posts !== null && posts.length < 6 ? <Inspiracao /> : null}
+        {/* Feed limpo: só viagens. Sem nenhuma, passeios reais da base para inspirar. */}
+        {posts !== null && posts.length > 0 && fim ? (
+          <p style={{ margin: '20px 0 0', fontSize: '14px', color: 'var(--texto-sec)', textAlign: 'center' }}>
+            Isso é tudo por agora. <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} style={{ color: 'var(--azul)', fontWeight: 600, fontSize: '14px', minHeight: '44px' }}>Encontrar amigos</button>
+          </p>
+        ) : null}
+        {posts !== null && posts.length === 0 ? <Inspiracao /> : null}
         <div style={{ height: '24px' }} />
       </div>
       <Abas ativa="inicio" />
@@ -106,7 +111,7 @@ function Carrossel({ fotos }: { fotos: { id: string; url: string }[] }) {
   return (
     <span style={{ position: 'relative', display: 'block' }}>
       <span onScroll={(e) => { const el = e.currentTarget; setAtual(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); }}
-        style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', aspectRatio: '4 / 5', borderRadius: '16px', background: 'var(--cartao-2)' }}>
+        style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', aspectRatio: '4 / 5', background: 'var(--cartao-2)' }}>
         {fotos.map((f) => <img key={f.id} src={f.url} alt="" loading="lazy" style={{ flex: 'none', width: '100%', height: '100%', objectFit: 'cover', scrollSnapAlign: 'start', display: 'block' }} />)}
       </span>
       <span aria-label={`Foto ${atual + 1} de ${fotos.length}`} style={{ position: 'absolute', left: 0, right: 0, bottom: '10px', display: 'flex', justifyContent: 'center', gap: '6px', pointerEvents: 'none' }}>

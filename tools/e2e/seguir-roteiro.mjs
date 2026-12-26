@@ -29,8 +29,8 @@ await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.ana@bovair.c
 await p.goto(URL + `#/viagem/${origem}`); await p.waitForTimeout(5000);
 confere('viagem da amiga mostra "Gostou desse roteiro?"', await p.getByText('Gostou desse roteiro?').isVisible());
 await p.goto(URL + `#/pessoa/${bia.user.id}`); await p.waitForTimeout(5000);
-const cartao = p.locator('article', { hasText: 'Recife' }).first();
-await cartao.getByRole('button', { name: 'Seguir este roteiro' }).click(); await p.waitForTimeout(3000);
+await p.getByRole('button', { name: /Recife.*abrir/ }).first().click(); await p.waitForTimeout(800);
+await p.getByRole('dialog').getByRole('button', { name: 'Seguir este roteiro' }).click(); await p.waitForTimeout(3000);
 confere('nova viagem avisa que nasce com os mesmos lugares', await p.getByText('Sua viagem já nasce com os mesmos lugares, dia a dia.').isVisible());
 await passo(p, 4); await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(9000);
 const nova = p.url().match(/#\/viagem\/([0-9a-f-]{36})/)?.[1];

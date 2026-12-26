@@ -1268,3 +1268,14 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - Quem pediu menos movimento no celular não vê nenhuma animação. Nada começa escondido sem o observador, então se
   algo falhar o conteúdo aparece normal. O modo-design (comparação com o design) não muda.
 - Não fizemos números "contando" até o valor: atrapalharia quem lê o valor logo e os testes.
+
+## D-119 — Perfil e feed no jeito de rede social (27/12/2026)
+- Pedido da fundadora: perfil e feed confusos, com informação demais; referência é o Instagram.
+- Perfil: barra com @, foto + números numa linha (viagens, cidades, amigos), nome, bio e gostos numa linha,
+  botões lado a lado. Depois, o que importa agora: pedidos de amizade com "Aceitar" e a viagem em andamento ou a
+  próxima (com quantos dias faltam), também no perfil dos outros (é o que pode virar "vamos juntos"). Embaixo, as
+  viagens feitas em grade de fotos 3x3; tocar abre a cidade com nota, fotos, roteiro e "Seguir este roteiro".
+- Saíram: capa grande, aviso amarelo da bio, carimbos, cartões grandes e "Desfazer amizade" em vermelho (agora
+  dentro do botão "Amigos").
+- Feed: quem e onde em cima, foto de ponta a ponta, uma linha (datas, motivo, lugares) e quando. "Denunciar foto"
+  vai no botão de três pontos. Passeios para inspirar só aparecem quando ainda não há viagens no feed.

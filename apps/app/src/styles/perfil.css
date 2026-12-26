@@ -133,3 +133,53 @@
   padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
   border-radius: 12px 22px 0 0; background: var(--fundo); color: var(--texto);
 }
+/* D-119: perfil começa pelo que acontece agora; bio num link discreto. */
+.perfil-link { min-height: 40px; margin-top: 6px; padding: 0; color: var(--azul); font-weight: 600; font-size: 14px; }
+.perfil-pedidos { display: grid; gap: 8px; margin-top: 16px; }
+.perfil-pedido { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--cartao-1); font-size: 15px; line-height: 20px; }
+.perfil-aceitar { flex: none; min-height: 40px; padding: 0 16px; border-radius: 8px; background: var(--acao, var(--azul)); color: #fff; font-weight: 700; font-size: 14px; }
+.perfil-proxima { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 14px; background: var(--cartao-1); text-align: left; color: var(--texto); }
+.perfil-proxima-foto { flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; display: block; }
+.perfil-proxima b { display: block; font: 600 18px/23px 'Lexend Exa'; letter-spacing: -0.02em; }
+.perfil-proxima span span, .perfil-proxima > span:nth-child(2) > span { display: block; font-size: 14px; color: var(--texto-sec); }
+/* Perfil no jeito de rede social (D-119). */
+.perfil-barra { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 6px; }
+.perfil-barra > b { text-align: center; font: 600 16px/20px 'Lexend Exa'; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-barra .voltar { margin: 0; }
+.perfil-ig-topo { display: flex; align-items: center; gap: 18px; margin-top: 8px; }
+.perfil-ig-numeros { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; text-align: center; }
+.perfil-ig-numeros > div, .perfil-ig-numeros button { display: flex; flex-direction: column; align-items: center; }
+.perfil-ig-numeros button { width: 100%; min-height: 48px; justify-content: center; color: var(--texto); padding: 0; }
+.perfil-ig-numeros dd { margin: 0; font: 600 18px/22px 'Lexend Exa'; }
+.perfil-ig-numeros dt { font-size: 13px; color: var(--texto-sec); }
+.perfil-ig-nome { margin: 10px 0 0; font: 600 16px/21px 'Open Sans'; overflow-wrap: anywhere; }
+.perfil-ig-sub { display: block; font-size: 14px; color: var(--texto-sec); }
+.perfil-ig-bio { margin: 4px 0 0; font-size: 14px; line-height: 20px; white-space: pre-line; overflow-wrap: anywhere; }
+.perfil-ig-gostos { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-wrap: wrap; font-size: 14px; color: var(--texto-sec); }
+.perfil-ig-gostos li + li::before { content: '\00b7'; margin: 0 6px; }
+.perfil-ig-botoes { display: flex; gap: 8px; margin-top: 12px; }
+.perfil-ig-botoes button { flex: 1; min-height: 36px; border-radius: 8px; background: var(--cartao-2); color: var(--texto); font-weight: 600; font-size: 14px; text-align: center; }
+.perfil-ig-botoes button.forte { background: var(--acao, var(--azul)); color: #fff; }
+.perfil-ig-abas { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px -16px 0; border-bottom: 1px solid var(--linha); }
+.perfil-ig-abas button { min-height: 44px; text-align: center; font-weight: 600; font-size: 14px; color: var(--texto-sec); border-bottom: 2px solid transparent; }
+.perfil-ig-abas button[aria-selected='true'] { color: var(--texto); border-bottom-color: var(--texto); }
+.perfil-ig-grade { list-style: none; padding: 0; margin: 0 -16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.perfil-ig-grade button { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; background: var(--cartao-2); }
+.perfil-ig-grade img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.perfil-ig-rotulo { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 6px; color: #fff; font-size: 12px; font-weight: 700; text-align: left; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-ig-agora { position: absolute; top: 6px; left: 6px; padding: 2px 8px; border-radius: 999px; background: #fff; color: #17803d; font-size: 11px; font-weight: 700; }
+.perfil-ig-vazio { margin: 16px 0 0; font-size: 15px; color: var(--texto-sec); }
+.perfil-ig .perfil-h2 { font-size: 15px; }
+.perfil-barra > :last-child { justify-self: end; }
+/* Feed no jeito de rede social (D-119): quem e onde, foto de ponta a ponta, uma linha. */
+.feed-barra { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.feed-barra h1 { margin: 0; font: 600 17px/22px 'Lexend Exa'; letter-spacing: -0.01em; }
+.feed-barra .voltar { margin: 0; justify-self: start; }
+.feed-post-topo { display: flex; align-items: center; gap: 8px; }
+.feed-post-topo > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; text-align: left; color: var(--texto); padding: 0; }
+.feed-post-topo b { display: block; font-size: 14px; line-height: 18px; }
+.feed-post-topo b + span { display: block; font-size: 13px; line-height: 17px; color: var(--texto-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-mais { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--texto-sec); }
+.feed-post-foto { display: block; width: calc(100% + 40px); margin: 4px -20px 0; padding: 0; text-align: left; }
+.feed-post-linha { margin: 10px 0 0; font-size: 14px; line-height: 19px; }
+.feed-post-quando { margin: 2px 0 0; font-size: 12px; color: var(--texto-sec); }
