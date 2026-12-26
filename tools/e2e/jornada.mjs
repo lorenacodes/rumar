@@ -62,7 +62,8 @@ confere('pede renovação do passaporte (regra Schengen)', /Renovar o passaporte
 confere('visto: brasileiros não precisam', /não precisam para turismo/.test(t));
 confere('ETIAS como "ainda não está em funcionamento"', /ETIAS.*ainda não está em funcionamento/.test(t));
 confere('seguro pendente', /Contratar seguro-viagem/.test(t));
-confere('documento urgente marcado', /Urgente/.test(t));
+// 26/12 (D-127): "Urgente" só a 14 dias do prazo; antes disso aparece o prazo.
+confere('documento com prazo ou urgente marcado', /Urgente|Até \d{2}\/\d{2}/.test(t));
 confere('meta e valor por mês no quadro do dinheiro', /R\$\s?[\d.,]+ de R\$/.test(t) && /por mês/.test(t));
 confere('fontes com data', /conferido em 17\/11\/2026/.test(t));
 confere('capacidade mensal não cobre a meta: alerta', /não cobre a meta até a data/.test(t));
