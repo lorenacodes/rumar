@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { detalheVoo, maisBarato, sugerirMes, type Voo } from './voos';
+import { detalheVoo, maisBarato, podeEscolherSozinho, sugerirMes, type Voo } from './voos';
 
 const voo = (preco: number, ida = '2027-02-17', extra: Partial<Voo> = {}): Voo => ({ preco, ida, volta: '2027-02-24', escalas: 0, companhia: 'Azul', idaHora: null, voltaHora: null, vistoEm: null, link: 'x', ...extra });
 
@@ -43,5 +43,16 @@ describe('sugerirMes (D-112)', () => {
   });
   it('sem nenhum voo visto: nada', () => {
     expect(sugerirMes({ meses: [{ mes: '2027-01', voo: null }], hoje: '2026-12-25', guardado: 1, mensal: 1, pessoas: 1, outros: 0 })).toBeNull();
+  });
+});
+
+describe('escolher a data sozinho (D-121)', () => {
+  it('aceita o voo com as noites da viagem, ±1', () => {
+    expect(podeEscolherSozinho({ ida: '2027-02-06', volta: '2027-02-11' }, 5)).toBe(true);
+    expect(podeEscolherSozinho({ ida: '2027-02-06', volta: '2027-02-10' }, 5)).toBe(true);
+  });
+  it('não encurta a viagem: voo de 3 noites numa viagem de 5 fica para a pessoa decidir', () => {
+    expect(podeEscolherSozinho({ ida: '2027-02-06', volta: '2027-02-09' }, 5)).toBe(false);
+    expect(podeEscolherSozinho(null, 5)).toBe(false);
   });
 });

@@ -45,6 +45,13 @@ export async function buscarMeses(origem: string, destino: { lat: number; lon: n
   return lista.some((m) => m.voo) ? lista : null;
 }
 
+/** Noites de um voo de ida e volta. */
+export const noitesDoVoo = (v: { ida: string; volta: string }): number => Math.round((Date.parse(v.volta) - Date.parse(v.ida)) / 86_400_000);
+
+/** D-121: o app só escolhe a data sozinho se o voo tem as noites da viagem (±1); senão a pessoa decide no botão. */
+export const podeEscolherSozinho = (v: { ida: string; volta: string } | null | undefined, noites: number): boolean =>
+  Boolean(v) && Math.abs(noitesDoVoo(v!) - noites) <= 1;
+
 export interface Sugestao {
   /** Voo do primeiro mês em que o dinheiro dá (ou null: nenhum dá nos meses vistos). */
   voo: Voo | null;

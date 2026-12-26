@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { dinheiro } from '../../lib/moedas';
-import { diaMes, sugerirMes, type MesVoo, type Voo } from '../../lib/voos';
+import { diaMes, noitesDoVoo, sugerirMes, type MesVoo, type Voo } from '../../lib/voos';
 import { Info } from '../../ui/info';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -11,8 +11,10 @@ const nomeMes = (iso: string) => MESES[Number(iso.slice(5, 7)) - 1] ?? '';
  * Quando dá para ir (D-112): com o que a pessoa tem e guarda por mês, o primeiro mês em que a viagem cabe,
  * usando a passagem mais barata vista em cada mês. Tocar num mês escolhe aquele voo (data e noites).
  */
-export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataIda, escolher, soMeses = false }: {
+export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataIda, escolher, soMeses = false, noites }: {
   meses: MesVoo[]; hoje: string; guardado: number; mensal: number; pessoas: number; outros: number; dataIda: string; escolher: (v: Voo) => void;
+  /** Noites da viagem: se o voo tem outras, o botão diz quantas (escolher muda a viagem). */
+  noites?: number;
   /** Passo da passagem (D-115): só a faixa de meses, para trocar a data; o voo aparece logo abaixo. */
   soMeses?: boolean;
 }) {
@@ -27,6 +29,7 @@ export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataI
   const temDinheiro = guardado > 0 || mensal > 0;
   const alvo = temDinheiro ? s.voo ?? s.barato : s.barato;
   const r = (c: number) => dinheiro(c, 'BRL', 0);
+  const noitesDe = noitesDoVoo;
 
   return (
     <section className={soMeses ? 'quando-ir so-meses' : 'quando-ir'} aria-label="Quando dá para ir">
@@ -44,7 +47,7 @@ export function QuandoIr({ meses, hoje, guardado, mensal, pessoas, outros, dataI
       </span>
       {temDinheiro && !outros ? <span className="quando-ir-sub">Só com a passagem.</span> : null}
       {alvo.ida !== dataIda ? (
-        <button type="button" className="r-btn quando-ir-botao" onClick={() => escolher(alvo)}>Ir em {diaMes(alvo.ida)}</button>
+        <button type="button" className="r-btn quando-ir-botao" onClick={() => escolher(alvo)}>Ir em {diaMes(alvo.ida)}{noitesDe(alvo) !== noites && noites ? ` · ${noitesDe(alvo)} noites` : ''}</button>
       ) : null}
       </>}
       <div className="quando-ir-meses" role="list" ref={faixa}>

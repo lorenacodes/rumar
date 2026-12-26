@@ -90,6 +90,20 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
 
 ## 4. Diário
 
+### 26/12/2026 (rotina das 13:17)
+- Preparação ok: Supabase certo, senha de teste presente. Erros do app (24 h): nenhum.
+- Plano do dia: a sugestão "Dá para ir em…" não aparecia saindo de Aracaju para Recife (print do dia 25). Pronto =
+  aparece com o dinheiro da pessoa, sem encurtar a viagem sozinho, visto na tela e com teste.
+- Causa: a busca por mês só aceitava voo com as noites da viagem ±1; na rota Aracaju → Recife só há voos de 3 noites
+  (viagem de 5). A busca do dia já aceitava ±2. Feito: função `voos` (versão 13) aceita ±2 quando não há ±1.
+- Achado no caminho: com ±2, o app escolhia sozinho um voo de 3 noites e encurtava a viagem de 5 para 3. Feito: só
+  escolhe sozinho com ±1 (`podeEscolherSozinho`, lib/voos.ts); senão mostra "Ir em 06/02 · 3 noites" para a pessoa decidir.
+- Visto na tela (390 px, sem conta): Aracaju → Recife mostra fev R$ 1.261, abr R$ 676, mai R$ 655, jun R$ 655.
+  Testes: vitest 157 (2 novos); e2e quando-ir (com conta 1366 px), passagem-automatica, jornada, para-onde-da,
+  rascunho, bolso, orçamento, palavras, computador; segurança; visual: todos passaram.
+- Depende dela: nada novo.
+- Próximo: Data API cobre pouco as rotas pequenas; quando a conta de afiliado tiver busca ao vivo, trocar.
+
 ### 25/12/2026 (rotina das 13:17, junto com o trabalho do dia pedido pela fundadora)
 - Preparação ok: Supabase certo (iunrivtuhwaytmwclmui voltou a aparecer), senha de teste presente.
 - Erros do app (24 h): só 1 "Script error." em #/site (erro de script de outro domínio, sem pilha, não reproduzível).

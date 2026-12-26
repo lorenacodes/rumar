@@ -8,7 +8,7 @@
 //   Voo = { preco (centavos, por pessoa), ida, volta, idaHora?, voltaHora? ('HH:MM', quando a fonte diz), escalas,
 //           companhia, vistoEm, link (já com o número de pessoas) }
 // Modo meses (D-112): { origem, lat, lon, ida (hoje), noites, pessoas, meses: N (1 a 9) } →
-//   { meses: [{ mes: 'AAAA-MM', voo: Voo | null }] }: o ida e volta mais barato de cada mês (noites ±1), para sugerir
+//   { meses: [{ mes: 'AAAA-MM', voo: Voo | null }] }: o ida e volta mais barato de cada mês (noites ±1; sem nenhum, ±2), para sugerir
 //   quando dá para ir com o dinheiro da pessoa.
 // Modo destinos (D-113): { origem, lat, lon (qualquer), ida (hoje), noites, pessoas, destinos: true } →
 //   { destinos: [{ cidade (IATA), lat, lon, pais, voo }] }: para onde dá para voar saindo da cidade da pessoa nos
@@ -138,8 +138,10 @@ async function porMes(t: string, de: string, para: string, desde: string, noites
   return Promise.all(meses.map(async (mes) => {
     const d = await fetch(`${API}/aviasales/v3/prices_for_dates?origin=${de}&destination=${para}&departure_at=${mes}&one_way=false&currency=brl&sorting=price&limit=1000`, h)
       .then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] }));
-    const v = ((d.data ?? []) as V3[]).find((x) => x.return_at && x.departure_at.slice(0, 10) >= minimo
-      && Math.abs(dias(x.departure_at.slice(0, 10), x.return_at!.slice(0, 10)) - noites) <= 1);
+    // Noites ±1; em rota com poucos voos (ex.: Aracaju → Recife), aceita ±2, como o "doMes" do modo do dia.
+    const lista = ((d.data ?? []) as V3[]).filter((x) => x.return_at && x.departure_at.slice(0, 10) >= minimo);
+    const difer = (x: V3) => Math.abs(dias(x.departure_at.slice(0, 10), x.return_at!.slice(0, 10)) - noites);
+    const v = lista.find((x) => difer(x) <= 1) ?? lista.find((x) => difer(x) <= 2);
     if (!v) return { mes, voo: null };
     const visto = /search_date=(\d{2})(\d{2})(\d{4})/.exec(v.link);
     return { mes, voo: {

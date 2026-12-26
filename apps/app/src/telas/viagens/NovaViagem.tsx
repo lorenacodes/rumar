@@ -21,7 +21,7 @@ import type { Diagnostico } from '../../lib/linhaDoTempo';
 import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
 import { gastoDeQuemFoi, hospedagemDeQuemFoi, paraCampo, type HospedagemQuemFoi, type QuemFoi } from '../../lib/quemFoi';
-import { buscarMeses, buscarVoos, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
+import { buscarMeses, buscarVoos, podeEscolherSozinho, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
 import { QuandoIr } from './QuandoIr';
 import { ClimaDaData } from './ClimaDaData';
 import { QuadroVoos } from './QuadroVoos';
@@ -150,7 +150,9 @@ export function NovaViagem() {
     if (passo !== 3 || dataDaPessoa.current || !meses || sabeTotal || (!num(guardado) && !num(mensal))) return;
     const s = sugerirMes({ meses, hoje: hoje(), guardado: num(guardado), mensal: num(mensal), pessoas: viajantes, outros: custoHosp + custoDia });
     dataDaPessoa.current = true;
-    if (s?.voo) escolherVoo(s.voo);
+    // Só escolhe sozinho se o voo tem as noites da viagem (±1). Voo mais curto ou mais longo fica no botão "Ir em",
+    // para a pessoa decidir: o app não encurta a viagem sem ela pedir.
+    if (s?.voo && podeEscolherSozinho(s.voo, noites)) escolherVoo(s.voo);
   }, [meses, passo]); // eslint-disable-line react-hooks/exhaustive-deps
   const escolherVoo = (v: Voo) => {
     setDataIda(v.ida);
@@ -307,7 +309,7 @@ export function NovaViagem() {
         ) : null}
         {destino ? <ClimaDaData destino={destino} dataIda={dataIda} noites={noites} /> : null}
         {meses && moedaReferencia === 'BRL' ? (
-          <QuandoIr meses={meses} hoje={hoje()} guardado={num(guardado)} mensal={num(mensal)} pessoas={viajantes} outros={custoHosp + custoDia} dataIda={dataIda} escolher={escolherVoo} soMeses={!num(guardado) && !num(mensal)} />
+          <QuandoIr noites={noites} meses={meses} hoje={hoje()} guardado={num(guardado)} mensal={num(mensal)} pessoas={viajantes} outros={custoHosp + custoDia} dataIda={dataIda} escolher={escolherVoo} soMeses={!num(guardado) && !num(mensal)} />
         ) : null}
             {!sabeTotal ? (
               <>
