@@ -249,7 +249,7 @@ export function afinidade(l: Lugar, p: Preferencias): { pontos: number; motivos:
   // Fama só ajuda o que já combina com a pessoa: museu famoso não entra no roteiro de quem quer praia (D-053).
   const combina = doEstilo || gostos.length > 0 || praia;
   if (fama >= 3 && combina) pontos += Math.min(4, Math.floor(fama / 5) + 1);
-  else if (fama >= 25) pontos += 1;
+  else if (fama >= 5) pontos += 2; // 26/12: o cartão-postal da cidade entra mesmo para quem tem outro estilo
   if (fama >= 15 && combina) motivos.push('muito conhecido');
   if (p.orcamento === 'economico') {
     if (l.custo === 2) pontos -= 2;
@@ -280,8 +280,9 @@ export function afinidade(l: Lugar, p: Preferencias): { pontos: number; motivos:
   }
   // Experiência pesquisada pelo Bo Vair (D-080): sobe quando combina com a pessoa, mais ainda quanto mais ela
   // quer fugir do comum.
-  if (l.experiencia && (combina || intensidade >= 2)) {
-    pontos += 2 + intensidade;
+  // 26/12: experiência pesquisada é o motivo de ir à cidade (o que só existe ali): sobe sempre, mais se combina.
+  if (l.experiencia) {
+    pontos += 4 + (combina ? 2 : 0) + intensidade;
     motivos.push('experiência recomendada');
   }
   if (p.gratuitos && l.custo === 0 && p.orcamento !== 'conforto') {
@@ -334,6 +335,9 @@ export function afinidade(l: Lugar, p: Preferencias): { pontos: number; motivos:
   return { pontos, motivos };
 }
 
+/** Nome sem acento, caixa e espaços: chave para não repetir o mesmo lugar com dois cadastros. */
+const nomeChave = (n: string) => 'nome:' + n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
 interface Slot { papel: Papel; per: Periodo; hora: string }
 const M1: Slot = { papel: 'passeio', per: 'morning', hora: '09:30' };
 const M2: Slot = { papel: 'passeio', per: 'morning', hora: '11:00' };
@@ -351,8 +355,9 @@ const LA: Slot = { papel: 'lanche', per: 'afternoon', hora: '17:30' };
 export function slotsDoDia(p: Preferencias, tipo: Dia['tipo']): Slot[] {
   const semNoite = p.periodo === 'dia' || p.evitar.includes('festas');
   if (tipo === 'partida') return p.ritmo === 'calm' ? [M1] : [M1, M2];
-  if (tipo === 'chegada') return [T2, JA, ...(!semNoite && (p.ritmo === 'intense' || p.periodo === 'noite') ? [NO] : [])];
-  let lista = p.ritmo === 'calm' ? [M1, AL, T1, JA] : p.ritmo === 'balanced' ? [M1, M2, AL, T1, T2, JA] : [M1, M2, AL, T1, T2, JA, NO];
+  if (tipo === 'chegada') return [T2, JA, ...(!semNoite && p.ritmo !== 'calm' ? [NO] : [])];
+  // 26/12 (fundadora): viajar é também sair à noite; o equilibrado ganha a noite (quem evita festa não).
+  let lista = p.ritmo === 'calm' ? [M1, AL, T1, JA] : p.ritmo === 'balanced' ? [M1, M2, AL, T1, T2, JA, NO] : [M1, M2, AL, T1, T2, JA, NO];
   if (p.periodo === 'noite') {
     if (p.ritmo !== 'intense') lista = lista.filter((x) => x.per !== 'morning');
     if (!lista.includes(T2)) lista.splice(lista.indexOf(JA), 0, T2);
@@ -371,6 +376,7 @@ export function slotsDoDia(p: Preferencias, tipo: Dia['tipo']): Slot[] {
 /** Quais lugares servem para cada papel. */
 function serve(l: Lugar, s: Slot): boolean {
   if (s.papel === 'almoco' || s.papel === 'jantar') return l.categoria === 'gastronomia' && l.slots.includes(s.per);
+  // (o filtro de lanchonete para quem não é econômico fica no montar, que conhece a pessoa)
   if (s.papel === 'lanche') return l.categoria === 'cafes' && l.slots.includes('afternoon');
   if (s.papel === 'noite') return (l.categoria === 'bares' || l.categoria === 'entretenimento') && (l.slots.includes('night') || l.slots.includes('evening'));
   // D-121: café e doceria só no lanche da tarde (não às 11h, logo antes do almoço); lugar da noite só à noite.
@@ -424,7 +430,11 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
       const refeicao = slot.papel === 'almoco' || slot.papel === 'jantar' || slot.papel === 'lanche';
       // Todo mundo come: refeição não precisa "combinar com o estilo", só não pode ser o que a pessoa evita.
       const opcoes = candidatos
-        .filter((c) => !usados.has(c.l.id) && serve(c.l, slot) && (refeicao || c.pontos > 0))
+        .filter((c) => !usados.has(c.l.id) && !usados.has(nomeChave(c.l.nome)) && serve(c.l, slot) && (refeicao || c.pontos > 0))
+        // 26/12 (fundadora): ninguém viaja só para ver museu. No máximo 1 museu e 2 de cultura por dia.
+        .filter((c) => refeicao || !((c.l.tags.includes('museums_art') && (noDia.get('museu') ?? 0) >= 1) || (c.l.categoria === 'cultura' && (noDia.get('cultura') ?? 0) >= 2)))
+        // Lanchonete (hot dog, fast food) não é almoço nem jantar de viagem, salvo no econômico.
+        .filter((c) => !refeicao || p.orcamento === 'economico' || (c.l.nivel !== -1 && !(c.l.cozinhas ?? []).some((z) => String(z) === 'hamburguer' && !p.cozinhasAmo?.includes(z))))
         .map((c) => {
           const km = temCoord(anterior) && temCoord(c.l) ? distanciaKm(anterior, c.l) : null;
           const ajuste = (km !== null ? -km * pesoDistancia * (refeicao ? 2 : 1) : 0) + (bairro && c.l.area === bairro ? 2 : 0)
@@ -435,13 +445,19 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
           return { ...c, km, total: c.pontos + ajuste - longe * pesoDistancia * (anterior ? 0.6 : 1.2) };
         })
         .sort((a, b) => b.total - a.total || a.l.id.localeCompare(b.l.id));
-      const escolha = opcoes[0];
+      // 26/12 (fundadora): passeio é o que faz alguém ir até ali. Primeiro os reconhecidos (destaque, experiência,
+      // curioso, praia); hortifrúti e lojinha sem fama só entram se não houver outro.
+      const vale = (c: (typeof opcoes)[number]) => refeicao || slot.papel === 'noite' || (c.l as Lugar & { destaque?: boolean }).destaque === true
+        || c.l.experiencia === true || Boolean(c.l.curioso) || c.l.tags.includes('beach');
+      const escolha = opcoes.find(vale) ?? opcoes[0];
       if (!escolha) {
         if (!refeicao) paradas.push({ periodo: per, papel: slot.papel, hora: slot.hora, horario: horaTexto(slot.hora), lugar: null, motivo: 'Tempo livre para descansar ou explorar por conta própria.', proximo: null });
         continue;
       }
       usados.add(escolha.l.id);
+      usados.add(nomeChave(escolha.l.nome)); // 26/12: o mesmo lugar cadastrado duas vezes (Farol da Barra) não repete
       noDia.set(escolha.l.categoria, (noDia.get(escolha.l.categoria) ?? 0) + 1);
+      if (escolha.l.tags.includes('museums_art')) noDia.set('museu', (noDia.get('museu') ?? 0) + 1);
       naViagem.set(escolha.l.categoria, (naViagem.get(escolha.l.categoria) ?? 0) + 1);
       for (const z of escolha.l.cozinhas ?? []) cozinhaNaViagem.set(z, (cozinhaNaViagem.get(z) ?? 0) + 1);
       bairro ??= escolha.l.area || null;

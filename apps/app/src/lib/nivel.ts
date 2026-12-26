@@ -44,7 +44,7 @@ export function nivelDoOrcamento(orcamento: number | null | undefined, viajantes
  */
 const TIPOS_SIMPLES = new Set(['ice_cream', 'pastry', 'confectionery', 'chocolate', 'bakery', 'fast_food', 'food_court', 'gift']);
 const TIPOS_ESPECIAIS = new Set(['theme_park', 'water_park', 'marina', 'zoo', 'aquarium', 'spa', 'golf_course', 'winery']);
-const COZINHA_SIMPLES = /burger|hot_dog|sandwich|kebab|chicken|snack|pastel|acai|donut|juice|ice_cream|pizza|coxinha|lanche/i;
+const COZINHA_SIMPLES = /burger|hamb[uú]rg|cachorro|hot_dog|sandwich|kebab|chicken|snack|pastel|acai|donut|juice|ice_cream|pizza|coxinha|lanche/i;
 const COZINHA_ESPECIAL = /french|japanese|sushi|steak|seafood|fine_dining|mediterranean|portuguese|peruvian|wine|italian|contemporary|fusion|oyster|tasting/i;
 
 /**

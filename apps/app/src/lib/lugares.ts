@@ -367,7 +367,8 @@ function guardar(lista: LugarBase[]) {
 
 /** Converte um lugar da base no formato do planejador (roteiro, mapa, orçamento). */
 /** Tipos que não entram no roteiro automático: dependem de ingresso para um show/sessão ou são redes. */
-const FORA_DO_ROTEIRO = new Set(['bairro', 'cinema', 'theatre', 'nightclub', 'events_venue', 'music_venue', 'fast_food', 'food_court', 'department_store']);
+// 26/12: casa de show e balada entram (só no horário da noite, ver planejador.serve): sem elas o roteiro não tinha noite.
+const FORA_DO_ROTEIRO = new Set(['bairro', 'cinema', 'theatre', 'events_venue', 'fast_food', 'food_court', 'department_store']);
 
 /** Estátuas, bustos, placas, chafarizes, relógios: ficam no Descobrir e perdem força no roteiro. */
 const PONTOS_MENORES = new Set(['historic_monument', 'historic_memorial', 'memorial', 'artwork', 'fountain', 'clock', 'historic_city_gate']);
