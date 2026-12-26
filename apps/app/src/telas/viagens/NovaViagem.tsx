@@ -22,7 +22,7 @@ import { dinheiro, NOME_MOEDA } from '../../lib/moedas';
 import { usePlano } from '../../state/plano';
 import { CampoDinheiro, deUrl } from '../../ui/CampoDinheiro';
 import { gastoDeQuemFoi, hospedagemDeQuemFoi, paraCampo, type HospedagemQuemFoi, type QuemFoi } from '../../lib/quemFoi';
-import { buscarMeses, buscarVoos, linkGoogleVoos, podeEscolherSozinho, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
+import { buscarMeses, buscarVoos, distanciaDaUltimaBusca, linkGoogleVoos, linkOnibus, podeEscolherSozinho, sugerirMes, type MesVoo, type Voo, type Voos } from '../../lib/voos';
 import { QuandoIr } from './QuandoIr';
 import { ClimaDaData } from './ClimaDaData';
 import { QuadroVoos } from './QuadroVoos';
@@ -130,13 +130,14 @@ export function NovaViagem() {
   const aeroporto = sai && /^[A-Z]{3}$/.test(sai) ? sai : saida?.aeroportos?.[0]?.iata;
   // A pessoa vê na hora que estamos buscando (26/12: "não aparece de imediato as passagens").
   const [buscandoVoo, setBuscandoVoo] = useState(false);
+  const [kmViagem, setKmViagem] = useState<number | null>(null);
   useEffect(() => {
     setVoo(null);
     if (!destino || !aeroporto || !dataIda) { setBuscandoVoo(false); return; }
     setBuscandoVoo(true);
     // Resposta de uma busca antiga (data trocada no meio) não pode sobrescrever a atual.
     let valida = true;
-    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites, viajantes).then((v) => { if (valida) { setVoo(v); setBuscandoVoo(false); } }), 250);
+    const t = setTimeout(() => void buscarVoos(aeroporto, destino, dataIda, noites, viajantes).then((v) => { if (valida) { setVoo(v); setKmViagem(distanciaDaUltimaBusca()); setBuscandoVoo(false); } }), 250);
     return () => { valida = false; clearTimeout(t); };
   }, [destino, aeroporto, dataIda, noites, viajantes]);
   // Quando dá para ir (D-112): a passagem mais barata de cada mês, para cruzar com o dinheiro da pessoa.
@@ -187,7 +188,7 @@ export function NovaViagem() {
   const f0 = (c: number) => dinheiro(c, moedaReferencia, 0);
   // Sai da mesma cidade do destino (26/12: a fundadora em Salvador criando viagem para Salvador): avisa e deixa trocar.
   const semAcento = (t?: string | null) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const mesmaCidade = Boolean(destino && saida && !sai && semAcento(saida.nome) === semAcento(destino.nome));
+  const mesmaCidade = Boolean(destino && saida && !sai && !voo && semAcento(saida.nome) === semAcento(destino.nome));
   const voltaVoo = new Date(Date.parse(`${dataIda}T12:00:00Z`) + noites * 864e5).toISOString().slice(0, 10);
   const buscaVoo = destino ? linkGoogleVoos(saida?.nome ?? aeroporto, destino.nome, { ida: dataIda, volta: voltaVoo }) : '';
   // D-121: a busca de hotéis já abre com as datas e as pessoas da viagem (o Booking aceita isso no endereço).
@@ -329,10 +330,16 @@ export function NovaViagem() {
                 <span>Sem passagem para mostrar.</span>
                 <button type="button" className="r-btn tarefa-acao" onClick={() => { setTrocarSaida(true); setPasso(1); window.scrollTo({ top: 0 }); }}>Trocar cidade de saída</button>
               </div>
+            ) : !voo && !buscandoVoo && aeroporto && dataIda && kmViagem !== null && kmViagem <= 700 && saida && destino ? (
+              <div className="voos voos-mesma" role="status">
+                <b>{saida.nome} a {destino.nome}: {kmViagem} km em linha reta.</b>
+                <span>Não vimos voo nesse trecho. Por terra costuma sair mais barato.</span>
+                <a className="r-btn tarefa-acao" href={linkOnibus(saida.nome, destino.nome)} target="_blank" rel="noopener noreferrer">Ver ônibus</a>
+              </div>
             ) : !voo && !buscandoVoo && aeroporto && dataIda && moedaReferencia === 'BRL' ? <p className="voos-vazio" role="status">Sem passagem vista para esse dia. Veja o preço de hoje no botão.</p> : null}
             {voo && moedaReferencia === 'BRL' ? <QuadroVoos semDoMes={!!meses?.some((m) => m.voo)} voos={voo} passagem={num(passagem)} usar={(v) => { setPassagem(paraCampo(v.preco)); if (v.ida !== dataIda) escolherVoo(v); }} pessoas={viajantes} /> : null}
             {/* Com voos vistos, o campo é só para quem já achou outro preço; sem eles, o botão abre a busca do Google. */}
-            <Parte id="passagem" rotulo={voo && (voo.exato || voo.opcoes.length) ? 'Achou mais barato? Digite o valor por pessoa' : voo ? 'Ou digite o valor por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
+            <Parte id="passagem" rotulo={voo && (voo.exato || voo.opcoes.length) ? 'Achou mais barato? Digite o valor por pessoa' : voo ? 'Ou digite o valor por pessoa' : kmViagem !== null && kmViagem <= 700 ? 'Ida e volta por terra ou avião, por pessoa' : 'Passagem ida e volta, por pessoa'} valor={passagem} aoMudar={setPassagem}
               link={voo && (voo.exato || voo.opcoes.length) ? undefined : buscaVoo} textoLink="Preço de hoje" moeda={moedaReferencia} dica="Valor da passagem" />
                 <button type="button" className="r-btn" onClick={() => { setSabeTotal(true); setPasso(5); }} style={linkBtn}>Já sei o valor total da viagem</button>
               </>

@@ -249,6 +249,10 @@ Deno.serve(async (req) => {
     return json({ meses: lista.map((m) => ({ mes: m.mes, voo: m.voo ? { ...m.voo, link: comPessoas(m.voo.link, pessoas) } : null })), de, para, fonte: 'Aviasales (Travelpayouts)' });
   }
 
+  // Distância entre as cidades (26/12): sem voo e perto (Aracaju → Salvador), o app sugere ir por terra.
+  const cs = await carregarCidades();
+  const daqui = cs.find((c) => c.code === de)?.coordinates;
+  const distancia = daqui ? Math.round(km(daqui, { lat: p.lat, lon: p.lon })) : null;
   const voos = await precosVistos(t, de, para, p.ida);
   const volta = somar(p.ida, noites);
   const exato = voos.find((v) => v.ida === p.ida && v.volta === volta) ?? null;
@@ -260,5 +264,5 @@ Deno.serve(async (req) => {
   const doMes = exato || opcoes.length ? null
     : comCia(voos.filter((v) => v.ida.slice(0, 7) === p.ida.slice(0, 7) && Math.abs(dias(v.ida, v.volta) - noites) <= 2))[0] ?? null;
   const ajustar = (v: Voo | null) => (v ? { ...v, link: comPessoas(v.link, pessoas) } : null);
-  return json({ exato: ajustar(exato), opcoes: opcoes.map(ajustar), doMes: ajustar(doMes), de, para, fonte: 'Aviasales (Travelpayouts)' });
+  return json({ exato: ajustar(exato), opcoes: opcoes.map(ajustar), doMes: ajustar(doMes), de, para, km: distancia, fonte: 'Aviasales (Travelpayouts)' });
 });

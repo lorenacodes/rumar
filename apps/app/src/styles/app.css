@@ -106,3 +106,4 @@ html[data-tema="claro"]:not(.modo-design) .quando-ir.so-meses { padding: 14px; }
 .voos-mesma { margin-top: 12px; padding: 16px; border-radius: 12px; background: var(--cartao-1); display: grid; gap: 4px; font-size: 15px; justify-items: start; }
 .voos-mesma span { color: var(--texto-sec); }
 .voos-mesma button { margin-top: 8px; }
+.voos-mesma a { display: inline-flex; align-items: center; margin-top: 8px; min-height: 40px; text-decoration: none; }
