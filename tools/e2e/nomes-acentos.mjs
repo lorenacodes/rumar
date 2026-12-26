@@ -5,6 +5,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -16,7 +17,7 @@ const confere = (r, ok) => { console.log(`   ${ok ? 'ok' : 'FALHOU'} ${r}`); if 
 async function rodada(largura, comConta) {
   const rotulo = `${largura}px ${comConta ? 'com conta' : 'sem conta'}`;
   console.log(rotulo);
-  const p = await (await b.newContext({ viewport: { width: largura, height: largura > 1000 ? 900 : 844 } })).newPage();
+  const p = await (await logar(await b.newContext({ viewport: { width: largura, height: largura > 1000 ? 900 : 844 } }))).newPage();
   const erros = [];
   p.on('console', (m) => m.type() === 'error' && !/tiles|glyph|sprite|ERR_/.test(m.text()) && erros.push(m.text().slice(0, 140)));
   p.on('pageerror', (e) => erros.push(e.message.slice(0, 140)));

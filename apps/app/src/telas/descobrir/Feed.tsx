@@ -181,9 +181,9 @@ function Mosaico<T>({ itens, chave, render }: { itens: T[]; chave: (t: T) => str
  * e selo, verso com o porquê e o endereço), "Quero ir" carimba o postal, rolagem sem fim.
  * Só fotos livres de verdade (Wikimedia Commons); lugar sem foto aparece como o verso do postal.
  */
-export function FeedLugares({ destino, aoAbrir, viagem, curiosos = false, selos = false }: { destino: Destino; aoAbrir: (id: string) => void; viagem: string | null; curiosos?: boolean; selos?: boolean }) {
+export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = null, selos = false }: { destino: Destino; aoAbrir: (id: string) => void; viagem: string | null; categoria?: CategoriaLugar | 'curiosos' | null; selos?: boolean }) {
   const { preferencias } = useViajante();
-  const [categoria, setCategoria] = useState<CategoriaLugar | 'curiosos' | null>(curiosos ? 'curiosos' : null);
+  const [categoria, setCategoria] = useState<CategoriaLugar | 'curiosos' | null>(inicial);
   const [posts, setPosts] = useState<Post[]>([]);
   const [pagina, setPagina] = useState(0);
   const [fim, setFim] = useState(false);

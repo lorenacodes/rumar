@@ -6,6 +6,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { apagarViagem } from './apagar.mjs';
+import { comConta as logar } from './lib/conta.mjs';
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out/feed';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -13,7 +14,7 @@ const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypa
 const erros = [];
 const confere = (rotulo, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${rotulo}`); if (!ok) erros.push(`FALHOU: ${rotulo}`); };
 async function pagina() {
-  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+  const p = await (await logar(await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }))).newPage();
   // FOTO_TESTE=1: troca as fotos da Wikimedia por uma foto de teste (ambientes que a Wikimedia bloqueia com 429).
   if (process.env.FOTO_TESTE) { const jpg = (await import('node:fs')).readFileSync('tools/e2e/foto-teste.jpg'); await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: jpg })); }
   p.on('response', (r) => r.url().includes('supabase.co') && r.status() >= 400 && !r.url().includes('/functions/') && erros.push(`${r.status()} ${r.url().split('?')[0].split('.co')[1]}`));
@@ -34,7 +35,7 @@ confere('mural geral sem fileira de selos', (await p.locator('.mural-selo').coun
 await p.getByRole('button', { name: /^Curiosidades do mundo:/ }).click(); await p.waitForTimeout(2500);
 confere('no mural geral, a faixa abre as Curiosidades do mundo', /#\/curiosos/.test(p.url()));
 await p.goto(URL + '#/descobrir?d=fr-paris'); await p.getByRole('heading', { name: /O que viver em Paris/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(3000);
-await p.locator('.mural-selo', { hasText: 'Curiosos' }).click(); await p.waitForTimeout(4000);
+await p.getByRole('tab', { name: 'Curiosos' }).click(); await p.waitForTimeout(4000);
 const curiosos = await p.locator('article.postal').evaluateAll((a) => a.map((x) => x.getAttribute('aria-label')));
 confere(`em Paris, selo Curiosos filtra (${curiosos.slice(0, 3).join(', ')})`, curiosos.length >= 4 && curiosos.some((n) => /Catacomb|Lachaise|Crypt/i.test(n ?? '')));
 await p.screenshot({ path: `${OUT}/00b-curiosos.png` });
@@ -65,8 +66,8 @@ confere('dois toques não abriram o lugar', /descobrir/.test(p.url()));
 const antes = await posts.count();
 for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, 4000); await p.waitForTimeout(900); }
 confere(`rolagem carrega mais (${antes} → ${await posts.count()})`, (await posts.count()) > antes);
-await p.locator('.mural-selo', { hasText: 'Restaurantes' }).click(); await p.waitForTimeout(3500);
-confere('destaque filtra a categoria', /restaurante/i.test(await posts.first().innerText()));
+await p.getByRole('tab', { name: /^Restaurantes/ }).click(); await p.waitForTimeout(3500);
+confere('categoria filtra o mural (Restaurantes)', /restaurante/i.test(await posts.first().innerText()));
 await p.screenshot({ path: `${OUT}/03-restaurantes.png` });
 for (let i = 0; i < 10; i++) { await p.mouse.wheel(0, 5000); await p.waitForTimeout(700); }
 // D-093: restaurante sem foto mostra a foto do tipo de comida, marcada "foto ilustrativa" (nunca como foto do lugar).

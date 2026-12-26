@@ -168,16 +168,16 @@ export function Viagens() {
         <h1 style={titulo}>Viagens</h1>
         <div className="viagens-acoes">
         <div style={{ marginTop: '12px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal></div>
-        {/* 26/12: veio do Início (o Início fica só com a próxima viagem e os destinos). */}
-        <button type="button" className="r-btn atalho-para-onde" onClick={() => navegar('/para-onde-da')}>
-          <b>Para onde dá?</b><span>Diga quanto tem e veja passagens que cabem.</span>
-        </button>
         {/* Segunda ação à vista (D-077): botão tonal do mesmo tamanho, não um link perdido. */}
         <button type="button" className="r-btn" onClick={() => navegar('/viagens/ja-fiz')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', minHeight: '44px', marginTop: '6px', color: 'var(--texto)', font: "600 15px 'Open Sans'" }}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           Registrar viagem que já fiz
         </button>
         </div>
+        {/* 26/12: veio do Início (o Início fica só com a próxima viagem e os destinos). */}
+        <button type="button" className="r-btn atalho-para-onde" onClick={() => navegar('/para-onde-da')}>
+          <b>Para onde dá?</b><span>Diga quanto tem e veja passagens que cabem.</span>
+        </button>
         {convites.length ? (
           <div className="viagens-grupo viagens-convites">
             <Rotulo>Convites</Rotulo>

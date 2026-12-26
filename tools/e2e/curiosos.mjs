@@ -1,13 +1,14 @@
 /** Curiosidades do mundo (D-039), sem conta e com conta: Início → faixa → ficha, deslizar, Quero ir, compartilhar. */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const OUT = 'tools/e2e/out/curiosos'; mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
 const erros = [];
 const confere = (r, ok) => { console.log(`   ${ok ? 'ok ' : 'X  '} ${r}`); if (!ok) erros.push(r); };
 async function pagina(entrar) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await logar(ctx);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new globalThis.URL(URL).origin });
   const p = await ctx.newPage();
   // A Wikimedia bloqueia este ambiente (429): sem isso a faixa tira os cartões cuja foto falha e fica vazia.

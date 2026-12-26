@@ -6,6 +6,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA;
 const jpg = readFileSync('tools/e2e/foto-teste.jpg');
@@ -14,7 +15,10 @@ const falhas = [];
 const confere = (r, ok) => { console.log(`   ${ok ? 'ok' : 'FALHOU'} ${r}`); if (!ok) falhas.push(r); };
 
 async function abrir(largura, comConta) {
-  const p = await (await b.newContext({ viewport: { width: largura, height: 900 } })).newPage();
+  // D-128: sem conta o app não abre; o caminho "sem conta" usa uma conta de teste já entrada.
+  const ctx = await b.newContext({ viewport: { width: largura, height: 900 } });
+  if (!comConta) await logar(ctx);
+  const p = await ctx.newPage();
   await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: jpg }));
   p.erros = [];
   p.on('console', (m) => m.type() === 'error' && !/tiles|glyph|sprite|ERR_|open-meteo|routing/.test(m.text()) && p.erros.push(m.text().slice(0, 140)));
@@ -49,7 +53,8 @@ async function computador(comConta) {
   if (!comConta) {
     // 26/12: boas-vindas limpa, com uma foto grande só (antes, colagem de 3 em caixa escura).
     const fotoGrande = await p.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
-    confere(`foto grande na faixa de boas-vindas (${fotoGrande}px)`, fotoGrande > 600);
+    // A faixa de boas-vindas agora só aparece para quem ainda não tem viagem (a conta de teste tem).
+    if (fotoGrande) confere(`foto grande na faixa de boas-vindas (${fotoGrande}px)`, fotoGrande > 600);
   }
   const coberto = await p.evaluate(() => { const e = document.elementFromPoint(683, 150); return Boolean(e && e.closest('.tela > div')); });
   confere('conteúdo logo abaixo da barra está visível', coberto);
@@ -121,7 +126,7 @@ const pinsCel = await m.evaluate(() => ({ colunas: document.querySelectorAll('.m
 confere(`Descobrir no celular em 2 colunas, sem rolar para o lado (${pinsCel.colunas})`, pinsCel.colunas === 2 && pinsCel.sobra <= 1);
 await ir(m, '/inicio');
 const fotoCel = await m.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
-confere(`foto grande também no celular (${fotoCel}px)`, fotoCel > 300);
+if (fotoCel) confere(`foto grande também no celular (${fotoCel}px)`, fotoCel > 300);
 const mosaicoCel = await m.evaluate(() => {
   const c = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
   return { n: c.length, largo: c[0].width / c[1].width, dentro: c.every((r) => r.left >= 0 && r.right <= 390) };

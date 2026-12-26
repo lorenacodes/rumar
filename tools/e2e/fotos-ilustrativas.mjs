@@ -6,6 +6,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA;
 const jpg = readFileSync('tools/e2e/foto-teste.jpg');
@@ -15,7 +16,7 @@ const confere = (r, ok) => { console.log(`   ${ok ? 'ok' : 'FALHOU'} ${r}`); if 
 const RECIFE = 'br-2611606';
 
 async function abrir(comConta) {
-  const p = await (await b.newContext({ viewport: { width: 390, height: 900 } })).newPage();
+  const p = await (await logar(await b.newContext({ viewport: { width: 390, height: 900 } }))).newPage();
   await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: jpg }));
   p.erros = [];
   p.on('console', (m) => m.type() === 'error' && !/tiles|glyph|sprite|ERR_|open-meteo|routing|foto-google/.test(m.text()) && p.erros.push(m.text().slice(0, 140)));
@@ -29,7 +30,9 @@ async function abrir(comConta) {
 }
 async function categoria(p, nome) {
   await p.goto(URL + `#/descobrir?d=${RECIFE}`); await p.waitForTimeout(3500);
-  await p.getByRole('tab', { name: new RegExp(nome, 'i') }).first().click(); await p.waitForTimeout(4000);
+  await p.getByRole('tab', { name: new RegExp(nome, 'i') }).first().click(); await p.waitForTimeout(2000);
+  // 26/12: a categoria abre no mural; as miniaturas conferidas aqui são as da lista.
+  await p.getByRole('button', { name: 'Ver em lista' }).click(); await p.waitForTimeout(4000);
 }
 /** Miniaturas da lista: quantas têm imagem carregada, quantas são letra, quantas quebraram e quais arquivos. */
 const miniaturas = (p) => p.evaluate(() => {

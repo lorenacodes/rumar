@@ -1,12 +1,13 @@
 /** Caminhos sem teste próprio: sem conta e com conta, a partir do mural e das abas. Imprime o que cada tela mostra. */
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const OUT = 'tools/e2e/out/fluxos'; mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
 const erros = [];
 async function pagina() {
-  const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.on('dialog', (d) => void d.accept().catch(() => {})); // confirmações (ex.: datas que se cruzam)
+  const p = await (await logar(await b.newContext({ viewport: { width: 390, height: 844 } }))).newPage(); p.on('dialog', (d) => void d.accept().catch(() => {})); // confirmações (ex.: datas que se cruzam)
   p.on('pageerror', (e) => erros.push(`JS: ${e.message.slice(0, 160)}`));
   p.on('response', (r) => r.url().includes('supabase.co') && r.status() >= 400 && !r.url().includes('/functions/') && erros.push(`${r.status()} ${r.url().split('?')[0].split('.co')[1]}`));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(2500);

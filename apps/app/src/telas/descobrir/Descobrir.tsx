@@ -153,7 +153,8 @@ export function Descobrir() {
   const centavos = (s: string) => (s ? centavosDoTexto(s) : null);
   const comPreco = Boolean(min || max);
   // Feed (D-031): o jeito padrão de explorar; qualquer busca ou filtro troca para a lista.
-  const feed = (filtro === 'para-voce' || filtro === 'curiosos') && !lista && !mapa && !termo.trim() && !nFiltros;
+  // Categoria também abre no mural de fotos (26/12); "Ver em lista" troca para a lista.
+  const feed = filtro !== 'todos' && filtro !== 'salvos' && !lista && !mapa && !termo.trim() && !nFiltros;
 
   useEffect(() => {
     if (!destino) return;
@@ -326,7 +327,7 @@ export function Descobrir() {
 
             {feed && preferencias?.networking ? <BlocoNetworking destinoId={destino.id} cidade={destino.nome} area={preferencias.area} /> : null}
             {feed ? <Experiencias destino={destino} cidade={destino.nome} preferencias={preferencias ?? null} /> : null}
-            {feed ? <FeedLugares key={filtro} destino={destino} aoAbrir={abrir} viagem={viagem} curiosos={filtro === 'curiosos'} /> : null}
+            {feed ? <FeedLugares key={filtro} destino={destino} aoAbrir={abrir} viagem={viagem} categoria={filtro === 'para-voce' ? null : filtro} /> : null}
             {!feed && filtro === 'para-voce' && !termo && !comPreco && !gratis && itens.length ? (
               <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '12px 0 0' }}>
                 {preferencias ? 'Em ordem do que mais combina com o seu jeito de viajar.' : 'Conte seu jeito de viajar para ver primeiro o que combina com você.'}

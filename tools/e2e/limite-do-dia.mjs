@@ -7,6 +7,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { apagarViagem } from './apagar.mjs';
 import { passo } from './lib/passos.mjs';
+import { comConta as logar } from './lib/conta.mjs';
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -16,7 +17,7 @@ const falhas = [];
 const confere = (r, ok) => { console.log(`   ${ok ? 'ok' : 'FALHOU'} ${r}`); if (!ok) falhas.push(r); };
 const reais = (s) => Number(s.replace(/[^\d,]/g, '').replace(',', '.'));
 
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await logar(ctx);
 const p = await ctx.newPage();
 const erros = [];
 p.on('console', (m) => m.type() === 'error' && !/tiles|glyph|sprite|ERR_/.test(m.text()) && erros.push(m.text().slice(0, 140)));

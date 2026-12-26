@@ -1,5 +1,6 @@
 /** Gasto de quem foi: mediana das avaliações reais na ficha e na lista; convite quando ninguém informou; pergunta em destaque ao avaliar. */
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const SB = 'https://iunrivtuhwaytmwclmui.supabase.co'; const PK = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
@@ -17,7 +18,7 @@ const rpc = await (await fetch(`${SB}/rest/v1/rpc/gastos_dos_lugares`, { method:
 confere('banco: mediana R$ 60 de 2 pessoas; lugar sem dado não aparece', rpc.length === 1 && rpc[0].mediana_centavos === 6000 && rpc[0].quantidade === 2 && rpc[0].moeda === 'BRL');
 
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
-const p = await (await b.newContext({ viewport: { width: 390, height: 900 } })).newPage();
+const p = await (await logar(await b.newContext({ viewport: { width: 390, height: 900 } }))).newPage();
 p.on('pageerror', (e) => erros.push(e.message));
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1000);
 await p.goto(URL + `#/lugar/${COM}`); await p.waitForTimeout(4000);
@@ -37,7 +38,7 @@ const form = p.locator('#avaliar');
 confere('convite abre a avaliação', await form.isVisible());
 const ordem = await form.evaluate((f) => { const txt = f.innerText; return [txt.indexOf('Quanto gastou por pessoa?'), txt.indexOf('Tem Wi-Fi livre?')]; });
 confere('em restaurante, o gasto vem antes das outras perguntas', ordem[0] > 0 && ordem[1] > ordem[0]);
-confere('explica para que serve', /Ajuda quem vai depois a saber quanto levar/.test(await form.innerText()));
+confere('explica para que serve', /Seu valor ajuda quem vem depois/.test(await form.innerText()));
 
 await limpar();
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');

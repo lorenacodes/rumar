@@ -3,19 +3,20 @@
  *  Tocar num destino abre a Nova viagem com a data do voo, o valor e o aeroporto escolhido. */
 import { chromium } from 'playwright';
 import { passo } from './lib/passos.mjs';
+import { comConta as logar } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 const erros = []; const confere = (r, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${r}`); if (!ok) erros.push(r); };
 const reais = (t) => Number((t.match(/R\$\s?([\d.]+)/)?.[1] ?? 'NaN').replace(/\./g, ''));
-const nova = async (w) => { const p = await (await b.newContext({ viewport: { width: w, height: 844 }, locale: 'pt-BR' })).newPage(); p.on('pageerror', (e) => erros.push(e.message)); return p; };
+const nova = async (w, conta) => { const ctx = await b.newContext({ viewport: { width: w, height: 844 }, locale: 'pt-BR' }); if (conta) await logar(ctx, conta); const p = await ctx.newPage(); p.on('pageerror', (e) => erros.push(e.message)); return p; };
 const idade = async (p) => { await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(2500); };
 
-console.log('— Sem conta, saindo de Aracaju');
-let p = await nova(390);
+// D-128: sem conta o app não abre. Conta sem cidade no perfil (e2e.bia) chega com o valor pelo link.
+console.log('— Conta sem cidade no perfil, saindo de Aracaju');
+let p = await nova(390, 'e2e.bia');
 await idade(p);
-confere('Início começa pela pergunta do dinheiro', await p.getByText('Quanto você tem para viajar?').isVisible());
-await p.getByLabel('Quanto você tem para viajar, em reais').fill('1500'); await p.getByRole('button', { name: 'Ver para onde dá' }).click(); await p.waitForTimeout(1500);
+await p.goto(URL + '#/para-onde-da?v=1500'); await p.waitForTimeout(1500);
 confere('abre "Para onde dá" com o valor', p.url().includes('#/para-onde-da?v=1500') && (await p.locator('#valor').inputValue()) === '1.500,00');
 await p.locator('#saida').fill('Aracaju'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); await p.waitForTimeout(14000);
 const status = await p.locator('main').innerText();

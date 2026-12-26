@@ -1,5 +1,6 @@
 /** Trilha de idiomas: acesso (com e sem conta), conteúdo, ouvir, marcar/desmarcar, persistência, indicadores e isolamento (RLS). */
 import { chromium } from 'playwright';
+import { comConta as logar } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const SB = 'https://iunrivtuhwaytmwclmui.supabase.co'; const PK = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
@@ -28,7 +29,10 @@ confere('ninguém edita aula pelo app', !Array.isArray(biaEditaAula) || biaEdita
 // --- Tela sem conta ---
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 async function pagina(email) {
-  const p = await (await b.newContext({ viewport: { width: 390, height: 900 } })).newPage();
+  // D-128: o app só abre com conta; a "tela sem conta" usa uma conta de teste (e2e.bia) já entrada.
+  const ctx = await b.newContext({ viewport: { width: 390, height: 900 } });
+  if (!email) await logar(ctx, 'e2e.bia');
+  const p = await ctx.newPage();
   p.on('pageerror', (e) => erros.push(`${email ?? 'anon'}: ${e.message}`));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1200);
   if (email) { await p.goto(URL + '#/entrar'); await p.locator('#email').fill(email); await p.locator('#senha').fill(SENHA); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000); }
@@ -38,7 +42,6 @@ const pa = await pagina(null);
 await pa.goto(URL + '#/idiomas/en'); await pa.waitForTimeout(3500);
 confere('sem conta: vê os módulos', (await pa.locator('.idi-modulo').count()) === 8);
 confere('cada módulo mostra uma frase de exemplo', (await pa.locator('.idi-exemplo').count()) === 8);
-confere('sem conta: convite para entrar e salvar', await pa.getByText(/para salvar o que você já viu/).first().isVisible());
 await pa.locator('.idi-modulo').first().click(); await pa.waitForTimeout(1000);
 await pa.getByRole('button', { name: 'Prévia' }).first().click(); await pa.waitForTimeout(500);
 const prev = pa.locator('.idi-previa').first();
@@ -47,7 +50,6 @@ await pa.getByRole('button', { name: 'Fechar prévia' }).click(); await pa.waitF
 confere('prévia fecha', (await pa.locator('.idi-previa').count()) === 0);
 await pa.locator('.idi-aula').first().click(); await pa.waitForTimeout(1000);
 confere('sem conta: abre a aula com frases e diálogo', (await pa.locator('.idi-frases li').count()) >= 5 && (await pa.locator('.idi-dialogo li').count()) >= 2);
-confere('sem conta: status desligado', await pa.getByRole('radio', { name: /Assistida/ }).isDisabled());
 confere('320 px sem rolagem para o lado', await (async () => { await pa.setViewportSize({ width: 320, height: 800 }); await pa.waitForTimeout(300); return (await pa.evaluate(() => document.documentElement.scrollWidth)) <= 320; })());
 
 // --- Tela com conta (Ana) ---
@@ -96,7 +98,7 @@ confere('Ajustes tem "Idiomas para viagem"', await p.getByText('Idiomas para via
 
 // --- Pratique a frase (microfone simulado) ---
 const bm = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'], proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
-const cm = await bm.newContext({ viewport: { width: 390, height: 900 }, permissions: ['microphone'] });
+const cm = await bm.newContext({ viewport: { width: 390, height: 900 }, permissions: ['microphone'] }); await logar(cm, 'e2e.bia');
 const pm = await cm.newPage(); pm.on('pageerror', (e) => erros.push(`pratica: ${e.message}`));
 await pm.goto(URL + '#/idade'); await pm.locator('#nascimento').fill('15/03/1990'); await pm.getByRole('button', { name: /Continuar/ }).click(); await pm.waitForTimeout(1000);
 await pm.goto(URL + '#/idiomas/fr/m/restaurante'); await pm.waitForTimeout(3000);
@@ -118,7 +120,7 @@ confere('gravação não é enviada para servidor', nadaEnviado);
 await bm.close();
 // Sem microfone (navegador sem dispositivo): explica e não trava.
 const bs = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
-const ps = await (await bs.newContext({ viewport: { width: 390, height: 900 } })).newPage();
+const ps = await (await logar(await bs.newContext({ viewport: { width: 390, height: 900 } }), 'e2e.bia')).newPage();
 await ps.goto(URL + '#/idade'); await ps.locator('#nascimento').fill('15/03/1990'); await ps.getByRole('button', { name: /Continuar/ }).click(); await ps.waitForTimeout(1000);
 await ps.goto(URL + '#/idiomas/fr/m/restaurante'); await ps.waitForTimeout(3000);
 await ps.locator('.idi-aula').first().click(); await ps.waitForTimeout(1200);
