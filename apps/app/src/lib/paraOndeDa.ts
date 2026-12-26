@@ -48,16 +48,17 @@ export async function buscarParaOndeDa(origem: string, noites: number, pessoas: 
   };
 }
 
-export interface Cabe extends DestinoVoo { passagem: number; sobra: number; sobraPorDia: number }
+export interface Cabe extends DestinoVoo { passagem: number; sobra: number; noites: number; sobraPorDia: number }
 
 /** O que cabe no valor (centavos): passagem de todos ≤ valor. Sobra = o que fica para hotel e passeios. */
 export function cabeNoBolso(lista: DestinoVoo[], e: { valor: number; pessoas: number }): Cabe[] {
   return lista
     .map((d) => {
       const passagem = d.voo.preco * e.pessoas;
-      const dias = Math.max(1, Math.round((Date.parse(d.voo.volta) - Date.parse(d.voo.ida)) / 86_400_000) + 1);
+      // 26/12: divide pelas noites do voo, a mesma medida que a pessoa escolhe e que o cartão mostra.
+      const noites = Math.max(1, Math.round((Date.parse(d.voo.volta) - Date.parse(d.voo.ida)) / 86_400_000));
       const sobra = e.valor - passagem;
-      return { ...d, passagem, sobra, sobraPorDia: Math.floor(sobra / dias / 100) * 100 };
+      return { ...d, passagem, sobra, noites, sobraPorDia: Math.floor(sobra / noites / 100) * 100 };
     })
     .filter((d) => d.sobra >= 0)
     .sort((a, b) => a.passagem - b.passagem);

@@ -13,7 +13,7 @@ describe('cabeNoBolso (D-113)', () => {
     const r = cabeNoBolso(lista, { valor: 100000, pessoas: 1 });
     expect(r.map((x) => x.destino.id)).toEqual(['barato', 'medio', 'caro']);
     expect(r[0]!.sobra).toBe(70000);
-    expect(r[0]!.sobraPorDia).toBe(14000); // 5 dias (4 noites)
+    expect(r[0]!.sobraPorDia).toBe(17500); // 4 noites
   });
   it('multiplica a passagem pelas pessoas', () => {
     const r = cabeNoBolso(lista, { valor: 100000, pessoas: 2 });

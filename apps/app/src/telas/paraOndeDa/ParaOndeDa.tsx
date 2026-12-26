@@ -130,9 +130,9 @@ export function ParaOndeDa() {
                     {temFoto(d) ? <><FotosQuePassam destinoId={d.destino.id} nome={d.destino.nome} /><span className="pod-cartao-sombra" aria-hidden="true" /></> : null}
                     <span className="pod-cartao-texto">
                       <b>{d.destino.nome}</b>
-                      <span>{d.destino.pais === 'BR' ? d.destino.regiao : NOME_PAIS[d.destino.pais] ?? d.destino.pais} · {MESES[Number(d.voo.ida.slice(5, 7)) - 1]}, saindo {diaMes(d.voo.ida)}</span>
+                      <span>{d.destino.pais === 'BR' ? d.destino.regiao : NOME_PAIS[d.destino.pais] ?? d.destino.pais} · {diaMes(d.voo.ida)} a {diaMes(d.voo.volta)} · {d.noites} {d.noites === 1 ? 'noite' : 'noites'}</span>
                       <span className="pod-passagem">Passagem {r(d.passagem)}{pessoas > 1 ? ` para ${pessoas}` : ''}{d.voo.cia || d.voo.companhia ? <LogoCia cia={d.voo.cia} nome={d.voo.companhia} /> : null}</span>
-                      <span className="pod-sobra">Sobram {r(d.sobra)}{d.sobraPorDia > 0 ? ` (${r(d.sobraPorDia)} por dia)` : ''}</span>
+                      <span className="pod-sobra">Sobram {r(d.sobra)}{d.sobraPorDia > 0 ? ` (${r(d.sobraPorDia)} por noite${pessoas > 1 ? ` para ${pessoas}` : ''})` : ''}</span>
                     </span>
                   </button>
                 ))}
