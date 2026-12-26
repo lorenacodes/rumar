@@ -44,7 +44,20 @@ export function NovaViagem() {
   const [criando, setCriando] = useState(false);
   // Passo a passo (D-115): um assunto por tela.
   const [passo, setPasso] = useState(1);
-  const dataDaPessoa = useRef(false); // a data veio da pessoa (digitou, link, rascunho): não trocar sozinho
+  const dataDaPessoa = useRef(false);
+  // D-118: ao trocar de passo, o conteúdo (tudo abaixo da barra) desliza para o lado em que a pessoa foi.
+  const conteudoRef = useRef<HTMLDivElement>(null);
+  const passoAntes = useRef(1);
+  useEffect(() => {
+    const dir = passo > passoAntes.current ? 'frente' : passo < passoAntes.current ? 'tras' : null;
+    passoAntes.current = passo;
+    if (!dir || !conteudoRef.current) return;
+    for (const k of [...conteudoRef.current.children].slice(2)) {
+      k.classList.remove('nv-passo', 'frente', 'tras');
+      void (k as HTMLElement).offsetWidth; // reinicia a animação
+      k.classList.add('nv-passo', dir);
+    }
+  }, [passo]); // a data veio da pessoa (digitou, link, rascunho): não trocar sozinho
   // D-112: sem a pergunta "data fechada?". Data escolhida pela sugestão = previsão; digitada pela pessoa = fechada.
   const [definida, setDefinida] = useState<'sim' | 'nao'>('nao');
   const [guardado, setGuardado] = useState('');
@@ -218,7 +231,7 @@ export function NovaViagem() {
   const voltarPasso = () => { setErro(null); setPasso(passo - 1); window.scrollTo({ top: 0 }); };
   return (
     <main className="tela" data-tela="nova-viagem" data-real="nova-viagem">
-      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
+      <div ref={conteudoRef} style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {passo > 1 ? <Voltar rotulo={PASSOS[passo - 2]} aoTocar={voltarPasso} /> : <Voltar para="/viagens" />}
         <div className="nv-passos" role="progressbar" aria-label="Passos da viagem" aria-valuemin={1} aria-valuemax={PASSOS.length} aria-valuenow={passo} aria-valuetext={`Passo ${passo} de ${PASSOS.length}: ${PASSOS[passo - 1]}`}>
           {PASSOS.map((n, i) => <span key={n} className={i < passo ? 'feito' : ''} />)}

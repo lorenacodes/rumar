@@ -510,3 +510,29 @@ html[data-tema='escuro']:not(.modo-design) [style*="background: var(--azul)"] { 
 .aparencia [role='radio'][aria-checked='true'] { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
 /* Botão principal por classe (ex.: tela da idade): azul com texto branco, como os outros (D-099). */
 html:not(.modo-design) .botao-principal:not(:disabled) { background: var(--acao); color: #fff; }
+
+/* Movimento discreto (D-118). Curto (até ~300 ms), suave e sem pular. Quem pediu menos movimento não vê nada. */
+@keyframes mov-entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes mov-direita { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes mov-esquerda { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.modo-design) .mov-espera { opacity: 0; }
+  html:not(.modo-design) .mov-entra { animation: mov-entra 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  /* Toque: o botão afunda um pouco e volta. */
+  html:not(.modo-design) :is(.r-btn, .botao-principal, button):not(:disabled) { transition: transform 120ms ease, background-color 180ms ease, color 180ms ease, opacity 150ms ease; }
+  html:not(.modo-design) :is(.r-btn, .botao-principal, button):not(:disabled):active { transform: scale(0.97); }
+  /* Cartões com foto: no computador, sobem de leve ao passar o mouse. */
+  @media (hover: hover) {
+    html:not(.modo-design) :is(.pod-cartao, .viagem-cartao, .viagem-destaque, .cartao-foto-grande) { transition: transform 200ms ease, box-shadow 200ms ease; }
+    html:not(.modo-design) :is(.pod-cartao, .viagem-cartao, .viagem-destaque, .cartao-foto-grande):hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+  }
+  /* Menu de baixo: o ícone da aba escolhida dá um pulo curto. */
+  @keyframes aba-pulo { 0% { transform: translateY(0); } 40% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
+  html:not(.modo-design) .aba-indicador.ativo { animation: aba-pulo 260ms ease-out; }
+  /* Criar viagem: o passo desliza para o lado em que a pessoa foi; a barra enche aos poucos. */
+  html:not(.modo-design) .nv-passo.frente { animation: mov-direita 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  html:not(.modo-design) .nv-passo.tras { animation: mov-esquerda 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .nv-passos span { transition: background-color 300ms ease; }
+  /* Aberturas (detalhes, "Como calculamos"): o conteúdo aparece suave. */
+  html:not(.modo-design) details[open] > :not(summary) { animation: mov-entra 220ms ease-out both; }
+}

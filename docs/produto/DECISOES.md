@@ -1258,3 +1258,13 @@ Pedido da fundadora: "o app deve dispensar a necessidade da pessoa de pensar mui
 - O mapa continua claro (as imagens do mapa vêm prontas do provedor).
 - Teste: `tools/e2e/tema-escuro.mjs` (abre escuro com o celular escuro, a escolha no Perfil fica, e a auditoria de
   acessibilidade com contraste passa no escuro).
+
+## D-118 — Movimento discreto (27/12/2026)
+- Pedido da fundadora: o app parecia estático. Animações curtas (até ~300 ms), sem pulo nem exagero:
+  cartões e fotos entram suaves ao aparecer na tela, um depois do outro (`lib/movimento.ts`); botões afundam um
+  pouco ao tocar; no computador, cartões com foto sobem de leve com o mouse; o ícone da aba escolhida dá um pulo
+  curto; em "Criar viagem" o passo desliza para o lado em que a pessoa foi e a barra enche aos poucos; o que abre
+  (detalhes) aparece suave.
+- Quem pediu menos movimento no celular não vê nenhuma animação. Nada começa escondido sem o observador, então se
+  algo falhar o conteúdo aparece normal. O modo-design (comparação com o design) não muda.
+- Não fizemos números "contando" até o valor: atrapalharia quem lê o valor logo e os testes.
