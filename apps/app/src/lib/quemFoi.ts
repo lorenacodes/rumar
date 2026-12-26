@@ -26,3 +26,25 @@ export async function hospedagemDeQuemFoi(destinoId: string): Promise<Hospedagem
 /** Valor para o campo (reais, sem centavos quebrados): "185" ou "185,50". */
 /** Centavos → texto do campo de dinheiro ("1.261,00"). */
 export const paraCampo = (c: number) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** D-126: ônibus contado por quem fez o trecho. "onde" vem de lista fechada; o banco agrupa e não diz quem foi. */
+export const ONDE_ONIBUS = { rodoviaria: 'Rodoviária', clickbus: 'ClickBus', buser: 'Buser', quero_passagem: 'Quero Passagem', site_empresa: 'Site da empresa', outro: 'Outro lugar' } as const;
+export type OndeOnibus = keyof typeof ONDE_ONIBUS;
+export interface OnibusQuemFoi { onde: OndeOnibus; menorIda: number; pessoas: number; mes: string }
+const chaveCidade = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+export async function onibusDeQuemFoi(a: string, b: string): Promise<OnibusQuemFoi[]> {
+  const { data, error } = await supabase.rpc('onibus_de_quem_foi', { p_a: chaveCidade(a), p_b: chaveCidade(b) });
+  if (error || !Array.isArray(data)) return [];
+  return data.map((r: { onde: OndeOnibus; menor_ida_centavos: number; pessoas: number; ultimo_mes: string }) => ({ onde: r.onde, menorIda: Number(r.menor_ida_centavos), pessoas: Number(r.pessoas), mes: r.ultimo_mes }));
+}
+
+export async function contarOnibus(origem: string, destino: string, idaCentavos: number, onde: OndeOnibus): Promise<boolean> {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return false;
+  const { error } = await supabase.from('preco_onibus').upsert(
+    { user_id: u.user.id, origem: chaveCidade(origem), destino: chaveCidade(destino), ida_centavos: idaCentavos, onde },
+    { onConflict: 'user_id,origem,destino' },
+  );
+  return !error;
+}

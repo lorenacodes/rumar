@@ -107,3 +107,14 @@ html[data-tema="claro"]:not(.modo-design) .quando-ir.so-meses { padding: 14px; }
 .voos-mesma span { color: var(--texto-sec); }
 .voos-mesma button { margin-top: 8px; }
 .voos-mesma a { display: inline-flex; align-items: center; margin-top: 8px; min-height: 40px; text-decoration: none; }
+/* D-126: ônibus de quem foi */
+.onibus { display: grid; gap: 8px; width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--linha); }
+.onibus-titulo { font-size: 14px; }
+.onibus-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.onibus-lista li { display: flex; align-items: center; gap: 10px; }
+.onibus-lista li > span { flex: 1; display: grid; font-size: 14px; color: var(--texto); }
+.onibus-lista small { font-size: 12px; color: var(--texto-sec); }
+.onibus-valor { font: 600 15px 'Lexend Exa'; color: var(--texto); }
+.onibus-link { justify-self: start; color: var(--azul); font-weight: 600; min-height: 40px; }
+.onibus-ok { font-size: 14px; color: var(--verde); font-weight: 600; }
+.onibus-form { display: grid; gap: 10px; }

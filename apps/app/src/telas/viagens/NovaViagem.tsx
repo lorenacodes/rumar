@@ -26,6 +26,7 @@ import { buscarMeses, buscarVoos, distanciaDaUltimaBusca, linkGoogleVoos, linkOn
 import { QuandoIr } from './QuandoIr';
 import { ClimaDaData } from './ClimaDaData';
 import { QuadroVoos } from './QuadroVoos';
+import { OnibusQuemFoi } from './OnibusQuemFoi';
 import { Info } from '../../ui/info';
 import { useViajante } from '../../state/viajante';
 import { Aviso, BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
@@ -335,6 +336,7 @@ export function NovaViagem() {
                 <b>{saida.nome} a {destino.nome}: {kmViagem} km em linha reta.</b>
                 <span>Não vimos voo nesse trecho. Por terra costuma sair mais barato.</span>
                 <a className="r-btn tarefa-acao" href={linkOnibus(saida.nome, destino.nome)} target="_blank" rel="noopener noreferrer">Ver ônibus</a>
+                <OnibusQuemFoi de={saida.nome} para={destino.nome} logado={Boolean(sessao)} usar={(c) => setPassagem(paraCampo(c))} />
               </div>
             ) : !voo && !buscandoVoo && aeroporto && dataIda && moedaReferencia === 'BRL' ? <p className="voos-vazio" role="status">Sem passagem vista para esse dia. Veja o preço de hoje no botão.</p> : null}
             {voo && moedaReferencia === 'BRL' ? <QuadroVoos semDoMes={!!meses?.some((m) => m.voo)} voos={voo} passagem={num(passagem)} usar={(v) => { setPassagem(paraCampo(v.preco)); if (v.ida !== dataIda) escolherVoo(v); }} pessoas={viajantes} /> : null}

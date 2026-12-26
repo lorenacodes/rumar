@@ -1327,3 +1327,11 @@ Pedido da fundadora: campo sem "R$" e sem centavos parecia amador.
 Custos virou um cartão (total, por pessoa, barra do orçamento, o que falta somar) e uma lista por categoria com o
 valor em reais e na moeda de lá. Saíram a tabela "em duas moedas" e o total repetido. Faixa, câmbio e divisão vão no
 "Como calculamos". Anotar gasto abre só quando a pessoa toca. O cartão "Somado até agora" some dentro da própria aba.
+
+## D-126 — Ônibus contado por quem já foi (26/12/2026)
+Sem fonte oficial de preço de ônibus no Brasil, quem já fez o trecho conta quanto pagou só a ida, por pessoa, e onde
+comprou (lista fechada: Rodoviária, ClickBus, Buser, Quero Passagem, Site da empresa, Outro lugar; sem texto livre,
+para ninguém escrever nome ou telefone). Aparece no passo da passagem quando não há voo e as cidades estão a até
+700 km. O app mostra o menor valor de cada lugar e quantas pessoas contaram, nunca quem. "Usar" põe ida e volta (o
+dobro). Uma linha por pessoa e trecho, últimos 12 meses; contas de teste só aparecem para elas. Tabela
+`preco_onibus` (RLS: cada um mexe no seu) e função `onibus_de_quem_foi`.
