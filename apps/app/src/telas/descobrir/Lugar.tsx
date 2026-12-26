@@ -195,6 +195,9 @@ function LugarDaBase() {
   const { salvos, alternarSalvo } = useViajante();
   const salvo = salvos.includes(id);
   const [fontes, setFontes] = React.useState<{ url: string; titulo: string | null; tipo: string }[]>([]);
+  // 26/12: quem chega pelo mural geral não sabia em que cidade fica o lugar.
+  const [cidade, setCidade] = React.useState<string | null>(null);
+  React.useEffect(() => { void destinoPorId(b.destino_id).then((d) => setCidade(d?.nome ?? null)); }, [b.destino_id]);
   React.useEffect(() => { if (b.popularidade || b.destaque || b.fonte === 'pesquisa') void fontesDoLugar(id).then(setFontes); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const linha = (rotulo: string, valor: React.ReactNode) => (<><dt style={{ fontWeight: 600 }}>{rotulo}</dt><dd style={{ margin: 0 }}>{valor}</dd></>);
   const preco = b.preco_min_centavos != null && b.preco_moeda
@@ -209,7 +212,7 @@ function LugarDaBase() {
         </div>
       ) : <><div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}><Voltar /></div><CapaAlternativa placeId={id} nome={b.nome} /></>}
       <div style={{ padding: '14px 20px 24px' }}>
-        <div style={{ font: "500 14px/18px 'Open Sans'", color: 'var(--texto-sec)' }}>{nomeTipo(b.tipo)}</div>
+        <div style={{ font: "500 14px/18px 'Open Sans'", color: 'var(--texto-sec)' }}>{nomeTipo(b.tipo)}{cidade ? ` · ${cidade}` : ''}</div>
         <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
         {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? (
           <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 10px', borderRadius: '999px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 12px 'Open Sans'", letterSpacing: '0.02em' }}>{SELO_POPULARIDADE[b.popularidade]}</span>

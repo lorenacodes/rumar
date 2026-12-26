@@ -66,7 +66,7 @@ function LinhaItem({ it, aoAbrir, gasto }: { it: Item; aoAbrir: () => void; gast
   );
 }
 
-type Filtro = 'para-voce' | 'todos' | 'salvos' | CategoriaLugar;
+type Filtro = 'para-voce' | 'todos' | 'salvos' | 'curiosos' | CategoriaLugar;
 
 /** Descobrir: qualquer cidade da base, por categoria, nome, preço e mapa, com a cobertura à vista. */
 /** Convite para montar o roteiro: dados reais da cidade (lugares na base e experiências únicas) e a ação em destaque. */
@@ -153,7 +153,7 @@ export function Descobrir() {
   const centavos = (s: string) => (s ? centavosDoTexto(s) : null);
   const comPreco = Boolean(min || max);
   // Feed (D-031): o jeito padrão de explorar; qualquer busca ou filtro troca para a lista.
-  const feed = filtro === 'para-voce' && !lista && !mapa && !termo.trim() && !nFiltros;
+  const feed = (filtro === 'para-voce' || filtro === 'curiosos') && !lista && !mapa && !termo.trim() && !nFiltros;
 
   useEffect(() => {
     if (!destino) return;
@@ -173,7 +173,7 @@ export function Descobrir() {
         novos = ordem.slice(0, 24).map((l) => (basePorId(l.id) ? deBase(basePorId(l.id)!) : deCuradoria(l)));
         tot = novos.length;
       } else {
-        const cat = filtro === 'todos' || filtro === 'para-voce' ? null : filtro;
+        const cat = filtro === 'todos' || filtro === 'para-voce' || filtro === 'curiosos' ? null : filtro;
         const r = await buscarLugares({ destino: destino.id, categoria: cat, termo, precoMin: centavos(min), precoMax: centavos(max), soGratis: gratis, pagina, cozinhas: fil.cozinhas, dieta: fil.dieta, faixa: fil.faixa, bemAvaliados: fil.bemAvaliados, escondidos: fil.escondidos, porPagina: fil.faixa ? 80 : 30 });
         const daBase = r.lugares.filter((b) => !OSM_DA_CURADORIA.has(`https://www.openstreetmap.org/${b.fonte_id}`)).map(deBase);
         // Paris: os lugares da curadoria (com preço conferido) entram junto, filtrados igual.
@@ -206,6 +206,8 @@ export function Descobrir() {
     { id: 'para-voce', nome: 'Para você' },
     { id: 'todos', nome: 'Tudo' },
     { id: 'salvos', nome: `Quero ir${salvos.length ? ` (${salvos.length})` : ''}` },
+    // 26/12: uma fileira só de filtros (antes o feed tinha outra, com selos); Curiosos veio de lá.
+    { id: 'curiosos', nome: 'Curiosos' },
     // D-100: só o nome da categoria (sem contagem) e só as que têm lugar.
     ...ORDEM_CATEGORIAS.filter((c) => !porCat.size || (porCat.get(c)?.quantidade ?? 0) > 0).map((c) => ({ id: c, nome: CATEGORIAS_LUGAR[c].nome })),
   ];
@@ -324,7 +326,7 @@ export function Descobrir() {
 
             {feed && preferencias?.networking ? <BlocoNetworking destinoId={destino.id} cidade={destino.nome} area={preferencias.area} /> : null}
             {feed ? <Experiencias destino={destino} cidade={destino.nome} preferencias={preferencias ?? null} /> : null}
-            {feed ? <FeedLugares destino={destino} aoAbrir={abrir} viagem={viagem} /> : null}
+            {feed ? <FeedLugares key={filtro} destino={destino} aoAbrir={abrir} viagem={viagem} curiosos={filtro === 'curiosos'} /> : null}
             {!feed && filtro === 'para-voce' && !termo && !comPreco && !gratis && itens.length ? (
               <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '12px 0 0' }}>
                 {preferencias ? 'Em ordem do que mais combina com o seu jeito de viajar.' : 'Conte seu jeito de viajar para ver primeiro o que combina com você.'}

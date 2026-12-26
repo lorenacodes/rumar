@@ -53,7 +53,7 @@ confere('tocar na busca abre o campo e os filtros de cidade', await p.locator('#
 await p.goto(URL + '#/descobrir?d=br-3304557'); await p.getByRole('heading', { name: /O que viver em Rio/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(4000);
 const posts = p.locator('article.postal');
 confere(`feed aparece por padrão (${await posts.count()} posts)`, (await posts.count()) >= 8);
-confere('selos por categoria no topo', (await p.locator('.mural-selo').count()) >= 6);
+confere('uma fileira de categorias no topo', (await p.getByRole('tablist', { name: 'Categorias' }).getByRole('tab').count()) >= 6 && (await p.locator('.mural-selo').count()) === 0);
 confere('primeiros posts têm foto e o crédito fica em Fonte das fotos', (await posts.first().locator('.postal-frente img').count()) === 1 && (await p.getByRole('button', { name: 'Fonte das fotos' }).count()) >= 1);
 await p.screenshot({ path: `${OUT}/01-feed-sem-conta.png` });
 const nome = await posts.nth(1).getAttribute('aria-label');

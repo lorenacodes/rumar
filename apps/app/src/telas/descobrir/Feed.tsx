@@ -181,9 +181,9 @@ function Mosaico<T>({ itens, chave, render }: { itens: T[]; chave: (t: T) => str
  * e selo, verso com o porquê e o endereço), "Quero ir" carimba o postal, rolagem sem fim.
  * Só fotos livres de verdade (Wikimedia Commons); lugar sem foto aparece como o verso do postal.
  */
-export function FeedLugares({ destino, aoAbrir, viagem }: { destino: Destino; aoAbrir: (id: string) => void; viagem: string | null }) {
+export function FeedLugares({ destino, aoAbrir, viagem, curiosos = false, selos = false }: { destino: Destino; aoAbrir: (id: string) => void; viagem: string | null; curiosos?: boolean; selos?: boolean }) {
   const { preferencias } = useViajante();
-  const [categoria, setCategoria] = useState<CategoriaLugar | 'curiosos' | null>(null);
+  const [categoria, setCategoria] = useState<CategoriaLugar | 'curiosos' | null>(curiosos ? 'curiosos' : null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [pagina, setPagina] = useState(0);
   const [fim, setFim] = useState(false);
@@ -253,6 +253,8 @@ export function FeedLugares({ destino, aoAbrir, viagem }: { destino: Destino; ao
 
   return (
     <section aria-label={`Feed de lugares em ${destino.nome}`}>
+      {/* 26/12: os selos repetiam a fileira de filtros de cima; ficam desligados. */}
+      {selos ? (
       <div className="mural-selos" role="group" aria-label="Selos por categoria">
         <button type="button" className="r-btn mural-selo" aria-pressed={!categoria} onClick={() => setCategoria(null)}>
           <span className="mural-selo-borda"><span style={{ fontSize: '16px' }}>Bo</span></span>Para você
@@ -270,6 +272,7 @@ export function FeedLugares({ destino, aoAbrir, viagem }: { destino: Destino; ao
           );
         })}
       </div>
+      ) : null}
       <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={destino.nome} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={viagemDoDestino} />} />
       {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />
