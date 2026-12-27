@@ -1416,3 +1416,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   ir: "Planejar viagem para <cidade>" (ou pôr na viagem). "Quero ir" é a secundária e "Como chegar" é link. Avaliar sai do
   topo e fica só na seção Avaliações (antes aparecia duas vezes). Perfil 5.13: a linha "Cidade de onde saio" volta só no
   modo de comparação com o design (no app ela fica na seção de cima).
+- D-139 (27/12, análise de design): o app tinha 32 estilos de texto e títulos de tela de 16 a 30 px. Escala única de
+  títulos no app: capa sobre foto 32/700 (com sombra leve), título da tela 28/700, seção 20/700, bloco 17/600; título de
+  seção do Perfil 17/600 (não maior que o nome). Números do Perfil alinhados. Comparação com o design não muda.
+  Próximo passo: textos menores (11, 12 e 13 px convivem) e a página da cidade (5 camadas de controles).

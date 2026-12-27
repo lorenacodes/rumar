@@ -203,3 +203,6 @@
 .mapa-viajante-pino > div { height: 100%; }
 .mapa-viajante-credito { position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: #4a5575; background: rgba(255, 255, 255, .8); padding: 1px 6px; border-radius: 6px; }
 .mapa-viajante-pino span[aria-label="Sem foto conferida"] { background: #1f4fd8; color: #fff !important; font-size: 15px !important; }
+/* 27/12: os três números na mesma altura (o de amigos é botão e ficava mais baixo). */
+.perfil-ig-numeros > div { min-height: 48px; justify-content: center; }
+.perfil-ig-numeros > div > button { min-height: 0; }

@@ -225,8 +225,8 @@ export function Descobrir() {
           // Desejo primeiro: a cidade aparece em foto real antes de qualquer lista.
           <div style={{ position: 'relative', height: '200px', marginTop: '8px', borderRadius: '18px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
             <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
-            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.8), rgba(5,12,30,0) 60%)' }} />
-            <h1 style={{ position: 'absolute', left: '16px', right: '16px', bottom: '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
+            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.88) 0%, rgba(5,12,30,.55) 45%, rgba(5,12,30,.1) 80%)' }} />
+            <h1 className="titulo-capa" style={{ position: 'absolute', left: '16px', right: '16px', bottom: '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
           </div>
         ) : (
           <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>

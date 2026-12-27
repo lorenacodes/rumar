@@ -181,7 +181,7 @@ export function Viagem() {
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}><Voltar para="/viagens" sobreFoto /></div>
         <div style={{ position: 'absolute', left: '20px', right: '20px', bottom: '16px', zIndex: 2, color: '#fff' }}>
           <div style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
-          <h1 style={{ margin: '2px 0 0', font: "600 30px/35px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.viagem.destino}</h1>
+          <h1 className="titulo-capa" style={{ margin: '2px 0 0', font: "600 30px/35px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.viagem.destino}</h1>
           {textoMotivo(v.viagem) ? <div style={{ marginTop: '2px', fontSize: '14px', fontWeight: 600, opacity: 0.9 }}>{textoMotivo(v.viagem)}</div> : null}
         </div>
       </div>

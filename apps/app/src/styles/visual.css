@@ -617,3 +617,12 @@ html .tela .dias-tira-num { font: 600 17px/20px 'Lexend Exa', sans-serif; letter
 .tela .embarque-rodape b { display: block; font: 600 15px/20px 'Open Sans', sans-serif; }
 .tela .embarque-faltam { margin-left: auto; padding: 7px 12px; border-radius: 8px; background: var(--amarelo); color: #14171f; font: 700 14px/18px 'Open Sans', sans-serif; white-space: nowrap; }
 .tela .embarque-lembrete { display: block; margin-top: 10px; font-size: 13px; color: var(--texto-sec); }
+
+/* 27/12 (D-139): escala única de títulos no app (antes: título de tela 16 a 30 px, seção 15 a 22 px, pesos misturados).
+   Capa sobre foto 32/700 · título da tela 28/700 · seção 20/700 · bloco 17/600. A comparação com o design não muda. */
+html:not(.modo-design) .tela h1:not(.perfil-ig-nome) { font-size: 28px !important; line-height: 33px !important; font-weight: 700 !important; letter-spacing: -0.03em !important; }
+html:not(.modo-design) .tela h1.titulo-capa { font-size: 32px !important; line-height: 37px !important; text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+html:not(.modo-design) .tela h2:not(.ficha-nome) { font-size: 20px !important; line-height: 26px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }
+html:not(.modo-design) .tela h3 { font-size: 17px !important; line-height: 23px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; }
+/* Perfil: título de seção abaixo do nome da pessoa (não maior que ele). */
+html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-height: 23px !important; font-weight: 600 !important; }
