@@ -87,7 +87,9 @@ export function Viagem() {
   // Abre na hora com a cópia deste aparelho; a versão do servidor chega logo depois.
   const [v, setV] = useState<ViagemCompleta | null | undefined>(() => copiaRapida(id));
   const registrada = Boolean((v?.viagem.diagnostico as { registrada?: boolean } | undefined)?.registrada);
-  const pedida = params.get('aba') ?? (registrada || (v && !v.papel) ? 'roteiro' : 'etapas');
+  // Durante a viagem, a viagem abre no roteiro de hoje (a lista de etapas não ajuda quem já chegou).
+  const viajando = v ? (() => { const n = Math.round((Date.parse(`${hojeLocal()}T12:00:00Z`) - Date.parse(`${v.viagem.data_ida}T12:00:00Z`)) / 864e5) + 1; return n >= 1 && n <= v.viagem.noites + 1; })() : false;
+  const pedida = params.get('aba') ?? (registrada || (v && !v.papel) || viajando ? 'roteiro' : 'etapas');
   const soOlha = v ? !v.papel : false;
   const aba = ((registrada || soOlha) && ['etapas', 'hospedagem', 'dinheiro', 'orcamento', 'grupo'].includes(pedida) ? 'roteiro' : pedida === 'orcamento' ? 'dinheiro' : pedida) as Aba;
   const [dia, setDia] = useState(1);

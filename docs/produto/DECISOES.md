@@ -1456,3 +1456,8 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   em mosaico, crédito "Fotos: <nome>"). Só as dela, só ligadas a um lugar, só com o roteiro aberto; fotos de outras
   pessoas do grupo continuam fechadas. O envio já redesenha a foto (sem GPS). Os lugares do story quebram linha em vez
   de cortar; o cartão cresce para cima e, se não couber, mostra "+ N dias no link".
+- D-148 (27/12): quem já chegou ao destino. (1) A viagem em andamento abre no Roteiro do dia, não em Etapas.
+  (2) No Início, durante a viagem, sai o carrossel de outros destinos e entra "Perto de você" (ou "Perto da próxima
+  parada", se a pessoa não deu a localização): lugares com foto em até ~2,5 km, fora do roteiro, ordenados por fama
+  descontada a distância, no máximo 2 por tipo, com "X m · Y min a pé". Localização só se ela deixar, só no aparelho.
+  (3) "Como chegar" abre o Google Maps já no modo navegação (`dir_action=navigate`).

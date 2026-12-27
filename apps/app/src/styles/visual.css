@@ -654,3 +654,11 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .roteiro-publico-lista small { display: block; margin-top: 2px; font-size: 13px; color: var(--texto-sec); }
 
 .story-acoes > button { padding: 0 6px; font-size: 14px; }
+
+/* "Perto de você" (27/12). */
+.perto-fileira { display: flex; gap: 12px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 4px; scroll-padding-left: 20px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.perto-fileira::-webkit-scrollbar { display: none; }
+.perto-cartao { flex: none; width: 156px; padding: 0; text-align: left; background: none; color: var(--texto); scroll-snap-align: start; }
+.perto-cartao .perto-foto { display: block; width: 156px; height: 156px; border-radius: 12px; object-fit: cover; background: var(--cartao-2); }
+.perto-cartao b { display: block; margin-top: 8px; font: 600 15px/20px 'Open Sans', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.perto-cartao small { display: block; font-size: 13px; color: var(--texto-sec); }

@@ -147,7 +147,7 @@ export function Lugar() {
   const salvo = salvos.includes(l.id);
   const preco = (PRECOS as unknown as Precos).lugares[l.id];
   const motivos = preferencias ? afinidade(l, preferencias).motivos : [];
-  const mapa = typeof l.lat === 'number' ? `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, Paris`)}`;
+  const mapa = typeof l.lat === 'number' ? `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}&dir_action=navigate` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, Paris`)}`;
   return (
     <main className="tela" data-tela="lugar" data-real="lugar">
       <div style={{ position: 'relative', maxHeight: '320px', overflow: 'hidden' }}>

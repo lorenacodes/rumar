@@ -10,7 +10,7 @@ import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { Abas } from '../../ui/abas';
 import { Voltar } from '../../ui/pecas';
 import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
-import { enderecosDaFoto } from '../../lib/storyViagem';
+import { FotoMini } from '../../ui/fotoMini';
 
 /**
  * Roteiro por link (D-145): o que um influenciador posta. Abre sem conta e mostra o roteiro com fotos;
@@ -108,13 +108,5 @@ export function RoteiroPublico() {
       {sessao ? <Abas ativa="viagem" /> : null}
     </main>
   );
-}
-
-/** Miniatura leve (500 px do Wikimedia); se um endereço falhar, tenta o próximo; sem nenhum, fica o fundo cinza. */
-function FotoMini({ url, propria }: { url: string | null; propria: string | null }) {
-  const lista = [...(propria ? [propria] : []), ...(url ? [...enderecosDaFoto(url).filter((u) => /\/500px-/.test(u)), url] : [])];
-  const [i, setI] = useState(0);
-  const atual = lista[i];
-  return atual ? <img src={atual} alt="" loading="lazy" onError={() => setI((n) => n + 1)} /> : <span className="roteiro-publico-semfoto" aria-hidden="true" />;
 }
 

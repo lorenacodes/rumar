@@ -188,7 +188,7 @@ export function distanciaKm(a: { lat: number; lon: number }, b: { lat: number; l
 const temCoord = (l: Lugar | null | undefined): l is Lugar & { lat: number; lon: number } => typeof l?.lat === 'number' && typeof l?.lon === 'number';
 
 export function rotaMapa(de: { lat: number; lon: number }, para: { lat: number; lon: number }, modo: 'walking' | 'transit'): string {
-  return `https://www.google.com/maps/dir/?api=1&origin=${de.lat},${de.lon}&destination=${para.lat},${para.lon}&travelmode=${modo}`;
+  return `https://www.google.com/maps/dir/?api=1&origin=${de.lat},${de.lon}&destination=${para.lat},${para.lon}&travelmode=${modo}&dir_action=navigate`;
 }
 
 /** Tira o que a pessoa disse que quer evitar e o que não cabe no orçamento. */

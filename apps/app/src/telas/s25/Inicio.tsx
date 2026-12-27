@@ -29,6 +29,7 @@ import { abaixo, useAvisoDaViagem } from './AvisoPassagem';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
 import { usePlano } from '../../state/plano';
+import { PertoDeVoce } from './PertoDeVoce';
 
 interface DestinoCartao { nome: string; pais: string; foto?: string | null; tracos: string[] }
 const TODOS = (DESTINOS as { destinos: DestinoCartao[] }).destinos;
@@ -294,7 +295,7 @@ export function Inicio() {
   const { preferencias } = useViajante();
   const { origem } = usePlano();
   const [pend, setPend] = useState<{ convites: number; pedidos: number; semUsuario: boolean } | null>(null);
-  const [hoje, setHoje] = useState<{ dia: number; total: number; paradas: string[]; clima: string | null } | null>(null);
+  const [hoje, setHoje] = useState<{ dia: number; total: number; paradas: string[]; clima: string | null; proxima: string | null; todos: string[] } | null>(null);
   // Lembrete do bolso (D-089): a próxima viagem ainda não começou e faz 30 dias sem registrar nada guardado.
   const [lembrarGuardar, setLembrarGuardar] = useState(false);
   // Depois da viagem (D-091): nos 14 dias seguintes, convite para avaliar os lugares e postar fotos.
@@ -320,7 +321,9 @@ export function Inicio() {
         const dia = Math.round((Date.parse(`${agora}T12:00:00Z`) - Date.parse(`${proxima.data_ida}T12:00:00Z`)) / 86_400_000) + 1;
         const completa = await carregarViagem(proxima.id);
         const paradas = (completa?.itens ?? []).filter((i) => i.dia === dia).sort((a, b) => a.ordem - b.ordem).map((i) => lugarPorId(i.place_id)?.nome).filter(Boolean) as string[];
-        setHoje({ dia, total: proxima.noites + 1, paradas, clima: null });
+        const doDia = (completa?.itens ?? []).filter((i) => i.dia === dia).sort((a, b) => a.ordem - b.ordem);
+        const seguinte = doDia.find((i) => !i.feito) ?? doDia[0] ?? (completa?.itens ?? []).find((i) => i.dia > dia) ?? null;
+        setHoje({ dia, total: proxima.noites + 1, paradas, clima: null, proxima: seguinte?.place_id ?? null, todos: (completa?.itens ?? []).map((i) => i.place_id) });
         // Clima de hoje no destino (D-089).
         const d = proxima.destino_id ? await destinoPorId(proxima.destino_id) : null;
         if (d?.lat != null && d.lon != null) {
@@ -430,23 +433,27 @@ export function Inicio() {
           </button>
         ) : null}
 
+        {sessao && viagem && hoje && viagem.destino_id ? <PertoDeVoce destinoId={viagem.destino_id} proxima={hoje.proxima} tirar={hoje.todos} /> : null}
         {/* 26/12: "Para onde mais dá?" foi para Viagens e a pergunta de novidades fica no cadastro e no Perfil (Início organizado). */}
         {/* Remonta quando a ordem muda (favoritos chegam depois): senão o deslize fica preso no meio. */}
+        {/* Viajando: as ideias de outros destinos saem; fica o que está em volta (acima). */}
+        {!hoje ? <>
         <div ref={carrossel} key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>
           {destaques.slice(0, 10).map((d, i, l) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoGrande d={d} favorito={favs.some((f) => f.nome === d.nome)} i={i} total={l.length} /></div>)}
         </div>
         <Info rotulo="Fonte das fotos" style={{ marginTop: '4px' }}>Fotos: Wikimedia Commons, com autor e licença em cada foto.</Info>
+        </> : null}
 
         {sessao && viagem === null ? (
           <div style={{ marginTop: '14px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Planejar uma viagem</BotaoPrincipal></div>
         ) : null}
 
-        {brasil.length ? <><Rot t="No Brasil" />
+        {!hoje && brasil.length ? <><Rot t="No Brasil" />
         <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div></> : null}
         {sessao ? <ViagensDaGalera /> : null}
         {sessao ? <AmigosEstiveram /> : null}
         <Curiosos />
-        {fora.length ? <><Rot t="Lá fora" />
+        {!hoje && fora.length ? <><Rot t="Lá fora" />
         <div role="list" aria-label="Destinos no exterior" className="fileira" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div></> : null}
 
         {/* Favoritos agora ficam no coração do topo; aqui fica só a busca para quem não entrou. */}
