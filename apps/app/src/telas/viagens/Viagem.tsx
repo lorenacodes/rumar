@@ -537,7 +537,9 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   const dataLonga0 = data.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const dataLonga = dataLonga0.charAt(0).toUpperCase() + dataLonga0.slice(1);
   let andando = 0;
-  for (let i = 0; i < doDia.length - 1; i++) { const a2 = doDia[i]!.l; const b2 = doDia[i + 1]!.l; if (temCoord(a2) && temCoord(b2)) andando += distanciaKm(a2, b2); }
+  // 27/12 (fundadora): o maior trecho do dia dá ideia do deslocamento.
+  let maiorTrecho = 0;
+  for (let i = 0; i < doDia.length - 1; i++) { const a2 = doDia[i]!.l; const b2 = doDia[i + 1]!.l; if (temCoord(a2) && temCoord(b2)) { const d = distanciaKm(a2, b2); andando += d; maiorTrecho = Math.max(maiorTrecho, d); } }
   const resumo = [doDia.length ? `${doDia.length} ${doDia.length === 1 ? 'parada' : 'paradas'}` : null, andando > 0 ? `${textoDistancia(andando).replace(' em linha reta', '')} entre elas` : null, dia === 1 ? 'dia de chegada' : dia === v.viagem.noites + 1 ? 'dia de volta' : null].filter(Boolean).join(' · ');
   const minutos = (km: number) => Math.max(1, Math.round((km * 1000) / 80));
 
@@ -549,6 +551,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       </div>
       <div style={{ fontSize: '15px', color: 'var(--texto)' }}>{dataLonga}</div>
       {resumo ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '2px' }}>{resumo}</div> : null}
+      {doDia.length > 2 && maiorTrecho > 0 ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Maior trecho: {textoDistancia(maiorTrecho).replace(' em linha reta', '')}, {maiorTrecho <= 1.5 ? 'a pé' : 'de carro ou transporte'}</div> : null}
       {(() => {
         const dc = clima?.dias.find((d) => d.data === dataMais(v.viagem.data_ida, dia - 1));
         return dc && clima ? (
