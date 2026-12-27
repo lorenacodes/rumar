@@ -1,8 +1,9 @@
 import { centavosDoTexto } from '../../ui/CampoDinheiro';
 import { Info } from '../../ui/info';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
+import { RevistaDaViagem } from './RevistaDaViagem';
 import { Check } from '../../ui/check';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -120,6 +121,21 @@ export function Descobrir() {
   const [carregando, setCarregando] = useState(false);
   const [cob, setCob] = useState<Cobertura[] | null>(null);
   const [pedido, setPedido] = useState(false);
+  // Viajando agora (27/12): o Descobrir abre na cidade da viagem, como uma revista do que ainda falta ver.
+  const [emViagem, setEmViagem] = useState<{ id: string; destino_id: string } | null>(null);
+  const abriuNaViagem = useRef(false);
+  useEffect(() => {
+    void listarViagens().then((v) => {
+      const hoje = hojeLocal();
+      const agora = v.minhas.find((x) => x.status === 'ativo' && x.destino_id && x.data_ida <= hoje && new Date(Date.parse(`${x.data_ida}T12:00:00Z`) + x.noites * 864e5).toISOString().slice(0, 10) >= hoje);
+      if (!agora?.destino_id) return;
+      setEmViagem({ id: agora.id, destino_id: agora.destino_id });
+      if (!abriuNaViagem.current && !params.get('d') && !params.get('viagem')) {
+        abriuNaViagem.current = true;
+        setParams((p) => { const n = new URLSearchParams(p); n.set('d', agora.destino_id!); return n; }, { replace: true });
+      }
+    }).catch(() => undefined);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cidade: só a da URL (?d=). Sem ela, mural geral.
   useEffect(() => {
@@ -236,7 +252,8 @@ export function Descobrir() {
         ) : (
           <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
         )}
-        {destino && !trocando && !viagem ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} /> : null}
+        {destino && !trocando && !viagem && emViagem?.destino_id === destino.id ? <RevistaDaViagem tripId={emViagem.id} destinoId={destino.id} /> : null}
+        {destino && !trocando && !viagem && emViagem?.destino_id !== destino.id ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} /> : null}
         {trocando ? (
           <div style={{ marginTop: '10px' }}>
             <EscolherDestino autoFoco aoEscolher={irParaCidade} />

@@ -1469,3 +1469,9 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   conteúdo do quadro do Google). Navegação com voz só no app do Google Maps. LGPD: o Google recebe o acesso de quem
   abre o mapa (citar na política de privacidade).
   Vista: satélite com nomes de ruas (`t=h`), pedido da fundadora.
+- D-150 (27/12): Descobrir de quem está viajando vira "revista". Com viagem em andamento, o Descobrir abre na cidade
+  dela e, no lugar do convite para roteiro, mostra seções com foto do que ainda não está no roteiro: "Não pode perder"
+  (mais famosos, até 2 por tipo), "Esta noite" (bares, shows e baladas até 4 km), "Grátis por perto" e "Para comer
+  perto do hotel" (ou da próxima parada). Seção com menos de 3 lugares não aparece. Hoje "Para comer" quase nunca
+  aparece: perto do hotel de teste na Barra há 195 restaurantes na base, 1 com foto e nenhum com nota. Mostrar
+  restaurante qualquer iria contra "só o melhor"; falta fonte de qualidade (ver CHECKLIST_FUNDADORA).
