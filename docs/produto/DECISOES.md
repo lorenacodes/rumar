@@ -1430,3 +1430,11 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - D-142 (27/12): a viagem em destaque na lista de Viagens (a mais próxima ou a que está acontecendo) usa o mesmo cartão
   de embarque do Início (componente único `ui/embarque.tsx`). Durante a viagem o selo mostra "Dia X de Y"; quando a
   pessoa não é dona, o topo da foto diz o papel ("Você planeja junto"). As outras viagens seguem como foto simples.
+- D-143 (27/12, fundadora: "algo que as pessoas usariam pra tirar print e postar no Instagram, tipo o Spotify; nada
+  gritando, um símbolo de compartilhar; algo estético e marcante"): botão discreto de compartilhar (ícone, sem texto)
+  sobre a foto do cartão de embarque, no Início e em Viagens. Abre a prévia de um story 1080 x 1920 feito no próprio
+  aparelho: foto do destino, canhoto picotado com De/Para, ida e noites, contagem grande com selo amarelo e um código de
+  barras único de cada viagem (assinatura visual do bo vair). "Compartilhar" abre a lista do celular (o Instagram
+  aparece lá) e "Salvar imagem". Crédito da foto sempre na imagem (licença do Wikimedia). Fotos do Commons são pedidas
+  ao upload.wikimedia.org (Special:FilePath não permite desenhar a imagem). Durante a viagem: "Dia 3 de 7 em Paris".
+  Botão direto "Instagram Stories" (sem passar pela lista) exige registro do app na Meta: ficou como ideia, não feito.

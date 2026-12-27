@@ -411,7 +411,8 @@ export function Inicio() {
           <CartaoEmbarque destino={viagem.destino} destinoId={viagem.destino_id ?? null} origem={origem?.nome} dataIda={viagem.data_ida} noites={viagem.noites}
             topo="Sua próxima viagem" selo={dias === 0 ? 'É hoje' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}
             aviso={avisoPassagem ? <span style={{ display: 'inline-block', marginTop: '6px', padding: '3px 8px', borderRadius: '8px', background: 'var(--amarelo)', color: '#14171f', font: "700 13px 'Open Sans'" }}>Passagem {abaixo(avisoPassagem)}</span> : null}
-            lembrete={lembrarGuardar ? 'Guardou algo este mês?' : null} aoTocar={() => navegar(`/viagem/${viagem.id}`)} rotulo={`Próxima viagem: ${viagem.destino}`} />
+            lembrete={lembrarGuardar ? 'Guardou algo este mês?' : null} aoTocar={() => navegar(`/viagem/${viagem.id}`)} rotulo={`Próxima viagem: ${viagem.destino}`}
+            story={{ id: viagem.id, numero: dias === 0 ? 'Hoje' : String(dias), legenda: dias === 0 ? 'é dia de embarcar' : dias === 1 ? 'dia para embarcar' : 'dias para embarcar' }} />
         ) : null}
 
         {sessao && voltou ? (

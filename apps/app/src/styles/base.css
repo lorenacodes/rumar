@@ -272,7 +272,7 @@ input {
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 24px; align-items: start; margin-top: 8px; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo > :first-child { grid-column: 1 / -1; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo > .viagem-destaque { grid-column: span 2; grid-row: span 2; border-bottom: 0 !important; padding-top: 0 !important; }
-  html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo > .embarque { grid-column: span 2; grid-row: span 2; margin-top: 0 !important; }
+  html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagens-grupo > .embarque-wrap { grid-column: span 2; grid-row: span 2; margin-top: 0 !important; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque > span:first-child { border-radius: 12px !important; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-destaque > span:first-child span[style*='Lexend'] { font-size: 36px !important; line-height: 42px !important; }
   html:not(.modo-site):not(.modo-conta):not(.modo-design) .viagem-cartao { flex-direction: column; align-items: stretch !important; gap: 10px !important; padding: 0 0 6px !important; border-bottom: 0 !important; }

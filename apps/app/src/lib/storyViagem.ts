@@ -1,0 +1,201 @@
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+
+import { md5 } from './md5';
+import { supabase } from './supabase';
+
+/**
+ * Story da viagem (D-143): imagem 1080 x 1920 feita no próprio aparelho, no formato dos stories.
+ * Assinatura visual do bo vair: o cartão de embarque (canhoto picotado, avião, selo amarelo) e um código de barras
+ * único de cada viagem. Nada sai do aparelho até a pessoa escolher onde postar.
+ */
+export type DadosStory = {
+  id: string; destino: string; origem?: string | null; dataIda: string; noites: number;
+  numero: string; legenda: string; foto?: { url: string; credito?: string | null } | null;
+};
+
+const W = 1080;
+const H = 1920;
+const MARINHO = '#0b1f4b';
+const AZUL = '#1f4fd8';
+const AMARELO = '#ffc845';
+const TEXTO = '#14171f';
+const SEC = '#5f6672';
+
+/** Foto bonita do destino para o story (a mesma ordem do cartão: praia, parque, atração...), com o crédito. */
+export async function fotoDoDestino(destinoId: string | null): Promise<DadosStory['foto']> {
+  if (!destinoId) return null;
+  const ordem = ['praias', 'parques', 'atracoes', 'mercados', 'cultura', 'historico', 'museus'];
+  const { data } = await supabase.from('lugares').select('foto, foto_credito, categoria').eq('destino_id', destinoId).eq('ativo', true)
+    .not('foto', 'is', null).in('categoria', ordem).order('fama', { ascending: false, nullsFirst: false }).limit(12);
+  const l = ((data ?? []) as { foto: string; foto_credito: string | null; categoria: string }[])
+    .sort((a, b) => ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria))[0];
+  return l ? { url: l.foto, credito: l.foto_credito } : null;
+}
+
+/**
+ * Endereços para desenhar a foto. O link Special:FilePath do Commons redireciona sem a permissão (CORS) que o desenho
+ * precisa; o servidor de imagens (upload.wikimedia.org) tem. Tenta tamanhos padrão e, por fim, o original.
+ */
+export function enderecosDaFoto(url: string): string[] {
+  const m = url.match(/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^?#]+)/i);
+  if (!m) return [url];
+  const nome = decodeURIComponent(m[1]!).replace(/ /g, '_');
+  const h = md5(nome);
+  const base = `https://upload.wikimedia.org/wikipedia/commons`;
+  const cod = encodeURIComponent(nome);
+  const png = /\.(svg|tiff?)$/i.test(nome) ? '.png' : '';
+  return [1280, 960, 500].map((w) => `${base}/thumb/${h[0]}/${h.slice(0, 2)}/${cod}/${w}px-${cod}${png}`).concat(png ? [] : [`${base}/${h[0]}/${h.slice(0, 2)}/${cod}`]);
+}
+
+async function carregarFoto(url: string): Promise<HTMLImageElement | null> {
+  for (const u of enderecosDaFoto(url)) { const img = await carregar(u); if (img) return img; }
+  return null;
+}
+
+function carregar(url: string): Promise<HTMLImageElement | null> {
+  return new Promise((ok) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => ok(img);
+    img.onerror = () => ok(null);
+    img.src = url;
+  });
+}
+
+/** Código de barras da viagem: as barras saem do id, então cada viagem tem o seu. */
+function barras(id: string): number[] {
+  let h = 2166136261;
+  const out: number[] = [];
+  for (let i = 0; i < 46; i++) {
+    h ^= id.charCodeAt(i % id.length) + i;
+    h = Math.imul(h, 16777619) >>> 0;
+    out.push(1 + (h % 4));
+  }
+  return out;
+}
+
+function caber(ctx: CanvasRenderingContext2D, texto: string, max: number, peso: number, tam: number, fonte: string): number {
+  let t = tam;
+  ctx.font = `${peso} ${t}px ${fonte}`;
+  while (t > 28 && ctx.measureText(texto).width > max) { t -= 2; ctx.font = `${peso} ${t}px ${fonte}`; }
+  return t;
+}
+
+export async function gerarStory(d: DadosStory): Promise<Blob> {
+  await document.fonts?.ready;
+  const fonte = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const titulo = (document.querySelector('.tela h1') && getComputedStyle(document.querySelector('.tela h1')!).fontFamily) || fonte;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = MARINHO; ctx.fillRect(0, 0, W, H);
+
+  // Foto no alto, sumindo no azul-marinho.
+  const img = d.foto ? await carregarFoto(d.foto.url) : null;
+  const FH = 1240;
+  if (img) {
+    const r = Math.max(W / img.width, FH / img.height);
+    const w = img.width * r; const h = img.height * r;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, FH); ctx.clip();
+    ctx.drawImage(img, (W - w) / 2, (FH - h) / 2, w, h);
+    ctx.restore();
+  }
+  const g = ctx.createLinearGradient(0, 640, 0, FH);
+  g.addColorStop(0, 'rgba(11,31,75,0)'); g.addColorStop(1, MARINHO);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, FH);
+  const topo = ctx.createLinearGradient(0, 0, 0, 420);
+  topo.addColorStop(0, 'rgba(11,31,75,.55)'); topo.addColorStop(1, 'rgba(11,31,75,0)');
+  ctx.fillStyle = topo; ctx.fillRect(0, 0, W, 420);
+
+  if (!img) {
+    // Sem foto: o nome do destino, grande, com a rota pontilhada (sem inventar imagem).
+    ctx.fillStyle = '#fff'; const tt = caber(ctx, d.destino, W - 144, 700, 190, titulo);
+    ctx.fillText(d.destino, 72, 560 + tt * 0.4);
+    ctx.strokeStyle = 'rgba(255,200,69,.85)'; ctx.lineWidth = 5; ctx.setLineDash([2, 22]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(80, 900); ctx.quadraticCurveTo(W / 2, 700, W - 120, 820); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  ctx.font = `600 30px ${fonte}`;
+  ctx.letterSpacing = '6px';
+  ctx.fillText('CARTÃO DE EMBARQUE', 72, 300);
+  ctx.letterSpacing = '0px';
+  if (img) {
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `500 22px ${fonte}`;
+    ctx.fillText(`Foto: ${d.foto?.credito || 'Wikimedia Commons'}`.slice(0, 80), 72, 990);
+  }
+
+  // Canhoto: branco, cantos de 12 (x3 na escala do story), picote com recortes laterais.
+  const X = 72; const Y = 1020; const CW = W - 144; const CH = 800; const P = Y + 380;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.roundRect(X, Y, CW, CH, 36); ctx.fill();
+  ctx.fillStyle = MARINHO;
+  ctx.beginPath(); ctx.arc(X, P, 30, 0, Math.PI * 2); ctx.arc(X + CW, P, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#d6dae2'; ctx.lineWidth = 4; ctx.setLineDash([16, 14]);
+  ctx.beginPath(); ctx.moveTo(X + 50, P); ctx.lineTo(X + CW - 50, P); ctx.stroke(); ctx.setLineDash([]);
+
+  const IN = X + 60; const FIM = X + CW - 60;
+  ctx.fillStyle = SEC; ctx.font = `600 26px ${fonte}`; ctx.letterSpacing = '4px';
+  ctx.fillText('DE', IN, Y + 90);
+  ctx.textAlign = 'right'; ctx.fillText('PARA', FIM, Y + 90); ctx.textAlign = 'left';
+  ctx.fillText('IDA', IN, Y + 250); ctx.fillText('NOITES', IN + 300, Y + 250);
+  ctx.letterSpacing = '0px';
+  ctx.fillStyle = TEXTO;
+  const origem = d.origem ?? 'Minha cidade';
+  caber(ctx, origem, 330, 700, 64, titulo); ctx.fillText(origem, IN, Y + 170);
+  ctx.textAlign = 'right'; caber(ctx, d.destino, 330, 700, 64, titulo); ctx.fillText(d.destino, FIM, Y + 170); ctx.textAlign = 'left';
+  // Avião no meio da rota.
+  ctx.save(); ctx.translate(W / 2, Y + 148); ctx.scale(2.6, 2.6); ctx.rotate(Math.PI / 2); ctx.translate(-12, -12);
+  ctx.fillStyle = AZUL; ctx.fill(new Path2D('M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z')); ctx.restore();
+  const ida = new Date(`${d.dataIda}T12:00:00Z`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '').replace(' de ', ' ');
+  ctx.fillStyle = TEXTO; ctx.font = `600 44px ${fonte}`;
+  ctx.fillText(ida, IN, Y + 310); ctx.fillText(String(d.noites), IN + 300, Y + 310);
+
+  // Contagem: o número grande e, ao lado, o selo amarelo (a marca do cartão).
+  const tn = caber(ctx, d.numero, CW - 120, 700, 200, titulo);
+  const base = P + 50 + tn * 0.74;
+  ctx.fillStyle = TEXTO; ctx.fillText(d.numero, IN, base);
+  const nw = ctx.measureText(d.numero).width;
+  ctx.font = `700 32px ${fonte}`;
+  const lw = ctx.measureText(d.legenda).width + 44;
+  const lado = IN + nw + 28 + lw <= FIM;
+  const lx = lado ? IN + nw + 28 : IN;
+  const ly = lado ? base - 64 : base + 30;
+  ctx.fillStyle = AMARELO; ctx.beginPath(); ctx.roundRect(lx, ly, lw, 62, 24); ctx.fill();
+  ctx.fillStyle = TEXTO; ctx.fillText(d.legenda, lx + 22, ly + 42);
+
+  // Código de barras único e a marca.
+  let bx = IN; const by = Y + CH - 110;
+  ctx.fillStyle = TEXTO;
+  barras(d.id).forEach((b, i) => { if (i % 2 === 0) ctx.fillRect(bx, by, b * 4, 72); bx += b * 4 + 3; });
+  ctx.textAlign = 'right'; ctx.font = `700 40px ${titulo}`; ctx.fillStyle = MARINHO;
+  ctx.fillText('bo vair', FIM, by + 52); ctx.textAlign = 'left';
+
+  return new Promise((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('sem imagem'))), 'image/png'));
+}
+
+/** Abre o compartilhar do aparelho com a imagem (o Instagram aparece na lista). */
+export async function compartilharImagem(blob: Blob, nome: string): Promise<'ok' | 'baixou' | 'cancelou'> {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      const base64 = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.readAsDataURL(blob); });
+      const f = await Filesystem.writeFile({ path: nome, data: base64, directory: Directory.Cache });
+      await Share.share({ files: [f.uri], dialogTitle: 'Compartilhar' });
+      return 'ok';
+    }
+    const arquivo = new File([blob], nome, { type: 'image/png' });
+    if (navigator.canShare?.({ files: [arquivo] })) { await navigator.share({ files: [arquivo] }); return 'ok'; }
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError' || /cancel/i.test(String((e as Error)?.message))) return 'cancelou';
+  }
+  baixar(blob, nome);
+  return 'baixou';
+}
+
+export function baixar(blob: Blob, nome: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}

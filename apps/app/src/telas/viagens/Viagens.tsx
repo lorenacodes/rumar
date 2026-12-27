@@ -149,10 +149,16 @@ export function Viagens() {
     return `Dia ${dia} de ${v.noites + 1}`;
   };
   /** A viagem mais próxima em destaque: foto grande, contagem e o que tem no roteiro. */
+  /** Story (D-143): antes, a contagem; durante, o dia da viagem. */
+  const storyDe = (v: Viagem) => {
+    const d = Math.round((Date.parse(`${v.data_ida}T12:00:00Z`) - Date.parse(`${hojeLocal()}T12:00:00Z`)) / 86_400_000);
+    if (d < 0) return { id: v.id, numero: `Dia ${1 - d}`, legenda: `de ${v.noites + 1} em ${v.destino}` };
+    return { id: v.id, numero: d === 0 ? 'Hoje' : String(d), legenda: d === 0 ? 'é dia de embarcar' : d === 1 ? 'dia para embarcar' : 'dias para embarcar' };
+  };
   const CartaoDestaque = ({ v, papel }: { v: Viagem; papel?: string }) => (
     // 27/12: a viagem em destaque é um cartão de embarque, igual ao do Início.
     <CartaoEmbarque destino={v.destino} destinoId={v.destino_id ?? null} origem={origem?.nome} dataIda={v.data_ida} noites={v.noites}
-      topo={papel ?? null} selo={rotuloFoto(v)} aoTocar={() => navegar(`/viagem/${v.id}`)} rotulo={`${v.destino}: ${situacao(v).texto}`} />
+      topo={papel ?? null} selo={rotuloFoto(v)} aoTocar={() => navegar(`/viagem/${v.id}`)} rotulo={`${v.destino}: ${situacao(v).texto}`} story={storyDe(v)} />
   );
 
   return (

@@ -626,3 +626,17 @@ html:not(.modo-design) .tela h2:not(.ficha-nome) { font-size: 20px !important; l
 html:not(.modo-design) .tela h3 { font-size: 17px !important; line-height: 23px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; }
 /* Perfil: título de seção abaixo do nome da pessoa (não maior que ele). */
 html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-height: 23px !important; font-weight: 600 !important; }
+
+/* D-143: compartilhar a viagem (story). Botão discreto sobre a foto; janela com a prévia. */
+.embarque-wrap { position: relative; margin-top: 14px; }
+.embarque-compartilhar { position: absolute; right: 14px; top: 156px; z-index: 3; display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 12px !important; background: rgba(11, 31, 75, .42) !important; color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.story-fundo { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(5, 12, 30, .72); }
+.story-janela { width: 100%; max-width: 440px; box-sizing: border-box; padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); background: var(--fundo); color: var(--texto); border-radius: 12px 12px 0 0; }
+.story-previa { display: flex; justify-content: center; }
+.story-previa img, .story-previa span { display: block; height: min(52vh, 460px); aspect-ratio: 9 / 16; border-radius: 12px; background: var(--fundo-escuro); object-fit: cover; box-shadow: 0 10px 30px rgba(11, 31, 75, .25); }
+.story-previa span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; }
+.story-dica { margin: 12px 0 0; text-align: center; font-size: 13px; color: var(--texto-sec); }
+.story-principal { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 12px !important; background: var(--azul) !important; color: #fff; font: 600 16px 'Open Sans', sans-serif; }
+.story-acoes { display: flex; gap: 8px; margin-top: 8px; }
+.story-acoes > button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px !important; background: var(--cartao-2) !important; color: var(--texto); font: 600 15px 'Open Sans', sans-serif; }
