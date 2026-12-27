@@ -7,6 +7,9 @@
 
 .mapinha-topo { position: relative; z-index: 5; text-align: center; padding: calc(14px + env(safe-area-inset-top)) 20px 0; }
 .mapinha-topo h1 { margin: 18px 0 0; font: 700 44px/1.05 'Lexend Exa'; letter-spacing: -0.06em; color: #C8553D; }
+.mapinha-frase { display: inline-block; margin-top: 6px; padding: 5px 14px 6px; border-radius: 999px; background: #2F7D5B; color: #fff; font: 700 16px/1.1 'Lexend Exa'; letter-spacing: -0.03em; transform: rotate(-3deg); box-shadow: 0 6px 14px rgba(47, 125, 91, .28); animation: mapinha-frase .7s cubic-bezier(.3, 1.6, .5, 1) .9s both; }
+@keyframes mapinha-frase { from { opacity: 0; transform: rotate(-3deg) scale(.4); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .mapinha-frase { animation: none; } }
 .mapinha-topo h1 span { display: inline-block; white-space: pre; animation: mapinha-letra .6s cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes mapinha-letra { from { opacity: 0; transform: translateY(30px) rotate(8deg) scale(.6) } to { opacity: 1; transform: none } }
 .mapinha-topo p { margin: 6px 0 0; font: 600 14px/20px 'Open Sans'; color: #6F675C; animation: mapinha-entra .7s .4s both; }

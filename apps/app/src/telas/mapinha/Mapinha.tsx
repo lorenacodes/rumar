@@ -95,6 +95,7 @@ export function Mapinha() {
             {[...destino.nome].map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${120 + i * 55}ms` }}>{c === ' ' ? ' ' : c}</span>)}
           </h1>
         ) : <h1>Para onde você quer ir?</h1>}
+        {destino ? <span key={'f' + destino.id} className="mapinha-frase">como quem mora lá</span> : null}
         {destino ? (
           <p>
             Toque no que quer ver
@@ -215,6 +216,21 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
           if (c.type === 'background') m.setPaintProperty(c.id, 'background-color', '#f3eadb');
           if (c.type === 'symbol' && /poi/.test(c.id)) m.setLayoutProperty(c.id, 'visibility', 'none');
         }
+        // Visual 3D gratuito: relevo real (dados abertos de elevação na AWS, Terrarium), sombra dos morros,
+        // prédios em volume e céu com névoa no horizonte.
+        try {
+          m.addSource('relevo', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Relevo: Mapzen/AWS Terrain Tiles' });
+          m.addSource('relevo-sombra', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 });
+          const primeiroRotulo = m.getStyle().layers.find((c) => c.type === 'symbol')?.id;
+          m.addLayer({ id: 'sombra-morros', type: 'hillshade', source: 'relevo-sombra', paint: { 'hillshade-shadow-color': '#5b4a3a', 'hillshade-highlight-color': '#fff6e6', 'hillshade-accent-color': '#7a6a55', 'hillshade-exaggeration': 0.55 } }, primeiroRotulo);
+          m.setTerrain({ source: 'relevo', exaggeration: 1.6 });
+          if (m.getLayer('building-3d')) {
+            m.setLayerZoomRange('building-3d', 13, 24);
+            m.setPaintProperty('building-3d', 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, '#efe2cc', 30, '#e6cfae', 120, '#d9b98f']);
+            m.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.92);
+          }
+          m.setSky({ 'sky-color': '#9fc9e6', 'horizon-color': '#f7dcc0', 'fog-color': '#f3eadb', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.4 });
+        } catch { /* sem 3D: o mapa plano continua funcionando */ }
         m.addSource('rota', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [] } } });
         m.addLayer({ id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#C8553D', 'line-width': 5, 'line-dasharray': [2, 2] } });
         // Lugares muito próximos se espalham em roda (só no desenho; a posição real não muda).
@@ -264,8 +280,8 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
         if (calmo()) { m.jumpTo({ ...alvo.current, pitch: 50, bearing: -20 }); chegou(); }
         else {
           // Tempo fixo: o resize do mapa também dispara "moveend" e começaria o giro no meio do voo.
-          window.setTimeout(() => { if (vivo) m.flyTo({ ...alvo.current!, pitch: 58, bearing: -20, duration: 3000, curve: 1.6, essential: true }); }, 300);
-          window.setTimeout(() => { if (vivo) { m.jumpTo({ ...alvo.current!, pitch: 58, bearing: -20 }); chegou(); } }, 3400);
+          window.setTimeout(() => { if (vivo) m.flyTo({ ...alvo.current!, pitch: 66, bearing: -20, duration: 3000, curve: 1.6, essential: true }); }, 300);
+          window.setTimeout(() => { if (vivo) { m.jumpTo({ ...alvo.current!, pitch: 66, bearing: -20 }); chegou(); } }, 3400);
         }
         // A linha do caminho "anda" (formiguinhas).
         const passos = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0], [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]];
