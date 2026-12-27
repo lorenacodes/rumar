@@ -131,7 +131,7 @@ export function Lugar() {
   const navegar = useNavigate();
   // Guarda QUAL lugar já foi buscado: ao ir de um lugar para outro sem recarregar, busca o novo (antes ia para o Descobrir).
   const [buscado, setBuscado] = useState<string | null>(null);
-  const carregado = !/^(osm|pesq|cnpj|usr)-/.test(id) || Boolean(basePorId(id)) || buscado === id;
+  const carregado = !/^(osm|pesq|cnpj|usr|cur)-/.test(id) || Boolean(basePorId(id)) || buscado === id;
   useEffect(() => {
     if (carregado) return;
     let vivo = true;
@@ -249,14 +249,17 @@ function LugarDaBase() {
           <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Open Sans'" }}>{salvo ? <><Check />Quero ir</> : '+ Quero ir'}</button>
         </div>
         {/* 27/12: mapa do Google dentro do app; o botão abre o Google Maps já navegando (voz só existe lá). */}
-        {b.local_preciso !== false ? <div style={{ marginTop: '16px' }}><MapaGoogle ponto={{ lat: b.lat, lon: b.lon }} titulo={`Mapa: ${b.nome}`} altura="220px" /></div> : null}
-        <a className="botao-ir contorno" href={`${`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.endereco, b.bairro].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`}&dir_action=navigate`} target="_blank" rel="noreferrer" aria-label={`Ir até ${b.nome} com o Google Maps`}>Ir com o Google Maps</a>
+        {b.local_preciso !== false
+          ? <div style={{ marginTop: '16px' }}><MapaGoogle ponto={{ lat: b.lat, lon: b.lon }} titulo={`Mapa: ${b.nome}`} altura="220px" /></div>
+          : b.endereco ? <div style={{ marginTop: '16px' }}><MapaGoogle busca={[b.nome, b.endereco, cidade].filter(Boolean).join(', ')} titulo={`Mapa: ${b.nome}`} altura="220px" /></div> : null}
+        <a className="botao-ir contorno" href={`${`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.nome, b.endereco, b.bairro, cidade].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`}&dir_action=navigate`} target="_blank" rel="noreferrer" aria-label={`Ir até ${b.nome} com o Google Maps`}>Ir com o Google Maps</a>
         <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
         <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
         {linkSeguro(b.site) ? <a href={linkSeguro(b.site)!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '12px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Site</a> : null}
         <Info style={{ marginTop: '14px' }}>
           {fontes.length ? <>Pesquisa: {fontes.map((f, i) => <React.Fragment key={f.url}>{i ? ' · ' : ''}<a href={f.url} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{f.titulo ?? new URL(f.url).hostname.replace(/^www\./, '')}</a></React.Fragment>)}. </> : null}
           {b.fonte === 'cnpj' ? `Cadastro de empresas da Receita Federal (CNPJ ativo${b.dados_de ? `, ${b.dados_de.slice(5, 7)}/${b.dados_de.slice(0, 4)}` : ''}). ${b.local_preciso ? 'Local pelo endereço.' : 'Local aproximado, pela rua.'} Pode ter fechado: confira antes de ir.`
+            : b.fonte === 'curadoria' ? 'Escolhido pela curadoria do Bo Vair. Endereço pela fonte do prêmio; distância aproximada, pela rua. Confira antes de ir.'
             : b.fonte === 'pesquisa' ? 'Lugar achado pela pesquisa do Bo Vair; localização pelo endereço no OpenStreetMap. Confira antes de ir.' : <>Dados: <a href={`https://www.openstreetmap.org/${b.fonte_id}`} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>OpenStreetMap</a> (© colaboradores, ODbL){b.dados_de ? `, ${b.dados_de.split('-').reverse().join('/')}` : ''}. Mapa colaborativo{b.verificado ? ', conferido pela curadoria do Bo Vair' : ''}: confira horário e preço antes de ir. Estrelas de hotel são a classificação oficial, não nota de clientes.</>}
         </Info>
         <button type="button" className="r-btn" onClick={() => navegar(`/descobrir?d=${b.destino_id}`)} style={{ marginTop: '4px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Ver mais lugares desta cidade</button>

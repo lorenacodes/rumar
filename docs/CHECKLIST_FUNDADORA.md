@@ -254,7 +254,7 @@
   busca com nota US$ 35 por mil (1.000 grátis por mês), foto US$ 7 por mil. Recomendado: nota na lista e foto só ao
   abrir o restaurante, com teto de gasto no Google Cloud. Ver a conversa de 27/12 para a tabela.
 
-- [ ] (27/12) Premiados que não estão na nossa base: dos ~25 premiados de 2026 que pesquisei em Curitiba, BH, Porto
+- [x] (27/12, decidido: sem Nominatim; mapa do Google pelo nome e distância aproximada pela nossa base, D-153) Premiados que não estão na nossa base: dos ~25 premiados de 2026 que pesquisei em Curitiba, BH, Porto
   Alegre, Recife, SP e Rio, só 8 existem no nosso mapa (OpenStreetMap). Para cadastrar os outros com o endereço certo,
   preciso de um serviço grátis que transforma endereço em ponto no mapa (Nominatim, do OpenStreetMap; uso
   limitado a 1 por segundo, sem custo). Decidir se libero o endereço nominatim.openstreetmap.org no ambiente.

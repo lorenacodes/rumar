@@ -13,3 +13,7 @@ describe('mapa do Google embutido', () => {
   });
   it('sem pontos, nada', () => { expect(enderecoMapaGoogle({ rota: [] })).toBeNull(); });
 });
+
+it('lugar com ponto aproximado: busca pelo nome e endereço', () => {
+  expect(enderecoMapaGoogle({ busca: 'Tuju, Rua Fradique Coutinho, 1248, São Paulo' })).toBe('https://maps.google.com/maps?q=Tuju%2C%20Rua%20Fradique%20Coutinho%2C%201248%2C%20S%C3%A3o%20Paulo&z=17&t=h&hl=pt-BR&output=embed');
+});

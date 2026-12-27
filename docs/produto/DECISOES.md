@@ -1488,3 +1488,8 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   Andamento em 27/12: 26 selos em 6 de 208 cidades (Salvador, SP, Rio, Curitiba, BH, Fortaleza). Fontes nacionais:
   ranking Exame Casual 2026 e Guia Michelin 2026. Limite: muitos premiados não estão no OpenStreetMap; cadastrar exige
   geocodificação (ver CHECKLIST_FUNDADORA).
+- D-153 (27/12): Premiados que não estão no OpenStreetMap entram pela curadoria (id `cur-`, fonte `curadoria`,
+  `local_preciso = false`), com o endereço da fonte. O ponto é aproximado pela nossa base (lugar da mesma rua com
+  número mais perto, até 500 de diferença; senão, centro do bairro). Na página, o mapa do Google busca pelo nome e
+  endereço (o alfinete fica certo) e "Ir com o Google Maps" também. Custo zero, sem serviço novo. Primeiro lote:
+  19 casas (Michelin 2026 em SP e Rio; Exame 2026 em BH e Curitiba). Total: 45 selos em 6 de 208 cidades.
