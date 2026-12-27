@@ -87,6 +87,18 @@ export async function cidadeInicial(): Promise<{ destino: Destino; viagem: Viage
   return null;
 }
 
+/** Favoritas da pessoa, como atalho na hora de escolher a cidade do mapinha (até 4). */
+export async function favoritasDoMapinha(): Promise<Destino[]> {
+  const favs = await meusFavoritos().catch(() => []);
+  const out: Destino[] = [];
+  for (const f of favs.slice(0, 6)) {
+    const d = f.destino_id ? await destinoPorId(f.destino_id) : await destinoPorNome(f.nome);
+    if (d && !out.some((x) => x.id === d.id)) out.push(d);
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
 // Escolhidos antes de existir a viagem: entram nela quando for criada (Nova viagem).
 const CHAVE = 'bovair.mapinha.guardados';
 interface Pendentes { destinoId: string; lugares: Pick<LugarMapinha, 'place_id' | 'nome'>[]; em: number }

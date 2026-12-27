@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { destinoPorId, type Destino } from '../../lib/lugares';
-import { cidadeInicial, fotoPequena, nucleo, colocarNaViagem, fraseDoLugar, guardarPendentes, lugaresDoMapinha, NOME_FILTRO, proximaViagem, ROTULO_TIPO, type LugarMapinha, type TipoMapinha } from '../../lib/mapinha';
+import { cidadeInicial, favoritasDoMapinha, fotoPequena, nucleo, colocarNaViagem, fraseDoLugar, guardarPendentes, lugaresDoMapinha, NOME_FILTRO, proximaViagem, ROTULO_TIPO, type LugarMapinha, type TipoMapinha } from '../../lib/mapinha';
 import type { Viagem } from '../../lib/viagens';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { Info } from '../../ui/info';
@@ -23,12 +23,16 @@ const calmo = () => typeof window !== 'undefined' && window.matchMedia?.('(prefe
  * Mapinha (D-155): a primeira tela depois de entrar. O mapa da cidade gira devagar, inclinado, com fotos
  * reais dos lugares; a pessoa toca nos que quer ver e eles vão para a viagem. Serve para qualquer destino.
  */
+/** "Farol Da Barra" vira "Farol da Barra": da, de, do, das, dos e "e" em minúscula no meio do nome. */
+const nomeBonito = (n: string) => n.replace(/(?<=\S\s)(Da|De|Do|Das|Dos|E)(?=\s)/g, (x) => x.toLowerCase());
+
 export function Mapinha() {
   const navegar = useNavigate();
   const [params] = useSearchParams();
   const [destino, setDestino] = useState<Destino | null>(null);
   const [viagem, setViagem] = useState<Viagem | null>(null);
   const [escolher, setEscolher] = useState(false);
+  const [sugestoes, setSugestoes] = useState<Destino[]>([]);
   const [lugares, setLugares] = useState<LugarMapinha[] | null>(null);
   const [filtro, setFiltro] = useState<TipoMapinha | 'todos'>('todos');
   const [aberto, setAberto] = useState<number | null>(null);
@@ -48,7 +52,10 @@ export function Mapinha() {
       }
       const ini = await cidadeInicial();
       if (!vivo) return;
-      if (ini) { setDestino(ini.destino); setViagem(ini.viagem); } else setEscolher(true);
+      // Só abre direto numa cidade quando a pessoa já marcou viagem para lá (fundadora, 28/12). Senão pergunta.
+      if (ini?.viagem) { setDestino(ini.destino); setViagem(ini.viagem); return; }
+      setEscolher(true);
+      void favoritasDoMapinha().then((f) => vivo && setSugestoes(f));
     })();
     return () => { vivo = false; };
   }, [params]);
@@ -57,7 +64,7 @@ export function Mapinha() {
     if (!destino) return;
     setLugares(null); setGuardados([]); setAberto(null); setFiltro('todos');
     let vivo = true;
-    void lugaresDoMapinha(destino.id).then((l) => vivo && setLugares(l));
+    void lugaresDoMapinha(destino.id).then((l) => vivo && setLugares(l.map((x) => ({ ...x, nome: nomeBonito(x.nome) }))));
     return () => { vivo = false; };
   }, [destino]);
 
@@ -100,7 +107,7 @@ export function Mapinha() {
         {destino ? (
           <p>
             Toque no que quer ver
-            {' · '}<button type="button" className="r-btn mapinha-trocar" onClick={() => setEscolher(true)}>Trocar cidade</button>
+            {' · '}<button type="button" className="r-btn mapinha-trocar" onClick={() => { setAberto(null); setEscolher(true); }}>Trocar cidade</button>
           </p>
         ) : null}
       </header>
@@ -108,6 +115,11 @@ export function Mapinha() {
       {escolher || (!destino && !lugares) ? (
         <div className="mapinha-escolher">
           <EscolherDestino rotulo="Buscar cidade" placeholder="Busque uma cidade" autoFoco={escolher} aoEscolher={(d) => { setDestino(d); setViagem(null); setEscolher(false); }} />
+          {sugestoes.length && !destino ? (
+            <div className="mapinha-sugestoes" role="group" aria-label="Suas cidades favoritas">
+              {sugestoes.map((d) => <button key={d.id} type="button" className="r-btn" onClick={() => { setDestino(d); setViagem(null); setEscolher(false); }}>{d.nome}</button>)}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -121,7 +133,7 @@ export function Mapinha() {
         </div>
       ) : null}
 
-      {aberto !== null && lugares?.[aberto] ? <Cartao key={aberto} l={lugares[aberto]!} /> : null}
+      {!escolher && aberto !== null && lugares?.[aberto] ? <Cartao key={aberto} l={lugares[aberto]!} /> : null}
 
       {destino && lugares && lugares.length ? (
         <MapaGirando lugares={lugares} visivel={lugares.map(visivel)} guardados={guardados} aberto={aberto} aoTocar={guardar} chave={destino.id} />
@@ -132,7 +144,7 @@ export function Mapinha() {
       {festa && destino ? <Festa cidade={destino.nome} n={guardados.length} /> : null}
 
       <div className="mapinha-base">
-        {lugares?.length ? <div className="mapinha-dica">Gire com o dedo</div> : null}
+        {lugares?.length ? <div className="mapinha-dica">Arraste e gire com dois dedos</div> : null}
         <button type="button" className="r-btn mapinha-acao" disabled={salvando || !destino} onClick={() => void terminar()}>
           {salvando ? 'Guardando…' : guardados.length ? (viagem ? 'Guardar na viagem' : 'Montar minha viagem') : 'Ver depois'}
           {guardados.length ? <span key={guardados.length} className="mapinha-cont">{guardados.length}</span> : null}
@@ -288,8 +300,15 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
           marcadores.current.forEach(({ pin }, k) => { pin.style.animationDelay = `${k * 110}ms, ${k * 110 + 700}ms`; pin.style.visibility = 'visible'; });
           setPronto(true);
           if (calmo()) return;
-          let b = -20;
-          const gira = () => { if (!parado.current) { b += 0.08; m.setBearing(b); } quadro = requestAnimationFrame(gira); };
+          let b = m.getBearing();
+          let mexendo = false;
+          let retoma = 0;
+          // O mapa é da pessoa: ao tocar, o giro automático para e ela arrasta, gira e aproxima à vontade.
+          const pausa = () => { mexendo = true; window.clearTimeout(retoma); };
+          const solta = (e: { originalEvent?: unknown }) => { if (!e.originalEvent) return; window.clearTimeout(retoma); retoma = window.setTimeout(() => { mexendo = false; b = m.getBearing(); }, 6000); };
+          m.on('touchstart', pausa); m.on('mousedown', pausa); m.on('wheel', pausa);
+          m.on('moveend', solta);
+          const gira = () => { if (!parado.current && !mexendo) { b += 0.08; m.setBearing(b); } quadro = requestAnimationFrame(gira); };
           gira();
         };
         if (calmo()) { m.jumpTo({ ...alvo.current, pitch: 50, bearing: -20 }); chegou(); }

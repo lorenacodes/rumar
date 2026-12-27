@@ -108,3 +108,17 @@
 .mapinha-cartao .f.desenho.escondido { color: #E9A23B; }
 .mapinha-cartao .f.desenho.gratis { color: #2F7D5B; }
 .mapinha-cartao .f.desenho svg { width: 64px; height: 64px; }
+.mapinha-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mapinha-sugestoes::before { content: 'Suas favoritas'; flex-basis: 100%; font: 600 13px 'Open Sans'; color: #75675b; }
+html:not(.modo-design) .tela .mapinha-sugestoes button.r-btn { min-height: 40px; padding: 0 16px; border-radius: 999px !important; background: #fff; color: #2A211B; box-shadow: inset 0 0 0 1.5px #e6d6bf; font: 600 14px 'Open Sans'; }
+
+/* Formatação (28/12): o cartão do lugar fica embaixo, sobre o mapa, sem cobrir os filtros;
+   a busca de cidade, quando já há cidade, abre como um painel por cima de tudo. */
+.mapinha-cartao { top: auto !important; bottom: calc(112px + env(safe-area-inset-bottom)); min-height: 104px; left: 16px; right: 16px; }
+.mapinha-cartao .f { width: 96px; }
+.mapinha-escolher { margin: 0 16px; padding: 12px !important; border-radius: 20px; background: #FFFCF6; box-shadow: 0 14px 34px rgba(60, 40, 25, .16); }
+.mapinha:has(.mapinha-escolher) .mapinha-filtros { display: none; }
+@keyframes mapinha-cartao { from { opacity: 0; transform: translateY(40px) scale(.95) } to { opacity: 1; transform: none } }
+.mapinha-topo { padding-top: calc(36px + env(safe-area-inset-top)) !important; }
+.mapinha-chip.on { background: #FBE3D8 !important; color: #B04A33 !important; box-shadow: inset 0 0 0 1.5px #E9A592 !important; }
+.mapinha-chip.on i { color: #B04A33 !important; }
