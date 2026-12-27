@@ -47,6 +47,7 @@ import { compartilharConvite, linkDeConvite } from '../../lib/convite';
 import { dadosStory, linkDoRoteiro, verRoteiro } from '../../lib/roteiroPublico';
 import { Info } from '../../ui/info';
 import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
+import { MapaGoogle } from '../../ui/mapaGoogle';
 import { numerosDaViagem, textoCarimbo } from '../../lib/numerosViagem';
 import { linkSeguro } from '../../lib/seguro';
 import { minhasNotas } from '../../lib/avaliacoes';
@@ -763,10 +764,17 @@ function AbaMapa({ v, dia, itens }: { v: ViagemCompleta; dia: number; itens: { i
         <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{todos ? 'Todos os lugares conferidos da cidade' : rota ? `Dia ${dia}: ${doDia.length} paradas · ${textoDistancia(rota.km)} ${rota.modo === 'a-pe' ? 'a pé' : 'de carro'}, cerca de ${rota.minutos < 60 ? `${rota.minutos} min` : `${Math.floor(rota.minutos / 60)} h ${rota.minutos % 60} min`}` : `Dia ${dia}: ${doDia.length} paradas · ${textoDistancia(somaKm)} no total`}</span>
         <button type="button" className="r-btn" onClick={() => (setTodos(!todos), setSel(null))} style={botaoTexto}>{todos ? 'Só o dia' : 'Explorar a cidade'}</button>
       </div>
-      <Mapa pontos={pontos} linha={!todos} altura="min(56vh, 420px)" aoEscolher={setSel} selecionado={sel} aoRota={setRota} />
-      <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '4px' }}>Mapa © OpenStreetMap · OpenFreeMap. Números = ordem da visita; H = hospedagem.</div>
+      {/* 27/12: o dia no mapa do Google (rota a pé na ordem); "Explorar a cidade" e a reserva usam o nosso mapa. */}
+      {!todos && comCoord.length ? (
+        <MapaGoogle rota={comCoord} titulo={`Mapa do dia ${dia}`} altura="min(56vh, 420px)" reserva={<Mapa pontos={pontos} linha altura="min(56vh, 420px)" aoEscolher={setSel} selecionado={sel} aoRota={setRota} />} />
+      ) : (
+        <>
+          <Mapa pontos={pontos} linha={!todos} altura="min(56vh, 420px)" aoEscolher={setSel} selecionado={sel} aoRota={setRota} />
+          <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '4px' }}>Mapa © OpenStreetMap · OpenFreeMap. Números = ordem da visita; H = hospedagem.</div>
+        </>
+      )}
       {google ? (
-        <a href={google} target="_blank" rel="noreferrer" className="r-btn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '48px', marginTop: '10px', border: '2px solid var(--texto)', color: 'var(--texto)', font: "600 15px 'Open Sans'", textDecoration: 'none' }}>Abrir a rota no Google Maps</a>
+        <a href={google} target="_blank" rel="noreferrer" className="botao-ir">Ir com o Google Maps</a>
       ) : null}
       {escolhido ? (
         <div style={{ display: 'flex', gap: '10px', marginTop: '10px', padding: '10px', border: '1px solid var(--linha)' }}>

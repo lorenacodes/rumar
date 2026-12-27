@@ -1,3 +1,4 @@
+import { MapaGoogle } from '../../ui/mapaGoogle';
 import React, { useEffect, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { Check } from '../../ui/check';
@@ -241,7 +242,9 @@ function LugarDaBase() {
         <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
           <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Open Sans'" }}>{salvo ? <><Check />Quero ir</> : '+ Quero ir'}</button>
         </div>
-        <a href={`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.endereco, b.bairro].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`} target="_blank" rel="noreferrer" aria-label={`Como chegar a ${b.nome} (abre o Google Maps)`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', marginTop: '4px', color: 'var(--azul)', font: "600 15px 'Open Sans'", textDecoration: 'none' }}>Como chegar ›</a>
+        {/* 27/12: mapa do Google dentro do app; o botão abre o Google Maps já navegando (voz só existe lá). */}
+        {b.local_preciso !== false ? <div style={{ marginTop: '16px' }}><MapaGoogle ponto={{ lat: b.lat, lon: b.lon }} titulo={`Mapa: ${b.nome}`} altura="220px" /></div> : null}
+        <a className="botao-ir contorno" href={`${`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.endereco, b.bairro].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`}&dir_action=navigate`} target="_blank" rel="noreferrer" aria-label={`Ir até ${b.nome} com o Google Maps`}>Ir com o Google Maps</a>
         <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
         <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
         {linkSeguro(b.site) ? <a href={linkSeguro(b.site)!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '12px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Site</a> : null}

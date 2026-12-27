@@ -1461,3 +1461,10 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   parada", se a pessoa não deu a localização): lugares com foto em até ~2,5 km, fora do roteiro, ordenados por fama
   descontada a distância, no máximo 2 por tipo, com "X m · Y min a pé". Localização só se ela deixar, só no aparelho.
   (3) "Como chegar" abre o Google Maps já no modo navegação (`dir_action=navigate`).
+- D-149 (27/12): mapa do Google dentro do app, pelo endereço de incorporação sem chave (`maps.google.com/maps?...
+  &output=embed`), pedido da fundadora. Página do lugar: mapa com o marcador + "Ir com o Google Maps" (abre já
+  navegando). Aba Mapa da viagem, no "Só o dia": rota a pé na ordem do dia, no mapa do Google; "Explorar a cidade"
+  segue no nosso mapa. Não é o caminho oficial (que pede chave e cartão): se o Google mudar, volta o nosso mapa
+  (sem internet já volta). Limite conhecido: se o Google responder com erro, o quadro fica cinza (não dá para ler o
+  conteúdo do quadro do Google). Navegação com voz só no app do Google Maps. LGPD: o Google recebe o acesso de quem
+  abre o mapa (citar na política de privacidade).

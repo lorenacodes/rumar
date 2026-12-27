@@ -662,3 +662,9 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .perto-cartao .perto-foto { display: block; width: 156px; height: 156px; border-radius: 12px; object-fit: cover; background: var(--cartao-2); }
 .perto-cartao b { display: block; margin-top: 8px; font: 600 15px/20px 'Open Sans', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .perto-cartao small { display: block; font-size: 13px; color: var(--texto-sec); }
+
+/* Mapa do Google embutido (27/12). */
+.mapa-google { position: relative; overflow: hidden; border-radius: 12px; background: var(--cartao-2); }
+.mapa-google iframe { display: block; width: 100%; height: 100%; border: 0; }
+.botao-ir { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-top: 10px; border-radius: 12px; background: var(--azul); color: #fff !important; font: 600 16px 'Open Sans', sans-serif; text-decoration: none; }
+.botao-ir.contorno { background: #f1f2f4; color: var(--texto) !important; }
