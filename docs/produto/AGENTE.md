@@ -288,3 +288,18 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
 - Base de teste: viagem pública da e2e.ana `4df68c01-…` (Salvador, 7 lugares, 3 fotos do repositório). Não apagar: o
   teste usa.
 - Erros do app (erros_app 24 h): ver próxima rodada. Próximo passo: jornada de quem acabou de chegar ao destino.
+
+## Selos de premiados: como continuar (27/12/2026, pedido da fundadora: "todas as cidades, sem parar")
+- Andamento é sempre pelo banco: `select count(distinct destino_id), count(*) from lugares where selo is not null`.
+  Em 27/12: 80 selos em 19 de 208 cidades.
+- Próximas cidades: as da base sem selo, pela ordem de número de restaurantes (consulta em D-152/D-153).
+- Fontes que rendem: prêmios estaduais Bom Gourmet (PR, SC, RS, com lista dos 30/35 melhores), Prazeres da Mesa
+  (vencedor por região), Exame Casual 100, Michelin (SP e Rio), prêmios locais (Encontro Gastrô DF, Curta Mais GO,
+  Melhores da Gastronomia Salvador), Comida di Buteco (campeão por cidade). Ranking de avaliação (Tripadvisor etc.)
+  não é prêmio: não vira selo.
+- Regras: só edição do ano com fonte https; texto do selo curto; lugar que já existe ganha `selo` por UPDATE;
+  premiado fora do mapa entra como `cur-<cidade>-<nome>` com o endereço da fonte e ponto aproximado (mesma rua com
+  número até 500 de diferença, senão centro do bairro). Se nenhum dos dois existir ou ficar a km de distância
+  (ex.: restaurante de estrada), não cadastrar: anotar como pendente.
+- Pendentes conhecidos: Ostradamus (Ribeirão da Ilha, sem ponto perto na base), Kanoe e Nelita (endereço divergente),
+  Restaurante Y (Foz), Wunderwald (estrada, 6 km do centro), Joinville, Maringá e Londrina (cidades fora da base).
