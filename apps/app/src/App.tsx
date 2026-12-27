@@ -33,7 +33,7 @@ import { PainelConta, Site } from './telas/site/Site';
 import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
 
 /** Rotas que abrem sem conta (D-128). */
-const PUBLICAS = ['/site', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev'];
+const PUBLICAS = ['/site', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r'];
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
@@ -101,6 +101,7 @@ const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
 const Convite = sob(() => import('./telas/convite/Convite'), 'Convite');
+const RoteiroPublico = sob(() => import('./telas/viagens/RoteiroPublico'), 'RoteiroPublico');
 const Pessoa = sob(() => import('./telas/social/Pessoa'), 'Pessoa');
 const Social = sob(() => import('./telas/social/Social'), 'Social');
 const FeedViagens = sob(() => import('./telas/social/FeedViagens'), 'FeedViagens');
@@ -178,6 +179,7 @@ const filhos: RouteObject[] = [
   { path: '/viagens/galera', element: <FeedViagens /> },
   { path: '/viagem/:id', element: <Viagem /> },
   { path: '/convite/:codigo', element: <Convite /> },
+  { path: '/r/:id', element: <RoteiroPublico /> },
   { path: '/perfil/amigos', element: <Social /> },
   { path: '/perfil/avaliacoes', element: <MinhasAvaliacoes /> },
   { path: '/perfil/fotos', element: <MinhasFotos /> },

@@ -7,7 +7,7 @@ import { supabase } from './supabase';
  */
 const SITE_PUBLICO = 'https://lorenacodes.github.io/rumar/';
 
-function base(): string {
+export function base(): string {
   const nativo = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
   return nativo ? SITE_PUBLICO : `${window.location.origin}${window.location.pathname}`;
 }

@@ -44,6 +44,7 @@ import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { AvisoPassagemDaViagem } from '../s25/AvisoPassagem';
 import { EventosNaViagem } from './EventosNaViagem';
 import { compartilharConvite, linkDeConvite } from '../../lib/convite';
+import { linkDoRoteiro } from '../../lib/roteiroPublico';
 import { Info } from '../../ui/info';
 import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
 import { numerosDaViagem, textoCarimbo } from '../../lib/numerosViagem';
@@ -428,8 +429,19 @@ function LugaresOndeFui({ v, itens, pode, recarregar }: { v: ViagemCompleta; ite
 }
 
 /** Compartilhar o roteiro inteiro como texto (D-087), para mandar no WhatsApp ou guardar. Sem hotel nem gastos. */
-function BotaoCompartilharRoteiro({ v, itens }: { v: ViagemCompleta; itens: { it: Item; l: Lugar }[] }) {
+function BotaoCompartilharRoteiro({ v, itens, recarregar }: { v: ViagemCompleta; itens: { it: Item; l: Lugar }[]; recarregar: () => void }) {
   const [aviso, setAviso] = useState<string | null>(null);
+  // D-145: a dona compartilha o link do roteiro (abre sem conta, sem datas, grupo ou gastos). Quem só ajuda manda o texto.
+  const compartilharLink = async () => {
+    if (v.viagem.visibilidade !== 'publica') {
+      if (!window.confirm('Para ter um link, o roteiro fica aberto: quem tiver o link vê os lugares de cada dia. Datas, grupo e gastos não aparecem.')) return;
+      await atualizarViagem(v.viagem.id, { visibilidade: 'publica' });
+      recarregar();
+    }
+    const n = v.viagem.noites + 1;
+    const r = await compartilharTexto(`Roteiro: ${v.viagem.destino}`, `Meu roteiro de ${n} ${n === 1 ? 'dia' : 'dias'} em ${v.viagem.destino}: ${linkDoRoteiro(v.viagem.id)}`);
+    if (r === 'copiado') { setAviso('Link copiado'); setTimeout(() => setAviso(null), 2500); }
+  };
   const texto = () => {
     const dias = [...new Set(itens.map((x) => x.it.dia))].sort((a, b) => a - b);
     const linhas = [`Roteiro: ${v.viagem.destino} · ${textoPeriodo(v.viagem.data_ida, v.viagem.noites)}`];
@@ -443,7 +455,7 @@ function BotaoCompartilharRoteiro({ v, itens }: { v: ViagemCompleta; itens: { it
   };
   return (
     <span>
-      <button type="button" className="r-btn" onClick={() => void compartilharTexto(`Roteiro: ${v.viagem.destino}`, texto()).then((r) => { if (r === 'copiado') { setAviso('Roteiro copiado'); setTimeout(() => setAviso(null), 2500); } })}
+      <button type="button" className="r-btn" onClick={() => v.papel === 'dono' ? void compartilharLink() : void compartilharTexto(`Roteiro: ${v.viagem.destino}`, texto()).then((r) => { if (r === 'copiado') { setAviso('Roteiro copiado'); setTimeout(() => setAviso(null), 2500); } })}
         style={{ minHeight: '40px', padding: '0 2px', color: 'var(--azul)', font: "600 14px 'Open Sans'" }}>Compartilhar</button>
       {aviso ? <span role="status" style={{ display: 'block', fontSize: '13px', color: 'var(--verde)', textAlign: 'right' }}>{aviso}</span> : null}
     </span>
@@ -471,7 +483,7 @@ function QuemVe({ v, recarregar }: { v: ViagemCompleta; recarregar: () => void }
       </button>
       {aberto ? (
         <div role="radiogroup" aria-label="Quem pode ver" style={{ display: 'grid', gap: '6px', marginTop: '4px' }}>
-          {([['privada', 'Só o grupo', 'Só quem está na viagem.'], ['amigos', 'Amigos', 'Seus amigos veem roteiro e fotos.'], ['publica', 'Todos', 'Quem tem conta vê roteiro e fotos. Hotel e gastos, não.']] as const).map(([id, nome, texto]) => (
+          {([['privada', 'Só o grupo', 'Só quem está na viagem.'], ['amigos', 'Amigos', 'Seus amigos veem roteiro e fotos.'], ['publica', 'Todos', 'Quem tiver o link vê o roteiro. Datas, grupo e gastos, não.']] as const).map(([id, nome, texto]) => (
             <button key={id} type="button" role="radio" aria-checked={v.viagem.visibilidade === id} className="r-btn"
               onClick={() => void atualizarViagem(v.viagem.id, { visibilidade: id }).then(() => { setAberto(false); recarregar(); })}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: '10px', background: v.viagem.visibilidade === id ? 'var(--fundo-escuro)' : 'var(--cartao-2)', color: v.viagem.visibilidade === id ? '#fff' : 'var(--texto)' }}>
@@ -564,7 +576,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
     <section style={{ marginTop: '14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
         <h2 style={{ margin: 0, font: "600 20px/26px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Dia {dia}</h2>
-        {itens.length ? <BotaoCompartilharRoteiro v={v} itens={itens} /> : null}
+        {itens.length ? <BotaoCompartilharRoteiro v={v} itens={itens} recarregar={recarregar} /> : null}
       </div>
       <div style={{ fontSize: '15px', color: 'var(--texto)' }}>{dataLonga}</div>
       {resumo ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '2px' }}>{resumo}</div> : null}

@@ -640,3 +640,15 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .story-principal { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 12px !important; background: var(--azul) !important; color: #fff; font: 600 16px 'Open Sans', sans-serif; }
 .story-acoes { display: flex; gap: 8px; margin-top: 8px; }
 .story-acoes > button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px !important; background: var(--cartao-2) !important; color: var(--texto); font: 600 15px 'Open Sans', sans-serif; }
+
+/* D-145: roteiro por link. */
+.roteiro-publico-acoes { display: flex; gap: 8px; margin-top: 14px; }
+.roteiro-publico-acoes > button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px !important; font: 600 15px 'Open Sans', sans-serif; }
+.roteiro-salvar { background: var(--azul) !important; color: #fff; }
+.roteiro-salvar[aria-pressed='true'] { background: var(--cartao-2) !important; color: var(--texto); }
+.roteiro-usar { background: var(--cartao-2) !important; color: var(--texto); }
+.roteiro-publico-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.roteiro-publico-lista button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; text-align: left; background: none; color: var(--texto); }
+.roteiro-publico-lista img, .roteiro-publico-semfoto { flex: none; display: block; width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: var(--cartao-2); }
+.roteiro-publico-lista b { display: block; font: 600 16px/21px 'Open Sans', sans-serif; }
+.roteiro-publico-lista small { display: block; margin-top: 2px; font-size: 13px; color: var(--texto-sec); }

@@ -1442,3 +1442,9 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   canhoto, com "VIAGEM FEITA", um carimbo de passaporte amarelo ("VISITADO", cidade, mês e ano) e até 4 números reais:
   dias, lugares visitados (o que foi marcado como feito; sem nada marcado, "paradas no roteiro"), km entre as paradas e
   o que mais fez. Número zero não entra. Sem foto, a cidade aparece grande com a rota pontilhada.
+- D-145 (27/12): roteiro por link, para influenciadores. A dona toca em "Compartilhar" no roteiro e recebe um link
+  (`#/r/<id>`); se a viagem não estiver aberta, o app pede para abrir. O link abre SEM conta (exceção pedida pela
+  fundadora à D-128) e mostra só o roteiro: destino, dias, lugares com foto e horário. Datas, grupo, gastos e hotel nunca
+  aparecem (segurança: não avisar quando a casa fica vazia). Conta só é pedida para "Salvar roteiro" ou "Usar nas minhas
+  datas"; depois da conta, volta e salva sozinho. Salvos ficam em Viagens, "Roteiros salvos". Contador "salvo por N
+  pessoas" só aparece com N > 0. Leitura sem conta via funções `roteiro_publico` e `roteiro_publico_itens`.

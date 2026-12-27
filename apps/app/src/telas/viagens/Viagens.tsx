@@ -7,6 +7,8 @@ import { aceitarConvite, listarViagens, sairDaViagem, type Viagem } from '../../
 import { supabase } from '../../lib/supabase';
 import { Abas } from '../../ui/abas';
 import { CartaoEmbarque } from '../../ui/embarque';
+import { FotosQuePassam } from '../../ui/FotosQuePassam';
+import { meusRoteirosSalvos } from '../../lib/roteiroPublico';
 import { usePlano } from '../../state/plano';
 import DESTINOS from '../../dados/destinos.json';
 import { destinoPorNome } from '../../lib/lugares';
@@ -18,6 +20,8 @@ import { periodo, Rotulo } from './comum';
 
 /** Viagens: as minhas (e convites), as que os amigos compartilharam, e criar uma nova. */
 export function Viagens() {
+  const [salvos, setSalvos] = useState<Awaited<ReturnType<typeof meusRoteirosSalvos>>>([]);
+  useEffect(() => { void meusRoteirosSalvos().then(setSalvos); }, []);
   const { origem } = usePlano();
   const navegar = useNavigate();
   const sessao = useSessao();
@@ -225,6 +229,24 @@ export function Viagens() {
             <p style={{ fontSize: '15px', color: 'var(--texto-sec)', margin: 0 }}>{dados ? 'Nenhuma ainda. Toque em "Nova viagem".' : 'Carregando…'}</p>
           </>
         )}
+        {/* D-145: roteiros salvos de outras pessoas (ex.: de um influenciador), para usar nas suas datas. */}
+        {salvos.length ? (
+          <div className="viagens-grupo">
+            <Rotulo>Roteiros salvos</Rotulo>
+            {salvos.map((r) => (
+              <button key={r.id} type="button" className="r-btn viagem-cartao" onClick={() => navegar(`/r/${r.id}`)} aria-label={`Roteiro de ${r.noites + 1} dias em ${r.destino}`}
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 0' }}>
+                <span style={{ position: 'relative', display: 'block', height: '150px', borderRadius: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
+                  <FotosQuePassam destinoId={r.destino_id} nome={r.destino} />
+                  <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '32px 16px 12px', background: 'linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 100%)', color: '#fff', pointerEvents: 'none' }}>
+                    <span style={{ display: 'block', font: "700 20px/24px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{r.noites + 1} dias em {r.destino}</span>
+                    <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>Roteiro de {r.usuario ? `@${r.usuario}` : r.autor}</span>
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         {dados?.deAmigos.length ? (
           <div className="viagens-grupo">
             <Rotulo>Compartilhadas por amigos</Rotulo>
