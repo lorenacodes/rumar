@@ -175,7 +175,8 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
       </div>
 
       <Rotulo>Como levar seu dinheiro</Rotulo>
-      <p style={{ fontSize: '14px', lineHeight: '20px', margin: '0 0 6px' }}>Não existe divisão certa. Ela depende de quanto os lugares do seu roteiro aceitam cartão, das tarifas da sua instituição e de quanto você quer de reserva. Combinar dois meios é mais seguro do que depender de um só.</p>
+      <p style={{ fontSize: '14px', lineHeight: '20px', margin: '0' }}>Não existe divisão certa. Leve dois meios: é mais seguro.</p>
+      <Info rotulo="Por quê" style={{ marginBottom: '6px' }}>Depende de quanto os lugares do seu roteiro aceitam cartão, das tarifas da sua instituição e de quanto você quer de reserva.</Info>
       {MEIOS.map((m) => (
         <details key={m.titulo} style={{ borderTop: '1px solid var(--linha)', padding: '6px 0' }}>
           <summary style={{ minHeight: '40px', display: 'flex', alignItems: 'center', fontWeight: 600, cursor: 'pointer' }}>{m.titulo}</summary>
@@ -190,7 +191,7 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
       <Rotulo>Simulador</Rotulo>
       <div style={{ display: 'grid', gap: '6px' }}>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto pretende gastar no destino<CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={md} /></label>
-        <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Começa com a alimentação, os passeios e o transporte do roteiro ({dinheiro(previstoLocal, md)}). Mude à vontade.</div>
+        <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginBottom: '6px' }}>Começa com o custo do roteiro: {dinheiro(previstoLocal, md)}.</div>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto levar em dinheiro vivo<CampoDinheiro valor={especie} aoMudar={setEspecie} moeda={md} /></label>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Reserva de emergência<CampoDinheiro valor={reserva} aoMudar={setReserva} moeda={md} /></label>
         {ref === 'BRL' ? <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>VET informado pela sua instituição (R$ por 1 {md}, opcional)<input inputMode="decimal" className="r-input" placeholder="Ex.: 6,85" value={vet} onChange={(x) => setVet(x.target.value.replace(/[^\d,]/g, ''))} style={campo} /></label> : null}
@@ -208,9 +209,9 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
           <Linha a="Falta guardar para isso" b={fRef(falta)} forte />
         </tbody>
       </table>
-      <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>
+      <Info rotulo="Como calculamos" style={{ marginTop: '6px' }}>
         Simulação, não garantia: a aceitação de cartão muda de lugar para lugar e o valor final depende da instituição, da data de liquidação e do câmbio do dia. "Falta guardar" aqui considera só o dinheiro para gastar no destino; a meta completa está em Economia.
-      </div>
+      </Info>
     </div>
   );
 }
@@ -273,7 +274,7 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
             <select value={forma} onChange={(e) => setForma(e.target.value)} aria-label="Como pagou" style={{ ...campo, font: "500 16px 'Open Sans'" }}>{Object.entries(FORMA).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
             <input type="date" className="r-input" value={data} onChange={(e) => setData(e.target.value)} aria-label="Data do gasto" style={campo} />
             {moeda !== ref ? <input inputMode="decimal" className="r-input" placeholder={`Taxa que você pagou: ${ref} por 1 ${moeda} (opcional)`} value={taxaPaga} onChange={(e) => setTaxaPaga(e.target.value.replace(/[^\d,]/g, ''))} aria-label="Taxa paga (opcional)" style={campo} /> : null}
-            {moeda !== ref ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Sem taxa informada, convertemos pela cotação de referência do Banco Central. O valor original fica guardado.</div> : null}
+            {moeda !== ref ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Sem taxa, usamos a cotação do Banco Central.</div> : null}
             {grupo ? (
               <>
                 <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quem pagou

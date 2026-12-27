@@ -122,6 +122,8 @@ await p.getByLabel(/Quanto levar em dinheiro vivo/).fill('100');
 await p.getByLabel(/VET informado/).fill('6,90'); await p.waitForTimeout(300);
 t = await texto();
 confere('simulador calcula com VET informado', /Pelo VET que você informou/.test(t));
+for (const bt of await p.getByRole('button', { name: 'Como calculamos', expanded: false }).all()) await bt.click().catch(() => {});
+t = await texto();
 confere('não promete aceitação', /Simulação, não garantia/.test(t));
 await foto('dinheiro-como-levar');
 await p.getByRole('tab', { name: 'Na viagem' }).click(); await p.waitForTimeout(500);
