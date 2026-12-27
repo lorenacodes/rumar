@@ -110,7 +110,7 @@ const paradas = await p.locator('main article').count();
 confere(`roteiro de Salvador montado com ${paradas} paradas no dia 1`, paradas > 0);
 await foto('salvador-roteiro');
 await p.getByRole('tab', { name: 'Mapa' }).click(); await p.waitForTimeout(4500);
-confere('mapa do roteiro', (await p.locator('.maplibregl-marker').count()) > 0);
+confere('mapa do roteiro', (await p.locator('.maplibregl-marker').count()) > 0 || (await p.locator('.mapa-google iframe').count()) > 0);
 await foto('salvador-mapa');
 const id = p.url().split('/viagem/')[1]?.split('?')[0];
 console.log('\nResumo:\n ' + resumo.join('\n '));

@@ -1475,3 +1475,4 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   perto do hotel" (ou da próxima parada). Seção com menos de 3 lugares não aparece. Hoje "Para comer" quase nunca
   aparece: perto do hotel de teste na Barra há 195 restaurantes na base, 1 com foto e nenhum com nota. Mostrar
   restaurante qualquer iria contra "só o melhor"; falta fonte de qualidade (ver CHECKLIST_FUNDADORA).
+  Sem parada no roteiro, "Perto de você" usa o centro da cidade ("Para conhecer em <cidade>"): o Início de quem viaja nunca fica sem o que descobrir.

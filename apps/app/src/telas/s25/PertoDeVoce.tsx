@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { lugaresPorIds, CATEGORIAS_LUGAR } from '../../lib/lugares';
+import { destinoPorId, lugaresPorIds, CATEGORIAS_LUGAR } from '../../lib/lugares';
 import { ondeEstou } from '../../lib/localizacao';
 import { distanciaKm } from '../../lib/planejador';
 import { lugaresPerto, textoDistancia, type LugarPerto } from '../../lib/perto';
@@ -15,9 +15,10 @@ import { FotoMini } from '../../ui/fotoMini';
  */
 export function PertoDeVoce({ destinoId, proxima, tirar }: { destinoId: string; proxima: string | null; tirar: string[] }) {
   const navegar = useNavigate();
-  const [ponto, setPonto] = useState<{ lat: number; lon: number; de: 'voce' | 'parada' } | null>(null);
+  const [ponto, setPonto] = useState<{ lat: number; lon: number; de: 'voce' | 'parada' | 'centro' } | null>(null);
   const [lista, setLista] = useState<LugarPerto[] | null>(null);
   const [parada, setParada] = useState<{ lat: number; lon: number; nome: string } | null>(null);
+  // "parada" guarda o ponto de referência: a próxima parada ou, sem ela, a cidade.
 
   const usarLocalizacao = async () => {
     const eu = await ondeEstou();
@@ -29,14 +30,16 @@ export function PertoDeVoce({ destinoId, proxima, tirar }: { destinoId: string; 
     let vivo = true;
     void (async () => {
       const p = proxima ? (await lugaresPorIds([proxima]))[0] : undefined;
+      // Sem parada no roteiro: o centro da cidade (nunca deixar o Início sem o que descobrir).
+      const centro = p ? null : await destinoPorId(destinoId);
       if (!vivo) return;
-      const ref = p ? { lat: p.lat, lon: p.lon, nome: p.nome } : null;
+      const ref = p ? { lat: p.lat, lon: p.lon, nome: p.nome } : centro?.lat != null && centro.lon != null ? { lat: centro.lat, lon: centro.lon, nome: centro.nome } : null;
       setParada(ref);
       const ja = await navigator.permissions?.query({ name: 'geolocation' as PermissionName }).then((r) => r.state === 'granted').catch(() => false);
       const eu = ja ? await ondeEstou() : null;
       if (!vivo) return;
       if (eu && (!ref || distanciaKm(eu, ref) < 30)) setPonto({ ...eu, de: 'voce' });
-      else if (ref) setPonto({ lat: ref.lat, lon: ref.lon, de: 'parada' });
+      else if (ref) setPonto({ lat: ref.lat, lon: ref.lon, de: p ? 'parada' : 'centro' });
       else setLista([]);
     })();
     return () => { vivo = false; };
@@ -47,10 +50,10 @@ export function PertoDeVoce({ destinoId, proxima, tirar }: { destinoId: string; 
   if (!lista?.length) return null;
   return (
     <section aria-label="Perto de você" style={{ marginTop: '26px' }}>
-      <h2 style={{ margin: 0 }}>{ponto?.de === 'voce' ? 'Perto de você' : 'Perto da próxima parada'}</h2>
-      {ponto?.de === 'parada' && parada ? (
+      <h2 style={{ margin: 0 }}>{ponto?.de === 'voce' ? 'Perto de você' : ponto?.de === 'parada' ? 'Perto da próxima parada' : `Para conhecer em ${parada?.nome ?? 'volta'}`}</h2>
+      {ponto?.de !== 'voce' && parada ? (
         <p style={{ margin: '2px 0 0', fontSize: '14px', color: 'var(--texto-sec)' }}>
-          Em volta de {nomeLugar(parada.nome)}.{' '}
+          {ponto?.de === 'parada' ? `Em volta de ${nomeLugar(parada.nome)}.` : 'Perto do centro.'}{' '}
           {'geolocation' in navigator ? <button type="button" className="r-btn" onClick={() => void usarLocalizacao()} style={{ padding: 0, color: 'var(--azul)', font: "600 14px 'Open Sans'" }}>Usar onde estou</button> : null}
         </p>
       ) : null}

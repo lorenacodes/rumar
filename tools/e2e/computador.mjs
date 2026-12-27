@@ -30,6 +30,8 @@ async function abrir(largura, comConta) {
   }
   return p;
 }
+// 27/12 (D-148): as contas de teste têm um Salvador em andamento; viajando, o Início troca os destinos por "Perto de você".
+const perto = (p) => p.locator('section[aria-label="Perto de você"]').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
 const ir = async (p, rota) => { await p.goto(URL + '#' + rota); await p.waitForTimeout(4500); };
 
 async function computador(comConta) {
@@ -43,13 +45,16 @@ async function computador(comConta) {
     return [...document.querySelectorAll('.fileira > [role=listitem] > *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > col.right + 1).length;
   });
   confere('nenhum cartão cortado na borda do Início', cortes === 0);
-  const colunas = await p.evaluate(() => getComputedStyle(document.querySelector('.fileira-destaques')).gridTemplateColumns.split(' ').length);
-  confere(`destaques em mosaico de 4 colunas (${colunas})`, colunas === 4);
-  const mosaico = await p.evaluate(() => {
-    const [a, b] = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].map((e) => e.getBoundingClientRect());
-    return { largo: a.width / b.width, alto: a.height / b.height };
-  });
-  confere(`primeiro destino é o grande do mosaico (${mosaico.largo.toFixed(1)}x, ${mosaico.alto.toFixed(1)}x)`, mosaico.largo > 1.9 && mosaico.alto > 1.9);
+  // 27/12 (D-148): quem está viajando vê "Perto de você" no lugar do mosaico de destinos.
+  if (await p.locator('.fileira-destaques').count()) {
+    const colunas = await p.evaluate(() => getComputedStyle(document.querySelector('.fileira-destaques')).gridTemplateColumns.split(' ').length);
+    confere(`destaques em mosaico de 4 colunas (${colunas})`, colunas === 4);
+    const mosaico = await p.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].map((e) => e.getBoundingClientRect());
+      return { largo: a.width / b.width, alto: a.height / b.height };
+    });
+    confere(`primeiro destino é o grande do mosaico (${mosaico.largo.toFixed(1)}x, ${mosaico.alto.toFixed(1)}x)`, mosaico.largo > 1.9 && mosaico.alto > 1.9);
+  } else confere('viajando: Perto de você no lugar dos destinos', await perto(p));
   if (!comConta) {
     // 26/12: boas-vindas limpa, com uma foto grande só (antes, colagem de 3 em caixa escura).
     const fotoGrande = await p.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
@@ -119,7 +124,8 @@ const m = await abrir(390, false);
 await ir(m, '/inicio');
 const abas = await m.evaluate(() => { const r = document.querySelector('nav.abas').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
 confere(`abas embaixo no celular (top ${Math.round(abas.top)})`, abas.top > 700);
-const rola = await m.evaluate(() => { const f = document.querySelector('.fileira:not(.fileira-destaques)'); return getComputedStyle(f).overflowX; });
+await perto(m);
+const rola = await m.evaluate(() => { const f = document.querySelector('.fileira:not(.fileira-destaques)'); return f ? getComputedStyle(f).overflowX : 'sem fileira'; });
 confere('carrossel continua deslizando no celular', rola === 'auto');
 await ir(m, '/descobrir');
 const pinsCel = await m.evaluate(() => ({ colunas: document.querySelectorAll('.mural-pins > .mural-coluna').length, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));
@@ -127,11 +133,13 @@ confere(`Descobrir no celular em 2 colunas, sem rolar para o lado (${pinsCel.col
 await ir(m, '/inicio');
 const fotoCel = await m.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
 if (fotoCel) confere(`foto grande também no celular (${fotoCel}px)`, fotoCel > 300);
-const mosaicoCel = await m.evaluate(() => {
-  const c = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
-  return { n: c.length, largo: c[0].width / c[1].width, dentro: c.every((r) => r.left >= 0 && r.right <= 390) };
-});
-confere(`mosaico no celular: 5 destinos, o 1º com o dobro da largura, nada cortado (${mosaicoCel.n}, ${mosaicoCel.largo.toFixed(1)}x)`, mosaicoCel.n === 5 && mosaicoCel.largo > 1.9 && mosaicoCel.dentro);
+if (await m.locator('.fileira-destaques').count()) {
+  const mosaicoCel = await m.evaluate(() => {
+    const c = [...document.querySelectorAll('.fileira-destaques > [role=listitem] > *')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+    return { n: c.length, largo: c[0].width / c[1].width, dentro: c.every((r) => r.left >= 0 && r.right <= 390) };
+  });
+  confere(`mosaico no celular: 5 destinos, o 1º com o dobro da largura, nada cortado (${mosaicoCel.n}, ${mosaicoCel.largo.toFixed(1)}x)`, mosaicoCel.n === 5 && mosaicoCel.largo > 1.9 && mosaicoCel.dentro);
+} else confere('viajando no celular: Perto de você', await perto(m));
 confere('sem erro no console (celular)', m.erros.length === 0);
 if (SENHA) {
   // Celular com conta: a viagem continua numa coluna só, na mesma ordem (o "lado" não existe no celular).
