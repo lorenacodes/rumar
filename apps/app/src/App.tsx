@@ -140,9 +140,10 @@ function Comeco() {
   // No navegador, quem não tem conta aberta vê primeiro a página de apresentação do site (22/11).
   const sessao = useSessao();
   if (sessao === undefined) return null;
-  // No app instalado, quem não tem conta começa pela porta de entrada (D-157); no navegador, pelo site.
+  // Sem conta, no app instalado ou no celular (navegador), começa pela porta de entrada (D-157). No computador, pelo site.
   const nativo = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
-  return sessao ? <Navigate to="/inicio" replace /> : <Navigate to={nativo ? '/comecar' : '/site'} replace />;
+  const celular = window.matchMedia?.('(max-width: 760px)').matches;
+  return sessao ? <Navigate to="/inicio" replace /> : <Navigate to={nativo || celular ? '/comecar' : '/site'} replace />;
 }
 
 const filhos: RouteObject[] = [

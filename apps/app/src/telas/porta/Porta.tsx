@@ -74,7 +74,7 @@ export function Porta() {
       </div>
 
       <header className="porta-topo">
-        <span className="porta-marca" aria-label="Voalá">Voal<span className="porta-a">á<i /></span></span>
+        <span className="porta-marca">Voalá</span>
         <span key={cidade.nome} className="porta-cidade">{cidade.nome}, {cidade.uf}
           <Info rotulo="Foto">{`${fotoDe(cidade.nome).autor}, ${fotoDe(cidade.nome).licenca}, via Wikimedia Commons.`}</Info>
         </span>
