@@ -250,3 +250,6 @@
   195 perto do hotel de teste, 1 com foto, 0 com nota). Opções: (a) Google Places (nota e fotos reais; tem cota grátis
   por mês e depois cobra em dólar, precisa de chave e cartão seus); (b) curadoria nossa via SQL com fonte, cidade a
   cidade; (c) só as avaliações de quem usa o app (demora a encher). Decidir antes de eu seguir.
+  Custos levantados em 27/12 (preços do Google em dólar, US$ 1 = R$ 5,68, PTAX de 21/12; mais IOF do cartão):
+  busca com nota US$ 35 por mil (1.000 grátis por mês), foto US$ 7 por mil. Recomendado: nota na lista e foto só ao
+  abrir o restaurante, com teto de gasto no Google Cloud. Ver a conversa de 27/12 para a tabela.
