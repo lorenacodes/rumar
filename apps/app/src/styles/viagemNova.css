@@ -4,7 +4,7 @@
   --azul: #C8553D;
   --amarelo: #E9A23B;
   --marinho: #2A211B;
-  --texto: #2A211B;
+  --texto: #3a2f27;
   --texto-sec: #75675b;
   --fundo: #FBF4E9;
   --linha: #e6d6bf;
@@ -12,7 +12,7 @@
   --cartao-2: #F8EEDF;
   --azul-claro-1: #F6DCCF;
   --azul-claro-2: #FBEDE6;
-  --fundo-escuro: #2A211B;
+  --fundo-escuro: #C8553D;
   --verde: #2F7D5B;
   --botao-principal-texto: #2A211B;
   --capa-degrade: linear-gradient(180deg, rgba(0, 0, 0, .34) 0%, transparent 32%, transparent 52%, rgba(251, 244, 233, .85) 80%, #FBF4E9 100%);
@@ -20,22 +20,26 @@
 }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa { background: #FBF4E9 !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { color: #2A211B !important; }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto h1 { font: 700 36px/1.05 'Lexend Exa' !important; letter-spacing: -0.06em !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto h1 { font: 600 34px/1.05 'Lexend Exa' !important; letter-spacing: -0.05em !important; color: #C8553D !important; text-shadow: none !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-periodo { color: #75675b !important; }
 
 /* Partes da viagem: blocos com ícone; o escolhido fica escuro. */
 .abas-icones { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 4px; scrollbar-width: none; border: 0 !important; }
 .abas-icones::-webkit-scrollbar { display: none; }
 html .tela .abas-icones .aba-texto { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 76px; height: 72px; padding: 0 8px; border-radius: 18px !important; border: 0 !important;
-  background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto) !important; font: 600 12px 'Open Sans' !important; transition: transform .15s, background .2s; }
+  background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto) !important; font: 500 12px 'Open Sans' !important; transition: transform .15s, background .2s; }
 html .tela .abas-icones .aba-texto:active { transform: scale(.96); }
-html .tela .abas-icones .aba-texto[aria-selected='true'] { background: var(--texto) !important; color: #fff !important; box-shadow: 0 8px 18px rgba(42, 33, 27, .22); }
+html .tela .abas-icones .aba-texto[aria-selected='true'] { background: #FBE3D8 !important; color: #B04A33 !important; box-shadow: inset 0 0 0 1.5px #E9A592; }
 html .tela .abas-icones .aba-texto::after { display: none !important; }
 [data-tema='escuro'] .tela .abas-icones .aba-texto { background: var(--cartao-1) !important; }
 
 /* Dias: blocos maiores, o dia escolhido em terracota. */
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira { gap: 8px; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira > button { width: 58px; height: 66px; border-radius: 18px !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira > button[aria-selected='true'] { background: #C8553D !important; color: #fff; box-shadow: 0 8px 18px rgba(200, 85, 61, .3); }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira > button[aria-selected='true'] { background: #C8553D !important; color: #fff; box-shadow: 0 6px 14px rgba(200, 85, 61, .2); }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira-num { font-size: 21px; line-height: 24px; }
 html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.voltar.voltar--foto.voltar--foto.voltar--foto.voltar--foto { width: 44px !important; height: 44px !important; border-radius: 50% !important; background: rgba(255, 255, 255, .78) !important; color: #2A211B !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(0, 0, 0, .12); }
+
+/* Nada pesado: segmentos escolhidos em terracota claro, sem preto. */
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] [role='tab'][aria-selected='true']:not(.aba-texto):not(.dias-tira > *) { background: #FBE3D8 !important; color: #B04A33 !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { font-weight: 500; }
