@@ -240,3 +240,8 @@
 | Domínio | ≈ R$ 40/ano | a fazer |
 | Marca INPI (classe 9) | R$ 440 | quando houver verba |
 | Apple Developer | ≈ R$ 575/ano | só para App Store |
+
+- [ ] (27/12) Google Maps dentro do app: decidir se vale. Precisa de chave do Google Maps Platform com conta de
+  cobrança (cartão) criada por você. Há cota grátis por mês por produto; acima dela, cobra em dólar. A navegação com
+  voz ("guia") só existe no app do Google Maps; dentro do nosso app daria para mostrar o mapa e a rota. Hoje "Como
+  chegar" já abre o Google Maps direto na navegação (grátis).
