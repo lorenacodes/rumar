@@ -159,7 +159,7 @@ export function gerarTarefas(c: Contexto): Tarefa[] {
     }
 
     if (d.seguro !== 'sim') {
-      t.push({ chave: 'seguro', etapa: 'documentos', titulo: 'Contratar seguro-viagem', descricao: schengenBR ? 'Para o espaço Schengen, a orientação é cobertura médica mínima de 30 mil euros, válida em todos os países e todas as datas da viagem. A fronteira pode pedir o comprovante.' : 'Confira se o destino exige seguro e qual cobertura mínima.', prioridade: schengenBR ? 'alta' : 'media', fonte: FONTES.consular, prazo: menos(c.dataIda, 1), tipoPrazo: 'viagem', prazoTexto: 'Antes da ida, cobrindo todas as datas' });
+      t.push({ chave: 'seguro', etapa: 'documentos', titulo: 'Contratar seguro-viagem', descricao: schengenBR ? 'Cobertura médica de 30 mil euros, em todas as datas. A fronteira pode pedir.' : 'Confira se o destino exige seguro e qual cobertura mínima.', prioridade: schengenBR ? 'alta' : 'media', fonte: FONTES.consular, prazo: menos(c.dataIda, 1), tipoPrazo: 'viagem', prazoTexto: 'Antes da ida, cobrindo todas as datas' });
     }
     t.push({ chave: 'saude', etapa: 'documentos', titulo: 'Conferir vacinas e cuidados de saúde', descricao: 'Veja as recomendações para o destino. Algumas vacinas precisam ser tomadas com antecedência.', prioridade: 'media', fonte: FONTES.saude, tipoPrazo: 'a_confirmar', prazoTexto: 'Prazo depende da vacina: confirme no posto de saúde' });
     if (d.conexao === 'sim' || d.conexao === 'nao_sei') {
