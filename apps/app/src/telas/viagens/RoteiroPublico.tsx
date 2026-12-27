@@ -91,7 +91,7 @@ export function RoteiroPublico() {
                 <li key={`${p.dia}-${p.ordem}-${p.place_id}`}>
                   {/* Sem conta, a linha não abre nada (a ficha do lugar pede conta); com conta, abre a ficha. */}
                   <button type="button" className="r-btn" onClick={() => sessao && navegar(`/lugar/${p.place_id}`)} tabIndex={sessao ? 0 : -1} aria-disabled={!sessao}>
-                    <FotoMini url={p.foto} />
+                    <FotoMini url={p.foto} propria={p.fotoPropria} />
                     <span>
                       <b>{nomeLugar(p.nome)}</b>
                       <small>{[p.hora ? p.hora.slice(0, 5).replace(':', 'h') : null, p.categoria && p.categoria in CATEGORIAS_LUGAR ? CATEGORIAS_LUGAR[p.categoria as CategoriaLugar].nome : null].filter(Boolean).join(' · ')}</small>
@@ -111,8 +111,8 @@ export function RoteiroPublico() {
 }
 
 /** Miniatura leve (500 px do Wikimedia); se um endereço falhar, tenta o próximo; sem nenhum, fica o fundo cinza. */
-function FotoMini({ url }: { url: string | null }) {
-  const lista = url ? [...enderecosDaFoto(url).filter((u) => /\/500px-/.test(u)), url] : [];
+function FotoMini({ url, propria }: { url: string | null; propria: string | null }) {
+  const lista = [...(propria ? [propria] : []), ...(url ? [...enderecosDaFoto(url).filter((u) => /\/500px-/.test(u)), url] : [])];
   const [i, setI] = useState(0);
   const atual = lista[i];
   return atual ? <img src={atual} alt="" loading="lazy" onError={() => setI((n) => n + 1)} /> : <span className="roteiro-publico-semfoto" aria-hidden="true" />;

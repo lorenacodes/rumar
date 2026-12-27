@@ -53,3 +53,26 @@ create policy "salvos: dono salva" on public.roteiros_salvos for insert to authe
   with check (user_id = (select auth.uid()) and privado.roteiro_aberto(trip_id));
 
 grant select, insert, delete on public.roteiros_salvos to authenticated;
+
+-- Fotos que a dona tirou nos lugares do roteiro vão junto (só dela, só ligadas a um lugar, só com o roteiro aberto).
+-- Fotos de outras pessoas do grupo continuam fechadas. O envio já redesenha a foto, então não leva GPS.
+create or replace function privado.foto_de_roteiro_aberto(p_caminho text) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.viagem_fotos f join public.trips t on t.id = f.trip_id
+    where f.caminho = p_caminho and t.visibilidade = 'publica' and f.user_id = t.user_id and f.place_id is not null and f.tipo = 'foto');
+$$;
+grant execute on function privado.foto_de_roteiro_aberto(text) to anon, authenticated;
+grant usage on schema privado to anon;
+create policy "fotos-viagem: roteiro aberto, fotos da dona nos lugares" on storage.objects for select to anon, authenticated
+  using (bucket_id = 'fotos-viagem' and privado.foto_de_roteiro_aberto(name));
+create or replace function public.roteiro_publico_fotos(p_trip uuid)
+returns table (place_id text, caminho text)
+language sql stable security definer set search_path = ''
+as $$
+  select f.place_id, f.caminho from public.viagem_fotos f join public.trips t on t.id = f.trip_id
+  where f.trip_id = p_trip and t.visibilidade = 'publica' and f.user_id = t.user_id and f.place_id is not null and f.tipo = 'foto'
+  order by f.created_at desc limit 40;
+$$;
+revoke all on function public.roteiro_publico_fotos(uuid) from public;
+grant execute on function public.roteiro_publico_fotos(uuid) to anon, authenticated;

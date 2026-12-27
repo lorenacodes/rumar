@@ -275,3 +275,16 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
   - feed: instável (mural aleatório às vezes com 2 cidades); passou 2 de 2 depois. Baixa prioridade.
   - clima-mala: falha porque a rede deste ambiente bloqueia open-meteo (não é defeito do app).
   - cadastro: exige preparar no banco um usuário não confirmado com código fixo; não preparado hoje.
+
+### 27/12/2026 (rotina diária)
+- Tarefa do dia: pedido da fundadora no meio da rodada: story e link do roteiro sem cortar lugares e com as fotos que
+  a pessoa tirou (D-145, D-146, D-147). Pronto quando: sem conta e com conta funcionando, print conferido, teste novo.
+- Feito: `lib/roteiroPublico.ts`, `telas/viagens/RoteiroPublico.tsx`, `lib/storyViagem.ts` (modo roteiro, mosaico de
+  fotos, quebra de linha), `ui/embarque.tsx` (link copiado, "Enviar só o link"), Viagens ("Roteiros salvos"),
+  migração `20261228070000_roteiro_publico.sql` (tabela `roteiros_salvos`, funções públicas sem datas, fotos só da dona).
+- Testes: `tools/e2e/roteiro-publico.mjs` novo (13/13), vitest 169, visual 159 ok, tsc ok; bateria anterior ok
+  (privacidade, colaboracao, depois-da-viagem, computador, acessibilidade, telas-pequenas, menu-fixo, fluxos, amigos,
+  palavras, ataque, concorrencia, xss).
+- Base de teste: viagem pública da e2e.ana `4df68c01-…` (Salvador, 7 lugares, 3 fotos do repositório). Não apagar: o
+  teste usa.
+- Erros do app (erros_app 24 h): ver próxima rodada. Próximo passo: jornada de quem acabou de chegar ao destino.

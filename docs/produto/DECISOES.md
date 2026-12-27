@@ -1452,3 +1452,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   dona) abre o story: o mesmo canhoto, "ROTEIRO DE <nome>", "N dias em <cidade>", selo amarelo com o total de lugares
   e os lugares de cada dia (até 3 dias, depois "+ N dias"). Sem nenhuma data. Ao compartilhar, o link vai copiado para
   a pessoa colar no adesivo de link do Instagram; "Enviar só o link" para WhatsApp.
+- D-147 (27/12): no story e na página do link, as fotos que a dona tirou nos lugares do roteiro vêm primeiro (até 3,
+  em mosaico, crédito "Fotos: <nome>"). Só as dela, só ligadas a um lugar, só com o roteiro aberto; fotos de outras
+  pessoas do grupo continuam fechadas. O envio já redesenha a foto (sem GPS). Os lugares do story quebram linha em vez
+  de cortar; o cartão cresce para cima e, se não couber, mostra "+ N dias no link".

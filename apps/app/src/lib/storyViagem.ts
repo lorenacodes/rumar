@@ -16,7 +16,7 @@ export type DadosStory = {
   /** Fim de viagem (D-144): até 4 números reais da viagem no lugar da contagem, e o carimbo com o mês. */
   numeros?: { valor: string; rotulo: string }[]; carimbo?: string;
   /** Roteiro por link (D-145): no lugar de datas, quem fez e os lugares de cada dia. Datas nunca entram. */
-  roteiro?: { autor: string; dias: string[][] };
+  roteiro?: { autor: string; dias: string[][]; fotos?: string[] };
 };
 
 const W = 1080;
@@ -96,9 +96,39 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = MARINHO; ctx.fillRect(0, 0, W, H);
 
-  // Foto no alto, sumindo no azul-marinho.
-  const img = d.foto ? await carregarFoto(d.foto.url) : null;
-  const FH = 1240;
+  // Roteiro (D-146): os lugares quebram linha (nunca cortam); o cartão cresce para cima, até um limite.
+  const X = 72; const CW = W - 144; const IN = X + 60; const FIM = X + CW - 60;
+  let Y = 1020; let CH = 800; let P = Y + 380;
+  let blocos: string[][] = []; let resto = 0;
+  if (d.roteiro) {
+    ctx.font = `600 32px ${fonte}`;
+    blocos = d.roteiro.dias.map((lugares) => {
+      const linhas: string[] = []; let atual = '';
+      for (const l of lugares) {
+        const tenta = atual ? `${atual} · ${l}` : l;
+        if (atual && ctx.measureText(tenta).width > CW - 120) { linhas.push(atual); atual = l; } else atual = tenta;
+      }
+      if (atual) linhas.push(atual);
+      return linhas;
+    });
+    const alto = (b: string[][]) => b.reduce((t, x) => t + 40 + x.length * 44 + 22, 0);
+    while (blocos.length > 1 && alto(blocos) > 900) { blocos.pop(); }
+    resto = d.roteiro.dias.length - blocos.length;
+    CH = 330 + 40 + alto(blocos) + (resto ? 40 : 0) + 140;
+    Y = Math.max(560, H - 100 - CH); P = Y + 330;
+  }
+
+  // Foto no alto, sumindo no azul-marinho. No roteiro, as fotos que a pessoa tirou vêm primeiro.
+  const proprias = d.roteiro?.fotos?.length ? (await Promise.all(d.roteiro.fotos.slice(0, 3).map(carregar))).filter((x): x is HTMLImageElement => Boolean(x)) : [];
+  const img = proprias.length ? null : d.foto ? await carregarFoto(d.foto.url) : null;
+  const FH = Math.max(Y + 220, 1240);
+  const cobrir = (im: HTMLImageElement, x: number, y: number, w: number, h: number) => {
+    const r = Math.max(w / im.width, h / im.height); const iw = im.width * r; const ih = im.height * r;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); ctx.restore();
+  };
+  if (proprias.length === 1) cobrir(proprias[0]!, 0, 0, W, FH);
+  else if (proprias.length === 2) { cobrir(proprias[0]!, 0, 0, W / 2 - 4, FH); cobrir(proprias[1]!, W / 2 + 4, 0, W / 2 - 4, FH); }
+  else if (proprias.length >= 3) { cobrir(proprias[0]!, 0, 0, 640, FH); cobrir(proprias[1]!, 648, 0, W - 648, FH / 2 - 4); cobrir(proprias[2]!, 648, FH / 2 + 4, W - 648, FH / 2 - 4); }
   if (img) {
     const r = Math.max(W / img.width, FH / img.height);
     const w = img.width * r; const h = img.height * r;
@@ -106,14 +136,14 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
     ctx.drawImage(img, (W - w) / 2, (FH - h) / 2, w, h);
     ctx.restore();
   }
-  const g = ctx.createLinearGradient(0, 640, 0, FH);
+  const g = ctx.createLinearGradient(0, Math.min(640, Y - 300), 0, FH);
   g.addColorStop(0, 'rgba(11,31,75,0)'); g.addColorStop(1, MARINHO);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, FH);
   const topo = ctx.createLinearGradient(0, 0, 0, 420);
   topo.addColorStop(0, 'rgba(11,31,75,.55)'); topo.addColorStop(1, 'rgba(11,31,75,0)');
   ctx.fillStyle = topo; ctx.fillRect(0, 0, W, 420);
 
-  if (!img) {
+  if (!img && !proprias.length) {
     // Sem foto: o nome do destino, grande, com a rota pontilhada (sem inventar imagem).
     ctx.fillStyle = '#fff'; const tt = caber(ctx, d.destino, W - 144, 700, 190, titulo);
     ctx.fillText(d.destino, 72, 560 + tt * 0.4);
@@ -125,13 +155,12 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   ctx.letterSpacing = '6px';
   ctx.fillText(d.roteiro ? 'ROTEIRO' : d.numeros ? 'VIAGEM FEITA' : 'CARTÃO DE EMBARQUE', 72, 300);
   ctx.letterSpacing = '0px';
-  if (img) {
+  if (img || proprias.length) {
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `500 22px ${fonte}`;
-    ctx.fillText(`Foto: ${d.foto?.credito || 'Wikimedia Commons'}`.slice(0, 80), 72, 990);
+    ctx.fillText((proprias.length ? `Fotos: ${d.roteiro!.autor}` : `Foto: ${d.foto?.credito || 'Wikimedia Commons'}`).slice(0, 80), 72, Y - 30);
   }
 
   // Canhoto: branco, cantos de 12 (x3 na escala do story), picote com recortes laterais.
-  const X = 72; const Y = 1020; const CW = W - 144; const CH = 800; const P = Y + 380;
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.roundRect(X, Y, CW, CH, 36); ctx.fill();
   ctx.fillStyle = MARINHO;
@@ -139,7 +168,6 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   ctx.strokeStyle = '#d6dae2'; ctx.lineWidth = 4; ctx.setLineDash([16, 14]);
   ctx.beginPath(); ctx.moveTo(X + 50, P); ctx.lineTo(X + CW - 50, P); ctx.stroke(); ctx.setLineDash([]);
 
-  const IN = X + 60; const FIM = X + CW - 60;
   if (d.roteiro) {
     const n = d.noites + 1;
     const total = d.roteiro.dias.reduce((t, x) => t + x.length, 0);
@@ -171,19 +199,15 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   }
 
   if (d.roteiro) {
-    // Os dias: rótulo e os lugares em uma linha (até 3 dias; o resto vira "+ N dias").
-    const dias = d.roteiro.dias.slice(0, 3);
-    const resto = d.roteiro.dias.length - dias.length;
-    dias.forEach((lugares, k) => {
-      const cy = P + 64 + k * 82;
+    // Os dias: rótulo azul e os lugares, quebrando linha (nada cortado).
+    let cy = P + 64;
+    blocos.forEach((linhas, k) => {
       ctx.fillStyle = AZUL; ctx.font = `700 26px ${fonte}`; ctx.letterSpacing = '3px'; ctx.fillText(`DIA ${k + 1}`, IN, cy); ctx.letterSpacing = '0px';
-      if (k === 2 && resto > 0) { ctx.textAlign = 'right'; ctx.fillStyle = SEC; ctx.fillText(`+ ${resto} ${resto === 1 ? 'dia' : 'dias'}`, FIM, cy); ctx.textAlign = 'left'; }
       ctx.fillStyle = TEXTO; ctx.font = `600 32px ${fonte}`;
-      const cheia = lugares.join(' · ');
-      let linha = cheia;
-      while (linha.length > 4 && ctx.measureText(`${linha}…`).width > CW - 120) linha = linha.slice(0, -1).trimEnd();
-      ctx.fillText(linha === cheia ? cheia : `${linha.replace(/[ ·]+$/, '')}…`, IN, cy + 40);
+      linhas.forEach((l, j) => ctx.fillText(l, IN, cy + 44 + j * 44));
+      cy += 40 + linhas.length * 44 + 22;
     });
+    if (resto > 0) { ctx.fillStyle = SEC; ctx.font = `600 26px ${fonte}`; ctx.fillText(`+ ${resto} ${resto === 1 ? 'dia' : 'dias'} no link`, IN, cy + 10); }
   } else if (d.numeros?.length) {
     // Os números da viagem em grade de 2 colunas (só o que existe; nada de zero).
     d.numeros.slice(0, 4).forEach((n, k) => {

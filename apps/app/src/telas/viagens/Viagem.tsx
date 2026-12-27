@@ -434,7 +434,7 @@ function BotaoCompartilharRoteiro({ v, itens, recarregar }: { v: ViagemCompleta;
   // D-145: a dona compartilha o link do roteiro (abre sem conta, sem datas, grupo ou gastos). Quem só ajuda manda o texto.
   const compartilharLink = async () => {
     if (v.viagem.visibilidade !== 'publica') {
-      if (!window.confirm('Para ter um link, o roteiro fica aberto: quem tiver o link vê os lugares de cada dia. Datas, grupo e gastos não aparecem.')) return;
+      if (!window.confirm('Para ter um link, o roteiro fica aberto: quem tiver o link vê os lugares e as suas fotos deles. Datas, grupo e gastos não aparecem.')) return;
       await atualizarViagem(v.viagem.id, { visibilidade: 'publica' });
       recarregar();
     }
@@ -484,7 +484,7 @@ function QuemVe({ v, recarregar }: { v: ViagemCompleta; recarregar: () => void }
       </button>
       {aberto ? (
         <div role="radiogroup" aria-label="Quem pode ver" style={{ display: 'grid', gap: '6px', marginTop: '4px' }}>
-          {([['privada', 'Só o grupo', 'Só quem está na viagem.'], ['amigos', 'Amigos', 'Seus amigos veem roteiro e fotos.'], ['publica', 'Todos', 'Quem tiver o link vê o roteiro. Datas, grupo e gastos, não.']] as const).map(([id, nome, texto]) => (
+          {([['privada', 'Só o grupo', 'Só quem está na viagem.'], ['amigos', 'Amigos', 'Seus amigos veem roteiro e fotos.'], ['publica', 'Todos', 'Quem tiver o link vê o roteiro e suas fotos. Datas e gastos, não.']] as const).map(([id, nome, texto]) => (
             <button key={id} type="button" role="radio" aria-checked={v.viagem.visibilidade === id} className="r-btn"
               onClick={() => void atualizarViagem(v.viagem.id, { visibilidade: id }).then(() => { setAberto(false); recarregar(); })}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: '10px', background: v.viagem.visibilidade === id ? 'var(--fundo-escuro)' : 'var(--cartao-2)', color: v.viagem.visibilidade === id ? '#fff' : 'var(--texto)' }}>
