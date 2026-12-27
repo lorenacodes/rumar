@@ -108,7 +108,7 @@ await design.evaluate(() => {
   const andar = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = andar.nextNode(); n; n = andar.nextNode()) {
     n.nodeValue = n.nodeValue
-      .replace(/\bRumar\b/g, 'Bo Vair')
+      .replace(/\bRumar\b/g, 'Voalá')
       .replace(/\brumar\b/g, 'bo vair')
       // Aba "Passaporte" virou "Perfil" (D-016): só na barra de abas e nas trilhas.
       .replace(/^Passaporte · /, 'Perfil · ')

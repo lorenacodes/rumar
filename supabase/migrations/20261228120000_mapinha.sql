@@ -14,12 +14,12 @@ language sql stable security definer set search_path = '' as $$
     from public.lugares l
     where l.destino_id = p_destino and l.ativo and l.gratuito and l.foto is not null and l.foto_vetada is null
   ), escondidos as (
-    select 'e-' || e.id, e.place_id, e.titulo, coalesce(e.lat, l.lat), coalesce(e.lon, l.lon), l.foto, e.resumo, l.categoria, 'escondido', 1, 'Curadoria Bo Vair', e.preco_fonte_url
+    select 'e-' || e.id, e.place_id, e.titulo, coalesce(e.lat, l.lat), coalesce(e.lon, l.lon), l.foto, e.resumo, l.categoria, 'escondido', 1, 'Curadoria Voalá', e.preco_fonte_url
     from public.experiencias e left join public.lugares l on l.id = e.place_id
     where e.destino_id = p_destino and e.ativo and e.diferente and not e.gratis and coalesce(e.lat, l.lat) is not null
       and e.tipo in ('passeio', 'cultura', 'museu', 'natureza', 'noite', 'gastronomia')
     union all
-    select l.id, l.id, l.nome, l.lat, l.lon, l.foto, l.destaque, l.categoria, 'escondido', 2, 'Curadoria Bo Vair', null::text
+    select l.id, l.id, l.nome, l.lat, l.lon, l.foto, l.destaque, l.categoria, 'escondido', 2, 'Curadoria Voalá', null::text
     from public.lugares l
     where l.destino_id = p_destino and l.ativo and l.foto is not null and l.foto_vetada is null
       and l.popularidade in ('regional', 'pouco_divulgado', 'descoberta_local')

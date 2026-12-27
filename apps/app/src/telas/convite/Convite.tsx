@@ -39,7 +39,7 @@ export function Convite() {
         <div style={{ padding: 'calc(28px + env(safe-area-inset-top)) 20px 0' }}>
           <h1 style={{ margin: 0, font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Esse convite venceu.</h1>
           <p style={{ fontSize: '16px', lineHeight: '24px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Peça um link novo para quem chamou você.</p>
-          <div style={{ marginTop: '20px' }}><BotaoPrincipal onClick={() => navegar('/inicio')}>Conhecer o Bo Vair</BotaoPrincipal></div>
+          <div style={{ marginTop: '20px' }}><BotaoPrincipal onClick={() => navegar('/inicio')}>Conhecer o Voalá</BotaoPrincipal></div>
         </div>
       </main>
     );

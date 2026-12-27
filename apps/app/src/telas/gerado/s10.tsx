@@ -408,7 +408,7 @@ export function Tela10_4() {
           <Chip grupo="10.4:g2" valor="Não" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ flex: "1", height: "48px", padding: "0 10px", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ flex: "1", height: "48px", padding: "0 10px", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "12px" }}>
-          O dinheiro continua com você. O Bo Vair só soma e lembra.
+          O dinheiro continua com você. O Voalá só soma e lembra.
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
@@ -589,7 +589,7 @@ export function Tela10_7() {
           Com isso, você chega a R$ 2.150. Faltam R$ 5.528 para a meta de R$ 7.678, e Paris continua em julho de 2027.
         </div>
         <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "10px" }}>
-          O dinheiro continua com você. O Bo Vair só soma.
+          O dinheiro continua com você. O Voalá só soma.
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
@@ -740,7 +740,7 @@ export function Tela10_9() {
           </span>
         </div>
         <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "10px" }}>
-          Sem culpa. O dinheiro é seu, o Bo Vair só ajusta a conta.
+          Sem culpa. O dinheiro é seu, o Voalá só ajusta a conta.
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
@@ -776,7 +776,7 @@ export function Tela10_10() {
           O cofrinho só soma o que você anotou.
         </div>
         <p style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
-          O Bo Vair não move dinheiro. Você guarda no seu banco e registra aqui, e a data de Paris se ajusta.
+          O Voalá não move dinheiro. Você guarda no seu banco e registra aqui, e a data de Paris se ajusta.
         </p>
         <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
           <div style={{ width: "8px", height: "8px", background: "var(--linha)" }} />

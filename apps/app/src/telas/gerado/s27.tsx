@@ -132,7 +132,7 @@ export function Tela27_3() {
         </div>
         <div style={{ marginTop: "10px", display: "flex", gap: "6px", flexWrap: "wrap" }}>
           <span style={{ font: "600 14px 'Open Sans'", background: "var(--amarelo)", padding: "3px 8px" }}>
-            Reservou pelo Bo Vair
+            Reservou pelo Voalá
           </span>
           <span style={{ font: "600 14px 'Open Sans'", background: "var(--cartao-1)", padding: "3px 8px" }}>
             Foi em jun/2026
@@ -151,7 +151,7 @@ export function Tela27_3() {
                 </span>
               </div>
               <div style={{ fontSize: "14px", color: "var(--verde)", fontWeight: "600" }}>
-                Reservou pelo Bo Vair
+                Reservou pelo Voalá
               </div>
             </div>
             <span style={{ color: "var(--texto-sec)", fontSize: "20px" }}>
@@ -187,7 +187,7 @@ export function Tela27_3() {
           </div>
         </div>
         <div style={{ background: "var(--cartao-1)", padding: "12px 14px", marginTop: "14px", fontSize: "14px", lineHeight: "20px" }}>
-          O selo aparece quando a pessoa reservou voo ou hotel pelo Bo Vair para esse destino, nas datas do relato. Ele ajuda a confiar, mas não é obrigatório para publicar.
+          O selo aparece quando a pessoa reservou voo ou hotel pelo Voalá para esse destino, nas datas do relato. Ele ajuda a confiar, mas não é obrigatório para publicar.
         </div>
       </div>
       <Abas ativa="descobrir" />

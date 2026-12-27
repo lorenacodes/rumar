@@ -430,7 +430,7 @@ function PainelEncerrar({ v, fechar, recarregar, resumo }: { v: ViagemCompleta; 
 /** Texto para compartilhar a viagem encerrada. */
 export function compartilhar(texto: string) {
   const nav = navigator as Navigator & { share?: (d: { title: string; text: string }) => Promise<void> };
-  if (nav.share) return void nav.share({ title: 'Minha viagem no Bo Vair', text: texto }).catch(() => undefined);
+  if (nav.share) return void nav.share({ title: 'Minha viagem no Voalá', text: texto }).catch(() => undefined);
   void navigator.clipboard?.writeText(texto);
   alert('Resumo copiado. Cole onde quiser compartilhar.');
 }

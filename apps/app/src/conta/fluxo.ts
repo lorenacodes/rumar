@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 /**
  * Cadastro em andamento: e-mail, tipo de código e quando foi enviado. Fica salvo no
  * aparelho porque, ao abrir o app de e-mail para ver o código, o Android pode fechar o
- * Bo Vair; ao voltar, a tela do código precisa saber para qual e-mail confirmar.
+ * Voalá; ao voltar, a tela do código precisa saber para qual e-mail confirmar.
  */
 interface Fluxo {
   email: string;

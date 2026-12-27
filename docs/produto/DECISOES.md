@@ -1503,3 +1503,8 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - Vale para qualquer cidade (`mapinha_da_cidade(destino_id)`): experiências curadas com fonte + lugares grátis e
   regionais da base. Hoje: experiências em 26 cidades, grátis curadas em 17; o resto da pesquisa segue em lotes.
 - Mapa: MapLibre + OpenFreeMap (grátis). Cantos maiores (16 a 24 px) só no mapinha; mudar a regra geral depende da fundadora.
+
+## D-156 — Nome do app: Voalá (28/12/2026)
+- A fundadora decidiu: o app passa a se chamar **Voalá**. Trocado em todas as telas, título, ícone do celular
+  (manifesto, Android, Capacitor) e no mapinha ("Curadoria Voalá"). Código interno, chaves `bovair.*` e o domínio
+  bovair.com.br continuam até ela registrar o novo domínio (checklist 8.0).

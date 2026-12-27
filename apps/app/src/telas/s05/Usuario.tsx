@@ -77,7 +77,7 @@ export function Usuario({ primeiraVez = false }: { primeiraVez?: boolean }) {
         {!primeiraVez ? <Voltar para="/perfil" /> : null}
         <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: primeiraVez ? '8px' : 0 }}>{primeiraVez ? 'Sua conta' : 'Perfil'}</div>
         <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{atual ? 'Seu nome de usuário' : 'Escolha seu nome de usuário'}</h1>
-        <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>É assim que amigos encontram você no Bo Vair. Cada nome é único.</p>
+        <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>É assim que amigos encontram você no Voalá. Cada nome é único.</p>
 
         <label htmlFor="usuario" className="visualmente-oculto">Nome de usuário</label>
         <div style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid var(--texto)', marginTop: '18px' }}>

@@ -294,7 +294,7 @@ export function Tela17_4() {
           </div>
         </div>
         <div style={{ marginTop: "14px", background: "var(--cartao-1)", padding: "10px 14px", fontSize: "14px", lineHeight: "20px" }}>
-          Os documentos ficam só neste aparelho. Sem o desbloqueio, quem pegar seu celular não os abre pelo Bo Vair.
+          Os documentos ficam só neste aparelho. Sem o desbloqueio, quem pegar seu celular não os abre pelo Voalá.
         </div>
       </div>
       <Abas ativa="viagem" />

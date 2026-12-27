@@ -1,4 +1,4 @@
-// Desenhos próprios do Bo Vair para lugares sem foto no mapinha (SVG simples, cores da marca).
+// Desenhos próprios do Voalá para lugares sem foto no mapinha (SVG simples, cores da marca).
 // Escolhe pelo nome e pela categoria; vale para qualquer cidade.
 
 const T = '#C8553D', A = '#F3E6D2', V = '#2F7D5B', O = '#E9A23B', Z = '#9fd3df', E = '#2A211B';

@@ -159,7 +159,7 @@ function Cartao({ l }: { l: LugarMapinha }) {
         <span className="frase">{fraseDoLugar(l)}</span>
         <Info>
           {l.tipo === 'gratis' ? 'Grátis segundo ' : l.tipo === 'escondido' ? 'Escolha da ' : 'Fama: '}
-          {l.fonte_url ? <a href={l.fonte_url} target="_blank" rel="noreferrer">{l.fonte ?? 'fonte'}</a> : (l.fonte ?? 'Curadoria Bo Vair')}.
+          {l.fonte_url ? <a href={l.fonte_url} target="_blank" rel="noreferrer">{l.fonte ?? 'fonte'}</a> : (l.fonte ?? 'Curadoria Voalá')}.
           {l.foto ? ' Foto: Wikimedia Commons.' : ''}
         </Info>
       </div>

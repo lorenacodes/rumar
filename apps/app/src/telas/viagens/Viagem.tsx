@@ -453,7 +453,7 @@ function BotaoCompartilharRoteiro({ v, itens, recarregar }: { v: ViagemCompleta;
       linhas.push('', `Dia ${d} (${data})`);
       for (const { it, l } of itens.filter((x) => x.it.dia === d).sort((a, b) => a.it.ordem - b.it.ordem)) linhas.push(`${it.hora ? `${it.hora.slice(0, 5).replace(':', 'h')} ` : ''}${l.nome}`);
     }
-    linhas.push('', 'Feito no Bo Vair.');
+    linhas.push('', 'Feito no Voalá.');
     return linhas.join('\n');
   };
   return (

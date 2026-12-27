@@ -445,7 +445,7 @@ export function Tela26_6() {
         </div>
         <div style={{ marginTop: "10px" }}>
           <span style={{ display: "inline-block", background: "var(--cartao-1)", padding: "2px 8px", font: "600 13px 'Open Sans'" }}>
-            Reservou pelo Bo Vair
+            Reservou pelo Voalá
           </span>
         </div>
         <div style={{ marginTop: "12px" }}>
@@ -480,7 +480,7 @@ export function Tela26_6() {
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
         <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/")}>
-          Abrir no Bo Vair
+          Abrir no Voalá
         </div>
         <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Continuar no navegador

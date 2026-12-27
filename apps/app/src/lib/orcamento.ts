@@ -107,7 +107,7 @@ export function calcular(e: Entrada): Orcamento {
   const refeicoesTotal = dias * 2; // almoço e jantar
   const restantes = Math.max(0, refeicoesTotal - refeicoesComRestaurante.length);
   if (media && restantes) {
-    alim.push({ texto: `Outras ${restantes} refeições (almoço e jantar), média dos ${restaurantes.length} restaurantes conferidos`, min: media.min * restantes * pessoas, max: media.max * restantes * pessoas, moeda: 'EUR', selo: 'estimativa', fonte: 'Faixa de preço dos restaurantes do catálogo Bo Vair' });
+    alim.push({ texto: `Outras ${restantes} refeições (almoço e jantar), média dos ${restaurantes.length} restaurantes conferidos`, min: media.min * restantes * pessoas, max: media.max * restantes * pessoas, moeda: 'EUR', selo: 'estimativa', fonte: 'Faixa de preço dos restaurantes do catálogo Voalá' });
   }
   cats.push({ id: 'alimentacao', nome: 'Alimentação', linhas: alim, minBRL: 0, maxBRL: 0, aviso: 'Café da manhã não estimado (sem fonte de preço). Se não estiver incluso na hospedagem, informe em "Outros".' });
 

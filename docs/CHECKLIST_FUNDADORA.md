@@ -185,7 +185,8 @@
 
 ## 8. Proteção da marca
 
-- [ ] **8.0 Decidir o nome: Bo Vair ou Voalar (antes do INPI e do domínio).** Conferir em 5 min:
+- [ ] **8.0 Nome escolhido: Voalá (28/12). Falta conferir e registrar:** buscar "Voalá" e "Voala" no INPI (classes 9, 39 e 42) e o domínio voala.com.br / voala.app no registro.br antes de divulgar. Até lá o e-mail e o site seguem em bovair.com.br.
+  - Texto antigo: Conferir em 5 min:
       busca.inpi.gov.br → Marcas → "Voalar" (radical) nas classes 9 e 42, e registro.br → "voalar.com.br".
       Atenção à "Voalle" (software, mesma classe): som parecido, pode gerar oposição. Se estiver livre e você
       escolher Voalar, me avise: eu troco o nome no app (o código interno pode continuar).

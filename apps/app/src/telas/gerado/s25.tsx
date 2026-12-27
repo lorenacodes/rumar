@@ -125,7 +125,7 @@ export function Tela25_2() {
               jul de 2027 · 6 noites
             </div>
             <div style={{ font: "600 14px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-              Compartilhar com a marca Bo Vair
+              Compartilhar com a marca Voalá
             </div>
           </div>
         </div>

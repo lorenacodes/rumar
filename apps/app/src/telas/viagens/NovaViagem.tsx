@@ -378,7 +378,7 @@ export function NovaViagem() {
                 <span>Quem foi a {destino.nome} pagou de <b>{dinheiro(hospQuemFoi.faixaMin, 'BRL', 0)} a {dinheiro(hospQuemFoi.faixaMax, 'BRL', 0)}</b> por noite.</span>
                 {num(diaria) !== hospQuemFoi.porNoite ? <button type="button" className="r-btn" onClick={() => setDiaria(paraCampo(hospQuemFoi.porNoite))}>Usar</button> : null}
                 <Info rotulo="Como calculamos">
-                  {hospQuemFoi.pessoas} viajantes do Bo Vair, últimos 12 meses, o quarto todo. Sem nomes. "Usar" põe o valor do meio: {dinheiro(hospQuemFoi.porNoite, 'BRL', 0)}.
+                  {hospQuemFoi.pessoas} viajantes do Voalá, últimos 12 meses, o quarto todo. Sem nomes. "Usar" põe o valor do meio: {dinheiro(hospQuemFoi.porNoite, 'BRL', 0)}.
                 </Info>
               </div>
             ) : null}
@@ -389,7 +389,7 @@ export function NovaViagem() {
                 <span>Quem foi a {destino.nome} gastou de <b>{dinheiro(quemFoi.faixaMin, 'BRL', 0)} a {dinheiro(quemFoi.faixaMax, 'BRL', 0)}</b> por dia.</span>
                 {num(diaADia) !== quemFoi.porDia ? <button type="button" className="r-btn" onClick={() => setDiaADia(paraCampo(quemFoi.porDia))}>Usar</button> : null}
                 <Info rotulo="Como calculamos">
-                  {quemFoi.pessoas} viajantes do Bo Vair, últimos 12 meses. Sem nomes. "Usar" põe o valor do meio: {dinheiro(quemFoi.porDia, 'BRL', 0)}.
+                  {quemFoi.pessoas} viajantes do Voalá, últimos 12 meses. Sem nomes. "Usar" põe o valor do meio: {dinheiro(quemFoi.porDia, 'BRL', 0)}.
                 </Info>
               </div>
             ) : null}

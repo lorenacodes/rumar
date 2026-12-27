@@ -12,7 +12,7 @@ export const TEXTO_NIVEL: Record<Nivel, string> = {
 
 /**
  * Faixas do valor por pessoa por dia (orçamento total ÷ pessoas ÷ dias), em reais.
- * Regra de produto do Bo Vair (D-030), não preço de mercado: o orçamento total inclui passagem
+ * Regra de produto do Voalá (D-030), não preço de mercado: o orçamento total inclui passagem
  * e hospedagem, por isso a faixa internacional é mais alta. A pessoa pode trocar o nível na viagem.
  */
 export const FAIXAS_NIVEL = {

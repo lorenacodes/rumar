@@ -5,7 +5,7 @@ import type { Place } from '@rumar/core';
  * Paris. Acessibilidade sem degraus fica "não verificada" (null) até conferirmos na
  * fonte oficial de cada lugar; horários não entram até termos fonte datada.
  */
-const FONTE = 'Curadoria Bo Vair (a conferir antes de ir)';
+const FONTE = 'Curadoria Voalá (a conferir antes de ir)';
 const DATA = '2026-11-16';
 
 function lugar(p: Omit<Place, 'destinationId' | 'provenance' | 'sourceName' | 'verifiedAt'>): Place {

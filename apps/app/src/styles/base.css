@@ -115,7 +115,7 @@ input {
   }
 }
 
-/* Colagem de fotos da faixa "O que o Bo Vair faz": só no computador (ver bloco acima). */
+/* Colagem de fotos da faixa "O que o Voalá faz": só no computador (ver bloco acima). */
 .oquefaz-texto { display: contents; }
 .oquefaz-colagem { display: none; }
 @keyframes colagem-entra { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }

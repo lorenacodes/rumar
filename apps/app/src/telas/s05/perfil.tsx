@@ -204,7 +204,7 @@ export function Tela5_13() {
           ) : null}
           <Linha minHeight="44px" titulo="Privacidade" detalhe={demo ? 'Dados, encontros e conta' : 'Baixar dados e excluir a conta'} onClick={demo ? emBreve('30.3') : () => navegar('/perfil/privacidade')} />
           <Linha titulo="Ajuda e contato" onClick={demo ? emBreve('29.1') : () => navegar('/perfil/ajuda')} />
-          <Linha minHeight="44px" titulo="Sobre o Bo Vair" detalhe="Termos, privacidade e versão" onClick={demo ? emBreve('30.12') : () => navegar('/perfil/sobre')} />
+          <Linha minHeight="44px" titulo="Sobre o Voalá" detalhe="Termos, privacidade e versão" onClick={demo ? emBreve('30.12') : () => navegar('/perfil/sobre')} />
         </div>
         <button type="button" className="r-btn" onClick={() => navegar('/perfil/sair')} style={{ width: '100%', height: '48px', marginTop: '0px', font: "600 15px 'Open Sans'", color: 'var(--vermelho)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           Sair da conta
@@ -361,7 +361,7 @@ export function Tela5_17() {
       <div style={{ position: 'absolute', inset: '0', background: 'rgba(11,31,75,.55)' }} onClick={() => navegar(-1)} />
       <div role="dialog" aria-modal="true" aria-labelledby="sair-titulo" style={{ position: 'absolute', left: '20px', right: '20px', top: 'clamp(16px, calc(100% - 524px), 190px)', maxHeight: 'calc(100% - 32px)', overflowY: 'auto', background: 'var(--fundo)', padding: '20px', borderTop: '6px solid var(--faixa-design)' }}>
         <h2 id="sair-titulo" style={{ margin: 0, font: "600 22px/27px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
-          Sair do Bo Vair?
+          Sair do Voalá?
         </h2>
         <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Seu plano e seu cofrinho ficam guardados na conta. É só entrar de novo.</p>
         <div style={{ marginTop: '12px', font: "600 14px 'Open Sans'", color: 'var(--texto-sec)' }} id="docs">

@@ -83,7 +83,7 @@ export function Tela1_4() {
           />
         </div>
         <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '14px 0 0' }}>
-          Seu dinheiro continua com você. O Bo Vair só soma, acompanha e lembra. Sem cadastro por enquanto.
+          Seu dinheiro continua com você. O Voalá só soma, acompanha e lembra. Sem cadastro por enquanto.
         </p>
       </div>
       <Rodape>

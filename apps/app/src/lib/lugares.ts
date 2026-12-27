@@ -1,5 +1,5 @@
 /**
- * Destinos e lugares de qualquer cidade (banco do Bo Vair, coletados do OpenStreetMap pela
+ * Destinos e lugares de qualquer cidade (banco do Voalá, coletados do OpenStreetMap pela
  * automação "Lugares"). O app só lê; a coleta é agendada e com limites.
  *
  * Nada aqui finge completude: a tabela `cobertura` diz o que já foi buscado em cada cidade,

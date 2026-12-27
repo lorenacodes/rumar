@@ -271,7 +271,7 @@ export function Tela16_3() {
             </span>
           </div>
           <div style={{ marginTop: "12px", background: "var(--cartao-1)", padding: "10px 14px", fontSize: "14px", lineHeight: "20px" }}>
-            Nada daqui mexe no seu dinheiro. O Bo Vair só soma e lembra.
+            Nada daqui mexe no seu dinheiro. O Voalá só soma e lembra.
           </div>
         </div>
         <div style={{ height: "48px", marginTop: "6px", font: "600 15px 'Open Sans'", color: "var(--vermelho)", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("16.2")}>

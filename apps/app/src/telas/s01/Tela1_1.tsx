@@ -32,7 +32,7 @@ export function Tela1_1() {
           Antes de começar.
         </h1>
         <p className="texto-apoio" style={{ marginTop: 10 }}>
-          O Bo Vair é para maiores de 18 anos. Qual é a sua data de nascimento?
+          O Voalá é para maiores de 18 anos. Qual é a sua data de nascimento?
         </p>
         <div style={{ marginTop: 18 }}>
           <label className="campo-rotulo" htmlFor="nascimento">

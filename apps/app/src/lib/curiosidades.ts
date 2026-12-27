@@ -29,7 +29,7 @@ export async function curiosidade(id: string): Promise<Curiosidade | null> {
 
 /** Compartilhar: folha nativa no celular; no navegador, Web Share ou copiar o texto. */
 export async function compartilharCuriosidade(c: Curiosidade): Promise<'ok' | 'copiado' | 'cancelado'> {
-  const texto = `${c.nome}${c.pais ? ` (${c.pais})` : ''}: ${c.porque ?? c.resumo ?? 'um lugar curioso para conhecer.'}\n\nVi no Bo Vair, o app que transforma curiosidade em viagem.`;
+  const texto = `${c.nome}${c.pais ? ` (${c.pais})` : ''}: ${c.porque ?? c.resumo ?? 'um lugar curioso para conhecer.'}\n\nVi no Voalá, o app que transforma curiosidade em viagem.`;
   try {
     if (Capacitor.isNativePlatform()) { await Share.share({ title: c.nome, text: texto, dialogTitle: 'Compartilhar curiosidade' }); return 'ok'; }
     if (navigator.share) { await navigator.share({ title: c.nome, text: texto }); return 'ok'; }

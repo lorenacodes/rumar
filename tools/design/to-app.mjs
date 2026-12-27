@@ -132,7 +132,7 @@ function destinoPerto(no, ctx) {
 function renomear(t) {
   return t
     .replace(/\brumar\b/g, 'bo vair')
-    .replace(/\bRumar\b/g, 'Bo Vair')
+    .replace(/\bRumar\b/g, 'Voalá')
     .replace(/^Passaporte · /, 'Perfil · ')
     .replace('ficam no seu Passaporte', 'ficam no seu Perfil');
 }

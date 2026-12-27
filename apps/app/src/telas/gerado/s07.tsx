@@ -64,7 +64,7 @@ export function Tela7_1() {
               </span>
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)", marginTop: "6px" }}>
-              Reservou pelo Bo Vair · 38 copiaram
+              Reservou pelo Voalá · 38 copiaram
             </div>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function Tela7_2() {
               Marina R. · Aracaju
             </div>
             <div style={{ font: "600 14px 'Open Sans'", color: "var(--verde)" }}>
-              Reservou pelo Bo Vair · jun/2026
+              Reservou pelo Voalá · jun/2026
             </div>
           </div>
         </div>

@@ -149,7 +149,7 @@ export function Tela5_3() {
           {!maior18 && !demo ? (
             <>
               <Campo id="nascimento" rotulo="Data de nascimento" inputMode="numeric" autoComplete="bday" placeholder="Data de nascimento (dd/mm/aaaa)" valor={nascimento} aoMudar={(v) => setNascimento(mascararData(v))} aria-describedby="nascimento-ajuda" rotuloStyle={ROTULO_OCULTO} />
-              <span id="nascimento-ajuda" style={ROTULO_OCULTO}>O Bo Vair é para maiores de 18. Guardamos só isso, não a data.</span>
+              <span id="nascimento-ajuda" style={ROTULO_OCULTO}>O Voalá é para maiores de 18. Guardamos só isso, não a data.</span>
             </>
           ) : null}
           {demo ? (
@@ -165,7 +165,7 @@ export function Tela5_3() {
                   Quero receber novidades por e-mail (opcional).
                 </Caixa>
               </div>
-              <div style={{ fontSize: '14px', lineHeight: '18px', color: 'var(--texto-sec)' }}>O Bo Vair não guarda nem movimenta seu dinheiro.</div>
+              <div style={{ fontSize: '14px', lineHeight: '18px', color: 'var(--texto-sec)' }}>O Voalá não guarda nem movimenta seu dinheiro.</div>
             </>
           ) : null}
         </div>

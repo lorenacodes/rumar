@@ -408,7 +408,7 @@ export function PlanejadoReal({ v, j, orc, comCompartilhar }: { v: ViagemComplet
   // Sem nada planejado nem gasto, a tabela seria só traços: não mostra.
   if (!r.linhas.length) return null;
   const f = (c: number) => dinheiro(c, j.moedaPlano);
-  const texto = `Minha viagem para ${v.viagem.destino} (${v.viagem.noites + 1} dias): ${r.plan ? `planejei ${f(r.plan)} e ` : ''}gastei ${f(r.real)}${v.viagem.avaliacao ? `. Nota do planejamento: ${v.viagem.avaliacao}/5` : ''}. Planejada no Bo Vair.`;
+  const texto = `Minha viagem para ${v.viagem.destino} (${v.viagem.noites + 1} dias): ${r.plan ? `planejei ${f(r.plan)} e ` : ''}gastei ${f(r.real)}${v.viagem.avaliacao ? `. Nota do planejamento: ${v.viagem.avaliacao}/5` : ''}. Planejada no Voalá.`;
   return (
     <div style={{ marginTop: '6px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
