@@ -42,9 +42,12 @@ confere('registra o que guardou', /700/.test(await bolso.innerText()));
 // D-087: compartilhar o roteiro (no navegador de teste, copia o texto).
 await p.getByRole('tab', { name: 'Roteiro' }).click().catch(() => p.getByText('Roteiro', { exact: true }).first().click()); await p.waitForTimeout(2500);
 await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
-await p.getByRole('button', { name: 'Compartilhar' }).first().click(); await p.waitForTimeout(1000);
-const copiado = await p.evaluate(() => navigator.clipboard.readText()).catch(() => '');
-confere('compartilhar copia o roteiro com os dias', /Roteiro: Recife/.test(copiado) && /Dia 1/.test(copiado) && !/R\$/.test(copiado));
+// D-145/146: para a dona, compartilhar abre o link do roteiro (pede para deixar aberto) e o story.
+p.once('dialog', (d) => void d.accept().catch(() => {}));
+await p.getByRole('button', { name: 'Compartilhar' }).first().click(); await p.waitForTimeout(4000);
+const janela = p.getByRole('dialog', { name: 'Compartilhar viagem' });
+confere('compartilhar abre o story do roteiro com link', (await janela.count()) > 0);
+await p.keyboard.press('Escape').catch(() => {});
 await p.getByText(/^Grupo/).first().click(); await p.waitForTimeout(1500);
 await p.getByRole('button', { name: 'Apagar viagem' }).click(); await p.waitForTimeout(4000);
 confere('viagem de teste apagada', /#\/viagens$/.test(p.url()));

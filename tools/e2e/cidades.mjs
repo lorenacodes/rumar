@@ -8,6 +8,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { passo } from './lib/passos.mjs';
+const todasCidades = async (p) => { await p.waitForTimeout(2500); const v = p.getByRole('button', { name: 'Voltar para Todas as cidades' }); if (await v.count()) { await v.first().click(); await p.waitForTimeout(1500); } }; // conta em viagem hoje abre na cidade da viagem
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -32,7 +33,7 @@ const SO = process.env.CIDADES?.split(',');
 for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   if (SO?.includes('nenhuma')) break;
   console.log(`— ${cidade}${uf ? ` (${uf})` : ''}`);
-  await p.goto(URL + '#/descobrir'); await p.waitForTimeout(1500);
+  await p.goto(URL + '#/descobrir'); await p.waitForTimeout(1500); await todasCidades(p);
   await p.getByRole('button', { name: /Escolher cidade/ }).click();
   await p.locator('#busca-destino-geral').fill(cidade); await p.waitForTimeout(1500);
   await p.getByRole('list', { name: 'Cidades encontradas' }).getByRole('button').filter({ hasText: uf ? new RegExp(`${uf}\\b`) : /França/ }).first().click();

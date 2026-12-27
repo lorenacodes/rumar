@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { comConta as logar } from './lib/conta.mjs';
+const todasCidades = async (p) => { await p.waitForTimeout(2500); const v = p.getByRole('button', { name: 'Voltar para Todas as cidades' }); if (await v.count()) { await v.first().click(); await p.waitForTimeout(1500); } }; // conta em viagem hoje abre na cidade da viagem
 const OUT = 'tools/e2e/out/curiosos'; mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
@@ -40,7 +41,7 @@ for (const entrar of [false, true]) {
   const copiado = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
   confere('Compartilhar gera o texto com o nome e "Vi no Voalá"', copiado.length > 30 && /Vi no Voalá/.test(copiado));
   await visivel.getByRole('button', { name: /do Quero ir$/ }).click(); await p.waitForTimeout(500);
-  await p.goto(URL + '#/descobrir'); await p.waitForTimeout(4000);
+  await p.goto(URL + '#/descobrir'); await p.waitForTimeout(4000); await todasCidades(p);
   confere('Descobrir tem o convite para as curiosidades', (await p.getByRole('button', { name: /^Curiosidades do mundo:/ }).count()) === 1);
 }
 await b.close();

@@ -7,6 +7,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { apagarViagem } from './apagar.mjs';
 import { comConta as logar } from './lib/conta.mjs';
+const todasCidades = async (p) => { await p.waitForTimeout(2500); const v = p.getByRole('button', { name: 'Voltar para Todas as cidades' }); if (await v.count()) { await v.first().click(); await p.waitForTimeout(1500); } }; // conta em viagem hoje abre na cidade da viagem
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out/feed';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
@@ -26,7 +27,7 @@ async function pagina() {
 console.log('— Sem conta');
 let p = await pagina();
 // Descobrir sem escolher cidade (D-036): mural de várias cidades.
-await p.goto(URL + '#/descobrir'); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
+await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
 const cidadesNoMural = new Set(await p.locator('article.postal .postal-legenda small').allInnerTexts().then((t) => t.map((x) => x.split('·')[0].trim())));
 confere(`Descobrir abre com lugares sem escolher cidade (${[...cidadesNoMural].join(', ')})`, (await p.locator('article.postal').count()) >= 8 && cidadesNoMural.size >= 3);
 await p.screenshot({ path: `${OUT}/00-descobrir-geral.png` });
@@ -42,7 +43,7 @@ await p.screenshot({ path: `${OUT}/00b-curiosos.png` });
 await p.goto(URL + '#/inicio'); await p.waitForTimeout(4000);
 confere('Início tem a faixa "Lugares curiosos"', (await p.getByRole('list', { name: 'Lugares curiosos' }).getByRole('button').count()) >= 4);
 await p.getByRole('list', { name: 'Lugares curiosos' }).scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/00c-inicio-curiosos.png` });
-await p.goto(URL + '#/descobrir'); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1000);
+await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1000);
 // Fundadora (10/12): sem cidades aleatórias no topo; só as da pessoa (viagens, favoritas, a última aberta).
 // D-100: no topo, uma busca só ("Para onde você vai?"); sem fileira de cidades nem filtros antes das fotos.
 confere('topo com uma busca só', (await p.getByRole('button', { name: 'Escolher cidade' }).count()) === 1 && (await p.getByRole('group', { name: 'Cidades' }).count()) === 0 && (await p.locator('#estado-cidade').count()) === 0);
