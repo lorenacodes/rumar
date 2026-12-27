@@ -427,7 +427,7 @@ function BotaoCompartilharRoteiro({ v, itens }: { v: ViagemCompleta; itens: { it
   return (
     <span>
       <button type="button" className="r-btn" onClick={() => void compartilharTexto(`Roteiro: ${v.viagem.destino}`, texto()).then((r) => { if (r === 'copiado') { setAviso('Roteiro copiado'); setTimeout(() => setAviso(null), 2500); } })}
-        style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', background: 'var(--cartao-1)', font: "600 14px 'Open Sans'" }}>Compartilhar</button>
+        style={{ minHeight: '40px', padding: '0 2px', color: 'var(--azul)', font: "600 14px 'Open Sans'" }}>Compartilhar</button>
       {aviso ? <span role="status" style={{ display: 'block', fontSize: '12px', color: 'var(--verde)', textAlign: 'right' }}>{aviso}</span> : null}
     </span>
   );

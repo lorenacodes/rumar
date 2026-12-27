@@ -459,7 +459,9 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .pod-cartao.sem-foto .pod-cartao-texto b { font-size: 20px; line-height: 24px; }
 .pod-cartao.sem-foto .pod-sobra { color: var(--verde); }
 .atalho-para-onde { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: 12px; padding: 14px 16px; border-radius: 8px; background: var(--cartao-1); text-align: left; }
-.atalho-para-onde b { font: 600 17px/23px 'Lexend Exa'; color: var(--texto); }
+.atalho-para-onde { position: relative; padding-right: 40px !important; }
+.atalho-para-onde::after { content: ''; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; border-top: 2px solid var(--azul); border-right: 2px solid var(--azul); transform: translateY(-50%) rotate(45deg); }
+.atalho-para-onde b { font: 600 17px/23px 'Lexend Exa'; color: var(--azul); }
 .atalho-para-onde span { font-size: 14px; line-height: 20px; color: var(--texto-sec); }
 .voo-companhia { font: 700 16px/22px 'Open Sans'; color: var(--texto); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .logo-cia { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 8px; background: #fff; }
@@ -597,3 +599,21 @@ html .tela .dias-tira > button { flex: none; width: 48px; height: 52px; display:
 html .tela .dias-tira > button[aria-selected='true'] { background: var(--azul) !important; color: #fff; }
 html .tela .dias-tira-semana { font-size: 12px; line-height: 14px; color: inherit; opacity: 0.75; }
 html .tela .dias-tira-num { font: 600 17px/20px 'Lexend Exa', sans-serif; letter-spacing: -0.02em; }
+
+/* 27/12 (fundadora: "algo que se destaque"): próxima viagem como cartão de embarque.
+   Foto em cima, picote, canhoto com rota, data e contagem no amarelo da marca. */
+.tela .embarque { padding: 0; border-radius: 12px !important; overflow: hidden; background: none !important; filter: drop-shadow(0 6px 16px rgba(11, 31, 75, .16)); }
+.tela .embarque-foto { position: relative; display: block; height: 210px; background: var(--fundo-escuro); border-radius: 12px 12px 0 0; overflow: hidden; }
+.tela .embarque-canhoto { position: relative; display: block; padding: 16px 20px 16px; background: var(--fundo); color: var(--texto); border-radius: 0 0 12px 12px;
+  -webkit-mask: radial-gradient(circle 11px at 0 0, transparent 10.5px, #000 11px) top left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 10.5px, #000 11px) top right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 0, transparent 10.5px, #000 11px) top left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 10.5px, #000 11px) top right / 51% 100% no-repeat; }
+.tela .embarque-canhoto::before { content: ''; position: absolute; left: 18px; right: 18px; top: 0; border-top: 2px dashed var(--linha); }
+.tela .embarque-rota { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tela .embarque-rota > span { display: block; min-width: 0; }
+.tela .embarque small { display: block; font: 600 11px/14px 'Open Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-sec); }
+.tela .embarque-rota b { display: block; font: 700 22px/27px 'Lexend Exa', sans-serif; letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tela .embarque-aviao { flex: none; color: var(--azul); }
+.tela .embarque-rodape { display: flex; align-items: flex-end; gap: 22px; margin-top: 12px; }
+.tela .embarque-rodape b { display: block; font: 600 15px/20px 'Open Sans', sans-serif; }
+.tela .embarque-faltam { margin-left: auto; padding: 7px 12px; border-radius: 8px; background: var(--amarelo); color: #14171f; font: 700 14px/18px 'Open Sans', sans-serif; white-space: nowrap; }
+.tela .embarque-lembrete { display: block; margin-top: 10px; font-size: 13px; color: var(--texto-sec); }

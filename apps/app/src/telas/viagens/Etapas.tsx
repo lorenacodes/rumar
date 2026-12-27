@@ -73,7 +73,7 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
       ) : (
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
           <button type="button" className="r-btn" onClick={() => setAberto(true)} style={{ minHeight: '44px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>Guardei dinheiro</button>
-          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ minHeight: '44px', padding: '0 18px', background: 'var(--cartao-1)', font: "600 15px 'Open Sans'" }}>{mensal ? 'Ver detalhes' : 'Quanto guardo por mês?'}</button>
+          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ minHeight: '44px', padding: 0, color: 'var(--azul)', font: "600 15px 'Open Sans'" }}>{mensal ? 'Ver detalhes' : 'Quanto guardo por mês?'}</button>
         </div>
       )) : null}
     </section>

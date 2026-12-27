@@ -1408,3 +1408,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   o que falta aparece neutro ("Depois" / "Anotar"), não em alerta. Hospedagens perto: sem quadrado com letra quando
   não há foto e botão "Vou ficar aqui" discreto (eram seis botões fortes iguais). Café da manhã: "Incluir".
   Nomes da base com preposição maiúscula ("Praia Da Pajuçara") aparecem certos ("Praia da Pajuçara").
+- D-137 (27/12, fundadora: "muitos botões juntos, sem hierarquia; quero algo que se destaque"):
+  Próxima viagem no Início vira cartão de embarque (foto, picote, De/Para, ida, noites e "Faltam N dias" no amarelo
+  da marca): é o elemento assinatura do app. Hierarquia: ações secundárias viram link azul (Compartilhar do dia,
+  "Quanto guardo por mês?"); "Para onde dá?" ganhou título azul e seta (parecia texto desativado).
