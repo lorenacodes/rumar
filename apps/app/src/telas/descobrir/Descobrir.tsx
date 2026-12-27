@@ -1,4 +1,5 @@
 import { centavosDoTexto } from '../../ui/CampoDinheiro';
+import { Info } from '../../ui/info';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { useEffect, useMemo, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
@@ -70,17 +71,20 @@ type Filtro = 'para-voce' | 'todos' | 'salvos' | 'curiosos' | CategoriaLugar;
 
 /** Descobrir: qualquer cidade da base, por categoria, nome, preço e mapa, com a cobertura à vista. */
 /** Convite para montar o roteiro: dados reais da cidade (lugares na base e experiências únicas) e a ação em destaque. */
-function ConviteRoteiro({ destinoId, cidade, lugares }: { destinoId: string; cidade: string; lugares: number | null }) {
-  const navegar = useNavigate();
+/** O que a cidade tem, numa linha curta (vai sobre a foto da cidade). */
+function useDadosCidade(destinoId: string | null, lugares: number | null): string {
   const [unicas, setUnicas] = useState<number | null>(null);
-  useEffect(() => { void experienciasPerto({ id: destinoId }).then((l) => setUnicas(l.length)); }, [destinoId]); // 26/12: mesma conta do "Ver todas" (cidade + bate-voltas)
-  const dados = [lugares ? `${lugares.toLocaleString('pt-BR')} lugares` : null, unicas ? `${unicas} ${unicas === 1 ? 'experiência que só existe aqui e perto' : 'experiências que só existem aqui e perto'}` : null].filter(Boolean);
+  useEffect(() => { if (destinoId) void experienciasPerto({ id: destinoId }).then((l) => setUnicas(l.length)); }, [destinoId]); // 26/12: mesma conta do "Ver todas" (cidade + bate-voltas)
+  return [lugares ? `${lugares.toLocaleString('pt-BR')} lugares` : null, unicas ? `${unicas} ${unicas === 1 ? 'experiência única' : 'experiências únicas'}` : null].filter(Boolean).join(' · ');
+}
+
+function ConviteRoteiro({ destinoId, cidade }: { destinoId: string; cidade: string }) {
+  const navegar = useNavigate();
   return (
-    // D-100: sem caixa escura. Uma linha com o que a cidade tem e o botão azul (a ação da tela).
-    <div className="convite-roteiro" style={{ marginTop: '10px' }}>
-      {dados.length ? <span style={{ display: 'block', fontSize: '14px', color: 'var(--texto-sec)' }}>{dados.join(' · ')}</span> : null}
+    // D-140: o que a cidade tem fica sobre a foto; aqui só a ação da tela.
+    <div className="convite-roteiro" style={{ marginTop: '14px' }}>
       <button type="button" className="r-btn botao-largo" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '50px', marginTop: '10px', borderRadius: '25px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Montar meu roteiro para {cidade}</button>
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '52px', marginTop: 0, borderRadius: '25px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Montar meu roteiro para {cidade}</button>
     </div>
   );
 }
@@ -115,7 +119,6 @@ export function Descobrir() {
   const [total, setTotal] = useState(0);
   const [carregando, setCarregando] = useState(false);
   const [cob, setCob] = useState<Cobertura[] | null>(null);
-  const [verCobertura, setVerCobertura] = useState(false);
   const [pedido, setPedido] = useState(false);
 
   // Cidade: só a da URL (?d=). Sem ela, mural geral.
@@ -203,6 +206,7 @@ export function Descobrir() {
   const mudarFiltro = (f: Filtro) => setParams((p) => { const n = new URLSearchParams(p); n.set('ver', f); return n; }, { replace: true });
   const dadosDe = (cob ?? []).map((c) => c.dados_de).filter(Boolean).sort()[0];
 
+  const dadosCidade = useDadosCidade(destino?.id ?? null, cob?.reduce((t, c) => t + c.quantidade, 0) ?? null);
   const chips: { id: Filtro; nome: string }[] = [
     { id: 'para-voce', nome: 'Para você' },
     { id: 'todos', nome: 'Tudo' },
@@ -223,15 +227,16 @@ export function Descobrir() {
         </div>
         {destino && !trocando ? (
           // Desejo primeiro: a cidade aparece em foto real antes de qualquer lista.
-          <div style={{ position: 'relative', height: '200px', marginTop: '8px', borderRadius: '18px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
+          <div style={{ position: 'relative', height: '260px', marginTop: '8px', borderRadius: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
             <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.88) 0%, rgba(5,12,30,.55) 45%, rgba(5,12,30,.1) 80%)' }} />
-            <h1 className="titulo-capa" style={{ position: 'absolute', left: '16px', right: '16px', bottom: '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
+            <h1 className="titulo-capa" style={{ position: 'absolute', left: '16px', right: '16px', bottom: dadosCidade ? '52px' : '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
+            {dadosCidade ? <span style={{ position: 'absolute', left: '16px', right: '16px', bottom: '24px', zIndex: 2, color: 'rgba(255,255,255,.92)', font: "600 14px/18px 'Open Sans'", textShadow: '0 1px 8px rgba(0,0,0,.5)' }}>{dadosCidade}</span> : null}
           </div>
         ) : (
           <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
         )}
-        {destino && !trocando && !viagem ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} lugares={cob?.reduce((t, c) => t + c.quantidade, 0) ?? null} /> : null}
+        {destino && !trocando && !viagem ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} /> : null}
         {trocando ? (
           <div style={{ marginTop: '10px' }}>
             <EscolherDestino autoFoco aoEscolher={irParaCidade} />
@@ -263,13 +268,20 @@ export function Descobrir() {
                 <input id="busca-lugar" className="r-input busca-com-icone" type="search" value={termo} placeholder="Buscar lugar" onChange={(e) => setTermo(e.target.value)}
                   style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '52px', padding: '0 14px 0 44px', borderRadius: '26px', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'var(--cartao-2)', border: 0 }} />
               </span>
-              <button type="button" className="r-btn" aria-expanded={verFiltros} onClick={() => setVerFiltros(!verFiltros)}
-                style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '52px', padding: '0 16px', borderRadius: '26px', font: "600 15px 'Open Sans'", ...(nFiltros ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-1)' }) }}>
+              <button type="button" className="r-btn" aria-expanded={verFiltros} aria-label={`Filtros${nFiltros ? ` (${nFiltros})` : ''}`} onClick={() => setVerFiltros(!verFiltros)}
+                style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '52px', minWidth: '52px', justifyContent: 'center', padding: nFiltros ? '0 14px' : 0, borderRadius: '26px', font: "600 15px 'Open Sans'", ...(nFiltros ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-1)' }) }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-                Filtros{nFiltros ? ` (${nFiltros})` : ''}
+                {nFiltros ? <span aria-hidden="true">{nFiltros}</span> : null}
+              </button>
+              {/* D-140: mapa vira ícone ao lado da busca (antes era link solto numa linha própria). */}
+              <button type="button" className="r-btn" aria-pressed={mapa} aria-label={mapa ? 'Fechar mapa' : 'Ver no mapa'} onClick={() => setMapa(!mapa)}
+                style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '52px', minWidth: '52px', borderRadius: '26px', ...(mapa ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)', color: 'var(--texto)' }) }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11v13.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
               </button>
             </div>
-            <div role="tablist" aria-label="Categorias" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '10px -20px 0', padding: '0 20px 4px', scrollbarWidth: 'none' }}>
+            {/* D-140: chips e o jeito de ver (fotos ou lista) numa fileira só; mapa foi para o lado da busca. */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '10px', marginRight: '-8px' }}>
+            <div role="tablist" aria-label="Categorias" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', flex: 1, minWidth: 0, margin: '0 0 0 -20px', padding: '0 8px 4px 20px', scrollbarWidth: 'none' }}>
               {chips.map((c) => {
                 const ativo = filtro === c.id;
                 return (
@@ -278,12 +290,10 @@ export function Descobrir() {
                 );
               })}
             </div>
-            {verFiltros ? <PainelFiltros f={fil} mudar={setFil} comida={['todos', 'para-voce', 'restaurantes', 'cafes', 'bares'].includes(filtro)} moeda={moeda} total={feed ? null : itens.length} temPreco={TEM_PRECO} aoFechar={() => setVerFiltros(false)} /> : null}
-            <div role="group" aria-label="Outras formas de ver" style={{ display: 'flex', gap: '16px', marginTop: '6px', fontSize: '14px', fontWeight: 600 }}>
-              {!feed && filtro === 'para-voce' ? <button type="button" className="r-btn alvo-toque" onClick={() => { setFil(FILTROS_VAZIOS); setTermo(''); setMapa(false); setParams((p) => { const n = new URLSearchParams(p); n.delete('modo'); return n; }, { replace: true }); }} style={{ color: 'var(--azul)' }}>Ver feed</button> : null}
-              <button type="button" className="r-btn alvo-toque" onClick={() => setMapa(!mapa)} style={{ color: 'var(--azul)' }}>{mapa ? 'Fechar mapa' : 'Ver no mapa'}</button>
-              {feed ? <button type="button" className="r-btn alvo-toque" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set('modo', 'lista'); return n; }, { replace: true })} style={{ color: 'var(--azul)' }}>Ver em lista</button> : null}
+              {!feed && filtro === 'para-voce' ? <button type="button" className="r-btn alvo-toque" aria-label="Ver feed" onClick={() => { setFil(FILTROS_VAZIOS); setTermo(''); setMapa(false); setParams((p) => { const n = new URLSearchParams(p); n.delete('modo'); return n; }, { replace: true }); }} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', marginBottom: '4px', color: 'var(--texto)' }}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></button> : null}
+              {feed ? <button type="button" className="r-btn alvo-toque" aria-label="Ver em lista" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set('modo', 'lista'); return n; }, { replace: true })} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', marginBottom: '4px', color: 'var(--texto)' }}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button> : null}
             </div>
+            {verFiltros ? <PainelFiltros f={fil} mudar={setFil} comida={['todos', 'para-voce', 'restaurantes', 'cafes', 'bares'].includes(filtro)} moeda={moeda} total={feed ? null : itens.length} temPreco={TEM_PRECO} aoFechar={() => setVerFiltros(false)} /> : null}
             {(comPreco || gratis) && !verFiltros ? <p style={{ fontSize: '12px', lineHeight: '17px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>Só aparecem lugares com preço informado; os outros continuam no app.</p> : null}
             {viagem ? <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--azul)', margin: '8px 0 0' }}>Escolha um lugar para adicionar à sua viagem.</p> : null}
 
@@ -296,12 +306,11 @@ export function Descobrir() {
             ) : null}
 
             {cob && cob.length && !feed ? (
-              <div style={{ marginTop: '10px', borderTop: '1px solid var(--linha)', borderBottom: '1px solid var(--linha)' }}>
-                <button type="button" className="r-btn" aria-expanded={verCobertura} onClick={() => setVerCobertura(!verCobertura)} style={{ display: 'flex', justifyContent: 'space-between', width: '100%', minHeight: '44px', alignItems: 'center', fontSize: '14px', textAlign: 'left' }}>
-                  <span>O que já temos em {destino.nome}: <b>{cob.reduce((s, c) => s + c.quantidade, 0)} lugares</b> · cobertura parcial</span><span aria-hidden="true">{verCobertura ? '▴' : '▾'}</span>
-                </button>
-                {verCobertura ? (
-                  <div style={{ fontSize: '13px', lineHeight: '19px', paddingBottom: '10px' }}>
+              // D-140: cobertura e fonte no botão de informação (antes uma faixa que repetia o número da capa).
+              <Info rotulo="O que temos aqui" style={{ marginTop: '6px' }}>
+                <span style={{ display: 'block' }}>O que já temos em {destino.nome}: <b>{cob.reduce((s, c) => s + c.quantidade, 0)} lugares</b> · cobertura parcial</span>
+                {(
+                  <span style={{ display: 'block', fontSize: '13px', lineHeight: '19px', paddingBottom: '4px' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <tbody>
                         {ORDEM_CATEGORIAS.map((c) => {
@@ -317,12 +326,12 @@ export function Descobrir() {
                         <tr style={{ borderTop: '1px dashed var(--linha)' }}><td style={{ padding: '3px 0' }}>Avaliações de clientes</td><td style={{ textAlign: 'right', color: 'var(--texto-sec)' }}>sem fonte ainda</td></tr>
                       </tbody>
                     </table>
-                    <p style={{ margin: '6px 0 0', color: 'var(--texto-sec)' }}>
+                    <span style={{ display: 'block', margin: '6px 0 0' }}>
                       Área: até {cob[0]?.raio_km ?? destino.raio_km} km do centro. Fonte: OpenStreetMap (mapa colaborativo; © colaboradores do OpenStreetMap, licença ODbL){dadosDe ? `, dados de ${dataBR(dadosDe)}` : ''}. Nem todo estabelecimento está no mapa e os dados podem estar desatualizados: confira antes de ir. Preços quase nunca constam nessa fonte.
-                    </p>
-                  </div>
-                ) : null}
-              </div>
+                    </span>
+                  </span>
+                )}
+              </Info>
             ) : null}
 
             {feed && preferencias?.networking ? <BlocoNetworking destinoId={destino.id} cidade={destino.nome} area={preferencias.area} /> : null}

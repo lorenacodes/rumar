@@ -43,6 +43,7 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   const semColeta = /Ainda não coletamos/.test(await texto());
   if (!semColeta) confere(`${cidade}: feed com lugares (${posts})`, posts > 0);
   if (!semColeta) { await p.getByRole('button', { name: 'Ver em lista' }).click(); await p.waitForTimeout(3000); }
+  await p.getByRole('button', { name: 'O que temos aqui' }).click(); await p.waitForTimeout(300);
   let t = await texto();
   const total = Number(t.match(/O que já temos em [^:]+: (\d+) lugares/)?.[1] ?? 0);
   confere(`${cidade}: cobertura com ${total} lugares e aviso de parcial`, total > 0 && /cobertura parcial/.test(t));

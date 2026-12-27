@@ -1420,3 +1420,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   títulos no app: capa sobre foto 32/700 (com sombra leve), título da tela 28/700, seção 20/700, bloco 17/600; título de
   seção do Perfil 17/600 (não maior que o nome). Números do Perfil alinhados. Comparação com o design não muda.
   Próximo passo: textos menores (11, 12 e 13 px convivem) e a página da cidade (5 camadas de controles).
+- D-140 (27/12, análise de design): página da cidade com 3 camadas em vez de 5. Capa maior (260 px) com o que a cidade
+  tem dentro da foto ("2.565 lugares · 23 experiências únicas"); um botão azul; busca com Filtros e Mapa como ícones ao
+  lado; chips com o jeito de ver (fotos ou lista) como ícone no fim da fileira. A faixa "O que já temos em..." e a fonte
+  (OpenStreetMap, ODbL) foram para "O que temos aqui" (informação que abre ao tocar).
