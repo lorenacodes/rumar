@@ -332,6 +332,14 @@ export async function trocarItem(it: Item, novoPlaceId: string) {
   await supabase.from('trip_items').update({ place_id: novoPlaceId, automatico: false }).eq('id', it.id);
   await registrar(it.trip_id, `Trocou ${nome(it.place_id)} por ${nome(novoPlaceId)} no dia ${it.dia}.`);
 }
+/** "Outra opção" (26/12, fundadora): troca a parada por outra da mesma categoria; a recusada não volta. */
+export async function outraOpcao(it: Item, novoPlaceId: string) {
+  await supabase.from('trip_items').update({ place_id: novoPlaceId, automatico: false }).eq('id', it.id);
+  const { data: t } = await supabase.from('trips').select('roteiro_tirados').eq('id', it.trip_id).maybeSingle();
+  const lista = (t?.roteiro_tirados as string[] | null) ?? [];
+  if (it.place_id && !lista.includes(it.place_id)) await supabase.from('trips').update({ roteiro_tirados: [...lista, it.place_id] }).eq('id', it.trip_id);
+  await registrar(it.trip_id, `Trocou ${nome(it.place_id)} por ${nome(novoPlaceId)} no dia ${it.dia}.`);
+}
 export async function confirmarSugestao(it: Item) {
   await supabase.from('trip_items').update({ situacao: 'confirmado' }).eq('id', it.id);
   await registrar(it.trip_id, `Confirmou ${nome(it.place_id)}.`);

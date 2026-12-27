@@ -1398,3 +1398,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   Só viagens que ainda não começaram, ao abrir (dono ou editor). Fica tudo o que a pessoa fez: parada adicionada,
   movida, trocada, com hora mudada, feita ou sugestão. O que ela tirou não volta (`trips.roteiro_tirados`).
   O "Refazer roteiro" manual continua substituindo tudo, com aviso.
+- D-135 (26/12, fundadora): botão "Outra opção" (ícone de setas, ao lado do nome de cada parada) troca o lugar por
+  outro da mesma categoria e horário. Procura perto de onde a pessoa está, se ela deixar a localização e já estiver
+  na cidade (até 30 km); senão, perto da parada. A localização é pedida só no toque e não é guardada (LGPD).
+  O lugar recusado não volta (`roteiro_tirados`). Android: permissões de localização aproximada e precisa.

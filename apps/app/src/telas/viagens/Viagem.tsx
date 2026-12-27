@@ -23,7 +23,7 @@ import { afinidade, distanciaKm, NOME_CATEGORIA, rotaMapa, textoDistancia, type 
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import {
   acompanhar, adicionarGasto, adicionarItem, informarHospedagem, marcarCafeIncluso, procurarHospedagem, hoteisLigados, atualizarViagem, buscarHoteis, carregarViagem, confirmarSugestao, convidar, escolherHotel,
-  marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, mudarHora, removerGasto, removerItem, trocarItem, type Busca, type Item, type ViagemCompleta,
+  marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, mudarHora, removerGasto, removerItem, trocarItem, outraOpcao, type Busca, type Item, type ViagemCompleta,
   textoMotivo,
   apagarViagem,
   copiaRapida,
@@ -51,6 +51,8 @@ import { Estrelas } from '../../ui/estrelas';
 import { AlbumDaViagem } from './Album';
 import { OndeFui } from './OndeFui';
 import { botaoTexto, campo, dataMais, euros, periodo as textoPeriodo, reais, Rotulo, Segmentos, Selo } from './comum';
+import { ondeEstou } from '../../lib/localizacao';
+import { IconeOutraOpcao } from '../../ui/outraOpcao';
 
 type Aba = 'etapas' | 'roteiro' | 'mapa' | 'hospedagem' | 'dinheiro' | 'grupo';
 const HORA: Record<string, string> = { morning: '9h30', afternoon: '14h', evening: '18h30', night: '21h30' };
@@ -507,6 +509,25 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   const { alternarSalvo, salvos, preferencias } = useViajante();
   const [trocando, setTrocando] = useState<string | null>(null);
   const [editando, setEditando] = useState<string | null>(null);
+  // "Outra opção" (26/12, fundadora): mesma categoria, perto de onde a pessoa está (se ela deixar) ou da parada.
+  const [buscandoOutra, setBuscandoOutra] = useState<string | null>(null);
+  const [semOutra, setSemOutra] = useState<string | null>(null);
+  const pedirOutra = async (it: Item, l: Lugar) => {
+    setBuscandoOutra(it.id); setSemOutra(null);
+    const aqui = await ondeEstou();
+    // Só usa a localização se a pessoa já estiver na cidade (até 30 km da parada).
+    const ref = aqui && temCoord(l) && distanciaKm(aqui, l as { lat: number; lon: number }) <= 30 ? aqui : temCoord(l) ? (l as { lat: number; lon: number }) : null;
+    const recusados = new Set(v.viagem.roteiro_tirados ?? []);
+    const todos = lugaresDoDestino(destinoDe(v)).filter((o) => o.id !== l.id && !usados.has(o.id) && !recusados.has(o.id) && o.categoria === l.categoria);
+    const mesmoHorario = todos.filter((o) => o.slots.includes(it.periodo as Periodo));
+    const opcoes = (mesmoHorario.length ? mesmoHorario : todos)
+      .map((o) => ({ o, km: ref && temCoord(o) ? distanciaKm(ref, o as { lat: number; lon: number }) : 99 }))
+      // Perto primeiro (faixas de 1,5 km); dentro da faixa, o mais conhecido.
+      .sort((a, b) => Math.floor(a.km / 1.5) - Math.floor(b.km / 1.5) || (b.o.fama ?? 0) - (a.o.fama ?? 0) || a.km - b.km);
+    const escolha = opcoes[0]?.o;
+    if (escolha) await executar(outraOpcao(it, escolha.id)); else setSemOutra(it.id);
+    setBuscandoOutra(null);
+  };
   const doDia = itens.filter((x) => x.it.dia === dia).sort((a, b) => a.it.ordem - b.it.ordem);
   const usados = new Set(itens.map((x) => x.l.id));
   const executar = async (p: Promise<unknown>) => (await p, recarregar());
@@ -570,14 +591,24 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                       <FotoLugar id={l.id} proporcao="16 / 9" credito={false} />
                     </button>
                   ) : null}
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
                   <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-label={`${l.nome}: detalhes`}
-                    style={{ display: 'flex', gap: '10px', alignItems: 'center', width: '100%', textAlign: 'left' }}>
+                    style={{ display: 'flex', gap: '10px', alignItems: 'center', flex: 1, minWidth: 0, textAlign: 'left' }}>
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: 'block', font: "600 16px/21px 'Lexend Exa'", letterSpacing: '-0.02em', textDecoration: it.feito ? 'line-through' : 'none' }}>{l.nome}</span>
                       <span style={{ display: 'block', fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)' }}>{[NOME_CATEGORIA[l.categoria], l.area || enderecoCurto(l.endereco)].filter(Boolean).join(' · ')}</span>
                       {precoReal ? <span style={{ display: 'block', fontSize: '13px', fontWeight: 600 }}>{preco.texto}{preco.reserva ? <span style={{ color: 'var(--ambar)' }}> · compre antes</span> : null}</span> : null}
                     </span>
                   </button>
+                  {pode && !it.feito ? (
+                    <button type="button" className="r-btn" aria-label={`Outra opção no lugar de ${l.nome}`} title="Outra opção" disabled={buscandoOutra === it.id}
+                      onClick={() => void pedirOutra(it, l)}
+                      style={{ flex: '0 0 auto', width: '40px', height: '40px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', background: 'var(--fundo)', color: 'var(--azul)', opacity: buscandoOutra === it.id ? 0.5 : 1 }}>
+                      <IconeOutraOpcao />
+                    </button>
+                  ) : null}
+                  </div>
+                  {semOutra === it.id ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem outra opção dessa categoria por perto.</div> : null}
                   {it.situacao === 'sugerido' ? <div style={{ font: "600 13px 'Open Sans'", color: 'var(--ambar)', marginTop: '6px' }}>Sugestão de um participante</div> : null}
                   {motivos.length || quem ? <div style={{ fontSize: '12px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? `Por que: ${motivos.slice(0, 2).join(' · ')}`}</div> : null}
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
