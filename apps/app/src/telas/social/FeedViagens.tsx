@@ -63,9 +63,9 @@ export function FeedViagens() {
                   <div className="feed-post-topo">
                     <button type="button" className="r-btn" onClick={() => navegar(`/pessoa/${eu ? 'eu' : p.user_id}`)} aria-label={eu ? 'Ver meu perfil' : `Ver o perfil de ${p.nome}`}>
                       <Avatar userId={p.user_id} nome={p.nome} tamanho={32} />
-                      <span style={{ minWidth: 0 }}>
-                        <b>{eu ? 'Você' : p.nome}</b>
-                        <span>{p.destino}</span>
+                      <span style={{ display: 'block', minWidth: 0 }}>
+                        <b style={{ display: 'block' }}>{eu ? 'Você' : p.nome}</b>
+                        <span style={{ display: 'block' }}>{p.destino}</span>
                       </span>
                     </button>
                     {p.foto_id && !eu ? (

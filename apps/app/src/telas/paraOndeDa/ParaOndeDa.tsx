@@ -148,7 +148,7 @@ export function ParaOndeDa() {
         </Info>
         <div style={{ height: '96px' }} />
       </div>
-      <Abas ativa="inicio" />
+      <Abas ativa="viagem" />
     </main>
   );
 }

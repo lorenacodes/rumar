@@ -28,8 +28,8 @@ function Ficha({ c, n, primeira }: { c: Curiosidade; n: number; primeira: boolea
         <div className="ficha-numero"><span>Nº {String(n).padStart(4, '0')}</span><span>{c.pais ?? ''}</span></div>
         <h2 className="ficha-nome">{c.nome}</h2>
         {c.descricao ? <div className="ficha-desc">{c.descricao}</div> : null}
-        {c.porque ? <p className="ficha-porque"><span>Por que visitam</span>{c.porque}</p> : null}
-        {c.resumo ? (
+        {c.porque && !soLocalizacao(c.porque) ? <p className="ficha-porque"><span>Por que visitam</span>{c.porque}</p> : null}
+        {c.resumo && !soLocalizacao(c.resumo) ? (
           <p className="ficha-sabia"><b>Você sabia?</b> {c.resumo}{' '}
             {c.resumo_url ? <a href={c.resumo_url} target="_blank" rel="noreferrer" style={{ fontSize: '11px', color: 'var(--texto-sec)' }}>Wikipédia</a> : null}
           </p>
@@ -120,4 +120,13 @@ export function Curiosos() {
       <Abas ativa="descobrir" />
     </main>
   );
+}
+
+/**
+ * 27/12: frase que só diz onde fica ("O parque fica na Croácia.", "está situado na Croácia") não é motivo
+ * para visitar nem curiosidade, e o país já aparece no topo da ficha.
+ */
+export function soLocalizacao(t: string): boolean {
+  const frase = t.trim();
+  return frase.length < 110 && /\b(fica|ficam|está situad[oa]|estão situad[oa]s|localiza-se|está localizad[oa]|situa-se)\b/i.test(frase) && !/[,;:]/.test(frase.replace(/\.$/, ''));
 }
