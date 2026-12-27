@@ -1468,3 +1468,4 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   (sem internet já volta). Limite conhecido: se o Google responder com erro, o quadro fica cinza (não dá para ler o
   conteúdo do quadro do Google). Navegação com voz só no app do Google Maps. LGPD: o Google recebe o acesso de quem
   abre o mapa (citar na política de privacidade).
+  Vista: satélite com nomes de ruas (`t=h`), pedido da fundadora.

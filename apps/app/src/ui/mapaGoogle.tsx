@@ -11,10 +11,10 @@ export function enderecoMapaGoogle(p: { ponto?: Ponto; rota?: Ponto[] }): string
   const c = (x: Ponto) => `${x.lat.toFixed(6)},${x.lon.toFixed(6)}`;
   if (p.rota && p.rota.length >= 2) {
     const [a, ...resto] = p.rota;
-    return `https://maps.google.com/maps?saddr=${c(a!)}&daddr=${resto.map(c).join('+to:')}&dirflg=w&hl=pt-BR&output=embed`;
+    return `https://maps.google.com/maps?saddr=${c(a!)}&daddr=${resto.map(c).join('+to:')}&dirflg=w&t=h&hl=pt-BR&output=embed`;
   }
   const um = p.ponto ?? p.rota?.[0];
-  return um ? `https://maps.google.com/maps?q=${c(um)}&z=16&hl=pt-BR&output=embed` : null;
+  return um ? `https://maps.google.com/maps?q=${c(um)}&z=17&t=h&hl=pt-BR&output=embed` : null;
 }
 
 export function MapaGoogle({ ponto, rota, titulo, altura = '260px', reserva }: { ponto?: Ponto; rota?: Ponto[]; titulo: string; altura?: string; reserva?: ReactNode }) {

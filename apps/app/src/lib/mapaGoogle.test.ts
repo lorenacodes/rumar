@@ -3,7 +3,7 @@ import { enderecoMapaGoogle } from '../ui/mapaGoogle';
 
 describe('mapa do Google embutido', () => {
   it('um ponto vira mapa com marcador', () => {
-    expect(enderecoMapaGoogle({ ponto: { lat: -12.97, lon: -38.51 } })).toBe('https://maps.google.com/maps?q=-12.970000,-38.510000&z=16&hl=pt-BR&output=embed');
+    expect(enderecoMapaGoogle({ ponto: { lat: -12.97, lon: -38.51 } })).toBe('https://maps.google.com/maps?q=-12.970000,-38.510000&z=17&t=h&hl=pt-BR&output=embed');
   });
   it('vários pontos viram rota a pé, na ordem', () => {
     const u = enderecoMapaGoogle({ rota: [{ lat: 1, lon: 2 }, { lat: 3, lon: 4 }, { lat: 5, lon: 6 }] })!;
