@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { entrarComGoogle, googleDisponivel } from '../../conta/servico';
+import { emailValido, entrar, entrarComGoogle, googleDisponivel, reenviarCodigo } from '../../conta/servico';
+import { useFluxoConta } from '../../conta/fluxo';
+import { destinoDepoisDeEntrar } from '../s05/Tela5_1';
 import FOTOS from '../../dados/fotos.json';
 import { supabase } from '../../lib/supabase';
 import { usePlano } from '../../state/plano';
@@ -36,6 +38,23 @@ export function Porta() {
   const [numeros, setNumeros] = useState<{ cidades: number; gratis: number; escondidos: number } | null>(null);
   const [saindo, setSaindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  // Entrar aqui mesmo, no cartão (fundadora, 28/12): sem ir para outra tela.
+  const [entrando, setEntrando] = useState(false);
+  const setFluxo = useFluxoConta((s) => s.set);
+  const [email, setEmail] = useState(useFluxoConta.getState().email ?? '');
+  const [senha, setSenha] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [erroLogin, setErroLogin] = useState<string | null>(null);
+  const fazerLogin = async () => {
+    if (!emailValido(email)) return setErroLogin('Confira o e-mail digitado.');
+    setEnviando(true); setErroLogin(null);
+    const r = await entrar(email, senha);
+    setFluxo({ email });
+    if (r.ok) { setSaindo(true); const destino = await destinoDepoisDeEntrar(); setTimeout(() => navegar(destino, { replace: true }), calmo() ? 0 : 520); return; }
+    setEnviando(false);
+    if (r.motivo === 'nao_confirmado') { setFluxo({ email, tipoCodigo: 'signup', erros: 0 }); void reenviarCodigo(email, 'signup'); return navegar('/conta/codigo'); }
+    setErroLogin(r.motivo === 'senha' ? 'E-mail ou senha não conferem.' : r.motivo === 'pausa' ? 'Muitas tentativas. Espere um minuto e tente de novo.' : 'Sem conexão agora. Tente de novo.');
+  };
 
   useEffect(() => {
     void googleDisponivel().then(setGoogle);
@@ -100,6 +119,22 @@ export function Porta() {
           </svg>
           <span className="porta-voala" aria-hidden="true">Voalá!</span>
 
+          {entrando ? (
+            <form className="porta-login" onSubmit={(e) => { e.preventDefault(); void fazerLogin(); }}>
+              <h1>Que bom te ver<br /><em>de novo</em></h1>
+              <label htmlFor="email">E-mail</label>
+              <input id="email" className="r-input" type="email" autoComplete="email" inputMode="email" placeholder="nome@exemplo.com" value={email} onChange={(e) => { setErroLogin(null); setEmail(e.target.value); }} autoFocus />
+              <label htmlFor="senha">Senha</label>
+              <input id="senha" className="r-input" type="password" autoComplete="current-password" value={senha} onChange={(e) => { setErroLogin(null); setSenha(e.target.value); }} />
+              <button type="button" className="r-btn porta-esqueci" onClick={() => { setFluxo({ email }); navegar('/conta/esqueci'); }}>Esqueci a senha</button>
+              {erroLogin ? <p className="porta-erro" role="alert">{erroLogin}</p> : null}
+              <div className="porta-botoes">
+                <button type="submit" className="r-btn porta-btn principal" disabled={enviando || !email || !senha}>{enviando ? 'Entrando…' : 'Entrar'}</button>
+                <button type="button" className="r-btn porta-btn linha" onClick={() => { setEntrando(false); setErroLogin(null); }}>Criar conta grátis</button>
+              </div>
+            </form>
+          ) : (
+            <>
           <h1>Viaje como<br /><em>quem mora lá</em></h1>
           <p className="porta-sub">O famoso, o escondido e o grátis.</p>
           {numeros ? (
@@ -117,8 +152,10 @@ export function Porta() {
               </button>
             ) : null}
             <button type="button" className="r-btn porta-btn principal" onClick={() => seguir(() => navegar('/conta/criar'))}>Criar conta grátis</button>
-            <button type="button" className="r-btn porta-btn linha" onClick={() => seguir(() => navegar('/entrar'))}>Já tenho conta</button>
+            <button type="button" className="r-btn porta-btn linha" onClick={() => { setEntrando(true); setErro(null); }}>Já tenho conta</button>
           </div>
+            </>
+          )}
           {erro ? <p className="porta-erro" role="alert">{erro}</p> : null}
         </div>
       </section>

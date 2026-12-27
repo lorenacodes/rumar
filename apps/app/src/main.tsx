@@ -4,6 +4,7 @@ import './styles/base.css';
 import './styles/tela.css';
 import './styles/visual.css';
 import './styles/app.css';
+import './styles/marca.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

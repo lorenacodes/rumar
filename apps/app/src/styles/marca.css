@@ -1,0 +1,40 @@
+/* Cores da Voalá no app inteiro (D-162): creme, terracota, ouro e verde, no lugar do branco e azul.
+   Vale fora do modo-design (o teste visual contra o design não muda). Telas com ajuste próprio
+   (viagem, nova viagem, porta) continuam usando os mesmos valores. */
+html:not(.modo-design):not([data-tema='escuro']) {
+  --fundo: #FBF4E9;
+  --papel: #FFFCF6;
+  --superficie: #ffffff;
+  --azul: #C8553D;
+  --acao: #C8553D;
+  --amarelo: #E9A23B;
+  --marinho: #3a2f27;
+  --fundo-escuro: #3a2f27;
+  --texto: #2A211B;
+  --texto-sec: #75675b;
+  --cartao-1: #F3E6D2;
+  --cartao-2: #F8EEDF;
+  --azul-claro-1: #F6DCCF;
+  --azul-claro-2: #FBEDE6;
+  --destaque-claro: #FBEDE6;
+  --linha: #e6d6bf;
+  --verde: #2F7D5B;
+  --ambar: #9a6410;
+  --carimbo: #C8553D;
+  --botao-principal-texto: #ffffff;
+  background: #FBF4E9;
+}
+html:not(.modo-design):not([data-tema='escuro']) body { background: #FBF4E9; }
+/* Escolhas marcadas que eram blocos escuros ficam em terracota claro (nada pesado). */
+html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'], [role='tab'])[style*="background: var(--marinho)"] { background: #FBE3D8 !important; color: #B04A33 !important; }
+html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'])[aria-pressed='true'][style*="background: var(--fundo-escuro)"],
+html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'])[aria-checked='true'][style*="background: var(--fundo-escuro)"] { background: #FBE3D8 !important; color: #B04A33 !important; }
+/* Campos de texto: brancos sobre o creme. */
+html:not(.modo-design):not([data-tema='escuro']) .tela input.r-input:not([type='checkbox']):not([type='radio']),
+html:not(.modo-design):not([data-tema='escuro']) .tela textarea.r-input { background: #fff !important; box-shadow: inset 0 0 0 1px #e6d6bf; }
+/* Janelas (sair, confirmar): papel creme com cantos macios. */
+html:not(.modo-design):not([data-tema='escuro']) [role='dialog'], html:not(.modo-design):not([data-tema='escuro']) [role='alertdialog'] { background: #FFFCF6 !important; border-radius: 20px !important; }
+
+/* Tema escuro: ação em terracota clara, no lugar do azul. */
+html[data-tema='escuro']:not(.modo-design) { --azul: #F0957C; --acao: #D9654B; --carimbo: #F0957C; }
+html[data-tema='escuro']:not(.modo-design) :is(button, a)[style*="background: var(--amarelo)"] { background: #D9654B !important; }

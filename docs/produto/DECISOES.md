@@ -1534,3 +1534,10 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - Dinheiro: rosca com o total e cada parte na sua cor; ícone em cada parte do custo; "Quem deve a quem" em verde
   escuro. Botão principal em terracota dentro da viagem e da nova viagem. Comparado lado a lado com as telas que a
   fundadora mandou do concorrente (só referência, nada copiado).
+
+## D-162 — Cores da Voalá no app inteiro e entrar na porta (28/12/2026)
+- Pedido da fundadora ("toda essa parte ainda está igual"): creme, terracota, ouro e verde valem para todas as
+  telas (`styles/marca.css`), não só viagem e nova viagem. Escolhas marcadas em terracota claro, sem blocos escuros.
+  Tema escuro: ação em terracota clara. O modo de comparação com o design continua igual.
+- "Já tenho conta" abre o e-mail e a senha no próprio cartão da porta; a tela /entrar segue existindo para links antigos.
+- No celular pelo navegador, sem conta, o começo é a porta (no computador, o site).
