@@ -1476,3 +1476,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   aparece: perto do hotel de teste na Barra há 195 restaurantes na base, 1 com foto e nenhum com nota. Mostrar
   restaurante qualquer iria contra "só o melhor"; falta fonte de qualidade (ver CHECKLIST_FUNDADORA).
   Sem parada no roteiro, "Perto de você" usa o centro da cidade ("Para conhecer em <cidade>"): o Início de quem viaja nunca fica sem o que descobrir.
+- D-151 (27/12): Os dados de qualidade são nossos. A fundadora não pode gastar mais: sem Google Places nem outra API
+  paga, e sem copiar nada do Google Maps. O "só o melhor" vem de: (1) curadoria do Bo Vair, com fonte pública citada
+  (prêmios, guias e imprensa), gravada via SQL, nunca no repositório; (2) fontes abertas (OpenStreetMap, Wikimedia,
+  Wikidata); (3) avaliações, gastos e fotos de quem usa o app. Registrado também no CLAUDE.md.

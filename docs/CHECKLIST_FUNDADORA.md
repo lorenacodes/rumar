@@ -246,7 +246,7 @@
   voz ("guia") só existe no app do Google Maps; dentro do nosso app daria para mostrar o mapa e a rota. Hoje "Como
   chegar" já abre o Google Maps direto na navegação (grátis).
 
-- [ ] (27/12) Restaurantes "só o melhor": nossa base não tem nota nem foto da maioria dos restaurantes (Barra, Salvador:
+- [x] (27/12, decidido: dados nossos, sem custo; D-151) Restaurantes "só o melhor": nossa base não tem nota nem foto da maioria dos restaurantes (Barra, Salvador:
   195 perto do hotel de teste, 1 com foto, 0 com nota). Opções: (a) Google Places (nota e fotos reais; tem cota grátis
   por mês e depois cobra em dólar, precisa de chave e cartão seus); (b) curadoria nossa via SQL com fonte, cidade a
   cidade; (c) só as avaliações de quem usa o app (demora a encher). Decidir antes de eu seguir.

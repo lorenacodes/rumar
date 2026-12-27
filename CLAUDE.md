@@ -32,6 +32,10 @@
 - **Mostrar as telas enquanto faz (27/12/2026).** A cada mudança visível, mandar print da tela (celular, 390 px) logo que ficar pronta, sem esperar o fim da entrega. Com conta e sem conta quando mudar algo nos dois.
 - **Publicar na hora (26/12/2026).** Cada mudança pronta (tsc ok e conferida em print) vai direto para `main`, sem esperar a
   bateria completa. A bateria roda depois, em segundo plano; o que falhar é corrigido e publicado de novo em seguida.
+- **Dados são nossos (27/12/2026).** Nota, foto e "o melhor" de restaurantes, bares e lugares vêm da curadoria do
+  Bo Vair (pesquisa com fonte pública citada, gravada via SQL), de fontes abertas (OpenStreetMap, Wikimedia, Wikidata)
+  e das avaliações e fotos de quem usa o app. Nada de Google Places ou outra API paga ("já não posso gastar mais"),
+  nada copiado do Google Maps (termos de uso e direitos das fotos). O mapa do Google embutido (grátis) continua.
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito
