@@ -52,7 +52,7 @@ export function RevistaDaViagem({ tripId, destinoId }: { tripId: string; destino
       if (!vivo) return;
       setSecoes([
         { titulo: 'Não pode perder', sub: 'Os mais famosos que ainda não estão no seu roteiro.', itens: top },
-        { titulo: 'Premiados para comer e beber', sub: centro ? `Do mais perto ${onde} ao mais longe.` : 'Os prêmios de 2026 na cidade.', itens: premiados },
+        { titulo: premiados.every((p) => p.premiado) ? 'Premiados para comer e beber' : 'Os melhores para comer e beber', sub: centro ? `Do mais perto ${onde} ao mais longe.` : 'Prêmios, notas de quem foi e clássicos.', itens: premiados },
         { titulo: `Para comer perto ${onde}`, sub: 'Dá para ir a pé.', itens: comer },
         { titulo: 'Esta noite', sub: 'Bares, shows e baladas por perto.', itens: noite },
         { titulo: 'Grátis por perto', sub: 'Não custa nada para entrar.', itens: gratis },
