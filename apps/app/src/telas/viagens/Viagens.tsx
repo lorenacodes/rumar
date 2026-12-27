@@ -6,6 +6,8 @@ import { useSessao } from '../../conta/servico';
 import { aceitarConvite, listarViagens, sairDaViagem, type Viagem } from '../../lib/viagens';
 import { supabase } from '../../lib/supabase';
 import { Abas } from '../../ui/abas';
+import { CartaoEmbarque } from '../../ui/embarque';
+import { usePlano } from '../../state/plano';
 import DESTINOS from '../../dados/destinos.json';
 import { destinoPorNome } from '../../lib/lugares';
 import { DESTINOS_COM_FOTO, FotoDestino, FotoLugar } from '../../ui/foto';
@@ -16,6 +18,7 @@ import { periodo, Rotulo } from './comum';
 
 /** Viagens: as minhas (e convites), as que os amigos compartilharam, e criar uma nova. */
 export function Viagens() {
+  const { origem } = usePlano();
   const navegar = useNavigate();
   const sessao = useSessao();
   const [dados, setDados] = useState<Awaited<ReturnType<typeof listarViagens>> | null>(null);
@@ -146,21 +149,11 @@ export function Viagens() {
     return `Dia ${dia} de ${v.noites + 1}`;
   };
   /** A viagem mais próxima em destaque: foto grande, contagem e o que tem no roteiro. */
-  const CartaoDestaque = ({ v }: { v: Viagem }) => {
-    return (
-      <button type="button" className="r-btn viagem-destaque" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${situacao(v).texto}`}
-        style={{ display: 'block', width: '100%', textAlign: 'left', padding: '4px 0 8px' }}>
-        <span style={{ position: 'relative', display: 'block', borderRadius: '18px', overflow: 'hidden' }}>
-          <Foto v={v} proporcao="16 / 10" />
-          <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '80px 18px 16px', background: 'linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,0) 100%)', color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.45)' }}>
-            <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>{rotuloFoto(v)}</span>
-            <span style={{ display: 'block', font: "700 32px/36px 'Lexend Exa'", letterSpacing: '-0.03em' }}>{v.destino}</span>
-            <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{periodo(v.data_ida, v.noites)}</span>
-          </span>
-        </span>
-      </button>
-    );
-  };
+  const CartaoDestaque = ({ v, papel }: { v: Viagem; papel?: string }) => (
+    // 27/12: a viagem em destaque é um cartão de embarque, igual ao do Início.
+    <CartaoEmbarque destino={v.destino} destinoId={v.destino_id ?? null} origem={origem?.nome} dataIda={v.data_ida} noites={v.noites}
+      topo={papel ?? null} selo={rotuloFoto(v)} aoTocar={() => navegar(`/viagem/${v.id}`)} rotulo={`${v.destino}: ${situacao(v).texto}`} />
+  );
 
   return (
     <main className="tela" data-tela="viagens" data-real="viagens">
@@ -216,7 +209,7 @@ export function Viagens() {
           return (
             <div key={g} className="viagens-grupo">
               <Rotulo>{g === 'agora' ? 'Acontecendo agora' : 'Próximas'}</Rotulo>
-              <CartaoDestaque v={primeira!} />
+              <CartaoDestaque v={primeira!} papel={papel(primeira!)} />
               {resto.map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />)}
             </div>
           );

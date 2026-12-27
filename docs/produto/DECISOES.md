@@ -1427,3 +1427,6 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - D-141 (27/12, análise de design): escala de texto pequeno. 13 px é o mínimo para conteúdo (horário, motivos, preços,
   datas, explicações); 12 px só para crédito de foto, fonte, contador e o botão de informação. 11 px saiu do app.
   Perfil: número zero não aparece (viagens e cidades só quando existem; amigos fica, porque abre a lista).
+- D-142 (27/12): a viagem em destaque na lista de Viagens (a mais próxima ou a que está acontecendo) usa o mesmo cartão
+  de embarque do Início (componente único `ui/embarque.tsx`). Durante a viagem o selo mostra "Dia X de Y"; quando a
+  pessoa não é dona, o topo da foto diz o papel ("Você planeja junto"). As outras viagens seguem como foto simples.

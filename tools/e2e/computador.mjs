@@ -89,7 +89,7 @@ async function computador(comConta) {
     await ir(p, '/viagens');
     const vs = await p.evaluate(() => {
       // A viagem em andamento fica num bloco só dela ("Acontecendo agora"); compara o destaque com os cartões de qualquer bloco.
-      const g = document.querySelector('.viagens-grupo:has(.viagem-cartao)') ?? document.querySelector('.viagens-grupo:has(.viagem-destaque)'); const d = document.querySelector('.viagem-destaque')?.getBoundingClientRect();
+      const g = document.querySelector('.viagens-grupo:has(.viagem-cartao)') ?? document.querySelector('.viagens-grupo:has(.embarque)'); const d = document.querySelector('.viagens-grupo > .embarque')?.getBoundingClientRect();
       const c = document.querySelector('.viagem-cartao')?.getBoundingClientRect(); const a = [...document.querySelectorAll('.viagens-acoes > *')].map((e) => e.getBoundingClientRect());
       return { colunas: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0, razao: d && c ? d.width / c.width : 0, fotoAlta: c ? c.height > 120 : false, botoesLado: a.length === 2 && Math.abs((a[0].top + a[0].height / 2) - (a[1].top + a[1].height / 2)) < 6 };
     });

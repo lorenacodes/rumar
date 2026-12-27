@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CartaoEmbarque } from '../../ui/embarque';
 import { CampoDinheiro, paraUrl } from '../../ui/CampoDinheiro';
 import { useNavigate } from 'react-router-dom';
 
@@ -407,30 +408,10 @@ export function Inicio() {
           </button>
         ) : sessao && viagem ? (
           // 27/12 (fundadora: "algo que se destaque"): a próxima viagem vira um cartão de embarque.
-          <button type="button" onClick={() => navegar(`/viagem/${viagem.id}`)} aria-label={`Próxima viagem: ${viagem.destino}`}
-            className="r-btn embarque" style={{ display: 'block', width: '100%', marginTop: '14px', textAlign: 'left', color: '#fff' }}>
-            <span className="embarque-foto">
-              <FotosQuePassam destinoId={viagem.destino_id ?? null} nome={viagem.destino} />
-              <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%)' }} />
-              <span style={{ position: 'absolute', left: 20, bottom: 16, right: 20, zIndex: 2 }}>
-                <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>Sua próxima viagem</span>
-                {avisoPassagem ? <span style={{ display: 'inline-block', marginTop: '6px', padding: '3px 8px', borderRadius: '8px', background: 'var(--amarelo)', color: '#14171f', font: "700 13px 'Open Sans'" }}>Passagem {abaixo(avisoPassagem)}</span> : null}
-              </span>
-            </span>
-            <span className="embarque-canhoto">
-              <span className="embarque-rota">
-                <span><small>De</small><b>{origem?.nome ?? 'Sua cidade'}</b></span>
-                <svg className="embarque-aviao" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)" /></svg>
-                <span style={{ textAlign: 'right' }}><small>Para</small><b>{viagem.destino}</b></span>
-              </span>
-              <span className="embarque-rodape">
-                <span><small>Ida</small><b>{new Date(`${viagem.data_ida}T12:00:00Z`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '').replace(' de ', ' ')}</b></span>
-                <span><small>Noites</small><b>{viagem.noites}</b></span>
-                <span className="embarque-faltam">{dias === 0 ? 'É hoje' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}</span>
-              </span>
-              {lembrarGuardar ? <span className="embarque-lembrete">Guardou algo este mês?</span> : null}
-            </span>
-          </button>
+          <CartaoEmbarque destino={viagem.destino} destinoId={viagem.destino_id ?? null} origem={origem?.nome} dataIda={viagem.data_ida} noites={viagem.noites}
+            topo="Sua próxima viagem" selo={dias === 0 ? 'É hoje' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}
+            aviso={avisoPassagem ? <span style={{ display: 'inline-block', marginTop: '6px', padding: '3px 8px', borderRadius: '8px', background: 'var(--amarelo)', color: '#14171f', font: "700 13px 'Open Sans'" }}>Passagem {abaixo(avisoPassagem)}</span> : null}
+            lembrete={lembrarGuardar ? 'Guardou algo este mês?' : null} aoTocar={() => navegar(`/viagem/${viagem.id}`)} rotulo={`Próxima viagem: ${viagem.destino}`} />
         ) : null}
 
         {sessao && voltou ? (
