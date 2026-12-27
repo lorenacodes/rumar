@@ -10,6 +10,7 @@ import { cidadeInicial, fotoPequena, nucleo, colocarNaViagem, fraseDoLugar, guar
 import type { Viagem } from '../../lib/viagens';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { Info } from '../../ui/info';
+import { desenhoDoLugar } from '../../lib/desenhos';
 import '../../styles/mapinha.css';
 
 const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
@@ -141,10 +142,17 @@ export function Mapinha() {
   );
 }
 
+// Foto do lugar; sem foto (ou se ela falhar), o desenho próprio do tipo de lugar.
+function FotoDoCartao({ l }: { l: LugarMapinha }) {
+  const [falhou, setFalhou] = useState(false);
+  if (!l.foto || falhou) return <div className={`f ${l.tipo} desenho`} dangerouslySetInnerHTML={{ __html: desenhoDoLugar(l.nome, l.categoria, l.categoria) }} />;
+  return <div className={`f ${l.tipo}`}><img src={fotoPequena(l.foto)} alt="" onError={(e) => { if (e.currentTarget.src !== l.foto) e.currentTarget.src = l.foto!; else setFalhou(true); }} /></div>;
+}
+
 function Cartao({ l }: { l: LugarMapinha }) {
   return (
     <div className="mapinha-cartao" role="status">
-      <div className={`f ${l.tipo}`}>{l.foto ? <img src={fotoPequena(l.foto)} alt="" onError={(e) => { if (e.currentTarget.src !== l.foto) e.currentTarget.src = l.foto!; }} /> : <span>{l.nome}</span>}</div>
+      <FotoDoCartao l={l} />
       <div className="t">
         <span className={`mapinha-carimbo ${l.tipo}`}>{ROTULO_TIPO[l.tipo]}</span>
         <b>{l.nome}</b>
@@ -200,7 +208,7 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
       const meio: [number, number] = [(limites[0][0] + limites[1][0]) / 2, (limites[0][1] + limites[1][1]) / 2];
       let m: MapaLibre;
       try {
-        m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [meio[0], meio[1] - 1.2], zoom: 5.2, attributionControl: { compact: true } });
+        m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [meio[0], meio[1] - 1.2], zoom: 5.2, maxPitch: 78, attributionControl: { compact: true } });
       } catch { setErro(true); return; }
       mapa.current = m;
       // A área do mapa pode mudar de tamanho (filtros, cartão): o mapa acompanha.
@@ -223,11 +231,13 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
           m.addSource('relevo-sombra', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 });
           const primeiroRotulo = m.getStyle().layers.find((c) => c.type === 'symbol')?.id;
           m.addLayer({ id: 'sombra-morros', type: 'hillshade', source: 'relevo-sombra', paint: { 'hillshade-shadow-color': '#5b4a3a', 'hillshade-highlight-color': '#fff6e6', 'hillshade-accent-color': '#7a6a55', 'hillshade-exaggeration': 0.55 } }, primeiroRotulo);
-          m.setTerrain({ source: 'relevo', exaggeration: 1.6 });
+          m.setTerrain({ source: 'relevo', exaggeration: 2 });
           if (m.getLayer('building-3d')) {
             m.setLayerZoomRange('building-3d', 13, 24);
             m.setPaintProperty('building-3d', 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, '#efe2cc', 30, '#e6cfae', 120, '#d9b98f']);
-            m.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.92);
+            m.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.95);
+            m.setPaintProperty('building-3d', 'fill-extrusion-height', ['*', 1.4, ['coalesce', ['get', 'render_height'], 6]]);
+            m.setPaintProperty('building-3d', 'fill-extrusion-vertical-gradient', true);
           }
           m.setSky({ 'sky-color': '#9fc9e6', 'horizon-color': '#f7dcc0', 'fog-color': '#f3eadb', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.4 });
         } catch { /* sem 3D: o mapa plano continua funcionando */ }
@@ -249,16 +259,21 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
           pin.setAttribute('aria-label', `${l.nome}, ${ROTULO_TIPO[l.tipo]}`);
           pin.style.setProperty('--r', GIRO[i % GIRO.length]!);
           pin.style.visibility = 'hidden';
+          // Sem foto: desenho nosso do tipo de lugar + nome curto.
+          const semFoto = () => {
+            pin.innerHTML = desenhoDoLugar(l.nome, l.categoria, l.categoria);
+            const n = document.createElement('span'); n.textContent = l.nome.split(' ').slice(0, 2).join(' '); pin.appendChild(n);
+          };
           if (l.foto) {
             const img = document.createElement('img');
             img.src = fotoPequena(l.foto); img.alt = ''; img.loading = 'lazy';
-            img.onerror = () => { if (img.src !== l.foto) { img.src = l.foto!; return; } img.remove(); pin.classList.add('sem'); pin.textContent = l.nome.split(' ').slice(0, 3).join(' '); };
+            img.onerror = () => { if (img.src !== l.foto) { img.src = l.foto!; return; } img.remove(); pin.classList.add('sem'); semFoto(); };
             pin.appendChild(img);
-          } else pin.textContent = l.nome.split(' ').slice(0, 3).join(' ');
+          } else semFoto();
           pin.onclick = () => {
             tocar.current(i);
             parado.current = true;
-            m.easeTo({ center: [l.lon, l.lat], zoom: (alvo.current?.zoom ?? 13) + 0.6, duration: calmo() ? 0 : 1100 });
+            m.easeTo({ center: [l.lon, l.lat], zoom: 16.4, pitch: 72, bearing: m.getBearing() + 25, duration: calmo() ? 0 : 1600 });
             window.clearTimeout(volta.current);
             volta.current = window.setTimeout(() => { if (alvo.current) m.easeTo({ ...alvo.current, duration: calmo() ? 0 : 1400 }); parado.current = false; }, 1900);
           };
@@ -280,8 +295,8 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
         if (calmo()) { m.jumpTo({ ...alvo.current, pitch: 50, bearing: -20 }); chegou(); }
         else {
           // Tempo fixo: o resize do mapa também dispara "moveend" e começaria o giro no meio do voo.
-          window.setTimeout(() => { if (vivo) m.flyTo({ ...alvo.current!, pitch: 66, bearing: -20, duration: 3000, curve: 1.6, essential: true }); }, 300);
-          window.setTimeout(() => { if (vivo) { m.jumpTo({ ...alvo.current!, pitch: 66, bearing: -20 }); chegou(); } }, 3400);
+          window.setTimeout(() => { if (vivo) m.flyTo({ ...alvo.current!, pitch: 70, bearing: -20, duration: 3000, curve: 1.6, essential: true }); }, 300);
+          window.setTimeout(() => { if (vivo) { m.jumpTo({ ...alvo.current!, pitch: 70, bearing: -20 }); chegou(); } }, 3400);
         }
         // A linha do caminho "anda" (formiguinhas).
         const passos = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0], [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]];

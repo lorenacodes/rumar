@@ -100,3 +100,11 @@
 .mapinha-marca.ativo .mapinha-rot, .mapinha-marca.ativo .mapinha-tag { opacity: 1; scale: 1; }
 .mapinha-marca.ativo { z-index: 5; }
 .mapinha-marca.ativo .mapinha-pino { scale: 1.18; }
+/* Lugar sem foto: desenho próprio em fundo creme, com a cor do tipo na borda. */
+.mapinha-pino.sem, .mapinha-pino.sem.escondido, .mapinha-pino.sem.gratis { background: #FBF4E9; color: #2A211B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.mapinha-pino.sem svg { flex: none; }
+.mapinha-pino.sem span { font: 800 8px/9px 'Open Sans'; max-width: 52px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mapinha-cartao .f.desenho { background: #FBF4E9; display: grid; place-items: center; box-shadow: inset 0 0 0 3px currentColor; color: #C8553D; }
+.mapinha-cartao .f.desenho.escondido { color: #E9A23B; }
+.mapinha-cartao .f.desenho.gratis { color: #2F7D5B; }
+.mapinha-cartao .f.desenho svg { width: 64px; height: 64px; }
