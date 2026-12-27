@@ -100,6 +100,7 @@ const Descobrir = sob(() => import('./telas/descobrir/Descobrir'), 'Descobrir');
 const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
+const Mapinha = sob(() => import('./telas/mapinha/Mapinha'), 'Mapinha');
 const Convite = sob(() => import('./telas/convite/Convite'), 'Convite');
 const RoteiroPublico = sob(() => import('./telas/viagens/RoteiroPublico'), 'RoteiroPublico');
 const Pessoa = sob(() => import('./telas/social/Pessoa'), 'Pessoa');
@@ -187,6 +188,7 @@ const filhos: RouteObject[] = [
   { path: '/social', element: <Navigate to="/perfil/amigos" replace /> },
   { path: '/pessoa/:id', element: <Pessoa /> },
   { path: '/destinos', element: <Destinos /> },
+  { path: '/mapinha', element: <Mapinha /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },
   { path: '/bem-vindo/usuario', element: <Usuario primeiraVez /> },
   { path: '/perfil/usuario', element: <Usuario /> },

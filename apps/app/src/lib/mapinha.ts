@@ -1,0 +1,126 @@
+/**
+ * Mapinha da cidade (D-155): logo depois de entrar, a pessoa toca nos lugares que quer ver.
+ * Vale para qualquer destino: os lugares vêm da RPC `mapinha_da_cidade` (famosos, pouco conhecidos e grátis).
+ */
+import { supabase } from './supabase';
+import { adicionarItem, eu, listarViagens, type Viagem } from './viagens';
+import { meusFavoritos } from './social';
+import { destinoPorId, destinoPorNome, type Destino } from './lugares';
+import { hojeLocal } from './datas';
+import { md5 } from './md5';
+
+export type TipoMapinha = 'famoso' | 'escondido' | 'gratis';
+export interface LugarMapinha {
+  id: string;
+  place_id: string | null;
+  nome: string;
+  lat: number;
+  lon: number;
+  foto: string | null;
+  texto: string | null;
+  categoria: string | null;
+  tipo: TipoMapinha;
+  fonte: string | null;
+  fonte_url: string | null;
+}
+
+export const ROTULO_TIPO: Record<TipoMapinha, string> = { famoso: 'Clássico', escondido: 'Pouco conhecido', gratis: 'Grátis' };
+export const NOME_FILTRO: Record<TipoMapinha | 'todos', string> = { todos: 'Todos', famoso: 'Famosos', escondido: 'Pouco conhecidos', gratis: 'Grátis' };
+
+const NOME_CATEGORIA: Record<string, string> = {
+  atracoes: 'Ponto turístico', historico: 'Lugar histórico', natureza: 'Natureza', praias: 'Praia', museus: 'Museu',
+  parques: 'Parque', mirantes: 'Mirante', cultura: 'Cultura', mercados: 'Mercado',
+};
+/** Frase curta do cartão: o texto da curadoria ou, sem ele, o tipo do lugar. */
+export const fraseDoLugar = (l: LugarMapinha) => l.texto ?? (l.categoria ? NOME_CATEGORIA[l.categoria] ?? '' : '');
+
+/** Foto em 500 px direto do servidor de imagens da Wikimedia (mais leve que o link do Commons). */
+export function fotoPequena(url: string): string {
+  const m = url.match(/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^?#]+)/i);
+  if (!m) return url;
+  const nome = decodeURIComponent(m[1]!).replace(/ /g, '_');
+  const h = md5(nome), cod = encodeURIComponent(nome);
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${cod}/500px-${cod}${/\.(svg|tiff?)$/i.test(nome) ? '.png' : ''}`;
+}
+
+/** Lugares no miolo da cidade (até ~9 km do ponto do meio), para enquadrar o mapa. Com poucos, usa todos. */
+export function nucleo<T extends { lat: number; lon: number }>(lista: T[]): T[] {
+  const med = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)]!;
+  const la = med(lista.map((l) => l.lat)), lo = med(lista.map((l) => l.lon));
+  const km = (l: T) => Math.hypot((l.lat - la) * 111, (l.lon - lo) * 111 * Math.cos((la * Math.PI) / 180));
+  const perto = lista.filter((l) => km(l) <= 9);
+  return perto.length >= Math.min(3, lista.length) ? perto : lista;
+}
+
+const cache = new Map<string, LugarMapinha[]>();
+export async function lugaresDoMapinha(destinoId: string): Promise<LugarMapinha[]> {
+  if (cache.has(destinoId)) return cache.get(destinoId)!;
+  const { data, error } = await supabase.rpc('mapinha_da_cidade', { p_destino: destinoId });
+  if (error) return [];
+  const lista = ((data ?? []) as LugarMapinha[]).filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon));
+  cache.set(destinoId, lista);
+  return lista;
+}
+
+/** Próxima viagem da pessoa (ainda não terminou), para o mapinha já abrir nessa cidade. */
+export async function proximaViagem(): Promise<Viagem | null> {
+  const { minhas } = await listarViagens();
+  const hoje = hojeLocal();
+  const ativas = minhas.filter((v) => v.status !== 'convidado' && !v.encerrada_em && v.destino_id && v.motivo == null)
+    .filter((v) => { const fim = new Date(v.data_ida + 'T12:00:00'); fim.setDate(fim.getDate() + v.noites); return fim.toISOString().slice(0, 10) >= hoje; })
+    .sort((a, b) => a.data_ida.localeCompare(b.data_ida));
+  return ativas[0] ?? null;
+}
+
+/** Em que cidade abrir: a da próxima viagem; senão a primeira favorita. */
+export async function cidadeInicial(): Promise<{ destino: Destino; viagem: Viagem | null } | null> {
+  const v = await proximaViagem().catch(() => null);
+  if (v?.destino_id) {
+    const d = await destinoPorId(v.destino_id);
+    if (d) return { destino: d, viagem: v };
+  }
+  const favs = await meusFavoritos().catch(() => []);
+  for (const f of favs) {
+    const d = f.destino_id ? await destinoPorId(f.destino_id) : await destinoPorNome(f.nome);
+    if (d) return { destino: d, viagem: null };
+  }
+  return null;
+}
+
+// Escolhidos antes de existir a viagem: entram nela quando for criada (Nova viagem).
+const CHAVE = 'bovair.mapinha.guardados';
+interface Pendentes { destinoId: string; lugares: Pick<LugarMapinha, 'place_id' | 'nome'>[]; em: number }
+export function guardarPendentes(destinoId: string, lugares: LugarMapinha[]) {
+  try { localStorage.setItem(CHAVE, JSON.stringify({ destinoId, lugares: lugares.map(({ place_id, nome }) => ({ place_id, nome })), em: Date.now() } satisfies Pendentes)); } catch { /* sem armazenamento */ }
+}
+export function tomarPendentes(destinoId: string): Pendentes['lugares'] {
+  try {
+    const p = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Pendentes | null;
+    if (!p || p.destinoId !== destinoId || Date.now() - p.em > 30 * 86400000) return [];
+    localStorage.removeItem(CHAVE);
+    return p.lugares;
+  } catch {
+    return [];
+  }
+}
+
+/** Põe os escolhidos no roteiro, um por dia (à tarde), sem repetir o que já está lá. Devolve quantos entraram. */
+export async function colocarNaViagem(tripId: string, noites: number, lugares: Pick<LugarMapinha, 'place_id' | 'nome'>[]): Promise<number> {
+  const { data: ja } = await supabase.from('trip_items').select('place_id').eq('trip_id', tripId);
+  const tem = new Set(((ja ?? []) as { place_id: string }[]).map((i) => i.place_id));
+  const dias = Math.max(1, noites + 1);
+  const uid = await eu();
+  let n = 0;
+  for (const [k, l] of lugares.entries()) {
+    const dia = (k % dias) + 1;
+    if (l.place_id) {
+      if (tem.has(l.place_id)) { n++; continue; }
+      if (await adicionarItem(tripId, l.place_id, dia, 'afternoon')) n++;
+    } else {
+      // Passeio sem lugar na base (ex.: tour da prefeitura): entra com o nome.
+      const { error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo: 'afternoon', ordem: 900 + k, place_id: `livre-${crypto.randomUUID()}`, nome_livre: l.nome.slice(0, 80), adicionado_por: uid, situacao: 'confirmado' });
+      if (!error) n++;
+    }
+  }
+  return n;
+}

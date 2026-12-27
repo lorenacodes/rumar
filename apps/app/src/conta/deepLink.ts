@@ -26,7 +26,7 @@ export function ouvirLinks(navegar: (rota: string) => void): () => void {
   };
   const ouvinte = CapApp.addListener('appUrlOpen', (e) => void tratar(e.url));
   // Na web, a volta do Google chega como ?code= nesta mesma página.
-  void concluirRetornoWeb().then((ok) => { if (ok) navegar('/inicio'); });
+  void concluirRetornoWeb().then((ok) => { if (ok) navegar('/mapinha'); });
   // Link de senha: o Supabase avisa com o evento PASSWORD_RECOVERY.
   const { data } = supabase.auth.onAuthStateChange((evento, sessao) => {
     if (evento === 'PASSWORD_RECOVERY') navegar('/conta/senha-nova');

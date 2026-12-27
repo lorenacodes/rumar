@@ -13,6 +13,7 @@ import { carregarPerfil, salvarCidadeDeSaida, useSessao } from '../../conta/serv
 import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
 import type { Cidade } from '../../lib/cidades';
 import { seguirRoteiro } from '../../lib/seguirRoteiro';
+import { colocarNaViagem, tomarPendentes } from '../../lib/mapinha';
 import { textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
 import { nivelDoOrcamento, NOME_NIVEL } from '../../lib/nivel';
 import { mesAno, preverPoupanca } from '../../lib/previsao';
@@ -240,6 +241,9 @@ export function NovaViagem() {
     // "Seguir este roteiro": troca o roteiro automático pelos lugares do roteiro que a pessoa viu.
     const origem = params.get('roteiro');
     if (origem && await seguirRoteiro(origem, id)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
+    // D-155: o que a pessoa tocou no mapinha entra no roteiro.
+    const doMapinha = tomarPendentes(destino.id);
+    if (doMapinha.length && await colocarNaViagem(id, noites, doMapinha)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
     navegar(`/viagem/${id}`, { replace: true });
   };
 

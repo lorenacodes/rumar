@@ -1495,3 +1495,11 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   19 casas (Michelin 2026 em SP e Rio; Exame 2026 em BH e Curitiba). Total: 45 selos em 6 de 208 cidades.
   Andamento ao fim de 27/12: 86 selos em 21 de 208 cidades. Processo para continuar em AGENTE.md ("Selos de
   premiados: como continuar").
+
+## D-155 — Mapinha logo depois do login (27/12/2026)
+- Quem entra cai em `/mapinha`: mapa girando da próxima viagem (ou do primeiro destino favorito), com lugares
+  famosos, pouco conhecidos e grátis. Toque guarda o lugar; "Guardar na viagem" põe um por dia no roteiro; sem
+  viagem, "Montar minha viagem" leva os guardados para a nova viagem.
+- Vale para qualquer cidade (`mapinha_da_cidade(destino_id)`): experiências curadas com fonte + lugares grátis e
+  regionais da base. Hoje: experiências em 26 cidades, grátis curadas em 17; o resto da pesquisa segue em lotes.
+- Mapa: MapLibre + OpenFreeMap (grátis). Cantos maiores (16 a 24 px) só no mapinha; mudar a regra geral depende da fundadora.

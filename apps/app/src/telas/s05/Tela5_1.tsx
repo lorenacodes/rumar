@@ -29,7 +29,8 @@ export async function destinoDepoisDeEntrar(): Promise<string> {
   const temPlanoLocal = usePlano.getState().mensal > 0;
   if (data.user && temPlanoLocal && !(await contaTemPlano(data.user.id))) await guardarPlanoNaConta(data.user.id);
   // Quem começou uma viagem sem conta volta para ela (rascunho guardado na Nova viagem).
-  return tomarDepoisDaConta() ?? '/inicio';
+  // D-155: quem entra vê primeiro o mapinha da cidade (dá para pular).
+  return tomarDepoisDaConta() ?? '/mapinha';
 }
 
 /** 5.1 Entrar (com o estado de senha incorreta da 5.2). */
