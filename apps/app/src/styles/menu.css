@@ -4,7 +4,7 @@
   html:not(.modo-design) nav.abas[aria-label='Abas'] {
     bottom: calc(8px + env(safe-area-inset-bottom)) !important;
     height: 66px !important; padding-bottom: 0 !important;
-    margin: 0 12px calc(8px + env(safe-area-inset-bottom)) !important;
+    margin: auto 12px calc(8px + env(safe-area-inset-bottom)) !important;
     border: 0 !important; border-radius: 24px;
     background: rgba(255, 250, 242, .9) !important;
     -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);

@@ -15,7 +15,8 @@ for (const r of ['#/inicio','#/descobrir','#/descobrir?ver=lugares','#/viagens',
     const after = [...t.children].slice([...t.children].indexOf(n)+1).map(e=>e.tagName+'.'+e.className).join(',');
     return { navBottom: Math.round(n.getBoundingClientRect().bottom), vh: innerHeight, doc: document.scrollingElement.scrollHeight, parentIsTela: n.parentElement===t, after };
   });
-  const ok = m !== 'sem' && m.navBottom === m.vh && m.doc === m.vh;
+  // D-159: no celular o menu flutua 8 px acima do rodapé.
+  const ok = m !== 'sem' && Math.abs(m.navBottom - (m.vh - (w < 1100 ? 8 : 0))) <= 1 && m.doc === m.vh;
   console.log(`   ${ok ? '✓' : '✗'} ${w}px ${r}`); if (!ok) erros.push(`${w} ${r} ${JSON.stringify(m)}`);
 }
 }

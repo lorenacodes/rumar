@@ -88,7 +88,7 @@ async function computador(comConta) {
 
   await ir(p, '/viagens/nova?d=br-2611606');
   const marca = await p.evaluate(() => getComputedStyle(document.querySelector('.tela'), '::before').content);
-  confere('Nova viagem com a faixa da marca no topo', /bo vair/.test(marca));
+  confere('Nova viagem com a faixa da marca no topo', /voal/.test(marca));
   if (comConta) {
     // Suas viagens: grade de fotos, a próxima em destaque com o dobro da largura dos outros cartões.
     await ir(p, '/viagens');
