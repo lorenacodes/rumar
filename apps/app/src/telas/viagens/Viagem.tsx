@@ -50,7 +50,7 @@ import { minhasNotas } from '../../lib/avaliacoes';
 import { Estrelas } from '../../ui/estrelas';
 import { AlbumDaViagem } from './Album';
 import { OndeFui } from './OndeFui';
-import { botaoTexto, campo, dataMais, euros, periodo as textoPeriodo, reais, Rotulo, Segmentos, Selo } from './comum';
+import { AbasDeTexto, botaoTexto, campo, dataMais, euros, periodo as textoPeriodo, reais, Rotulo, Segmentos, Selo } from './comum';
 import { ondeEstou } from '../../lib/localizacao';
 import { IconeOutraOpcao } from '../../ui/outraOpcao';
 
@@ -216,7 +216,7 @@ export function Viagem() {
         {/* Álbum só a partir do início da viagem (D-089): antes disso, a viagem é planejamento. */}
         {registrada || v.viagem.data_ida <= hojeLocal() ? <AlbumDaViagem v={v} lugares={itens.map((x) => x.l)} pode={pode || v.papel === 'leitor'} recarregar={recarregar} /> : null}
         <div style={{ marginTop: '12px' }}>
-          <Segmentos rotulo="Partes da viagem" valor={aba} aoMudar={(a) => setParams({ aba: a }, { replace: true })}
+          <AbasDeTexto rotulo="Partes da viagem" valor={aba} aoMudar={(a) => setParams({ aba: a }, { replace: true })}
             opcoes={!v.papel
               // Quem só olha a viagem de um amigo: roteiro e mapa (sem dinheiro, hospedagem nem etapas).
               ? [{ id: 'roteiro', nome: registrada ? 'Lugares' : 'Roteiro' }, { id: 'mapa', nome: 'Mapa' }]
@@ -227,15 +227,14 @@ export function Viagem() {
               : [{ id: 'etapas', nome: 'Etapas' }, { id: 'roteiro', nome: 'Roteiro' }, { id: 'mapa', nome: 'Mapa' }, { id: 'hospedagem', nome: 'Hospedagem' }, { id: 'dinheiro', nome: 'Dinheiro' }, { id: 'grupo', nome: `Grupo (${v.membros.filter((m) => m.status === 'ativo').length})` }]} />
         </div>
         {!registrada && (aba === 'roteiro' || aba === 'mapa') ? (
-          <div role="tablist" aria-label="Dias" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '10px -20px 0', padding: '0 20px 4px', scrollbarWidth: 'none' }}>
+          <div role="tablist" aria-label="Dias" className="dias-tira">
             {Array.from({ length: total }, (_, i) => i + 1).map((n) => {
               const d = new Date(`${dataMais(v.viagem.data_ida, n - 1)}T12:00:00Z`);
               const ativo = n === dia;
               return (
-                <button key={n} type="button" role="tab" aria-selected={ativo} className="r-btn" onClick={() => setDia(n)}
-                  style={{ flex: 'none', minWidth: '60px', height: '50px', textAlign: 'center', ...(ativo ? { background: 'var(--amarelo)', color: 'var(--botao-principal-texto)' } : { border: '1px solid var(--linha)' }) }}>
-                  <span style={{ display: 'block', font: "600 14px 'Lexend Exa'" }}>Dia {n}</span>
-                  <span style={{ display: 'block', fontSize: '12px' }}>{SEMANA[d.getUTCDay()]} {d.getUTCDate()}</span>
+                <button key={n} type="button" role="tab" aria-selected={ativo} aria-label={`Dia ${n}, ${SEMANA[d.getUTCDay()]} ${d.getUTCDate()}`} className="r-btn" onClick={() => setDia(n)}>
+                  <span className="dias-tira-semana">{SEMANA[d.getUTCDay()]}</span>
+                  <span className="dias-tira-num">{d.getUTCDate()}</span>
                 </button>
               );
             })}

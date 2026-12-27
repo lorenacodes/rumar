@@ -39,5 +39,16 @@ export function Segmentos<T extends string>({ opcoes, valor, aoMudar, rotulo }: 
   );
 }
 
+/** 27/12 (fundadora): partes da viagem como abas de texto com traço azul embaixo (menos botões empilhados). */
+export function AbasDeTexto<T extends string>({ opcoes, valor, aoMudar, rotulo }: { opcoes: { id: T; nome: string }[]; valor: T; aoMudar: (v: T) => void; rotulo: string }) {
+  return (
+    <div role="tablist" aria-label={rotulo} className="abas-texto">
+      {opcoes.map((o) => (
+        <button key={o.id} type="button" role="tab" aria-selected={o.id === valor} className="r-btn aba-texto" onClick={() => aoMudar(o.id)}>{o.nome}</button>
+      ))}
+    </div>
+  );
+}
+
 export const botaoTexto: CSSProperties = { minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '15px' };
 export const campo: CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 18px 'Open Sans'", color: 'var(--texto)', background: 'transparent' };
