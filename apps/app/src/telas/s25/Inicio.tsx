@@ -376,7 +376,7 @@ export function Inicio() {
     <main className="tela" data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>
         <div className="inicio-topo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div className="logo-na-tela" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>bo vair</div>
+          <div className="logo-na-tela" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>voalá</div>
           {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
         </div>
         {exclusao ? (

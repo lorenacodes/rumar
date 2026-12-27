@@ -17,7 +17,7 @@ export function Tela25_1() {
             r
           </div>
           <span style={{ font: "600 22px 'Lexend Exa'", letterSpacing: "-0.04em" }}>
-            bo vair
+            voalá
           </span>
         </div>
         <span style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>

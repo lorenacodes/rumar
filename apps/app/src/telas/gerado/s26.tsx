@@ -220,7 +220,7 @@ export function Tela26_3() {
               r
             </div>
             <b style={{ font: "600 16px 'Lexend Exa'", letterSpacing: "-0.04em", color: "#fff" }}>
-              bo vair
+              voalá
             </b>
           </div>
           <div style={{ position: "absolute", right: "12px", top: "80px", border: "2px solid #fff", color: "#fff", padding: "1px 7px", transform: "rotate(8deg)", font: "600 14px 'Lexend Exa'" }}>
@@ -237,7 +237,7 @@ export function Tela26_3() {
               6 noites · jul de 2027
             </div>
             <div style={{ marginTop: "8px", background: "var(--amarelo)", padding: "4px 8px", font: "600 11px 'Open Sans'", display: "inline-block" }}>
-              Planeje a sua em bo vair.app
+              Planeje a sua em voalá.app
             </div>
           </div>
         </div>
@@ -394,7 +394,7 @@ export function Tela26_5() {
         </div>
         <div style={{ marginTop: "12px", border: "2px solid var(--texto)", padding: "12px 14px", display: "flex", alignItems: "center", gap: "10px" }}>
           <div style={{ flex: "1", font: "600 15px 'Open Sans'" }}>
-            bo vair.app/convite/ana-s
+            voalá.app/convite/ana-s
           </div>
           <b style={{ font: "600 14px 'Open Sans'", color: "var(--azul)" }}>
             Copiar
@@ -435,7 +435,7 @@ export function Tela26_6() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Lexend Exa'", letterSpacing: "-0.02em", color: "var(--azul)" }}>
-          bo vair
+          voalá
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Paris em 6 noites, com calma e muita comida.
@@ -497,7 +497,7 @@ export function Tela26_7() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0", opacity: ".35" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", paddingTop: "6px" }}>
-          bo vair.exemplo/roteiro
+          voalá.exemplo/roteiro
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "20px" }}>
           Paris em 5 dias.

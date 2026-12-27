@@ -102,14 +102,14 @@ await design.route('**/*', (route) => {
 });
 await design.goto('file://' + DESIGN);
 await design.evaluate(() => document.fonts.ready);
-// Nomes trocados com aprovação da fundadora (D-013 Bo Vair, D-016 aba Perfil): o design
+// Nomes trocados com aprovação da fundadora (D-013 e D-156 Voalá, D-016 aba Perfil): o design
 // é comparado já com os nomes novos, para a troca não contar como diferença.
 await design.evaluate(() => {
   const andar = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = andar.nextNode(); n; n = andar.nextNode()) {
     n.nodeValue = n.nodeValue
       .replace(/\bRumar\b/g, 'Voalá')
-      .replace(/\brumar\b/g, 'bo vair')
+      .replace(/\brumar\b/g, 'voalá')
       // Aba "Passaporte" virou "Perfil" (D-016): só na barra de abas e nas trilhas.
       .replace(/^Passaporte · /, 'Perfil · ')
       .replace('ficam no seu Passaporte', 'ficam no seu Perfil');

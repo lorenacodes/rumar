@@ -686,7 +686,7 @@ export function Tela30_9() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          bo vair
+          voalá
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "50px" }}>
           Sua conta será apagada em 14 dias.
@@ -718,7 +718,7 @@ export function Tela30_10() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          bo vair
+          voalá
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "60px" }}>
           Sua conta foi apagada.
@@ -1137,7 +1137,7 @@ export function Tela30_15() {
             Mariana L.
           </div>
           <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "6px" }}>
-            privacidade@bo vair.exemplo
+            privacidade@voalá.exemplo
           </div>
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "12px" }}>

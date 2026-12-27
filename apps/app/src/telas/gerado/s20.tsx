@@ -97,7 +97,7 @@ export function Tela20_2() {
       <div style={{ position: "absolute", inset: "0", background: "var(--amarelo)" }}>
         <div style={{ padding: "24px 20px 0" }}>
           <b style={{ font: "600 20px 'Lexend Exa'", letterSpacing: "-0.04em" }}>
-            bo vair
+            voalá
           </b>
           <div style={{ border: "3px solid var(--texto)", width: "max-content", padding: "6px 14px", transform: "rotate(-6deg)", margin: "44px 0 0 6px", font: "600 26px 'Lexend Exa'" }}>
             50%

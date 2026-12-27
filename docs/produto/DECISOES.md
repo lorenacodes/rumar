@@ -1508,3 +1508,10 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - A fundadora decidiu: o app passa a se chamar **Voalá**. Trocado em todas as telas, título, ícone do celular
   (manifesto, Android, Capacitor) e no mapinha ("Curadoria Voalá"). Código interno, chaves `bovair.*` e o domínio
   bovair.com.br continuam até ela registrar o novo domínio (checklist 8.0).
+
+## D-157 — Porta de entrada (28/12/2026)
+- Nova primeira tela de quem não tem conta (`/comecar`; no app instalado é o começo, no site é o "Entrar"):
+  fotos reais de 6 cidades do Brasil se revezando (créditos no Info), cartão-postal com selo picotado e carimbo com
+  a cidade e a data de hoje, números ao vivo da base (`numeros_da_porta`) e "Criar conta grátis" / "Já tenho conta"
+  (Google aparece quando estiver ligado). Ao tocar, o carimbo "Voalá!" bate no cartão.
+- Sem Apple e sem WhatsApp: Apple exige conta de desenvolvedor paga e WhatsApp exige serviço pago de mensagens.

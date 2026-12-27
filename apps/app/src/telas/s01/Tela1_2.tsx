@@ -6,7 +6,7 @@ export function Tela1_2() {
   return (
     <main className="tela" data-tela="1.2">
       <div className="tela-conteudo">
-        <div className="marca">bo vair</div>
+        <div className="marca">voalá</div>
         <h1 className="titulo-tela" style={{ marginTop: 60 }}>
           O Voalá ainda não é para você.
         </h1>

@@ -128,10 +128,10 @@ function destinoPerto(no, ctx) {
   return ctx.destinoTela;
 }
 
-/** Nomes aprovados pela fundadora: Bo Vair (D-013) e aba Perfil no lugar de Passaporte (D-016). */
+/** Nomes aprovados pela fundadora: Voalá (D-013, D-156) e aba Perfil no lugar de Passaporte (D-016). */
 function renomear(t) {
   return t
-    .replace(/\brumar\b/g, 'bo vair')
+    .replace(/\brumar\b/g, 'voalá')
     .replace(/\bRumar\b/g, 'Voalá')
     .replace(/^Passaporte · /, 'Perfil · ')
     .replace('ficam no seu Passaporte', 'ficam no seu Perfil');

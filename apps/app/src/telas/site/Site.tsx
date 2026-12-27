@@ -143,7 +143,7 @@ export function Site() {
   }, []);
   const [cidade, setCidade] = useState<string | null>(null);
   const criar = () => navegar('/conta/criar');
-  const entrar = () => navegar('/entrar');
+  const entrar = () => navegar('/comecar');
 
   // Blocos aparecem suavemente ao rolar (D-100). Sem IntersectionObserver ou com "reduzir movimento", já aparecem.
   useEffect(() => {
@@ -157,7 +157,7 @@ export function Site() {
   return (
     <div className="site" data-tela="site">
       <header className="site-topo">
-        <span className="site-logo">bo vair</span>
+        <span className="site-logo">voalá</span>
         <nav aria-label="Conta" className="site-conta">
           <button type="button" className="r-btn site-entrar" onClick={entrar}>Entrar</button>
           <button type="button" className="r-btn site-criar" onClick={criar}>Criar conta</button>
@@ -214,7 +214,7 @@ export function PainelConta() {
     <aside className="painel-conta" aria-hidden="true">
       <FotoDestino nome="Recife" credito={false} />
       <div className="painel-conta-txt">
-        <span className="site-logo">bo vair</span>
+        <span className="site-logo">voalá</span>
         <b>Sua viagem inteira num lugar só.</b>
         <ul>
           {RECURSOS.slice(0, 4).map((r) => <li key={r.t}>{r.t}</li>)}

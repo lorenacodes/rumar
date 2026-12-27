@@ -17,7 +17,7 @@ export function MarcaQuadrada() {
       <div className="marca-quadrada-b" style={{ width: '30px', height: '30px', background: 'var(--fundo-escuro)', borderTop: '5px solid var(--faixa-design)', boxSizing: 'border-box', color: '#fff', font: "600 17px/22px 'Lexend Exa'", textAlign: 'center' }} aria-hidden>
         b
       </div>
-      <span style={{ font: "600 22px 'Lexend Exa'", letterSpacing: '-0.04em' }}>bo vair</span>
+      <span style={{ font: "600 22px 'Lexend Exa'", letterSpacing: '-0.04em' }}>voalá</span>
     </div>
   );
 }
@@ -140,7 +140,7 @@ export function Tela5_2(props: {
         }}>
         <div style={{ padding: '22px 20px 0' }}>
           <Voltar />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>bo vair</div>
+          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>voalá</div>
           <h1 style={{ margin: 0, font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>Entrar.</h1>
           <div style={{ marginTop: '18px' }}>
             <Campo id="email" rotulo="E-mail" type="email" autoComplete="email" valor={props.email} aoMudar={props.setEmail} rotuloStyle={{ marginTop: 0 }} />

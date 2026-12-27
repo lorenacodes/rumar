@@ -40,7 +40,7 @@ export function RoteiroPublico() {
         <div style={{ padding: 'calc(28px + env(safe-area-inset-top)) 20px 0' }}>
           <h1 style={{ margin: 0 }}>Este roteiro não está aberto.</h1>
           <p style={{ color: 'var(--texto-sec)' }}>Quem fez pode ter fechado o link.</p>
-          <button type="button" className="r-btn botao-largo" onClick={() => navegar(sessao ? '/inicio' : '/site')} style={{ width: '100%', minHeight: '52px', borderRadius: '12px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Conhecer o bo vair</button>
+          <button type="button" className="r-btn botao-largo" onClick={() => navegar(sessao ? '/inicio' : '/site')} style={{ width: '100%', minHeight: '52px', borderRadius: '12px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Conhecer o voalá</button>
         </div>
       </main>
     );
@@ -61,7 +61,7 @@ export function RoteiroPublico() {
         <FotosQuePassam destinoId={r.destino_id} nome={r.destino} lugares={paradas.map((p) => p.place_id)} />
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.3) 55%, rgba(11,31,75,.2) 100%)' }} />
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}>
-          {sessao ? <Voltar para="/inicio" sobreFoto /> : <span style={{ display: 'inline-block', padding: '8px 4px', color: '#fff', font: "700 20px 'Lexend Exa'" }}>bo vair</span>}
+          {sessao ? <Voltar para="/inicio" sobreFoto /> : <span style={{ display: 'inline-block', padding: '8px 4px', color: '#fff', font: "700 20px 'Lexend Exa'" }}>voalá</span>}
         </div>
         <button type="button" className="r-btn embarque-compartilhar" aria-label="Compartilhar este roteiro" onClick={() => setStory(true)} style={{ top: 'calc(16px + env(safe-area-inset-top))', right: '16px' }}>
           <IconeCompartilhar />

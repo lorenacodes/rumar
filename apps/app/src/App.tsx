@@ -33,7 +33,7 @@ import { PainelConta, Site } from './telas/site/Site';
 import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
 
 /** Rotas que abrem sem conta (D-128). */
-const PUBLICAS = ['/site', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r'];
+const PUBLICAS = ['/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r'];
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
@@ -101,6 +101,7 @@ const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
 const Mapinha = sob(() => import('./telas/mapinha/Mapinha'), 'Mapinha');
+const Porta = sob(() => import('./telas/porta/Porta'), 'Porta');
 const Convite = sob(() => import('./telas/convite/Convite'), 'Convite');
 const RoteiroPublico = sob(() => import('./telas/viagens/RoteiroPublico'), 'RoteiroPublico');
 const Pessoa = sob(() => import('./telas/social/Pessoa'), 'Pessoa');
@@ -139,7 +140,9 @@ function Comeco() {
   // No navegador, quem não tem conta aberta vê primeiro a página de apresentação do site (22/11).
   const sessao = useSessao();
   if (sessao === undefined) return null;
-  return sessao ? <Navigate to="/inicio" replace /> : <Navigate to="/site" replace />;
+  // No app instalado, quem não tem conta começa pela porta de entrada (D-157); no navegador, pelo site.
+  const nativo = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+  return sessao ? <Navigate to="/inicio" replace /> : <Navigate to={nativo ? '/comecar' : '/site'} replace />;
 }
 
 const filhos: RouteObject[] = [
@@ -189,6 +192,7 @@ const filhos: RouteObject[] = [
   { path: '/pessoa/:id', element: <Pessoa /> },
   { path: '/destinos', element: <Destinos /> },
   { path: '/mapinha', element: <Mapinha /> },
+  { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },
   { path: '/bem-vindo/usuario', element: <Usuario primeiraVez /> },
   { path: '/perfil/usuario', element: <Usuario /> },

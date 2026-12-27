@@ -142,7 +142,7 @@ input {
   }
   /* A sombra sólida de 120 px (visual.css, D-081) é para a faixa do Android embaixo; no topo ela cobria o conteúdo. */
   html:not(.modo-design) nav.abas[aria-label='Abas'] { box-shadow: none; }
-  .abas::before { content: 'bo vair'; margin-right: auto; font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto); }
+  .abas::before { content: 'voalá'; margin-right: auto; font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto); }
   .abas > button { flex: none; height: 44px; padding: 0 14px 0 6px !important; border-radius: 12px; }
   .abas > button:hover { background: var(--cartao-2); }
   .abas .aba-conteudo { flex-direction: row !important; align-items: center; gap: 6px; font-size: 15px; }
@@ -193,9 +193,9 @@ input {
   .convite-roteiro > .botao-largo { grid-column: 2; grid-row: 1 / span 2; width: auto !important; margin-top: 0 !important; padding: 0 28px; }
   html:not(.modo-design) .tela .convite-curiosidades { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; border-radius: 12px; overflow: hidden; }
   /* Telas sem as abas (nova viagem, lugar, viagem...): a mesma faixa do topo com a marca, para não parecer outro site. */
-  /* Telas que já mostram a marca (1.1, 1.3, 1.4, 3.1) não ganham a faixa: senão "bo vair" aparece duas vezes. */
+  /* Telas que já mostram a marca (1.1, 1.3, 1.4, 3.1) não ganham a faixa: senão "voalá" aparece duas vezes. */
   html:not(.modo-site):not(.modo-conta) .tela:not(:has(> .abas)):not(:has(.tem-marca))::before {
-    content: 'bo vair'; position: sticky; top: 0; order: -1; z-index: 5; flex: none; display: flex; align-items: center; box-sizing: border-box;
+    content: 'voalá'; position: sticky; top: 0; order: -1; z-index: 5; flex: none; display: flex; align-items: center; box-sizing: border-box;
     height: var(--topo-pc, 68px); padding: 0 max(32px, calc((100vw - 1180px) / 2 + 32px)); background: var(--fundo); border-bottom: 1px solid var(--linha);
     font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto);
   }

@@ -395,7 +395,7 @@ export function Tela5_18() {
   return (
     <main className="tela" data-tela="5.18">
       <div style={{ padding: '22px 20px 0' }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>bo vair</div>
+        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>voalá</div>
         <Titulo marginTop="60px">Até a próxima.</Titulo>
         <p style={{ margin: 0, fontSize: '16px', lineHeight: '24px', color: 'var(--texto-sec)', marginTop: '10px' }}>Você saiu desta conta. Seu plano continua guardado e volta quando você entrar.</p>
         <Nota>Se removeu os documentos deste aparelho, é só adicioná-los de novo depois.</Nota>
