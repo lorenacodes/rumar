@@ -13,6 +13,8 @@ import { supabase } from './supabase';
 export type DadosStory = {
   id: string; destino: string; origem?: string | null; dataIda: string; noites: number;
   numero: string; legenda: string; foto?: { url: string; credito?: string | null } | null;
+  /** Fim de viagem (D-144): até 4 números reais da viagem no lugar da contagem, e o carimbo com o mês. */
+  numeros?: { valor: string; rotulo: string }[]; carimbo?: string;
 };
 
 const W = 1080;
@@ -119,7 +121,7 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   ctx.fillStyle = 'rgba(255,255,255,.9)';
   ctx.font = `600 30px ${fonte}`;
   ctx.letterSpacing = '6px';
-  ctx.fillText('CARTÃO DE EMBARQUE', 72, 300);
+  ctx.fillText(d.numeros ? 'VIAGEM FEITA' : 'CARTÃO DE EMBARQUE', 72, 300);
   ctx.letterSpacing = '0px';
   if (img) {
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `500 22px ${fonte}`;
@@ -152,18 +154,27 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   ctx.fillStyle = TEXTO; ctx.font = `600 44px ${fonte}`;
   ctx.fillText(ida, IN, Y + 310); ctx.fillText(String(d.noites), IN + 300, Y + 310);
 
-  // Contagem: o número grande e, ao lado, o selo amarelo (a marca do cartão).
-  const tn = caber(ctx, d.numero, CW - 120, 700, 200, titulo);
-  const base = P + 50 + tn * 0.74;
-  ctx.fillStyle = TEXTO; ctx.fillText(d.numero, IN, base);
-  const nw = ctx.measureText(d.numero).width;
-  ctx.font = `700 32px ${fonte}`;
-  const lw = ctx.measureText(d.legenda).width + 44;
-  const lado = IN + nw + 28 + lw <= FIM;
-  const lx = lado ? IN + nw + 28 : IN;
-  const ly = lado ? base - 64 : base + 30;
-  ctx.fillStyle = AMARELO; ctx.beginPath(); ctx.roundRect(lx, ly, lw, 62, 24); ctx.fill();
-  ctx.fillStyle = TEXTO; ctx.fillText(d.legenda, lx + 22, ly + 42);
+  if (d.numeros?.length) {
+    // Os números da viagem em grade de 2 colunas (só o que existe; nada de zero).
+    d.numeros.slice(0, 4).forEach((n, k) => {
+      const cx = IN + (k % 2) * 420; const cy = P + 28 + Math.floor(k / 2) * 135;
+      ctx.fillStyle = TEXTO; caber(ctx, n.valor, 380, 700, 72, titulo); ctx.fillText(n.valor, cx, cy + 66);
+      ctx.fillStyle = SEC; ctx.font = `600 27px ${fonte}`; ctx.fillText(n.rotulo, cx, cy + 102);
+    });
+  } else {
+    // Contagem: o número grande e, ao lado, o selo amarelo (a marca do cartão).
+    const tn = caber(ctx, d.numero, CW - 120, 700, 200, titulo);
+    const base = P + 50 + tn * 0.74;
+    ctx.fillStyle = TEXTO; ctx.fillText(d.numero, IN, base);
+    const nw = ctx.measureText(d.numero).width;
+    ctx.font = `700 32px ${fonte}`;
+    const lw = ctx.measureText(d.legenda).width + 44;
+    const lado = IN + nw + 28 + lw <= FIM;
+    const lx = lado ? IN + nw + 28 : IN;
+    const ly = lado ? base - 64 : base + 30;
+    ctx.fillStyle = AMARELO; ctx.beginPath(); ctx.roundRect(lx, ly, lw, 62, 24); ctx.fill();
+    ctx.fillStyle = TEXTO; ctx.fillText(d.legenda, lx + 22, ly + 42);
+  }
 
   // Código de barras único e a marca.
   let bx = IN; const by = Y + CH - 110;
@@ -171,6 +182,19 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   barras(d.id).forEach((b, i) => { if (i % 2 === 0) ctx.fillRect(bx, by, b * 4, 72); bx += b * 4 + 3; });
   ctx.textAlign = 'right'; ctx.font = `700 40px ${titulo}`; ctx.fillStyle = MARINHO;
   ctx.fillText('bo vair', FIM, by + 52); ctx.textAlign = 'left';
+
+  if (d.carimbo) {
+    // Carimbo de passaporte: círculo duplo azul, girado, meio sobre a foto e meio sobre o canhoto.
+    ctx.save(); ctx.translate(W - 220, Y - 110); ctx.rotate(-0.22); ctx.globalAlpha = 0.92;
+    ctx.strokeStyle = AMARELO; ctx.fillStyle = AMARELO; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 100, 0, Math.PI * 2); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.font = `700 26px ${fonte}`; ctx.letterSpacing = '4px';
+    ctx.fillText('VISITADO', 0, -28); ctx.letterSpacing = '0px';
+    caber(ctx, d.destino.toUpperCase(), 170, 700, 34, titulo); ctx.fillText(d.destino.toUpperCase(), 0, 14);
+    ctx.font = `600 24px ${fonte}`; ctx.fillText(d.carimbo, 0, 52);
+    ctx.restore(); ctx.textAlign = 'left';
+  }
 
   return new Promise((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('sem imagem'))), 'image/png'));
 }

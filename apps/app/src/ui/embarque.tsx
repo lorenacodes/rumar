@@ -60,7 +60,7 @@ export function IconeCompartilhar({ tamanho = 20 }: { tamanho?: number }) {
 }
 
 /** Prévia do story e duas saídas: compartilhar (o Instagram aparece na lista) ou salvar a imagem. */
-function JanelaStory({ dados, destinoId, aoFechar }: { dados: Omit<DadosStory, 'foto'>; destinoId: string | null; aoFechar: () => void }) {
+export function JanelaStory({ dados, destinoId, aoFechar }: { dados: Omit<DadosStory, 'foto'>; destinoId: string | null; aoFechar: () => void }) {
   const [img, setImg] = useState<{ blob: Blob; url: string } | null>(null);
   const [erro, setErro] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);

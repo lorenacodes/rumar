@@ -1438,3 +1438,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   aparece lá) e "Salvar imagem". Crédito da foto sempre na imagem (licença do Wikimedia). Fotos do Commons são pedidas
   ao upload.wikimedia.org (Special:FilePath não permite desenhar a imagem). Durante a viagem: "Dia 3 de 7 em Paris".
   Botão direto "Instagram Stories" (sem passar pela lista) exige registro do app na Meta: ficou como ideia, não feito.
+- D-144 (27/12): story de fim de viagem. Viagem terminada ganha o mesmo botão discreto na capa. O story usa o mesmo
+  canhoto, com "VIAGEM FEITA", um carimbo de passaporte amarelo ("VISITADO", cidade, mês e ano) e até 4 números reais:
+  dias, lugares visitados (o que foi marcado como feito; sem nada marcado, "paradas no roteiro"), km entre as paradas e
+  o que mais fez. Número zero não entra. Sem foto, a cidade aparece grande com a rota pontilhada.

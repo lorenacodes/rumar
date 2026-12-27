@@ -45,6 +45,8 @@ import { AvisoPassagemDaViagem } from '../s25/AvisoPassagem';
 import { EventosNaViagem } from './EventosNaViagem';
 import { compartilharConvite, linkDeConvite } from '../../lib/convite';
 import { Info } from '../../ui/info';
+import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
+import { numerosDaViagem, textoCarimbo } from '../../lib/numerosViagem';
 import { linkSeguro } from '../../lib/seguro';
 import { minhasNotas } from '../../lib/avaliacoes';
 import { Estrelas } from '../../ui/estrelas';
@@ -121,7 +123,8 @@ export function Viagem() {
     remontada.current = v.viagem.id;
     void remontarSeRegrasMudaram(v.viagem, v.itens, v.pessoas, preferencias).then((mudou) => mudou && recarregar());
   }, [v, preferencias, recarregar]);
-  const { paisResidencia, paisPassaporte, moedaReferencia, idiomasFalados } = usePlano();
+  const { paisResidencia, paisPassaporte, moedaReferencia, idiomasFalados, origem } = usePlano();
+  const [story, setStory] = useState(false);
   const grupo = useMemo(() => {
     const base = v ? mesclar(v.pessoas) ?? preferencias : null;
     // Os motivos do roteiro usam o mesmo nível de gasto que montou o roteiro (orçamento manda).
@@ -171,6 +174,7 @@ export function Viagem() {
   const falta = orc ? faltaNoCusto(orc.o, v.gastos) : null;
   const parcial = Boolean(falta && (falta.itens.length || falta.passeiosSemPreco));
   const irPara = (a: string) => setParams({ aba: a }, { replace: true });
+  const terminou = Date.parse(`${v.viagem.data_ida}T12:00:00Z`) + v.viagem.noites * 864e5 < Date.parse(`${hojeLocal()}T12:00:00Z`);
 
   return (
     <main className="tela" data-tela="viagem" data-real="viagem">
@@ -179,6 +183,19 @@ export function Viagem() {
         <FotosQuePassam destinoId={v.viagem.destino_id ?? null} nome={v.viagem.destino} lugares={[...v.itens].sort((a, b) => a.dia - b.dia || a.ordem - b.ordem).map((x) => x.place_id)} />
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.35) 55%, rgba(11,31,75,.15) 100%)' }} />
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}><Voltar para="/viagens" sobreFoto /></div>
+        {/* D-144: viagem terminada vira story com os números dela (botão discreto, sem texto). */}
+        {terminou ? (
+          <button type="button" className="r-btn embarque-compartilhar" aria-label={`Compartilhar a viagem para ${v.viagem.destino}`} onClick={() => setStory(true)}
+            style={{ top: 'calc(16px + env(safe-area-inset-top))', right: '16px' }}>
+            <IconeCompartilhar />
+          </button>
+        ) : null}
+        {story ? (
+          <JanelaStory destinoId={v.viagem.destino_id ?? null} aoFechar={() => setStory(false)}
+            dados={{ id: v.viagem.id, destino: v.viagem.destino, origem: origem?.nome, dataIda: v.viagem.data_ida, noites: v.viagem.noites, numero: '', legenda: '',
+              numeros: numerosDaViagem(itens.map(({ it, l }) => ({ dia: it.dia, ordem: it.ordem, feito: it.feito, place_id: it.place_id, categoria: l.categoria, lat: l.lat, lon: l.lon })), v.viagem.noites),
+              carimbo: textoCarimbo(v.viagem.data_ida) }} />
+        ) : null}
         <div style={{ position: 'absolute', left: '20px', right: '20px', bottom: '16px', zIndex: 2, color: '#fff' }}>
           <div style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
           <h1 className="titulo-capa" style={{ margin: '2px 0 0', font: "600 30px/35px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.viagem.destino}</h1>
