@@ -22,7 +22,7 @@ O hash impresso vai no `update` acima (pela ferramenta de SQL do Supabase).
 ## Conta `e2e.teste` (teste de cadastro) — autorizada pela fundadora em 26/12/2026
 
 O `tools/e2e/cadastro.mjs` precisa dela "não confirmada", com o código de teste 48213976 (só existe para esta conta;
-nenhum e-mail é enviado). Cada rodada confirma a conta, então antes da próxima recriar com o SQL abaixo (ferramenta
+nenhum e-mail é enviado). O código vence 1 hora depois de criado: recriar logo antes de rodar o teste. Cada rodada confirma a conta, então antes da próxima recriar com o SQL abaixo (ferramenta
 de SQL do Supabase, projeto "bo vair"). A senha é a mesma das outras `e2e.*` (copia o hash de `e2e.tempo`).
 Campos de texto do `auth.users` não podem ficar nulos, senão o Supabase dá erro 500 no código.
 
