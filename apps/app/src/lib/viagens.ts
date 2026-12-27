@@ -10,7 +10,7 @@ import { lugarPorId, LUGARES, DESTINO_CURADORIA } from './catalogo';
 import { candidatosRoteiro, lugaresPorIds, reporLugares, type LugarBase } from './lugares';
 import { apagarOffline, copiasOffline, guardarOffline, lerOffline, semRede } from './offline';
 import { mesclar, type Pessoa } from './grupo';
-import { planejar, type Preferencias } from './planejador';
+import { planejar, REGRAS_ROTEIRO, type Preferencias } from './planejador';
 import type { Diagnostico } from './linhaDoTempo';
 
 export interface Viagem {
@@ -38,11 +38,14 @@ export interface Viagem {
   evento?: string | null;
   /** Nível escolhido na viagem; nulo = deduzido do orçamento (lib/nivel). */
   nivel?: Nivel | null;
+  /** Regras com que o roteiro foi montado e lugares que a pessoa tirou (não voltam). */
+  regras_roteiro?: string | null;
+  roteiro_tirados?: string[];
 }
 export interface TarefaSalva { id: string; chave: string | null; etapa: string; titulo: string | null; descricao: string | null; prazo: string | null; ordem: number; feita: boolean }
 export interface Aporte { id: string; valor_centavos: number; data: string; nota: string | null }
 export interface GastoReal { id: string; data: string; categoria: string; descricao: string; valor_centavos: number; moeda: string; forma: string; taxa: number | null; taxa_fonte: string | null; valor_ref_centavos: number | null; moeda_ref: string | null; pago_por?: string | null; dividido_entre?: string[] | null; criado_por?: string | null }
-export interface Item { id: string; trip_id: string; dia: number; periodo: string; ordem: number; place_id: string; situacao: string; adicionado_por: string | null; feito?: boolean; hora?: string | null; nome_livre?: string | null }
+export interface Item { id: string; trip_id: string; dia: number; periodo: string; ordem: number; place_id: string; situacao: string; adicionado_por: string | null; feito?: boolean; hora?: string | null; nome_livre?: string | null; automatico?: boolean }
 export interface Membro { user_id: string; papel: 'dono' | 'editor' | 'leitor'; status: 'convidado' | 'ativo'; nome: string }
 export interface Hospedagem { hotel_id: string; nome: string; endereco: string | null; lat: number | null; lon: number | null; foto: string | null; nota: number | null; checkin: string; checkout: string; total_centavos: number; moeda: string; fonte: string; cotado_em: string; cafe_incluso?: boolean | null }
 export interface Gasto { id: string; categoria: string; descricao: string; valor_centavos: number; moeda: string }
@@ -150,10 +153,59 @@ export async function montarRoteiro(v: Viagem, pessoas: Pessoa[], reserva: Prefe
   const inicio = typeof hosp?.lat === 'number' && typeof hosp?.lon === 'number' ? { lat: hosp.lat, lon: hosp.lon } : null;
   const dias = planejar(candidatos, prefs, { destino: v.destino, dataIda: v.data_ida, noites: v.noites, inicio });
   const uid = await eu();
-  const linhas = dias.flatMap((d) => d.paradas.filter((p) => p.lugar).map((p, i) => ({ trip_id: v.id, dia: d.numero, periodo: p.periodo, ordem: i, hora: p.hora, place_id: p.lugar!.id, adicionado_por: uid })));
+  const linhas = dias.flatMap((d) => d.paradas.filter((p) => p.lugar).map((p, i) => ({ trip_id: v.id, dia: d.numero, periodo: p.periodo, ordem: i, hora: p.hora, place_id: p.lugar!.id, adicionado_por: uid, automatico: true })));
   await supabase.from('trip_items').delete().eq('trip_id', v.id);
   if (linhas.length) await supabase.from('trip_items').insert(linhas);
+  await supabase.from('trips').update({ regras_roteiro: REGRAS_ROTEIRO, roteiro_tirados: [] }).eq('id', v.id);
   await registrar(v.id, pessoas.length > 1 ? `Roteiro refeito com as preferências de ${pessoas.length} pessoas.` : 'Roteiro montado com o seu jeito de viajar.');
+}
+
+/**
+ * 26/12 (fundadora): quando as regras do roteiro mudam, a viagem que ainda não começou remonta sozinha.
+ * Só troca as paradas que o app pôs e ninguém mexeu; o que a pessoa adicionou, moveu, trocou, marcou como feito
+ * ou sugeriu fica, e o que ela tirou não volta. Devolve true se mudou algo.
+ */
+export async function remontarSeRegrasMudaram(v: Viagem, itens: Item[], pessoas: Pessoa[], reserva: Preferencias | null): Promise<boolean> {
+  if (v.regras_roteiro === REGRAS_ROTEIRO || v.encerrada_em) return false;
+  const hojeTxt = new Date().toISOString().slice(0, 10);
+  if (v.data_ida <= hojeTxt) {
+    // Viagem em andamento ou passada: não mexe no que a pessoa está seguindo.
+    await supabase.from('trips').update({ regras_roteiro: REGRAS_ROTEIRO }).eq('id', v.id);
+    return false;
+  }
+  const base = mesclar(pessoas) ?? reserva;
+  if (!base) return false;
+  const prefs = { ...base, orcamento: nivelDaViagem(v)?.nivel ?? base.orcamento };
+  const destinoId = v.destino_id ?? (v.destino === 'Paris' ? DESTINO_CURADORIA : null);
+  const candidatos = destinoId === DESTINO_CURADORIA || !destinoId ? LUGARES : await candidatosRoteiro(destinoId, prefs.orcamento, [...(prefs.cozinhasAmo ?? []), ...regrasDaDieta(prefs.dieta).favorece], prefs.diferente === true);
+  if (!candidatos.length) return false;
+  const fica = itens.filter((it) => !it.automatico || it.feito || it.situacao !== 'confirmado');
+  const trocar = itens.filter((it) => !fica.includes(it));
+  const tirados = new Set([...(v.roteiro_tirados ?? []), ...fica.map((it) => it.place_id)]);
+  const ocupado = new Set(fica.map((it) => `${it.dia}|${(it.hora ?? '').slice(0, 5)}`));
+  const { data: hosp } = await supabase.from('trip_lodging').select('lat, lon').eq('trip_id', v.id).maybeSingle();
+  const inicio = typeof hosp?.lat === 'number' && typeof hosp?.lon === 'number' ? { lat: hosp.lat, lon: hosp.lon } : null;
+  const dias = planejar(candidatos.filter((l) => !tirados.has(l.id)), prefs, { destino: v.destino, dataIda: v.data_ida, noites: v.noites, inicio });
+  const uid = await eu();
+  const linhas = dias.flatMap((d) => d.paradas.filter((p) => p.lugar && !ocupado.has(`${d.numero}|${(p.hora ?? '').slice(0, 5)}`))
+    .map((p, i) => ({ trip_id: v.id, dia: d.numero, periodo: p.periodo, ordem: 100 + i, hora: p.hora, place_id: p.lugar!.id, adicionado_por: uid, automatico: true })));
+  const igual = trocar.length === linhas.length && trocar.every((it) => linhas.some((l) => l.dia === it.dia && l.place_id === it.place_id));
+  await supabase.from('trips').update({ regras_roteiro: REGRAS_ROTEIRO }).eq('id', v.id);
+  if (igual) return false;
+  // Ordem do dia pelo horário (paradas sem hora ficam no horário típico do período).
+  const PADRAO: Record<string, string> = { morning: '09:30', afternoon: '14:30', evening: '19:30', night: '21:30' };
+  const chave = (x: { hora?: string | null; periodo: string }) => (x.hora ?? PADRAO[x.periodo] ?? '12:00').slice(0, 5);
+  const mudancasOrdem: { id: string; ordem: number }[] = [];
+  for (const d of new Set([...fica.map((x) => x.dia), ...linhas.map((x) => x.dia)])) {
+    const doDia = [...fica.filter((x) => x.dia === d).map((x) => ({ x, fica: true as const })), ...linhas.filter((x) => x.dia === d).map((x) => ({ x, fica: false as const }))]
+      .sort((a, b) => chave(a.x).localeCompare(chave(b.x)));
+    doDia.forEach((e, i) => { if (e.fica) { if ((e.x as Item).ordem !== i) mudancasOrdem.push({ id: (e.x as Item).id, ordem: i }); } else (e.x as { ordem: number }).ordem = i; });
+  }
+  if (trocar.length) await supabase.from('trip_items').delete().in('id', trocar.map((it) => it.id));
+  if (linhas.length) await supabase.from('trip_items').insert(linhas);
+  for (const m of mudancasOrdem) await supabase.from('trip_items').update({ ordem: m.ordem }).eq('id', m.id);
+  await registrar(v.id, 'Roteiro atualizado com recomendações novas. O que você mudou ficou igual.');
+  return true;
 }
 
 export async function criarViagem(dados: { destino: string; destinoId?: string | null; dataIda: string; noites: number; viajantes: number; orcamento: number | null; dataDefinida?: boolean; moedaDestino?: string | null; guardado?: number; capacidadeMensal?: number | null; diagnostico?: Diagnostico; moedaPlanejamento?: string }, prefs: Preferencias | null): Promise<string | null> {
@@ -162,7 +214,7 @@ export async function criarViagem(dados: { destino: string; destinoId?: string |
   const { data, error } = await supabase
     .from('trips')
     .insert({ user_id: uid, destino: dados.destino, destino_id: dados.destinoId ?? null, data_ida: dados.dataIda, noites: dados.noites, viajantes: dados.viajantes, orcamento_centavos: dados.orcamento, data_definida: dados.dataDefinida ?? true, moeda_destino: dados.moedaDestino ?? null, guardado_centavos: dados.guardado ?? 0, capacidade_mensal_centavos: dados.capacidadeMensal ?? null, diagnostico: dados.diagnostico ?? {}, moeda_planejamento: dados.moedaPlanejamento ?? 'BRL' })
-    .select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento')
+    .select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento, regras_roteiro, roteiro_tirados')
     .single();
   if (error || !data) return null;
   await registrar(data.id as string, 'Viagem criada.');
@@ -202,7 +254,7 @@ export async function carregarViagem(id: string): Promise<ViagemCompleta | null>
   };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return copia();
   const [v, itens, membros, hosp, gastos, eventos, tarefas, aportes, reais] = await Promise.all([
-    supabase.from('trips').select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento').eq('id', id).maybeSingle(),
+    supabase.from('trips').select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento, regras_roteiro, roteiro_tirados').eq('id', id).maybeSingle(),
     supabase.from('trip_items').select('*').eq('trip_id', id).order('dia').order('ordem'),
     supabase.from('trip_members').select('user_id, papel, status').eq('trip_id', id),
     supabase.from('trip_lodging').select('*').eq('trip_id', id).maybeSingle(),
@@ -252,6 +304,12 @@ const nome = (placeId: string) => lugarPorId(placeId)?.nome ?? placeId;
 
 export async function removerItem(it: Item) {
   await supabase.from('trip_items').delete().eq('id', it.id);
+  // O que a pessoa tirou não volta numa remontagem automática.
+  if (it.place_id) {
+    const { data: t } = await supabase.from('trips').select('roteiro_tirados').eq('id', it.trip_id).maybeSingle();
+    const lista = (t?.roteiro_tirados as string[] | null) ?? [];
+    if (!lista.includes(it.place_id)) await supabase.from('trips').update({ roteiro_tirados: [...lista, it.place_id] }).eq('id', it.trip_id);
+  }
   await registrar(it.trip_id, `Tirou ${it.nome_livre ?? nome(it.place_id)} do dia ${it.dia}.`);
 }
 export async function adicionarItem(tripId: string, placeId: string, dia: number, periodo: string, sugestao = false, hora: string | null = null, primeiro = false) {
@@ -267,11 +325,11 @@ export async function marcarCafeIncluso(tripId: string, sim: boolean | null) {
   await supabase.from('trip_lodging').update({ cafe_incluso: sim }).eq('trip_id', tripId);
 }
 export async function moverItem(it: Item, dia: number, ordem: number) {
-  await supabase.from('trip_items').update({ dia, ordem }).eq('id', it.id);
+  await supabase.from('trip_items').update({ dia, ordem, automatico: false }).eq('id', it.id);
   if (dia !== it.dia) await registrar(it.trip_id, `Mudou ${nome(it.place_id)} para o dia ${dia}.`);
 }
 export async function trocarItem(it: Item, novoPlaceId: string) {
-  await supabase.from('trip_items').update({ place_id: novoPlaceId }).eq('id', it.id);
+  await supabase.from('trip_items').update({ place_id: novoPlaceId, automatico: false }).eq('id', it.id);
   await registrar(it.trip_id, `Trocou ${nome(it.place_id)} por ${nome(novoPlaceId)} no dia ${it.dia}.`);
 }
 export async function confirmarSugestao(it: Item) {
@@ -406,7 +464,7 @@ export async function marcarFeito(it: Item, feito: boolean) {
   if (feito) await registrar(it.trip_id, `Marcou ${nome(it.place_id)} como feito.`);
 }
 export async function mudarHora(it: Item, hora: string | null) {
-  await supabase.from('trip_items').update({ hora: hora || null }).eq('id', it.id);
+  await supabase.from('trip_items').update({ hora: hora || null, automatico: false }).eq('id', it.id);
   await registrar(it.trip_id, `Mudou o horário de ${nome(it.place_id)}${hora ? ` para ${hora}` : ''}.`);
 }
 

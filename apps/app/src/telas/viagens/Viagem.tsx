@@ -23,7 +23,7 @@ import { afinidade, distanciaKm, NOME_CATEGORIA, rotaMapa, textoDistancia, type 
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import {
   acompanhar, adicionarGasto, adicionarItem, informarHospedagem, marcarCafeIncluso, procurarHospedagem, hoteisLigados, atualizarViagem, buscarHoteis, carregarViagem, confirmarSugestao, convidar, escolherHotel,
-  marcarFeito, montarRoteiro, nivelDaViagem, moverItem, mudarHora, removerGasto, removerItem, trocarItem, type Busca, type Item, type ViagemCompleta,
+  marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, mudarHora, removerGasto, removerItem, trocarItem, type Busca, type Item, type ViagemCompleta,
   textoMotivo,
   apagarViagem,
   copiaRapida,
@@ -112,6 +112,13 @@ export function Viagem() {
   }, [id, recarregar]);
 
   const { preferencias } = useViajante();
+  // 26/12 (fundadora): regras do roteiro mudaram? Viagem futura remonta sozinha, sem mexer no que a pessoa fez.
+  const remontada = useRef<string | null>(null);
+  useEffect(() => {
+    if (!v || v.offline || remontada.current === v.viagem.id || !(v.papel === 'dono' || v.papel === 'editor')) return;
+    remontada.current = v.viagem.id;
+    void remontarSeRegrasMudaram(v.viagem, v.itens, v.pessoas, preferencias).then((mudou) => mudou && recarregar());
+  }, [v, preferencias, recarregar]);
   const { paisResidencia, paisPassaporte, moedaReferencia, idiomasFalados } = usePlano();
   const grupo = useMemo(() => {
     const base = v ? mesclar(v.pessoas) ?? preferencias : null;

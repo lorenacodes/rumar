@@ -402,6 +402,10 @@ function dataDoDia(dataIda: string, n: number): { data: string; diaSemana: strin
 const fmtKm = (km: number) => (km < 1 ? `${Math.round(km * 1000 / 50) * 50} m` : `${km.toFixed(1).replace('.', ',')} km`);
 export const textoDistancia = (km: number) => `${fmtKm(km)} em linha reta`;
 
+/** Versão das regras do roteiro. Mudou a regra (D-131 a D-133)? Troque aqui: roteiros futuros já criados remontam
+ * sozinhos, sem mexer no que a pessoa fez (lib/viagens remontarSeRegrasMudaram). */
+export const REGRAS_ROTEIRO = '2026-12-26';
+
 /** Monta o roteiro dia a dia. Determinístico: as mesmas respostas geram o mesmo roteiro. */
 export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Dia[] {
   const candidatos = filtrar(catalogo, p)

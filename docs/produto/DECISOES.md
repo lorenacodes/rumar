@@ -1394,3 +1394,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   temático (entretenimento) deixam de contar para o estilo "vida noturna" e para o gosto "sair à noite".
   Salvador ganhou Igreja do Bonfim, Rosário dos Pretos e Lagoa do Abaeté (coordenadas do OpenStreetMap via
   OpenFreeMap; Wikipédia bloqueou por limite de pedidos).
+- D-134 (26/12, fundadora): roteiro remonta sozinho quando as regras mudam (`REGRAS_ROTEIRO` em lib/planejador).
+  Só viagens que ainda não começaram, ao abrir (dono ou editor). Fica tudo o que a pessoa fez: parada adicionada,
+  movida, trocada, com hora mudada, feita ou sugestão. O que ela tirou não volta (`trips.roteiro_tirados`).
+  O "Refazer roteiro" manual continua substituindo tudo, com aviso.
