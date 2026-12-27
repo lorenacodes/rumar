@@ -2,6 +2,7 @@
    As cores da marca são trocadas aqui dentro, então botões e abas da viagem seguem juntos. */
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] {
   --azul: #C8553D;
+  --acao: #C8553D;
   --amarelo: #E9A23B;
   --marinho: #2A211B;
   --texto: #3a2f27;
@@ -46,3 +47,23 @@ html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.volta
 .abas-icones .aba-icone { width: 19px; height: 19px; }
 .viagem-capa-clima { margin-top: 4px; font: 500 14px 'Open Sans'; color: #75675b; }
 [data-tema='escuro'] .viagem-capa-clima { color: rgba(255, 255, 255, .85); }
+
+/* Rosca dos gastos (D-160) */
+.rosca { display: flex; align-items: center; gap: 14px; padding: 16px 14px !important; }
+.rosca svg { flex: none; }
+.rosca-fatia { animation: rosca-entra .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes rosca-entra { from { stroke-dasharray: 0 400; } }
+.rosca-rot { font: 700 8px 'Open Sans'; letter-spacing: .1em; text-transform: uppercase; fill: var(--texto-sec); }
+.rosca-total { font: 700 13px 'Open Sans'; fill: var(--texto); }
+.rosca ul { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.rosca li { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.rosca li i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.rosca li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rosca li b { white-space: nowrap; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .rosca-fatia { animation: none; } }
+
+/* Quem deve a quem: o "para ficar quite" em verde escuro */
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] section[aria-label='Quem deve a quem'] { background: #24392f !important; color: #fff; padding: 16px !important; border-radius: 20px !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] section[aria-label='Quem deve a quem'] > div { border-color: rgba(255, 255, 255, .14) !important; color: #fff !important; }
+.custo-icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-right: 2px; border-radius: 12px; }
+[data-tema='escuro'] .custo-icone { filter: saturate(.8) brightness(.9); }

@@ -38,6 +38,7 @@ import { AbaEtapas, Seta } from './Etapas';
 import { montarJornada } from './jornada';
 import { Abas } from '../../ui/abas';
 import '../../styles/viagemNova.css';
+import { IconeCusto, Rosca } from './Rosca';
 import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
 import { FotoLugar, temFoto } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
@@ -1074,7 +1075,9 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
       ) : null}
 
       <Rotulo>Para onde vai o dinheiro</Rotulo>
-      <div className="cartao-app" style={{ padding: '0 16px' }}>
+      <Rosca rotuloTotal="Total" total={reais(o.categorias.reduce((x, c) => x + meioDe(c.minBRL, c.maxBRL), 0))}
+        partes={o.categorias.map((c) => ({ nome: c.nome, valor: meioDe(c.minBRL, c.maxBRL), texto: reais(meioDe(c.minBRL, c.maxBRL)) }))} />
+      <div className="cartao-app" style={{ padding: '0 16px', marginTop: '12px' }}>
         {o.categorias.map((c, ci) => {
           const provavel = meioDe(c.minBRL, c.maxBRL);
           const porMoeda = new Map<string, number>();
@@ -1084,6 +1087,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
           return (
             <div key={c.id} style={{ borderTop: ci ? '1px solid var(--linha)' : 0 }}>
               <button type="button" className="r-btn custo-cat" aria-expanded={aberta === c.id} onClick={() => setAberta(aberta === c.id ? null : c.id)}>
+                <IconeCusto id={c.id} />
                 <span className="custo-cat-nome">
                   <b>{c.nome}</b>
                   {semPreco ? <small style={{ color: 'var(--ambar)' }}>Tem item sem preço</small> : original ? <small>{original}</small> : null}

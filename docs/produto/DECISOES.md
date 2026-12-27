@@ -1527,3 +1527,10 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   (fundo terracota claro e anel picotado girando devagar) que "bate" ao trocar de aba. Nada copiado de concorrente.
 - Painel da viagem com a organização que a fundadora preferiu: clima logo abaixo do nome, partes da viagem em
   pílulas compactas numa linha e os dias como parte principal. Tudo leve, sem blocos pretos.
+
+## D-160 — Datas com calendário e gastos com rosca (28/12/2026)
+- Nova viagem, passo "Quando": foto do destino com ida, volta e dias encaixados embaixo; calendário do mês com
+  a faixa da viagem marcada (toque no dia de ida). O campo de data continua embaixo, discreto, para quem prefere digitar.
+- Dinheiro: rosca com o total e cada parte na sua cor; ícone em cada parte do custo; "Quem deve a quem" em verde
+  escuro. Botão principal em terracota dentro da viagem e da nova viagem. Comparado lado a lado com as telas que a
+  fundadora mandou do concorrente (só referência, nada copiado).

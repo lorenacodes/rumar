@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Calendario, IdaVolta } from './Calendario';
+import '../../styles/novaViagem.css';
 import { hojeLocal } from '../../lib/datas';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -329,8 +331,19 @@ export function NovaViagem() {
         {passo === 3 ? (
           <>
             {destino ? <p style={ajuda}>{rotuloDestino(destino)} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</p> : null}
-        <Rotulo><label htmlFor="ida">Data de ida</label></Rotulo>
-        <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => { dataDaPessoa.current = true; setDataIda(e.target.value); setDefinida('sim'); }} style={campo} />
+        {destino ? (
+          <div className="cal-capa">
+            <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
+            <span aria-hidden="true" className="cal-capa-sombra" />
+            <b>{destino.nome}</b>
+          </div>
+        ) : null}
+        <IdaVolta ida={dataIda} noites={noites} />
+        <Calendario ida={dataIda} noites={noites} min={hoje()} aoEscolher={(d) => { dataDaPessoa.current = true; setDataIda(d); setDefinida('sim'); }} />
+        <div className="cal-digitar">
+          <label htmlFor="ida">Data de ida</label>
+          <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => { dataDaPessoa.current = true; setDataIda(e.target.value); setDefinida('sim'); }} />
+        </div>
         {conflitos.length ? (
           <div role="status" style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
             <b style={{ display: 'block', fontSize: '14px' }}>{(() => { const nomes = [...new Set(conflitos.map(textoConflito))]; return nomes.length > 2 ? `Você já tem ${nomes.length} viagens nesses dias.` : `Você já tem ${nomes.join(' e ')} nesses dias.`; })()}</b>

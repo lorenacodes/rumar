@@ -1,0 +1,64 @@
+/* Nova viagem no visual novo (D-160): mesmas cores do painel (creme, terracota, verde), só no tema claro. */
+:root:not([data-tema='escuro']) .tela[data-tela='nova-viagem'] {
+  --azul: #C8553D;
+  --acao: #C8553D;
+  --amarelo: #E9A23B;
+  --marinho: #2A211B;
+  --texto: #3a2f27;
+  --texto-sec: #75675b;
+  --fundo: #FBF4E9;
+  --linha: #e6d6bf;
+  --cartao-1: #F3E6D2;
+  --cartao-2: #F8EEDF;
+  --azul-claro-1: #F6DCCF;
+  --azul-claro-2: #FBEDE6;
+  --fundo-escuro: #3a2f27;
+  --verde: #2F7D5B;
+  background: #FBF4E9;
+}
+:root:not([data-tema='escuro']) .tela[data-tela='nova-viagem'] .nv-passos > span.feito { background: #C8553D; }
+:root:not([data-tema='escuro']) .tela[data-tela='nova-viagem'] .r-input { background: #fff; border-color: #e6d6bf; }
+
+/* Ida · volta · dias */
+.cal-idavolta { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 16px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(60, 40, 25, .08), inset 0 0 0 1px rgba(200, 170, 130, .22); }
+.cal-idavolta small { display: block; font: 700 10.5px 'Open Sans'; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-sec); }
+.cal-idavolta b { display: block; margin-top: 3px; font: 600 15px 'Open Sans'; white-space: nowrap; }
+.cal-idavolta b.cal-dias { font: 600 22px/20px 'Lexend Exa'; color: #C8553D; }
+
+/* Calendário */
+.cal { margin-top: 18px; }
+.cal-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal-topo b { font: 600 18px 'Lexend Exa'; letter-spacing: -0.03em; }
+.cal-topo span { display: flex; gap: 6px; }
+html:not(.modo-design) .tela[data-tela] button.r-btn.cal-nav.cal-nav { width: 38px; height: 38px; border-radius: 50% !important; background: #fff; color: var(--texto); box-shadow: inset 0 0 0 1px var(--linha); display: grid; place-items: center; }
+.cal-nav:disabled { opacity: .35; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; }
+.cal-sem { text-align: center; font: 700 11px 'Open Sans'; letter-spacing: .08em; color: var(--texto-sec); padding: 6px 0 4px; }
+html:not(.modo-design) .tela[data-tela] button.r-btn.cal-dia.cal-dia { position: relative; height: 44px; padding: 0; border-radius: 0 !important; background: transparent; color: var(--texto); font: 500 16px 'Open Sans'; }
+.cal-dia > span { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; margin: auto; border-radius: 50%; transition: background-color .2s, transform .2s; }
+.cal-dia.fora { color: #c4b6a6 !important; }
+.cal-dia:disabled { color: #d6cabb !important; }
+.cal-dia:not(:disabled):active > span { transform: scale(.9); }
+.cal-dia::before { content: ''; position: absolute; inset: 2px 0; z-index: 0; }
+.cal-dia.dentro::before { background: #FBE3D8; }
+.cal-dia.dentro.dom::before { left: 4px; border-radius: 22px 0 0 22px; }
+.cal-dia.dentro.sab::before { right: 4px; border-radius: 0 22px 22px 0; }
+.cal-dia.ida:not(.volta):not(.sab)::before { left: 50%; background: #FBE3D8; }
+.cal-dia.volta:not(.ida):not(.dom)::before { right: 50%; background: #FBE3D8; }
+.cal-dia.ponta > span { background: #C8553D; color: #fff; font-weight: 700; box-shadow: 0 6px 14px rgba(200, 85, 61, .28); animation: cal-pulo .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes cal-pulo { from { transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .cal-dia.ponta > span { animation: none; } }
+
+/* Digitar a data continua possível, discreto */
+.cal-digitar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--texto-sec); }
+.cal-digitar input.r-input { width: auto; min-height: 40px; padding: 0 10px; font-size: 14px; }
+
+html[data-tema='escuro'] .cal-idavolta { background: var(--cartao-1); box-shadow: none; }
+html[data-tema='escuro'] .cal-dia.dentro::before, html[data-tema='escuro'] .cal-dia.ida:not(.volta):not(.sab)::before, html[data-tema='escuro'] .cal-dia.volta:not(.ida):not(.dom)::before { background: rgba(255, 138, 91, .18); }
+html[data-tema='escuro']:not(.modo-design) .tela[data-tela] button.r-btn.cal-nav.cal-nav { background: var(--cartao-1); }
+
+/* Foto do destino com o resumo de datas encaixado embaixo, como um cartão só */
+.cal-capa { position: relative; height: 150px; margin-top: 16px; border-radius: 20px 20px 0 0; overflow: hidden; background: var(--fundo-escuro); }
+.cal-capa-sombra { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(30, 20, 12, .6), transparent 60%); }
+.cal-capa > b { position: absolute; left: 18px; bottom: 30px; z-index: 2; color: #fff; font: 600 26px 'Lexend Exa'; letter-spacing: -0.04em; text-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+.cal-capa + .cal-idavolta { position: relative; z-index: 2; margin: -22px 10px 0; }
