@@ -673,3 +673,35 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .perto-cartao small.selo-linha { color: var(--texto); font-weight: 600; }
 .selo-curadoria { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .selo-curadoria > .selo-texto { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--amarelo, #ffd84d); color: var(--texto); font: 700 13px/18px 'Open Sans', sans-serif; }
+
+/* 27/12 (pedido da fundadora): entrada do site no celular com a foto da cidade inteira no topo, o cabeçalho por cima
+   dela e o texto num cartão que sobe sobre a foto. O cartão "Sua próxima viagem" mostra a cidade da foto e os
+   lugares mais conhecidos dela (da nossa base). */
+.site-cartao { display: block; padding: 14px 16px; border-radius: 12px; background: var(--cartao-2, #f4f5f7); margin-bottom: 20px; }
+.site-cartao-rotulo { display: block; font: 600 12px 'Inter', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-sec); }
+.site-cartao-cidade { display: block; font: 700 22px/27px 'Inter', system-ui, sans-serif; letter-spacing: -0.02em; margin-top: 2px; }
+.site-cartao-lugares { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.site-cartao-lugares li { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 20px; }
+.site-cartao-lugares li > span { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--azul); color: #fff; font: 700 12px/22px 'Inter', system-ui, sans-serif; text-align: center; }
+@media (max-width: 699px) {
+  html:not(.modo-design) .site { position: relative; }
+  html:not(.modo-design) .site-topo { position: absolute; left: 0; right: 0; top: 0; background: transparent; border-bottom: 0; }
+  html:not(.modo-design) .site-topo .site-logo, html:not(.modo-design) .site-topo .site-entrar, html:not(.modo-design) .site-topo .site-criar { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+  html:not(.modo-design) .site-hero { padding: 0 0 28px; gap: 0; }
+  html:not(.modo-design) .site-fotos { margin: 0; }
+  html:not(.modo-design) .site-foto { border-radius: 0; aspect-ratio: auto; height: 60vh; max-height: none; }
+  html:not(.modo-design) .site-foto::before { content: ''; position: absolute; inset: 0 0 auto; height: 110px; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0)); }
+  html:not(.modo-design) .site-foto span { bottom: 44px; }
+  html:not(.modo-design) .site-hero-txt { position: relative; z-index: 3; margin-top: -28px; padding: 18px 16px 0; background: var(--fundo); border-radius: 12px 12px 0 0; }
+}
+.site-cartao-cidade, .site-cartao-lugares li { animation: site-foto-fade 600ms ease both; }
+@media (prefers-reduced-motion: reduce) { .site-cartao-cidade, .site-cartao-lugares li { animation: none; } }
+@media (max-width: 699px) {
+  html:not(.modo-design) .site-foto { height: 50vh; }
+  html:not(.modo-design) .site-cartao { padding: 12px 14px; margin-bottom: 16px; }
+  html:not(.modo-design) .site-cartao-lugares { gap: 4px; margin-top: 8px; }
+  html:not(.modo-design) .site-hero h1 { font-size: 30px; }
+  html:not(.modo-design) .site-hero p { margin-top: 8px; }
+  html:not(.modo-design) .site-acoes { margin-top: 16px; }
+}
+@media (max-width: 699px) { html:not(.modo-design) .site-foto span.site-foto-nome { display: none; } }

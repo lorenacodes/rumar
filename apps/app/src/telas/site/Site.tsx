@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import '../../styles/site.css';
 import FOTOS_EMBUTIDAS from '../../dados/fotos.json';
 import { FotoDestino } from '../../ui/foto';
+import { supabase } from '../../lib/supabase';
 
 /**
  * Página de apresentação do site (22/11, pedido da fundadora): o que o app faz, com "Entrar" e "Criar conta"
@@ -54,7 +55,7 @@ function VideoDoRio() {
 }
 
 /** Três fotos; a cada 2,6 s uma delas troca (em rodízio), com fade e zoom lento. Respeita "reduzir movimento". */
-function FotosQueTrocam() {
+function FotosQueTrocam({ aoTrocar }: { aoTrocar?: (cidade: string) => void }) {
   const [vis, setVis] = useState<string[]>(() => {
     const ini = FOTOS.filter((n) => CIDADES_COM_FOTO.includes(n));
     return ini.length === 3 ? ini : embaralhar(CIDADES_COM_FOTO).slice(0, 3);
@@ -80,9 +81,10 @@ function FotosQueTrocam() {
         setAnt((a) => a.map((x, i) => (i === k ? agora[k]! : x)));
         return agora.map((x, i) => (i === k ? n : x));
       });
-    }, umaSo ? 3500 : 2600);
+    }, umaSo ? 5000 : 2600);
     return () => window.clearInterval(t);
   }, []);
+  useEffect(() => { if (vis[0]) aoTrocar?.(vis[0]); }, [vis, aoTrocar]);
   return (
     <div className="site-fotos" aria-hidden="true">
       {vis.map((n, k) => (
@@ -96,6 +98,42 @@ function FotosQueTrocam() {
   );
 }
 
+/**
+ * 27/12 (pedido da fundadora, inspirado em telas de entrada com foto inteira): a cidade da foto já vira o começo
+ * de uma viagem, com os lugares que mais aparecem na Wikipédia dela (dado real, da nossa base). Sem números inventados.
+ */
+const CATEGORIAS_CARTAO = ['atracoes', 'historico', 'natureza', 'praias', 'museus', 'parques', 'mirantes', 'cultura'];
+const cacheCartao = new Map<string, string[]>();
+function CartaoViagem({ cidade }: { cidade: string }) {
+  const [lugares, setLugares] = useState<string[]>(cacheCartao.get(cidade) ?? []);
+  useEffect(() => {
+    let vivo = true;
+    setLugares(cacheCartao.get(cidade) ?? []);
+    if (cacheCartao.has(cidade)) return;
+    void (async () => {
+      const { data: d } = await supabase.from('destinos').select('id').eq('nome', cidade).limit(1).maybeSingle();
+      if (!d) return;
+      const { data } = await supabase.from('lugares').select('nome').eq('destino_id', (d as { id: string }).id).eq('ativo', true)
+        .not('fama', 'is', null).in('categoria', CATEGORIAS_CARTAO).order('fama', { ascending: false }).limit(3);
+      const nomes = ((data ?? []) as { nome: string }[]).map((l) => l.nome);
+      cacheCartao.set(cidade, nomes);
+      if (vivo) setLugares(nomes);
+    })();
+    return () => { vivo = false; };
+  }, [cidade]);
+  return (
+    <div className="site-cartao" aria-label={`Viagem para ${cidade}`}>
+      <span className="site-cartao-rotulo">Sua próxima viagem</span>
+      <b key={cidade} className="site-cartao-cidade">{cidade}</b>
+      {lugares.length ? (
+        <ol key={cidade} className="site-cartao-lugares">
+          {lugares.map((n, i) => <li key={n} style={{ animationDelay: `${i * 120}ms` }}><span>{i + 1}</span>{n}</li>)}
+        </ol>
+      ) : null}
+    </div>
+  );
+}
+
 export function Site() {
   const navegar = useNavigate();
   // O app fica numa coluna de celular no computador; a página do site usa a largura toda.
@@ -103,6 +141,7 @@ export function Site() {
     document.documentElement.classList.add('modo-site');
     return () => document.documentElement.classList.remove('modo-site');
   }, []);
+  const [cidade, setCidade] = useState<string | null>(null);
   const criar = () => navegar('/conta/criar');
   const entrar = () => navegar('/entrar');
 
@@ -128,6 +167,7 @@ export function Site() {
       <main>
         <section className="site-hero">
           <div className="site-hero-txt">
+            {cidade ? <CartaoViagem cidade={cidade} /> : null}
             <h1>Sua viagem inteira num lugar só.</h1>
             <p>Planeje, saiba quanto custa e vá.</p>
             <div className="site-acoes">
@@ -135,7 +175,7 @@ export function Site() {
               <button type="button" className="r-btn site-explorar" onClick={entrar}>Já tenho conta ›</button>
             </div>
           </div>
-          <FotosQueTrocam />
+          <FotosQueTrocam aoTrocar={setCidade} />
         </section>
 
         <section className="site-recursos" aria-label="O que o app faz">
