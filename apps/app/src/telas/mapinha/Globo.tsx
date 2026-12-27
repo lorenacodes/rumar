@@ -1,0 +1,106 @@
+import 'maplibre-gl/dist/maplibre-gl.css';
+import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+import type { Map as MapaLibre } from 'maplibre-gl';
+import { useEffect, useRef, useState } from 'react';
+
+import FOTOS from '../../dados/fotos.json';
+import { supabase } from '../../lib/supabase';
+
+/**
+ * Planeta girando com as cidades que têm foto de destaque (D-163): "Para onde você quer ir?" vira um mundo de
+ * possibilidades. Toque numa foto para escolher. Vale para qualquer cidade com foto na nossa base (fotos.json).
+ */
+type Ponto = { id: string; nome: string; lat: number; lon: number; foto: string };
+const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
+const calmo = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const COM_FOTO = Object.entries(FOTOS as Record<string, { arquivo: string }>).filter(([, f]) => f.arquivo.startsWith('fotos/destaque-'));
+
+export function Globo({ aoEscolher }: { aoEscolher: (id: string) => void }) {
+  const caixa = useRef<HTMLDivElement>(null);
+  const escolher = useRef(aoEscolher);
+  escolher.current = aoEscolher;
+  const [n, setN] = useState(0);
+
+  useEffect(() => {
+    let vivo = true;
+    let quadro = 0;
+    let m: MapaLibre | null = null;
+    void (async () => {
+      const nomes = COM_FOTO.map(([nome]) => nome);
+      const { data } = await supabase.from('destinos').select('id, nome, lat, lon').in('nome', nomes).not('lat', 'is', null);
+      const vistos = new Set<string>();
+      const pontos: Ponto[] = [];
+      for (const d of (data ?? []) as { id: string; nome: string; lat: number; lon: number }[]) {
+        if (vistos.has(d.nome)) continue; // nomes repetidos (ex.: Santiago): fica o primeiro com coordenada
+        vistos.add(d.nome);
+        pontos.push({ ...d, foto: (FOTOS as Record<string, { arquivo: string }>)[d.nome]!.arquivo });
+      }
+      if (!vivo || !caixa.current) return;
+      setN(pontos.length);
+      const maplibregl = await import('maplibre-gl');
+      if (!vivo || !caixa.current) return;
+      maplibregl.setWorkerUrl(urlDoWorker);
+      try {
+        m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [-45, -12], zoom: 1.15, attributionControl: { compact: true }, renderWorldCopies: false });
+      } catch { return; }
+      const mapa = m;
+      mapa.on('style.load', () => {
+        try { mapa.setProjection({ type: 'globe' }); } catch { /* sem globo: mapa plano */ }
+        for (const c of mapa.getStyle().layers) {
+          if (c.type === 'fill' && /water/.test(c.id)) mapa.setPaintProperty(c.id, 'fill-color', '#9fd3df');
+          if (c.type === 'background') mapa.setPaintProperty(c.id, 'background-color', '#f3eadb');
+          if (c.type === 'symbol') mapa.setLayoutProperty(c.id, 'visibility', 'none');
+        }
+        try { mapa.setSky({ 'sky-color': '#FBF4E9', 'horizon-color': '#f7dcc0', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.6, 7, 0] } as never); } catch { /* opcional */ }
+      });
+      mapa.on('load', () => {
+        caixa.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+        pontos.forEach((p, i) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'globo-pino';
+          el.setAttribute('aria-label', `Ir para ${p.nome}`);
+          el.style.animationDelay = `${300 + i * 60}ms`;
+          el.innerHTML = `<img src="${import.meta.env.BASE_URL}${p.foto}" alt="" loading="lazy" /><span></span>`;
+          el.querySelector('span')!.textContent = p.nome;
+          el.onclick = (e) => { e.stopPropagation(); mapa.easeTo({ center: [p.lon, p.lat], zoom: 4, duration: calmo() ? 0 : 900 }); window.setTimeout(() => escolher.current(p.id), calmo() ? 0 : 700); };
+          new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(mapa);
+        });
+        // Sem amontoado: esconde a foto que cairia em cima de outra já mostrada.
+        const pinos = [...(caixa.current?.querySelectorAll<HTMLElement>('.globo-pino') ?? [])];
+        const limpa = () => {
+          const usados: { x: number; y: number }[] = [];
+          pinos.forEach((el, i) => {
+            const q = mapa.project([pontos[i]!.lon, pontos[i]!.lat]);
+            const perto = usados.some((u) => Math.abs(u.x - q.x) < 62 && Math.abs(u.y - q.y) < 70);
+            el.classList.toggle('escondido', perto);
+            if (!perto) usados.push({ x: q.x, y: q.y });
+          });
+        };
+        mapa.on('render', limpa);
+        limpa();
+        if (calmo()) return;
+        // Gira sozinho; ao tocar, para e a pessoa gira com o dedo. Volta a girar depois de 5 s.
+        let mexendo = false; let retoma = 0;
+        const pausa = () => { mexendo = true; window.clearTimeout(retoma); };
+        const solta = () => { window.clearTimeout(retoma); retoma = window.setTimeout(() => { mexendo = false; }, 5000); };
+        mapa.on('touchstart', pausa); mapa.on('mousedown', pausa); mapa.on('wheel', pausa);
+        mapa.on('touchend', solta); mapa.on('mouseup', solta);
+        const gira = () => {
+          if (!mexendo && !mapa.isMoving()) { const c = mapa.getCenter(); mapa.setCenter([c.lng + 0.12, c.lat]); }
+          quadro = requestAnimationFrame(gira);
+        };
+        gira();
+      });
+    })();
+    return () => { vivo = false; cancelAnimationFrame(quadro); m?.remove(); };
+  }, []);
+
+  return (
+    <div className="globo">
+      <div ref={caixa} className="globo-mapa" aria-label="Planeta com cidades para escolher" />
+      {n ? <p className="globo-dica">Gire o planeta e toque numa cidade</p> : null}
+    </div>
+  );
+}

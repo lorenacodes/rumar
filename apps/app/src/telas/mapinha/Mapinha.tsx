@@ -11,6 +11,7 @@ import type { Viagem } from '../../lib/viagens';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { Info } from '../../ui/info';
 import { desenhoDoLugar } from '../../lib/desenhos';
+import { Globo } from './Globo';
 import '../../styles/mapinha.css';
 
 const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
@@ -140,6 +141,8 @@ export function Mapinha() {
       ) : destino && lugares ? (
         <p className="mapinha-vazio">Ainda não temos fotos de lugares aqui. Já pedimos a coleta.</p>
       ) : null}
+
+      {!destino ? <Globo aoEscolher={(id) => void destinoPorId(id).then((d) => { if (d) { setDestino(d); setViagem(null); setEscolher(false); } })} /> : null}
 
       {festa && destino ? <Festa cidade={destino.nome} n={guardados.length} /> : null}
 

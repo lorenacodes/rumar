@@ -1546,3 +1546,8 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - Aba Grupo ganha Conversa (ao vivo), Mural (recados e links, fixar no topo) e A fazer (lista livre com marca de
   feito e progresso), além de Pessoas. Tabela `trip_conversa`, só quem participa da viagem (ativo) lê e escreve;
   texto só muda por quem escreveu; quem organiza pode tirar. Links só https. Sem custo (Supabase Realtime já usado).
+
+## D-163 — Planeta das possibilidades e capa da viagem viva (28/12/2026)
+- "Para onde você quer ir?" mostra um planeta girando com fotos das cidades da base (fotos de destaque com
+  coordenada no banco); tocar escolhe. Fotos que se amontoam se escondem até o planeta girar. Sem custo (OpenFreeMap).
+- Capa da viagem: a foto fica viva até embaixo, nome em branco sobre ela, e o conteúdo sobe como folha creme.

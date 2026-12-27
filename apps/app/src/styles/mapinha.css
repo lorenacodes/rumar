@@ -122,3 +122,19 @@ html:not(.modo-design) .tela .mapinha-sugestoes button.r-btn { min-height: 40px;
 .mapinha-topo { padding-top: calc(36px + env(safe-area-inset-top)) !important; }
 .mapinha-chip.on { background: #FBE3D8 !important; color: #B04A33 !important; box-shadow: inset 0 0 0 1.5px #E9A592 !important; }
 .mapinha-chip.on i { color: #B04A33 !important; }
+
+/* Planeta das possibilidades (D-163) */
+.globo { position: relative; flex: 1 1 auto; min-height: 340px; margin: 8px -24px 0; display: flex; flex-direction: column; }
+.globo-mapa { flex: 1; min-height: 340px; }
+.globo-mapa .maplibregl-canvas { outline: none; }
+.globo-dica { margin: 0; text-align: center; font: 600 14px 'Open Sans'; color: #75675b; }
+.globo-pino { display: grid; justify-items: center; gap: 3px; padding: 0; border: 0; background: none; cursor: pointer; animation: globo-pino .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.globo-pino img { width: 46px; height: 46px; object-fit: cover; border-radius: 14px; border: 3px solid #fff; box-shadow: 0 6px 14px rgba(60, 40, 25, .28); transform: rotate(-4deg); }
+.globo-pino:nth-of-type(2n) img { transform: rotate(5deg); }
+.globo-pino span { padding: 2px 8px; border-radius: 999px; background: rgba(255, 252, 246, .92); font: 700 11px 'Open Sans'; color: #2A211B; white-space: nowrap; }
+.globo-pino:active img { transform: scale(1.15); }
+@keyframes globo-pino { from { opacity: 0; transform: translateY(8px) scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .globo-pino { animation: none; } }
+.globo-pino.escondido { opacity: 0 !important; pointer-events: none; transition: opacity .3s; }
+.globo-pino { transition: opacity .3s; }
+.globo-pino img { width: 52px; height: 52px; }

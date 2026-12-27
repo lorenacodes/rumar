@@ -16,13 +16,15 @@
   --fundo-escuro: #C8553D;
   --verde: #2F7D5B;
   --botao-principal-texto: #2A211B;
-  --capa-degrade: linear-gradient(180deg, rgba(0, 0, 0, .34) 0%, transparent 32%, transparent 52%, rgba(251, 244, 233, .85) 80%, #FBF4E9 100%);
+  --capa-degrade: linear-gradient(180deg, rgba(20, 12, 6, .38) 0%, transparent 26%, transparent 44%, rgba(30, 18, 10, .55) 78%, rgba(30, 18, 10, .78) 100%);
   background: #FBF4E9;
 }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa { background: #FBF4E9 !important; }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { color: #2A211B !important; }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto h1 { font: 600 34px/1.05 'Lexend Exa' !important; letter-spacing: -0.05em !important; color: #C8553D !important; text-shadow: none !important; }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-periodo { color: #75675b !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa { background: #3a2f27 !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { color: #fff !important; bottom: 40px !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto h1 { font: 600 34px/1.05 'Lexend Exa' !important; letter-spacing: -0.05em !important; color: #fff !important; text-shadow: 0 2px 16px rgba(0, 0, 0, .35) !important; font-size: 40px !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-periodo { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255, 252, 246, .92); color: #B04A33 !important; font-weight: 700 !important; margin-bottom: 8px; }
+/* O creme sobe por cima da foto com cantos redondos, como uma folha. */
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa + * { position: relative; z-index: 3; margin-top: -24px !important; padding-top: 8px; border-radius: 26px 26px 0 0; background: #FBF4E9; }
 
 /* Partes da viagem: blocos com ícone; o escolhido fica escuro. */
 .abas-icones { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px 6px; scrollbar-width: none; border: 0 !important; }
@@ -45,7 +47,7 @@ html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.volta
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] [role='tab'][aria-selected='true']:not(.aba-texto):not(.dias-tira > *) { background: #FBE3D8 !important; color: #B04A33 !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { font-weight: 500; }
 .abas-icones .aba-icone { width: 19px; height: 19px; }
-.viagem-capa-clima { margin-top: 4px; font: 500 14px 'Open Sans'; color: #75675b; }
+.viagem-capa-clima { margin-top: 4px; font: 600 14px 'Open Sans'; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
 [data-tema='escuro'] .viagem-capa-clima { color: rgba(255, 255, 255, .85); }
 
 /* Rosca dos gastos (D-160) */
