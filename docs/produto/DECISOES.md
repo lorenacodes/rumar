@@ -1390,3 +1390,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   Experiências pesquisadas de noite (largo boêmio, roda de samba) só entram no horário da noite. Curadoria do que
   faz viajar começou por 13 cidades (Salvador, Recife, Rio, SP, Florianópolis, BH, Curitiba, Brasília, Buenos Aires,
   Lisboa, Santiago, Paris, Montevidéu), via SQL.
+- D-133 (26/12, fundadora): vida noturna = bar, samba, balada, casa de show (categoria bares). Zoológico e parque
+  temático (entretenimento) deixam de contar para o estilo "vida noturna" e para o gosto "sair à noite".
+  Salvador ganhou Igreja do Bonfim, Rosário dos Pretos e Lagoa do Abaeté (coordenadas do OpenStreetMap via
+  OpenFreeMap; Wikipédia bloqueou por limite de pedidos).

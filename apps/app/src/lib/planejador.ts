@@ -143,7 +143,8 @@ export const NOME_CATEGORIA: Record<Categoria, string> = {
 const PESO_ESTILO: Record<Estilo, Partial<Record<Categoria, number>>> = {
   cultural: { cultura: 4, passeios: 2, locais: 1 },
   gastronomico: { gastronomia: 4, cafes: 3, locais: 2 },
-  agitado: { bares: 4, entretenimento: 3, passeios: 1 },
+  // 26/12 (fundadora): vida noturna é bar, samba, balada; zoológico e parque temático (entretenimento) não contam.
+  agitado: { bares: 4, passeios: 1 },
   relaxante: { natureza: 4, cafes: 2, passeios: 1 },
   praia: { natureza: 4, gastronomia: 1, cafes: 1 },
   aventureiro: { natureza: 3, locais: 3, passeios: 1 },
@@ -155,7 +156,7 @@ const GOSTO: Record<Gosto, { categorias?: Categoria[]; tags?: string[]; nome: st
   museus: { categorias: ['cultura'], nome: 'museus e história' },
   comer: { categorias: ['gastronomia'], tags: ['food_drink'], nome: 'comer bem' },
   cafes: { categorias: ['cafes'], nome: 'cafés e doces' },
-  noite: { categorias: ['bares', 'entretenimento'], tags: ['nightlife'], nome: 'sair à noite' },
+  noite: { categorias: ['bares'], tags: ['nightlife'], nome: 'sair à noite' },
   parques: { categorias: ['natureza'], nome: 'parques e natureza' },
   compras: { categorias: ['compras'], tags: ['shopping'], nome: 'compras' },
   fotos: { tags: ['photography'], nome: 'lugares para fotografar' },
