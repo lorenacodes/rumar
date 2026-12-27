@@ -1485,3 +1485,6 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   nunca foto inventada. Na página do lugar, o selo amarelo com a fonte no (i). Primeiro lote: 18 casas de Salvador
   (ranking Exame Casual 2026 e Prêmio Melhores da Gastronomia Salvador 2026). Regra da fundadora: vale para todas as
   cidades do Brasil; a pesquisa segue em lotes pelas 208 cidades da base.
+  Andamento em 27/12: 26 selos em 6 de 208 cidades (Salvador, SP, Rio, Curitiba, BH, Fortaleza). Fontes nacionais:
+  ranking Exame Casual 2026 e Guia Michelin 2026. Limite: muitos premiados não estão no OpenStreetMap; cadastrar exige
+  geocodificação (ver CHECKLIST_FUNDADORA).
