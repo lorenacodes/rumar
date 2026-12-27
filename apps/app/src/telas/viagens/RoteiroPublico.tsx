@@ -4,13 +4,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSessao } from '../../conta/servico';
 import { CATEGORIAS_LUGAR, type CategoriaLugar } from '../../lib/lugares';
 import { guardarDepoisDaConta } from '../../lib/rascunhoViagem';
-import { linkDoRoteiro, roteiroSalvo, salvarRoteiro, tirarRoteiro, verRoteiro, type ParadaPublica, type RoteiroPublico as Info } from '../../lib/roteiroPublico';
-import { compartilharTexto } from '../../lib/curiosidades';
+import { dadosStory, linkDoRoteiro, roteiroSalvo, salvarRoteiro, tirarRoteiro, verRoteiro, type ParadaPublica, type RoteiroPublico as Info } from '../../lib/roteiroPublico';
 import { nomeLugar } from '../../lib/nomeLugar';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { Abas } from '../../ui/abas';
 import { Voltar } from '../../ui/pecas';
-import { IconeCompartilhar } from '../../ui/embarque';
+import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
 import { enderecosDaFoto } from '../../lib/storyViagem';
 
 /**
@@ -25,6 +24,7 @@ export function RoteiroPublico() {
   const [dados, setDados] = useState<{ r: Info; paradas: ParadaPublica[] } | null | undefined>(undefined);
   const [salvo, setSalvo] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [story, setStory] = useState(false);
 
   useEffect(() => { void verRoteiro(id).then(setDados); }, [id]);
   useEffect(() => { if (sessao) void roteiroSalvo(id).then(setSalvo); }, [sessao, id]);
@@ -54,7 +54,6 @@ export function RoteiroPublico() {
     if (!sessao) return pedirConta(`/r/${id}?salvar=1`);
     void (salvo ? tirarRoteiro(id) : salvarRoteiro(id)).then((ok) => { if (ok) { setSalvo(!salvo); setAviso(salvo ? null : 'Roteiro salvo em Viagens.'); } });
   };
-  const compartilhar = () => void compartilharTexto(titulo, `${titulo}, dia a dia: ${linkDoRoteiro(id)}`).then((x) => { if (x === 'copiado') setAviso('Link copiado.'); });
 
   return (
     <main className="tela roteiro-publico" data-tela="roteiro-publico" style={{ paddingBottom: sessao ? undefined : '120px' }}>
@@ -64,7 +63,7 @@ export function RoteiroPublico() {
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}>
           {sessao ? <Voltar para="/inicio" sobreFoto /> : <span style={{ display: 'inline-block', padding: '8px 4px', color: '#fff', font: "700 20px 'Lexend Exa'" }}>bo vair</span>}
         </div>
-        <button type="button" className="r-btn embarque-compartilhar" aria-label="Compartilhar este roteiro" onClick={compartilhar} style={{ top: 'calc(16px + env(safe-area-inset-top))', right: '16px' }}>
+        <button type="button" className="r-btn embarque-compartilhar" aria-label="Compartilhar este roteiro" onClick={() => setStory(true)} style={{ top: 'calc(16px + env(safe-area-inset-top))', right: '16px' }}>
           <IconeCompartilhar />
         </button>
         <div style={{ position: 'absolute', left: '20px', right: '20px', bottom: '18px', zIndex: 2, color: '#fff' }}>
@@ -105,6 +104,7 @@ export function RoteiroPublico() {
         ))}
         <div style={{ height: '28px' }} />
       </div>
+      {story ? <JanelaStory dados={dadosStory(id, r, paradas)} destinoId={r.destino_id} link={linkDoRoteiro(id)} aoFechar={() => setStory(false)} /> : null}
       {sessao ? <Abas ativa="viagem" /> : null}
     </main>
   );
@@ -117,3 +117,4 @@ function FotoMini({ url }: { url: string | null }) {
   const atual = lista[i];
   return atual ? <img src={atual} alt="" loading="lazy" onError={() => setI((n) => n + 1)} /> : <span className="roteiro-publico-semfoto" aria-hidden="true" />;
 }
+

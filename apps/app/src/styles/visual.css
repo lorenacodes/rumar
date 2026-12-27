@@ -652,3 +652,5 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .roteiro-publico-lista img, .roteiro-publico-semfoto { flex: none; display: block; width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: var(--cartao-2); }
 .roteiro-publico-lista b { display: block; font: 600 16px/21px 'Open Sans', sans-serif; }
 .roteiro-publico-lista small { display: block; margin-top: 2px; font-size: 13px; color: var(--texto-sec); }
+
+.story-acoes > button { padding: 0 6px; font-size: 14px; }

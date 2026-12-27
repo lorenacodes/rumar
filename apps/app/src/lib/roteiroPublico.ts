@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { base } from './convite';
 import { lugarPorId } from './catalogo';
+import { nomeLugar } from './nomeLugar';
 
 /** Roteiro por link (D-145): o que qualquer pessoa vê, sem datas, grupo ou gastos. */
 export interface RoteiroPublico { destino: string; destino_id: string | null; noites: number; autor: string; usuario: string | null; salvos: number; dono: boolean }
@@ -52,4 +53,10 @@ export async function meusRoteirosSalvos(): Promise<(RoteiroPublico & { id: stri
     return r ? { ...r, id } : null;
   }));
   return infos.filter((x): x is RoteiroPublico & { id: string } => Boolean(x));
+}
+
+/** Story do roteiro (D-145): quem fez e os lugares de cada dia; nenhuma data. */
+export function dadosStory(id: string, r: { destino: string; noites: number; autor: string; usuario: string | null }, paradas: { dia: number; nome: string }[]) {
+  const dias = [...new Set(paradas.map((p) => p.dia))].sort((a, b) => a - b).map((d) => paradas.filter((p) => p.dia === d).map((p) => nomeLugar(p.nome)));
+  return { id, destino: r.destino, dataIda: '2000-01-01', noites: r.noites, numero: '', legenda: '', roteiro: { autor: r.usuario ? `@${r.usuario}` : r.autor, dias } };
 }

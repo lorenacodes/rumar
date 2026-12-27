@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { baixar, compartilharImagem, fotoDoDestino, gerarStory, type DadosStory } from '../lib/storyViagem';
 import { FotosQuePassam } from './FotosQuePassam';
+import { compartilharTexto } from '../lib/curiosidades';
 
 /**
  * Cartão de embarque (D-137): a viagem em destaque, com foto, rota De → Para, ida, noites e contagem.
@@ -60,7 +61,7 @@ export function IconeCompartilhar({ tamanho = 20 }: { tamanho?: number }) {
 }
 
 /** Prévia do story e duas saídas: compartilhar (o Instagram aparece na lista) ou salvar a imagem. */
-export function JanelaStory({ dados, destinoId, aoFechar }: { dados: Omit<DadosStory, 'foto'>; destinoId: string | null; aoFechar: () => void }) {
+export function JanelaStory({ dados, destinoId, aoFechar, link }: { dados: Omit<DadosStory, 'foto'>; destinoId: string | null; aoFechar: () => void; link?: string }) {
   const [img, setImg] = useState<{ blob: Blob; url: string } | null>(null);
   const [erro, setErro] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -76,12 +77,13 @@ export function JanelaStory({ dados, destinoId, aoFechar }: { dados: Omit<DadosS
     <div className="story-fundo" onClick={aoFechar}>
       <div role="dialog" aria-modal="true" aria-label="Compartilhar viagem" className="story-janela" onClick={(e) => e.stopPropagation()}>
         <div className="story-previa">{img ? <img src={img.url} alt={`Story da viagem para ${dados.destino}`} /> : <span aria-busy="true">{erro ? 'Não deu para montar a imagem.' : ''}</span>}</div>
-        <p className="story-dica">Escolha o Instagram para postar nos stories.</p>
-        <button type="button" className="r-btn story-principal" disabled={!img} onClick={() => img && void compartilharImagem(img.blob, nome).then((r) => setAviso(r === 'baixou' ? 'Imagem salva. Poste pelo Instagram.' : null))}>
+        <p className="story-dica">{link ? 'O link vai copiado: cole no adesivo de link.' : 'Escolha o Instagram para postar nos stories.'}</p>
+        <button type="button" className="r-btn story-principal" disabled={!img} onClick={() => img && void (link ? navigator.clipboard?.writeText(link).catch(() => undefined) ?? Promise.resolve() : Promise.resolve()).then(() => compartilharImagem(img.blob, nome)).then((r) => setAviso(r === 'baixou' ? 'Imagem salva. Poste pelo Instagram.' : null))}>
           <IconeCompartilhar tamanho={18} /> Compartilhar
         </button>
         <div className="story-acoes">
           <button type="button" className="r-btn" disabled={!img} onClick={() => { if (img) { baixar(img.blob, nome); setAviso('Imagem salva.'); } }}>Salvar imagem</button>
+          {link ? <button type="button" className="r-btn" onClick={() => void compartilharTexto(dados.destino, link).then((r) => { if (r === 'copiado') setAviso('Link copiado.'); })}>Enviar só o link</button> : null}
           <button type="button" className="r-btn" onClick={aoFechar}>Fechar</button>
         </div>
         {aviso ? <p role="status" className="story-dica">{aviso}</p> : null}

@@ -1448,3 +1448,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   aparecem (segurança: não avisar quando a casa fica vazia). Conta só é pedida para "Salvar roteiro" ou "Usar nas minhas
   datas"; depois da conta, volta e salva sozinho. Salvos ficam em Viagens, "Roteiros salvos". Contador "salvo por N
   pessoas" só aparece com N > 0. Leitura sem conta via funções `roteiro_publico` e `roteiro_publico_itens`.
+- D-146 (27/12): story do roteiro. O ícone de compartilhar da página do link (e o "Compartilhar" do roteiro, para a
+  dona) abre o story: o mesmo canhoto, "ROTEIRO DE <nome>", "N dias em <cidade>", selo amarelo com o total de lugares
+  e os lugares de cada dia (até 3 dias, depois "+ N dias"). Sem nenhuma data. Ao compartilhar, o link vai copiado para
+  a pessoa colar no adesivo de link do Instagram; "Enviar só o link" para WhatsApp.

@@ -15,6 +15,8 @@ export type DadosStory = {
   numero: string; legenda: string; foto?: { url: string; credito?: string | null } | null;
   /** Fim de viagem (D-144): até 4 números reais da viagem no lugar da contagem, e o carimbo com o mês. */
   numeros?: { valor: string; rotulo: string }[]; carimbo?: string;
+  /** Roteiro por link (D-145): no lugar de datas, quem fez e os lugares de cada dia. Datas nunca entram. */
+  roteiro?: { autor: string; dias: string[][] };
 };
 
 const W = 1080;
@@ -121,7 +123,7 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   ctx.fillStyle = 'rgba(255,255,255,.9)';
   ctx.font = `600 30px ${fonte}`;
   ctx.letterSpacing = '6px';
-  ctx.fillText(d.numeros ? 'VIAGEM FEITA' : 'CARTÃO DE EMBARQUE', 72, 300);
+  ctx.fillText(d.roteiro ? 'ROTEIRO' : d.numeros ? 'VIAGEM FEITA' : 'CARTÃO DE EMBARQUE', 72, 300);
   ctx.letterSpacing = '0px';
   if (img) {
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `500 22px ${fonte}`;
@@ -138,23 +140,51 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   ctx.beginPath(); ctx.moveTo(X + 50, P); ctx.lineTo(X + CW - 50, P); ctx.stroke(); ctx.setLineDash([]);
 
   const IN = X + 60; const FIM = X + CW - 60;
-  ctx.fillStyle = SEC; ctx.font = `600 26px ${fonte}`; ctx.letterSpacing = '4px';
-  ctx.fillText('DE', IN, Y + 90);
-  ctx.textAlign = 'right'; ctx.fillText('PARA', FIM, Y + 90); ctx.textAlign = 'left';
-  ctx.fillText('IDA', IN, Y + 250); ctx.fillText('NOITES', IN + 300, Y + 250);
-  ctx.letterSpacing = '0px';
-  ctx.fillStyle = TEXTO;
-  const origem = d.origem ?? 'Minha cidade';
-  caber(ctx, origem, 330, 700, 64, titulo); ctx.fillText(origem, IN, Y + 170);
-  ctx.textAlign = 'right'; caber(ctx, d.destino, 330, 700, 64, titulo); ctx.fillText(d.destino, FIM, Y + 170); ctx.textAlign = 'left';
-  // Avião no meio da rota.
-  ctx.save(); ctx.translate(W / 2, Y + 148); ctx.scale(2.6, 2.6); ctx.rotate(Math.PI / 2); ctx.translate(-12, -12);
-  ctx.fillStyle = AZUL; ctx.fill(new Path2D('M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z')); ctx.restore();
-  const ida = new Date(`${d.dataIda}T12:00:00Z`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '').replace(' de ', ' ');
-  ctx.fillStyle = TEXTO; ctx.font = `600 44px ${fonte}`;
-  ctx.fillText(ida, IN, Y + 310); ctx.fillText(String(d.noites), IN + 300, Y + 310);
+  if (d.roteiro) {
+    const n = d.noites + 1;
+    const total = d.roteiro.dias.reduce((t, x) => t + x.length, 0);
+    ctx.fillStyle = SEC; ctx.font = `600 26px ${fonte}`; ctx.letterSpacing = '4px';
+    ctx.fillText(`ROTEIRO DE ${d.roteiro.autor.toUpperCase()}`.slice(0, 40), IN, Y + 90); ctx.letterSpacing = '0px';
+    const t1 = `${n} ${n === 1 ? 'dia' : 'dias'} em`;
+    ctx.fillStyle = TEXTO; ctx.font = `700 64px ${titulo}`; ctx.fillText(t1, IN, Y + 180);
+    caber(ctx, d.destino, CW - 120, 700, 96, titulo); ctx.fillText(d.destino, IN, Y + 275);
+    ctx.fillStyle = AMARELO; ctx.font = `700 30px ${fonte}`;
+    const sel = `${total} lugares`; const sw = ctx.measureText(sel).width + 40;
+    ctx.beginPath(); ctx.roundRect(FIM - sw, Y + 60, sw, 54, 24); ctx.fill();
+    ctx.fillStyle = TEXTO; ctx.fillText(sel, FIM - sw + 20, Y + 97);
+  } else {
+    ctx.fillStyle = SEC; ctx.font = `600 26px ${fonte}`; ctx.letterSpacing = '4px';
+    ctx.fillText('DE', IN, Y + 90);
+    ctx.textAlign = 'right'; ctx.fillText('PARA', FIM, Y + 90); ctx.textAlign = 'left';
+    ctx.fillText('IDA', IN, Y + 250); ctx.fillText('NOITES', IN + 300, Y + 250);
+    ctx.letterSpacing = '0px';
+    ctx.fillStyle = TEXTO;
+    const origem = d.origem ?? 'Minha cidade';
+    caber(ctx, origem, 330, 700, 64, titulo); ctx.fillText(origem, IN, Y + 170);
+    ctx.textAlign = 'right'; caber(ctx, d.destino, 330, 700, 64, titulo); ctx.fillText(d.destino, FIM, Y + 170); ctx.textAlign = 'left';
+    // Avião no meio da rota.
+    ctx.save(); ctx.translate(W / 2, Y + 148); ctx.scale(2.6, 2.6); ctx.rotate(Math.PI / 2); ctx.translate(-12, -12);
+    ctx.fillStyle = AZUL; ctx.fill(new Path2D('M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z')); ctx.restore();
+    const ida = new Date(`${d.dataIda}T12:00:00Z`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '').replace(' de ', ' ');
+    ctx.fillStyle = TEXTO; ctx.font = `600 44px ${fonte}`;
+    ctx.fillText(ida, IN, Y + 310); ctx.fillText(String(d.noites), IN + 300, Y + 310);
+  }
 
-  if (d.numeros?.length) {
+  if (d.roteiro) {
+    // Os dias: rótulo e os lugares em uma linha (até 3 dias; o resto vira "+ N dias").
+    const dias = d.roteiro.dias.slice(0, 3);
+    const resto = d.roteiro.dias.length - dias.length;
+    dias.forEach((lugares, k) => {
+      const cy = P + 64 + k * 82;
+      ctx.fillStyle = AZUL; ctx.font = `700 26px ${fonte}`; ctx.letterSpacing = '3px'; ctx.fillText(`DIA ${k + 1}`, IN, cy); ctx.letterSpacing = '0px';
+      if (k === 2 && resto > 0) { ctx.textAlign = 'right'; ctx.fillStyle = SEC; ctx.fillText(`+ ${resto} ${resto === 1 ? 'dia' : 'dias'}`, FIM, cy); ctx.textAlign = 'left'; }
+      ctx.fillStyle = TEXTO; ctx.font = `600 32px ${fonte}`;
+      const cheia = lugares.join(' · ');
+      let linha = cheia;
+      while (linha.length > 4 && ctx.measureText(`${linha}…`).width > CW - 120) linha = linha.slice(0, -1).trimEnd();
+      ctx.fillText(linha === cheia ? cheia : `${linha.replace(/[ ·]+$/, '')}…`, IN, cy + 40);
+    });
+  } else if (d.numeros?.length) {
     // Os números da viagem em grade de 2 colunas (só o que existe; nada de zero).
     d.numeros.slice(0, 4).forEach((n, k) => {
       const cx = IN + (k % 2) * 420; const cy = P + 28 + Math.floor(k / 2) * 135;

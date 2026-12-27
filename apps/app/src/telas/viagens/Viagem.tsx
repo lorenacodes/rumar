@@ -44,7 +44,7 @@ import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { AvisoPassagemDaViagem } from '../s25/AvisoPassagem';
 import { EventosNaViagem } from './EventosNaViagem';
 import { compartilharConvite, linkDeConvite } from '../../lib/convite';
-import { linkDoRoteiro } from '../../lib/roteiroPublico';
+import { dadosStory, linkDoRoteiro, verRoteiro } from '../../lib/roteiroPublico';
 import { Info } from '../../ui/info';
 import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
 import { numerosDaViagem, textoCarimbo } from '../../lib/numerosViagem';
@@ -438,10 +438,10 @@ function BotaoCompartilharRoteiro({ v, itens, recarregar }: { v: ViagemCompleta;
       await atualizarViagem(v.viagem.id, { visibilidade: 'publica' });
       recarregar();
     }
-    const n = v.viagem.noites + 1;
-    const r = await compartilharTexto(`Roteiro: ${v.viagem.destino}`, `Meu roteiro de ${n} ${n === 1 ? 'dia' : 'dias'} em ${v.viagem.destino}: ${linkDoRoteiro(v.viagem.id)}`);
-    if (r === 'copiado') { setAviso('Link copiado'); setTimeout(() => setAviso(null), 2500); }
+    const dados = await verRoteiro(v.viagem.id);
+    if (dados) setStory(dadosStory(v.viagem.id, dados.r, dados.paradas));
   };
+  const [story, setStory] = useState<ReturnType<typeof dadosStory> | null>(null);
   const texto = () => {
     const dias = [...new Set(itens.map((x) => x.it.dia))].sort((a, b) => a - b);
     const linhas = [`Roteiro: ${v.viagem.destino} · ${textoPeriodo(v.viagem.data_ida, v.viagem.noites)}`];
@@ -458,6 +458,7 @@ function BotaoCompartilharRoteiro({ v, itens, recarregar }: { v: ViagemCompleta;
       <button type="button" className="r-btn" onClick={() => v.papel === 'dono' ? void compartilharLink() : void compartilharTexto(`Roteiro: ${v.viagem.destino}`, texto()).then((r) => { if (r === 'copiado') { setAviso('Roteiro copiado'); setTimeout(() => setAviso(null), 2500); } })}
         style={{ minHeight: '40px', padding: '0 2px', color: 'var(--azul)', font: "600 14px 'Open Sans'" }}>Compartilhar</button>
       {aviso ? <span role="status" style={{ display: 'block', fontSize: '13px', color: 'var(--verde)', textAlign: 'right' }}>{aviso}</span> : null}
+      {story ? <JanelaStory dados={story} destinoId={v.viagem.destino_id ?? null} link={linkDoRoteiro(v.viagem.id)} aoFechar={() => setStory(null)} /> : null}
     </span>
   );
 }
