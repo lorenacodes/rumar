@@ -13,9 +13,9 @@ Comparação feita com as 16 telas que ela enviou. Inspiração, sem copiar dese
 | Buscar lugares dentro do dia | Descobrir | Falta dentro do dia |
 | Sugestões "em alta" e "perto daqui" com minutos a pé | Perto daqui, sugestões | Tem; aplicar visual |
 | "Monte um dia" (assistente) | Planejador | Conferir; sem IA paga |
-| Lista de tarefas da viagem | Mala | Falta lista livre de tarefas |
+| Lista de tarefas da viagem | Mala + "A fazer" do grupo | Feito (D-161) |
 | Orçamento com moeda e câmbio | Dinheiro + quem paga quem | Tem (e mais) |
-| Chat do grupo | — | Falta |
-| Mural (notas, tarefas, links, fotos) | — | Falta |
+| Chat do grupo | Conversa ao vivo | Feito (D-161) |
+| Mural (notas, tarefas, links, fotos) | Mural com recados e links | Feito (D-161); fotos no álbum |
 | Mais de um destino na viagem | — | Falta |
 | Plano Pro pago | — | Decisão dela (preço, o que é grátis) |

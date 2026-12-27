@@ -39,6 +39,7 @@ import { montarJornada } from './jornada';
 import { Abas } from '../../ui/abas';
 import '../../styles/viagemNova.css';
 import { IconeCusto, Rosca } from './Rosca';
+import { Conversa, ListaDoGrupo, Mural, useConversa } from './Grupo';
 import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
 import { FotoLugar, temFoto } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
@@ -279,7 +280,7 @@ export function Viagem() {
         {aba === 'mapa' ? (registrada ? <MapaOndeEstive v={v} itens={itens} /> : <AbaMapa v={v} dia={dia} itens={itens} />) : null}
         {aba === 'hospedagem' ? <AbaHospedagem v={v} itens={itens} pode={pode} recarregar={recarregar} destino={destino} /> : null}
         {aba === 'dinheiro' && orc && j ? <AbaDinheiro v={v} j={j} orc={orc.o} pode={pode} recarregar={recarregar} resumo={<AbaOrcamento v={v} orc={orc} itens={itens} pode={pode} recarregar={recarregar} moeda={j.moedaPlano} cotacao={textoCotacao(j.moedaDestino, j.moedaPlano)} />} /> : null}
-        {aba === 'grupo' ? <AbaGrupo v={v} pode={pode} recarregar={recarregar} /> : null}
+        {aba === 'grupo' ? <GrupoDaViagem v={v} pode={pode} recarregar={recarregar} /> : null}
         {v.papel === 'dono' && !v.offline && (aba === 'grupo' || (registrada && aba === 'roteiro')) ? <ApagarViagem id={v.viagem.id} /> : null}
         {v.papel !== 'dono' && !v.offline && aba === 'grupo' ? <SairDaViagem id={v.viagem.id} /> : null}
         <div style={{ height: '24px' }} />
@@ -1159,6 +1160,24 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
 }
 
 // ---------------------------------------------------------------- Grupo
+/** Grupo (D-161): conversa, mural e lista ao vivo, mais quem participa. Quem viaja só abre em "Pessoas". */
+function GrupoDaViagem({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; recarregar: () => void }) {
+  const ativos = v.membros.filter((m) => m.status === 'ativo').length;
+  const [sub, setSub] = useState<'conversa' | 'mural' | 'lista' | 'pessoas'>(ativos > 1 ? 'conversa' : 'pessoas');
+  const [itens, setItens] = useConversa(v.viagem.id);
+  const n = (t: string) => (itens ?? []).filter((x) => (t === 'mural' ? x.tipo === 'nota' || x.tipo === 'link' : x.tipo === 'tarefa' && !x.feita)).length;
+  return (
+    <section style={{ marginTop: '14px' }}>
+      <Segmentos rotulo="Partes do grupo" valor={sub} aoMudar={setSub}
+        opcoes={[{ id: 'conversa', nome: 'Conversa' }, { id: 'mural', nome: n('mural') ? `Mural (${n('mural')})` : 'Mural' }, { id: 'lista', nome: n('lista') ? `A fazer (${n('lista')})` : 'A fazer' }, { id: 'pessoas', nome: `Pessoas (${ativos})` }]} />
+      {sub === 'conversa' ? <Conversa v={v} itens={itens} setItens={setItens} /> : null}
+      {sub === 'mural' ? <Mural v={v} itens={itens} setItens={setItens} /> : null}
+      {sub === 'lista' ? <ListaDoGrupo v={v} itens={itens} setItens={setItens} /> : null}
+      {sub === 'pessoas' ? <AbaGrupo v={v} pode={pode} recarregar={recarregar} /> : null}
+    </section>
+  );
+}
+
 function AbaGrupo({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; recarregar: () => void }) {
   const [gerandoLink, setGerandoLink] = useState(false);
   const [avisoLink, setAvisoLink] = useState<string | null>(null);

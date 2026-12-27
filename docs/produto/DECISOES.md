@@ -1541,3 +1541,8 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   Tema escuro: ação em terracota clara. O modo de comparação com o design continua igual.
 - "Já tenho conta" abre o e-mail e a senha no próprio cartão da porta; a tela /entrar segue existindo para links antigos.
 - No celular pelo navegador, sem conta, o começo é a porta (no computador, o site).
+
+## D-161 — Conversa, mural e "A fazer" do grupo (28/12/2026)
+- Aba Grupo ganha Conversa (ao vivo), Mural (recados e links, fixar no topo) e A fazer (lista livre com marca de
+  feito e progresso), além de Pessoas. Tabela `trip_conversa`, só quem participa da viagem (ativo) lê e escreve;
+  texto só muda por quem escreveu; quem organiza pode tirar. Links só https. Sem custo (Supabase Realtime já usado).
