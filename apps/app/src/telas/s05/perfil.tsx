@@ -190,6 +190,8 @@ export function Tela5_13() {
         <div style={{ marginTop: '6px' }}>
           {!demo ? <div style={{ font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', margin: '14px 0 2px' }}>Conta</div> : null}
           <Linha titulo="Nome e foto" onClick={() => navegar('/perfil/nome')} />
+          {/* No app a cidade de saída fica na seção de cima (SecaoViajante); a comparação com o design mantém a linha aqui. */}
+          {demo ? <Linha minHeight="44px" titulo="Cidade de onde saio" detalhe={p.origin_city ?? 'Escolher'} onClick={() => navegar('/perfil/nome')} /> : null}
           <Linha titulo="E-mail" onClick={() => navegar('/perfil/email')} />
           <Linha titulo="Senha" detalhe="Trocar" onClick={() => navegar('/perfil/senha')} />
           {/* Itens que ainda não existem (duas etapas, aparelhos, avisos) saem do app (D-028); a comparação com o design mantém a 5.13 original. */}

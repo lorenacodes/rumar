@@ -49,8 +49,8 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
     });
   }, [params, sessao, destinoId]);
   const caixa = { marginTop: '16px' } as const;
-  // D-100: um botão azul por tela. Aqui só é azul quando a pessoa veio da viagem para escolher lugares; senão Avaliar é o principal.
-  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Open Sans'", ...(params.get('viagem') ? { background: 'var(--azul)', color: '#fff' } : { background: 'var(--cartao-1)', color: 'var(--texto)' }) } as const;
+  // D-138 (27/12, revê a D-100): na ficha, a ação principal é ir (planejar/pôr na viagem). Avaliar fica nas avaliações.
+  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Open Sans'", background: 'var(--azul)', color: '#fff' } as const;
   if (sessao === undefined) return null;
   if (!sessao) {
     return (
@@ -172,7 +172,7 @@ export function Lugar() {
         <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
           <a href={mapa} target="_blank" rel="noreferrer" style={{ flex: 1, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--texto)', font: "600 15px 'Open Sans'", color: 'var(--texto)', textDecoration: 'none' }}>Como chegar</a>
           <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(l.id)} style={{ flex: 1, height: '48px', background: salvo ? 'var(--fundo-escuro)' : 'var(--amarelo)', color: salvo ? '#fff' : 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>
-            {salvo ? <><Check />Salvo</> : '+ Salvar'}
+            {salvo ? <><Check />Quero ir</> : '+ Quero ir'}
           </button>
         </div>
         <AdicionarAViagem placeId={l.id} slots={l.slots} destinoId={DESTINO_CURADORIA} cidade="Paris" />
@@ -236,13 +236,12 @@ function LugarDaBase() {
           {preco ? linha('Preço', preco) : null}
           {b.telefone ? linha('Telefone', <>{b.telefone.split(/[;,]/).map((t) => t.trim()).filter(Boolean).slice(0, 2).map((t, i) => <React.Fragment key={t}>{i ? ' · ' : ''}<a href={`tel:${t.replace(/[^\d+]/g, '')}`} style={{ color: 'var(--azul)' }}>{t}</a>{linkWhatsApp(t, b.destino_id.startsWith('br')) ? <BotaoWhatsApp href={linkWhatsApp(t, b.destino_id.startsWith('br'))!} nome={b.nome} /> : null}</React.Fragment>)}</>) : null}
         </dl>
-        {/* D-100: duas ações óbvias lado a lado. Avaliar (foco do app) em azul; Salvar ao lado. */}
+        {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
+        {/* D-138: a ação principal (planejar / pôr na viagem) vem antes; Quero ir e Como chegar são secundárias. */}
         <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-          <button type="button" className="r-btn" onClick={() => window.dispatchEvent(new Event('bovair:abrir-avaliacao'))} aria-label={`Avaliar ${b.nome}`} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Avaliar</button>
-          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Open Sans'" }}>{salvo ? <><Check />Salvo</> : '+ Salvar'}</button>
+          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Open Sans'" }}>{salvo ? <><Check />Quero ir</> : '+ Quero ir'}</button>
         </div>
         <a href={`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.endereco, b.bairro].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`} target="_blank" rel="noreferrer" aria-label={`Como chegar a ${b.nome} (abre o Google Maps)`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', marginTop: '4px', color: 'var(--azul)', font: "600 15px 'Open Sans'", textDecoration: 'none' }}>Como chegar ›</a>
-        {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
         <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
         <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
         {linkSeguro(b.site) ? <a href={linkSeguro(b.site)!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '12px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Site</a> : null}

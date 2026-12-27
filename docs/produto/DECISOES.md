@@ -1412,3 +1412,7 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   Próxima viagem no Início vira cartão de embarque (foto, picote, De/Para, ida, noites e "Faltam N dias" no amarelo
   da marca): é o elemento assinatura do app. Hierarquia: ações secundárias viram link azul (Compartilhar do dia,
   "Quanto guardo por mês?"); "Para onde dá?" ganhou título azul e seta (parecia texto desativado).
+- D-138 (27/12, fundadora: "pode fazer o que achar melhor"; revê a D-100): na ficha do lugar a ação principal (azul) é
+  ir: "Planejar viagem para <cidade>" (ou pôr na viagem). "Quero ir" é a secundária e "Como chegar" é link. Avaliar sai do
+  topo e fica só na seção Avaliações (antes aparecia duas vezes). Perfil 5.13: a linha "Cidade de onde saio" volta só no
+  modo de comparação com o design (no app ela fica na seção de cima).
