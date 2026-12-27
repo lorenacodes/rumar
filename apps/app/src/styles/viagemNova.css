@@ -24,10 +24,10 @@
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-periodo { color: #75675b !important; }
 
 /* Partes da viagem: blocos com ícone; o escolhido fica escuro. */
-.abas-icones { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 4px; scrollbar-width: none; border: 0 !important; }
+.abas-icones { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px 6px; scrollbar-width: none; border: 0 !important; }
 .abas-icones::-webkit-scrollbar { display: none; }
-html .tela .abas-icones .aba-texto { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 76px; height: 72px; padding: 0 8px; border-radius: 18px !important; border: 0 !important;
-  background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto) !important; font: 500 12px 'Open Sans' !important; transition: transform .15s, background .2s; }
+html .tela .abas-icones .aba-texto { flex: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 15px 0 12px; border-radius: 999px !important; border: 0 !important;
+  background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto) !important; font: 600 14px 'Open Sans' !important; white-space: nowrap; transition: transform .15s, background .2s; }
 html .tela .abas-icones .aba-texto:active { transform: scale(.96); }
 html .tela .abas-icones .aba-texto[aria-selected='true'] { background: #FBE3D8 !important; color: #B04A33 !important; box-shadow: inset 0 0 0 1.5px #E9A592; }
 html .tela .abas-icones .aba-texto::after { display: none !important; }
@@ -43,3 +43,6 @@ html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.volta
 /* Nada pesado: segmentos escolhidos em terracota claro, sem preto. */
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] [role='tab'][aria-selected='true']:not(.aba-texto):not(.dias-tira > *) { background: #FBE3D8 !important; color: #B04A33 !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { font-weight: 500; }
+.abas-icones .aba-icone { width: 19px; height: 19px; }
+.viagem-capa-clima { margin-top: 4px; font: 500 14px 'Open Sans'; color: #75675b; }
+[data-tema='escuro'] .viagem-capa-clima { color: rgba(255, 255, 255, .85); }

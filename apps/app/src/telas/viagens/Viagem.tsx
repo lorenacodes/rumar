@@ -205,6 +205,8 @@ export function Viagem() {
           <div className="viagem-capa-periodo" style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
           <h1 className="titulo-capa" style={{ margin: '2px 0 0', font: "600 30px/35px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.viagem.destino}</h1>
           {textoMotivo(v.viagem) ? <div style={{ marginTop: '2px', fontSize: '14px', fontWeight: 600, opacity: 0.9 }}>{textoMotivo(v.viagem)}</div> : null}
+          {/* D-159: clima logo abaixo do nome (primeiro dia da viagem). */}
+          {clima?.dias[0] ? <div className="viagem-capa-clima">{clima.fonte === 'previsao' ? 'Previsão' : clima.fonte === 'tipico' ? 'Clima típico' : 'Fez'}: {textoDoDia(clima.dias[0], clima.fonte)}</div> : null}
         </div>
       </div>
       <div className="viagem-corpo" style={{ padding: '6px 20px 0' }}>

@@ -1521,3 +1521,9 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   marca são trocadas por CSS em `styles/viagemNova.css`). Capa que se funde no creme com o nome grande, partes da
   viagem em blocos com ícone (o escolhido fica escuro), dias em blocos com o escolhido em terracota, voltar redondo
   translúcido. Mesmos nomes e papéis acessíveis de antes (testes continuam valendo).
+
+## D-159 — Menu de baixo próprio e painel organizado (28/12/2026)
+- Menu (celular): barra flutuante de papel creme com desfoque; o item ativo ganha um carimbo postal redondo
+  (fundo terracota claro e anel picotado girando devagar) que "bate" ao trocar de aba. Nada copiado de concorrente.
+- Painel da viagem com a organização que a fundadora preferiu: clima logo abaixo do nome, partes da viagem em
+  pílulas compactas numa linha e os dias como parte principal. Tudo leve, sem blocos pretos.

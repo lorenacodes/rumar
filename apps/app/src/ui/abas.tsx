@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 
 import { useDemo } from '../dev/demo';
+import '../styles/menu.css';
 
 export type Aba = 'inicio' | 'descobrir' | 'viagem' | 'social' | 'passaporte';
 
