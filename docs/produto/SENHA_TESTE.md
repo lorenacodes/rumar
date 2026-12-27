@@ -48,3 +48,10 @@ select gen_random_uuid(), user_id, 'confirmation_token', encode(sha224(convert_t
   'e2e.teste@bovair.com.br', now(), now() from ident;
 commit;
 ```
+
+## Viagem fixa de teste (não apagar)
+
+`1f81c398-653a-4195-b2cc-06fad82670b5`: Paris da `e2e.ana` com a `e2e.bia` como editora (ativa). Usada por
+`divisao.mjs` e `convite-link.mjs`. Ao limpar viagens de teste da Bia ou da Ana, excluir este id. Se sumir,
+recriar com o mesmo id (trips: destino "Paris", destino_id "fr-paris", 6 noites, 2 viajantes, EUR; trip_members:
+Ana dono/ativo, Bia editor/ativo convidada pela Ana).

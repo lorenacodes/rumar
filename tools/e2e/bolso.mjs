@@ -20,7 +20,10 @@ await passo(p, 4); await p.locator('#diaria').fill('300');
 await p.getByLabel(/Comida, passeios/).fill('150');
 await passo(p, 5);
 const tranquilo = await p.getByText('Para viajar com tranquilidade').locator('..').innerText();
-confere('soma com 10% de reserva (3.520)', /3\.520/.test(tranquilo));
+// 26/12: sem dinheiro informado, a data e as noites vêm do voo mais barato (D-121); a conta segue as noites da tela.
+const noitesTela = Number((await p.locator('main').innerText()).match(/(\d+) noites/)?.[1] ?? 5);
+const esperado = Math.round((800 + 300 * noitesTela + 150 * (noitesTela + 1)) * 1.1).toLocaleString('pt-BR');
+confere(`soma com 10% de reserva (${esperado}, ${noitesTela} noites)`, tranquilo.includes(esperado));
 await passo(p, 2); await p.getByLabel(/Já guardei/).fill('500');
 await p.getByLabel(/Guardo por mês/).fill('400');
 await passo(p, 5); await p.waitForTimeout(500);
