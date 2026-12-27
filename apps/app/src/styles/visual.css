@@ -420,7 +420,7 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .quando-ir-legenda b { color: var(--texto); }
 .quando-ir-legenda span:last-child b { color: var(--verde); }
 .quando-ir-total { font-size: 14px; color: var(--texto-sec); }
-.quando-ir-mes small { display: block; font-size: 12px; color: var(--texto-sec); }
+.quando-ir-mes small { display: block; font-size: 13px; color: var(--texto-sec); }
 .quando-ir-mes small.folga { color: var(--verde); font-weight: 700; }
 .quando-ir-mes small.falta { color: var(--vermelho); }
 .quando-ir-botao { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--acao); color: #fff; font: 600 15px 'Open Sans'; margin-top: 4px; }
@@ -610,7 +610,7 @@ html .tela .dias-tira-num { font: 600 17px/20px 'Lexend Exa', sans-serif; letter
 .tela .embarque-canhoto::before { content: ''; position: absolute; left: 18px; right: 18px; top: 0; border-top: 2px dashed var(--linha); }
 .tela .embarque-rota { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tela .embarque-rota > span { display: block; min-width: 0; }
-.tela .embarque small { display: block; font: 600 11px/14px 'Open Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-sec); }
+.tela .embarque small { display: block; font: 600 12px/15px 'Open Sans', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-sec); }
 .tela .embarque-rota b { display: block; font: 700 22px/27px 'Lexend Exa', sans-serif; letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tela .embarque-aviao { flex: none; color: var(--azul); }
 .tela .embarque-rodape { display: flex; align-items: flex-end; gap: 22px; margin-top: 12px; }

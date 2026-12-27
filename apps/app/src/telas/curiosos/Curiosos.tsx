@@ -31,7 +31,7 @@ function Ficha({ c, n, primeira }: { c: Curiosidade; n: number; primeira: boolea
         {c.porque && !soLocalizacao(c.porque) ? <p className="ficha-porque"><span>Por que visitam</span>{c.porque}</p> : null}
         {c.resumo && !soLocalizacao(c.resumo) ? (
           <p className="ficha-sabia"><b>Você sabia?</b> {c.resumo}{' '}
-            {c.resumo_url ? <a href={c.resumo_url} target="_blank" rel="noreferrer" style={{ fontSize: '11px', color: 'var(--texto-sec)' }}>Wikipédia</a> : null}
+            {c.resumo_url ? <a href={c.resumo_url} target="_blank" rel="noreferrer" style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>Wikipédia</a> : null}
           </p>
         ) : null}
         <OQueFazerLa c={c} />
@@ -41,7 +41,7 @@ function Ficha({ c, n, primeira }: { c: Curiosidade; n: number; primeira: boolea
           <button type="button" className="r-btn ficha-acao" onClick={() => void compartilharCuriosidade(c).then((r) => { if (r === 'copiado') { setAviso('Texto copiado'); setTimeout(() => setAviso(null), 2000); } })}>Compartilhar</button>
           <a className="ficha-acao" href={`https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`} target="_blank" rel="noreferrer">Onde fica</a>
         </div>
-        {aviso ? <div role="status" style={{ fontSize: '12px', color: 'var(--verde)', paddingBottom: '4px' }}>{aviso}</div> : null}
+        {aviso ? <div role="status" style={{ fontSize: '13px', color: 'var(--verde)', paddingBottom: '4px' }}>{aviso}</div> : null}
       </div>
     </article>
   );

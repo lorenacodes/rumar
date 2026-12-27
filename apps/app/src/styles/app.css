@@ -89,7 +89,7 @@ html:not(.modo-design) .tela .campo-dinheiro input.r-input:not([type='checkbox']
 .custo-sugestoes li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .custo-cat { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 0 6px; text-align: left; color: var(--texto); }
 .custo-cat-nome { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 15px; }
-.custo-cat-nome small { font-size: 12px; color: var(--texto-sec); font-weight: 500; }
+.custo-cat-nome small { font-size: 13px; color: var(--texto-sec); font-weight: 500; }
 .custo-cat-barra { display: block; height: 4px; border-radius: 999px; background: var(--linha); margin: 0 0 12px; overflow: hidden; }
 .custo-cat-barra > span { display: block; height: 100%; border-radius: 999px; background: var(--azul); }
 .custo-cat-valor { font: 600 15px 'Lexend Exa'; white-space: nowrap; }
@@ -113,7 +113,7 @@ html[data-tema="claro"]:not(.modo-design) .quando-ir.so-meses { padding: 14px; }
 .onibus-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .onibus-lista li { display: flex; align-items: center; gap: 10px; }
 .onibus-lista li > span { flex: 1; display: grid; font-size: 14px; color: var(--texto); }
-.onibus-lista small { font-size: 12px; color: var(--texto-sec); }
+.onibus-lista small { font-size: 13px; color: var(--texto-sec); }
 .onibus-valor { font: 600 15px 'Lexend Exa'; color: var(--texto); }
 .onibus-link { justify-self: start; color: var(--azul); font-weight: 600; min-height: 40px; }
 .onibus-ok { font-size: 14px; color: var(--verde); font-weight: 600; }

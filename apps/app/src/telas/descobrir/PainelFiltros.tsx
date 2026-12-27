@@ -46,11 +46,11 @@ export function PainelFiltros({ f, mudar, comida, moeda, aoFechar, total, temPre
       {temPreco ? (<>
       <Titulo t="Preço por pessoa" />
       <div style={{ display: 'flex', gap: '10px' }}>
-        <label style={{ flex: 1, fontSize: '12px', color: 'var(--texto-sec)' }}>Mínimo<CampoDinheiro valor={f.min} aoMudar={(min) => mudar({ ...f, min })} moeda={moeda} /></label>
-        <label style={{ flex: 1, fontSize: '12px', color: 'var(--texto-sec)' }}>Máximo<CampoDinheiro valor={f.max} aoMudar={(max) => mudar({ ...f, max })} moeda={moeda} /></label>
+        <label style={{ flex: 1, fontSize: '13px', color: 'var(--texto-sec)' }}>Mínimo<CampoDinheiro valor={f.min} aoMudar={(min) => mudar({ ...f, min })} moeda={moeda} /></label>
+        <label style={{ flex: 1, fontSize: '13px', color: 'var(--texto-sec)' }}>Máximo<CampoDinheiro valor={f.max} aoMudar={(max) => mudar({ ...f, max })} moeda={moeda} /></label>
       </div>
       </>) : null}
-      <p style={{ fontSize: '12px', lineHeight: '17px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Especial: reconhecido ou com nota alta. Em conta: simples e barato.</p>
+      <p style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Especial: reconhecido ou com nota alta. Em conta: simples e barato.</p>
       <div style={{ display: 'flex', gap: '8px', marginTop: '12px', position: 'sticky', bottom: '-16px', paddingBottom: '4px', background: 'var(--cartao-2)' }}>
         <button type="button" className="r-btn" onClick={() => mudar(FILTROS_VAZIOS)} style={{ flex: 1, minHeight: '48px', borderRadius: '24px', background: 'var(--fundo)', font: "600 15px 'Open Sans'" }}>Limpar</button>
         <button type="button" className="r-btn" onClick={aoFechar} style={{ flex: 2, minHeight: '48px', borderRadius: '24px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>{total === null ? 'Ver resultados' : `Ver ${total} ${total === 1 ? 'resultado' : 'resultados'}`}</button>

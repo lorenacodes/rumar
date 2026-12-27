@@ -298,7 +298,7 @@ html:not(.modo-design) .mural-pins .postal-frente:has(.postal-sem-foto) { margin
 html:not(.modo-design) .mural-pins .postal-sem-foto { min-height: 120px; padding: 12px; border-radius: 12px; }
 .mural-pins .postal-sem-foto b { font-size: 16px !important; line-height: 20px !important; }
 .mural-pins .postal-legenda { padding: 30px 10px 10px; }
-.mural-pins .postal-legenda small { font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mural-pins .postal-legenda small { font-size: 12px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mural-pins .postal-legenda b { font-size: 15px; line-height: 19px; padding-right: 0; }
 .mural-pins .postal-selo { top: 8px; right: 8px; width: 34px; height: 40px; padding: 3px; }
 .mural-pins .postal-selo > span { font-size: 0; }

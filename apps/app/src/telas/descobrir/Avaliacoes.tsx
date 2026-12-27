@@ -215,7 +215,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
               <li key={a.id} style={{ padding: '12px 14px', borderRadius: '14px', border: '1px solid var(--linha)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' }}>
                   <b style={{ fontSize: '15px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.minha ? 'Você' : a.usuario ? `@${a.usuario}` : 'Viajante'}</b>
-                  <span style={{ flex: 'none', fontSize: '12px', color: 'var(--texto-sec)' }}>{dataBR(a.created_at)}</span>
+                  <span style={{ flex: 'none', fontSize: '13px', color: 'var(--texto-sec)' }}>{dataBR(a.created_at)}</span>
                 </div>
                 <div style={{ marginTop: '2px' }}><Estrelas nota={a.nota} tamanho={14} /></div>
                 {a.comentario ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '22px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{a.comentario}</p> : null}

@@ -112,7 +112,7 @@ function AmigosEstiveram() {
                     <b style={{ fontSize: '13px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.nome.split(' ')[0]}</b>
                   </span>
                   <b style={{ display: 'block', font: "600 18px/22px 'Lexend Exa'", marginTop: '6px' }}>{c.titulo}</b>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', marginTop: '2px' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginTop: '2px' }}>
                     {c.nota ? <Estrelas nota={c.nota} tamanho={12} /> : null}
                     <span>{c.tipo === 'viagem' ? `${c.fotos} ${c.fotos === 1 ? 'foto' : 'fotos'}` : c.cidade ?? ''}</span>
                   </span>
@@ -151,7 +151,7 @@ function ViagensDaGalera() {
                     <b style={{ fontSize: '13px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.nome.split(' ')[0]}</b>
                   </span>
                   <b style={{ display: 'block', font: "600 18px/22px 'Lexend Exa'", marginTop: '6px' }}>{c.destino}</b>
-                  <span style={{ display: 'block', fontSize: '12px', marginTop: '2px' }}>{textoMotivo(c) ?? (c.fotos ? `${c.fotos} ${c.fotos === 1 ? 'foto' : 'fotos'}` : `${c.lugares} lugares`)}</span>
+                  <span style={{ display: 'block', fontSize: '13px', marginTop: '2px' }}>{textoMotivo(c) ?? (c.fotos ? `${c.fotos} ${c.fotos === 1 ? 'foto' : 'fotos'}` : `${c.lugares} lugares`)}</span>
                 </span>
               </span>
             </button>

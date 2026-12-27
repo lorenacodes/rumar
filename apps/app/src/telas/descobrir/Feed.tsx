@@ -112,7 +112,7 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino, someSemFoto = false }: { 
         )}
         {quero ? <span className={`postal-carimbo${carimbou ? ' novo' : ''}`} aria-hidden="true"><small>{cidade.slice(0, 16)}</small>Quero ir<small>{hojeCurto()}</small></span> : null}
       </div>
-      {temImagem && p.creditoEnviada ? <div style={{ textAlign: 'right', fontSize: '11px', lineHeight: '24px', color: 'var(--texto-sec)', padding: '0 4px' }}>Foto: {p.creditoEnviada}</div> : null}
+      {temImagem && p.creditoEnviada ? <div style={{ textAlign: 'right', fontSize: '12px', lineHeight: '24px', color: 'var(--texto-sec)', padding: '0 4px' }}>Foto: {p.creditoEnviada}</div> : null}
       {/* 26/12: sem "Foto: Commons" em cada card; autor e licença ficam na página do lugar e no Info abaixo do mural. */}
 
       <div className="postal-verso">

@@ -382,7 +382,7 @@ function ComoFoi({ v, itens }: { v: ViagemCompleta; itens: { it: Item; l: Lugar 
             <li key={x.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', borderTop: '1px solid var(--linha)', padding: '4px 0' }}>
               <span style={{ minWidth: 0 }}>
                 <b style={{ display: 'block', fontSize: '15px' }}>{x.nome}</b>
-                {nota ? <Estrelas nota={nota} tamanho={13} /> : x.sub ? <span style={{ fontSize: '12px', color: x.sub === 'Você foi' ? 'var(--verde)' : 'var(--texto-sec)' }}>{x.sub}</span> : null}
+                {nota ? <Estrelas nota={nota} tamanho={13} /> : x.sub ? <span style={{ fontSize: '13px', color: x.sub === 'Você foi' ? 'var(--verde)' : 'var(--texto-sec)' }}>{x.sub}</span> : null}
               </span>
               <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${x.id}?viagem=${v.viagem.id}#avaliar=1`)}
                 style={{ flex: 'none', minHeight: '44px', padding: '0 4px', font: "600 14px 'Open Sans'", color: 'var(--azul)' }}>{nota ? 'Editar' : 'Avaliar'}</button>
@@ -428,7 +428,7 @@ function BotaoCompartilharRoteiro({ v, itens }: { v: ViagemCompleta; itens: { it
     <span>
       <button type="button" className="r-btn" onClick={() => void compartilharTexto(`Roteiro: ${v.viagem.destino}`, texto()).then((r) => { if (r === 'copiado') { setAviso('Roteiro copiado'); setTimeout(() => setAviso(null), 2500); } })}
         style={{ minHeight: '40px', padding: '0 2px', color: 'var(--azul)', font: "600 14px 'Open Sans'" }}>Compartilhar</button>
-      {aviso ? <span role="status" style={{ display: 'block', fontSize: '12px', color: 'var(--verde)', textAlign: 'right' }}>{aviso}</span> : null}
+      {aviso ? <span role="status" style={{ display: 'block', fontSize: '13px', color: 'var(--verde)', textAlign: 'right' }}>{aviso}</span> : null}
     </span>
   );
 }
@@ -581,7 +581,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
               {/* Horário e linha do tempo */}
               <div style={{ position: 'relative' }}>
                 <div style={{ font: "700 14px/20px 'Open Sans'" }}>{hora}</div>
-                <div style={{ fontSize: '11px', color: 'var(--texto-sec)' }}>{rotuloDoHorario(it, l)}</div>
+                <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{rotuloDoHorario(it, l)}</div>
                 <span aria-hidden="true" style={{ position: 'absolute', right: '-6px', top: '6px', width: '10px', height: '10px', borderRadius: '50%', background: it.feito ? 'var(--verde)' : 'var(--amarelo)', boxShadow: '0 0 0 3px var(--fundo)' }} />
                 {!ultimo ? <span aria-hidden="true" style={{ position: 'absolute', right: '-2px', top: '20px', bottom: '-6px', width: '2px', background: 'var(--linha)' }} /> : null}
               </div>
@@ -613,7 +613,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   </div>
                   {semOutra === it.id ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem outra opção dessa categoria por perto.</div> : null}
                   {it.situacao === 'sugerido' ? <div style={{ font: "600 13px 'Open Sans'", color: 'var(--ambar)', marginTop: '6px' }}>Sugestão de um participante</div> : null}
-                  {motivos.length || quem ? <div style={{ fontSize: '12px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? `Por que: ${motivos.slice(0, 2).join(' · ')}`}</div> : null}
+                  {motivos.length || quem ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? `Por que: ${motivos.slice(0, 2).join(' · ')}`}</div> : null}
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
                   {l.tags.includes('beach') ? <div style={{ fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginTop: '6px' }}>Vá de roupa de banho e leve toalha.</div> : null}
                   <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
@@ -935,11 +935,11 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
                   </div>
                   <div style={{ textAlign: 'right', flex: 'none' }}>
                     <b style={{ font: "600 17px 'Lexend Exa'" }}>{euros(h.porNoite)}</b>
-                    <div style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>por noite</div>
+                    <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>por noite</div>
                     <div style={{ fontSize: '13px' }}>{euros(h.total)} total</div>
                   </div>
                 </div>
-                {h.comodidades.length ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '4px' }}>{h.comodidades.slice(0, 5).join(' · ')}</div> : null}
+                {h.comodidades.length ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>{h.comodidades.slice(0, 5).join(' · ')}</div> : null}
                 <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
                   <label style={{ ...acao, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <input type="checkbox" checked={comparar.includes(h.id)} onChange={() => setComparar((c) => (c.includes(h.id) ? c.filter((x) => x !== h.id) : [...c, h.id].slice(-3)))} /> Comparar
@@ -1058,7 +1058,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
                         <span>{l.texto}</span>
                         <b style={{ whiteSpace: 'nowrap' }}>{l.semPreco ? 'sem preço' : l.moeda === 'EUR' ? (l.min === l.max ? euros(l.min) : `${euros(l.min)}–${euros(l.max)}`) : reais(l.min)}</b>
                       </div>
-                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontSize: '12px', color: 'var(--texto-sec)' }}>
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontSize: '13px', color: 'var(--texto-sec)' }}>
                         <Selo tipo={l.selo} /> {linkSeguro(l.url) ? <a href={linkSeguro(l.url)!} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{l.fonte}</a> : l.fonte}
                       </div>
                       {c.id === 'outros' && pode ? <button type="button" className="r-btn" onClick={() => void removerGasto(v.viagem.id, v.gastos[i]!.id).then(recarregar)} style={{ color: 'var(--vermelho)', fontSize: '13px', minHeight: '36px' }}>Remover</button> : null}

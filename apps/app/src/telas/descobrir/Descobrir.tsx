@@ -294,7 +294,7 @@ export function Descobrir() {
               {feed ? <button type="button" className="r-btn alvo-toque" aria-label="Ver em lista" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set('modo', 'lista'); return n; }, { replace: true })} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', marginBottom: '4px', color: 'var(--texto)' }}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button> : null}
             </div>
             {verFiltros ? <PainelFiltros f={fil} mudar={setFil} comida={['todos', 'para-voce', 'restaurantes', 'cafes', 'bares'].includes(filtro)} moeda={moeda} total={feed ? null : itens.length} temPreco={TEM_PRECO} aoFechar={() => setVerFiltros(false)} /> : null}
-            {(comPreco || gratis) && !verFiltros ? <p style={{ fontSize: '12px', lineHeight: '17px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>Só aparecem lugares com preço informado; os outros continuam no app.</p> : null}
+            {(comPreco || gratis) && !verFiltros ? <p style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>Só aparecem lugares com preço informado; os outros continuam no app.</p> : null}
             {viagem ? <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--azul)', margin: '8px 0 0' }}>Escolha um lugar para adicionar à sua viagem.</p> : null}
 
             {semColeta ? (

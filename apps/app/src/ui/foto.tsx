@@ -151,7 +151,7 @@ function FotoDaBase({ url, pagina, creditoTexto, nome, proporcao, credito }: { u
     <div style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: 'var(--cartao-2)' }}>
       {!falhou ? <img src={url} alt={`Foto de ${nome}`} loading="lazy" onError={() => setFalhou(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.12) contrast(1.04)' }} /> : null}
       {credito && pagina && !falhou ? (
-        <a href={pagina} target="_blank" rel="noreferrer" style={{ position: 'absolute', right: 0, bottom: 0, padding: '2px 6px', background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: '11px' }}>{creditoTexto ? `Foto: ${creditoTexto}` : 'Foto: Wikimedia Commons (autor e licença)'}</a>
+        <a href={pagina} target="_blank" rel="noreferrer" style={{ position: 'absolute', right: 0, bottom: 0, padding: '2px 6px', background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: '12px' }}>{creditoTexto ? `Foto: ${creditoTexto}` : 'Foto: Wikimedia Commons (autor e licença)'}</a>
       ) : null}
     </div>
   );

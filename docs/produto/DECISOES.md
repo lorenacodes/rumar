@@ -1424,3 +1424,6 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   tem dentro da foto ("2.565 lugares · 23 experiências únicas"); um botão azul; busca com Filtros e Mapa como ícones ao
   lado; chips com o jeito de ver (fotos ou lista) como ícone no fim da fileira. A faixa "O que já temos em..." e a fonte
   (OpenStreetMap, ODbL) foram para "O que temos aqui" (informação que abre ao tocar).
+- D-141 (27/12, análise de design): escala de texto pequeno. 13 px é o mínimo para conteúdo (horário, motivos, preços,
+  datas, explicações); 12 px só para crédito de foto, fonte, contador e o botão de informação. 11 px saiu do app.
+  Perfil: número zero não aparece (viagens e cidades só quando existem; amigos fica, porque abre a lista).

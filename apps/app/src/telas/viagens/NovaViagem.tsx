@@ -455,7 +455,7 @@ export function NovaViagem() {
             {!prev.cabe && prev.dataMeta && num(mensal) ? (
               <button type="button" className="r-btn" onClick={() => { setDataIda(prev.dataMeta!); setDefinida('nao'); }} style={{ ...linkBtn, marginTop: '4px' }}>Viajar em {mesAno(prev.dataMeta)}</button>
             ) : null}
-            <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem juros e sem inflação. Preços mudam.</div>
+            <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem juros e sem inflação. Preços mudam.</div>
           </div>
         ) : null}
         <details style={{ marginTop: '18px', borderTop: '1px solid var(--linha)', borderBottom: '1px solid var(--linha)' }}>

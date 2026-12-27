@@ -152,8 +152,9 @@ export function Pessoa() {
             </button>
           ) : <Avatar userId={id} nome={nome} tamanho={84} />}
           <dl aria-label="Números" className="perfil-ig-numeros">
-            <div><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></div>
-            <div><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></div>
+            {/* 27/12: número zero desanima e não diz nada; só aparece o que já existe (amigos fica: leva à lista). */}
+            {p.viagens ? <div><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></div> : null}
+            {p.cidades ? <div><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></div> : null}
             <div>
               {p.eu ? (
                 <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{nAmigos}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>

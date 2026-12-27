@@ -89,7 +89,7 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
               ) : null}
             </>
           ) : null}
-          <p style={{ fontSize: '12px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>No álbum, só o grupo e os amigos que veem a viagem.</p>
+          <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>No álbum, só o grupo e os amigos que veem a viagem.</p>
           <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
             <button type="button" className="r-btn" onClick={() => { setAberto(false); setArquivos([]); }} style={{ flex: 1, height: '48px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Open Sans'" }}>Cancelar</button>
             <button type="button" className="r-btn" disabled={!arquivos.length || Boolean(progresso) || (noLugar && !declaro)} onClick={() => void postar()}

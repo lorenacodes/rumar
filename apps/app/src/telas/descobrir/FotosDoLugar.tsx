@@ -24,7 +24,7 @@ export function CapaAlternativa({ placeId, nome }: { placeId: string; nome: stri
     return (
       <figure style={{ margin: 0 }}>
         <img src={enviada.url} alt={`Foto de ${nome}`} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />
-        <figcaption style={{ fontSize: '11px', color: 'var(--texto-sec)', padding: '2px 20px 0', textAlign: 'right' }}>Foto: {enviada.usuario ? `@${enviada.usuario}` : 'quem foi'}, enviada por quem foi</figcaption>
+        <figcaption style={{ fontSize: '12px', color: 'var(--texto-sec)', padding: '2px 20px 0', textAlign: 'right' }}>Foto: {enviada.usuario ? `@${enviada.usuario}` : 'quem foi'}, enviada por quem foi</figcaption>
       </figure>
     );
   }
@@ -32,7 +32,7 @@ export function CapaAlternativa({ placeId, nome }: { placeId: string; nome: stri
     return (
       <figure style={{ margin: 0 }}>
         <img src={g.url} alt={`Foto de ${nome}`} referrerPolicy="no-referrer" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />
-        <figcaption style={{ fontSize: '11px', color: 'var(--texto-sec)', padding: '2px 20px 0', textAlign: 'right' }}>
+        <figcaption style={{ fontSize: '12px', color: 'var(--texto-sec)', padding: '2px 20px 0', textAlign: 'right' }}>
           Foto: {g.autores.length ? g.autores.map((a, i) => <span key={a.nome}>{i ? ', ' : ''}{linkSeguro(a.link) ? <a href={linkSeguro(a.link)!} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{a.nome}</a> : a.nome}</span>) : 'autor no Google'} · Google
         </figcaption>
       </figure>

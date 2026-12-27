@@ -98,7 +98,7 @@ function Economia({ v, j, pode, recarregar, semPrecos }: { v: ViagemCompleta; j:
         <div style={{ ...caixa, background: 'var(--cartao-1)' }}>
           <b>Não cabe até a data.</b> Alternativas:
           <ul style={{ margin: '6px 0 0', paddingLeft: '18px' }}>{p.alternativas.map((a) => <li key={a.tipo}>{a.texto}</li>)}</ul>
-          <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '6px' }}>Contas com o custo estimado de hoje; preços e câmbio mudam.</div>
+          <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '6px' }}>Contas com o custo estimado de hoje; preços e câmbio mudam.</div>
         </div>
       ) : null}
 
@@ -161,7 +161,7 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
   if (md === ref) return <div style={caixa}>Viagem em {NOME_MOEDA[md] ?? md}: não precisa trocar dinheiro.</div>;
   return (
     <div style={{ marginTop: '12px' }}>
-      {textoCotacao(md, ref) ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '6px' }}>{textoCotacao(md, ref)}</div> : null}
+      {textoCotacao(md, ref) ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '6px' }}>{textoCotacao(md, ref)}</div> : null}
       <Rotulo>Três valores diferentes</Rotulo>
       <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '14px', lineHeight: '20px' }}>
         <li><b>Cotação de referência</b>: a PTAX do Banco Central. Serve para comparar; ninguém compra a esse preço.</li>
@@ -190,7 +190,7 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
       <Rotulo>Simulador</Rotulo>
       <div style={{ display: 'grid', gap: '6px' }}>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto pretende gastar no destino<CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={md} /></label>
-        <div style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>Começa com a alimentação, os passeios e o transporte do roteiro ({dinheiro(previstoLocal, md)}). Mude à vontade.</div>
+        <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Começa com a alimentação, os passeios e o transporte do roteiro ({dinheiro(previstoLocal, md)}). Mude à vontade.</div>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quanto levar em dinheiro vivo<CampoDinheiro valor={especie} aoMudar={setEspecie} moeda={md} /></label>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Reserva de emergência<CampoDinheiro valor={reserva} aoMudar={setReserva} moeda={md} /></label>
         {ref === 'BRL' ? <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>VET informado pela sua instituição (R$ por 1 {md}, opcional)<input inputMode="decimal" className="r-input" placeholder="Ex.: 6,85" value={vet} onChange={(x) => setVet(x.target.value.replace(/[^\d,]/g, ''))} style={campo} /></label> : null}
@@ -208,7 +208,7 @@ function ComoLevar({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcament
           <Linha a="Falta guardar para isso" b={fRef(falta)} forte />
         </tbody>
       </table>
-      <div style={{ fontSize: '12px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>
+      <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>
         Simulação, não garantia: a aceitação de cartão muda de lugar para lugar e o valor final depende da instituição, da data de liquidação e do câmbio do dia. "Falta guardar" aqui considera só o dinheiro para gastar no destino; a meta completa está em Economia.
       </div>
     </div>
@@ -273,7 +273,7 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
             <select value={forma} onChange={(e) => setForma(e.target.value)} aria-label="Como pagou" style={{ ...campo, font: "500 16px 'Open Sans'" }}>{Object.entries(FORMA).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
             <input type="date" className="r-input" value={data} onChange={(e) => setData(e.target.value)} aria-label="Data do gasto" style={campo} />
             {moeda !== ref ? <input inputMode="decimal" className="r-input" placeholder={`Taxa que você pagou: ${ref} por 1 ${moeda} (opcional)`} value={taxaPaga} onChange={(e) => setTaxaPaga(e.target.value.replace(/[^\d,]/g, ''))} aria-label="Taxa paga (opcional)" style={campo} /> : null}
-            {moeda !== ref ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>Sem taxa informada, convertemos pela cotação de referência do Banco Central. O valor original fica guardado.</div> : null}
+            {moeda !== ref ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Sem taxa informada, convertemos pela cotação de referência do Banco Central. O valor original fica guardado.</div> : null}
             {grupo ? (
               <>
                 <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quem pagou
@@ -310,11 +310,11 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
             <span>{g.descricao}</span>
             <b>{dinheiro(g.valor_centavos, g.moeda)}</b>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--texto-sec)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--texto-sec)' }}>
             <span>{dataBR(g.data)} · {CAT[g.categoria]} · {FORMA[g.forma]}{grupo && (g.pago_por ?? g.criado_por) ? ` · pago por ${nomeDe(v, g.pago_por ?? g.criado_por, eu)}` : ''}</span>
             <span>{g.moeda !== g.moeda_ref && g.valor_ref_centavos !== null ? `≈ ${dinheiro(g.valor_ref_centavos, g.moeda_ref ?? ref)}` : g.moeda !== g.moeda_ref ? 'sem conversão' : ''}</span>
           </div>
-          {g.taxa_fonte && g.moeda !== g.moeda_ref ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)' }}>Taxa {String(g.taxa).replace('.', ',')} · {g.taxa_fonte}</div> : null}
+          {g.taxa_fonte && g.moeda !== g.moeda_ref ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Taxa {String(g.taxa).replace('.', ',')} · {g.taxa_fonte}</div> : null}
           {pode ? <button type="button" className="r-btn" onClick={() => void removerGastoReal(v.viagem.id, g.id).then(recarregar)} style={{ color: 'var(--vermelho)', fontSize: '13px', minHeight: '36px' }}>Remover</button> : null}
         </div>
       )) : <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Nenhum gasto anotado ainda.</div>}
@@ -376,7 +376,7 @@ function QuemDeve({ v, refMoeda, eu }: { v: ViagemCompleta; refMoeda: string; eu
           <b>{dinheiro(x.valor, refMoeda)}</b>
         </div>
       )) : <div style={{ fontSize: '14px', color: 'var(--verde)', fontWeight: 600, marginTop: '4px' }}>Tudo certo: ninguém deve nada.</div>}
-      {semConversao ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '4px' }}>{semConversao === 1 ? '1 gasto sem conversão ficou fora da conta.' : `${semConversao} gastos sem conversão ficaram fora da conta.`}</div> : null}
+      {semConversao ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>{semConversao === 1 ? '1 gasto sem conversão ficou fora da conta.' : `${semConversao} gastos sem conversão ficaram fora da conta.`}</div> : null}
     </section>
   );
 }
@@ -412,7 +412,7 @@ export function PlanejadoReal({ v, j, orc, comCompartilhar }: { v: ViagemComplet
     <div style={{ marginTop: '6px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
         <caption style={{ textAlign: 'left', font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', paddingBottom: '6px' }}>Planejado × real ({j.moedaPlano})</caption>
-        <thead><tr style={{ fontSize: '12px', color: 'var(--texto-sec)' }}><th scope="col" style={{ textAlign: 'left' }}>Categoria</th><th scope="col" style={{ textAlign: 'right' }}>Planejado</th><th scope="col" style={{ textAlign: 'right' }}>Real</th></tr></thead>
+        <thead><tr style={{ fontSize: '13px', color: 'var(--texto-sec)' }}><th scope="col" style={{ textAlign: 'left' }}>Categoria</th><th scope="col" style={{ textAlign: 'right' }}>Planejado</th><th scope="col" style={{ textAlign: 'right' }}>Real</th></tr></thead>
         <tbody>
           {r.linhas.map((l) => (
             <tr key={l.id} style={{ borderTop: '1px solid var(--linha)' }}>

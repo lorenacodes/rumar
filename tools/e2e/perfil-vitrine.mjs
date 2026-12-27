@@ -51,7 +51,7 @@ const pb = await sessao('e2e.bia@bovair.com.br', 390);
 await pb.goto(URL + '#/perfil'); await pb.waitForTimeout(3000);
 await pb.getByRole('button', { name: 'Ver meu perfil' }).click(); await pb.waitForTimeout(4000);
 confere('Perfil > Ver meu perfil abre a vitrine', /#\/pessoa\/eu/.test(pb.url()) && (await pb.locator('[data-tela="pessoa"] h1').count()) === 1);
-confere('mostra números (viagens, cidades, fotos)', (await pb.locator('dl[aria-label="Números"] dd').count()) === 3);
+{ const n = await pb.locator('dl[aria-label="Números"] dd').allInnerTexts(); confere(`mostra números sem zeros (${n.join(', ')})`, n.length >= 1 && n.slice(0, -1).every((x) => x !== '0')); }
 confere('sem bio: botão "Escrever minha bio"', await pb.getByRole('button', { name: 'Escrever minha bio' }).isVisible());
 await pb.getByRole('button', { name: 'Escrever minha bio' }).click();
 await pb.locator('#bio').fill('Viajo pela comida e por praias calmas.');
