@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { supabase } from '../lib/supabase';
 import { DESTINOS_COM_FOTO, FotoDestino } from './foto';
+import { nomeLugar } from '../lib/nomeLugar';
 
 /** Fotos de lugares do destino passando no cartão da próxima viagem (sem movimento se a pessoa pediu menos animação). */
 export function FotosQuePassam({ destinoId, nome, lugares }: { destinoId: string | null; nome: string; lugares?: string[] }) {
@@ -27,7 +28,7 @@ export function FotosQuePassam({ destinoId, nome, lugares }: { destinoId: string
       .in('categoria', ordem).order('fama', { ascending: false, nullsFirst: false }).limit(18)
       .then(({ data }) => setFotos((atual) => (lugares?.length && atual.length >= 2 ? atual : ((data ?? []) as { foto: string; nome: string; categoria: string }[])
         .map((f, i) => ({ f, i })).sort((a, b) => ordem.indexOf(a.f.categoria) - ordem.indexOf(b.f.categoria) || a.i - b.i)
-        .slice(0, 6).map(({ f }) => ({ foto: f.foto, nome: f.nome })))));
+        .slice(0, 6).map(({ f }) => ({ foto: f.foto, nome: nomeLugar(f.nome) })))));
   }, [destinoId, chaveLugares]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (fotos.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;

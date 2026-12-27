@@ -12,6 +12,7 @@ import { supabase } from './supabase';
 import { lugaresDeExperiencia, lugaresDeNoite } from './experiencias';
 import { registrarLugares } from './catalogo';
 import type { Categoria, Lugar, Periodo } from './planejador';
+import { nomeLugar } from './nomeLugar';
 
 export interface Destino {
   id: string;
@@ -378,7 +379,7 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
   const r = FORA_DO_ROTEIRO.has(b.tipo) ? null : CATEGORIAS_LUGAR[b.categoria]?.roteiro;
   const descricao = [nomeTipo(b.tipo), b.cozinha].filter(Boolean).join(' · ');
   return {
-    id: b.id, nome: b.nome, descricao, categoria: r?.categoria ?? 'passeios', area: b.bairro ?? '',
+    id: b.id, nome: nomeLugar(b.nome), descricao, categoria: r?.categoria ?? 'passeios', area: b.bairro ?? '',
     tags: r?.tags ?? [], slots: r?.slots ?? ['afternoon'], energia: 1, caminhada: 'low',
     // custo: 0 só quando a fonte diz que é grátis; 1 = "não sabemos" (nunca exibido como preço).
     custo: b.gratuito ? 0 : 1, local: false, lotado: false, lat: b.lat, lon: b.lon,

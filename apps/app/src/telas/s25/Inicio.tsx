@@ -340,7 +340,8 @@ export function Inicio() {
     void estadoExclusao().then((e) => setExclusao(e?.apagaEm ?? null));
   }, [sessao]);
 
-  const destaques = useMemo(() => ordenar(favs), [favs]);
+  // 27/12: o destino da próxima viagem já aparece no cartão grande; não repete logo abaixo.
+  const destaques = useMemo(() => ordenar(favs).filter((d) => !viagem || d.nome !== viagem.destino), [favs, viagem]);
   // Fotos que passam sozinhas (D-099): a cada 5 s o carrossel anda um cartão; para por 12 s quando a pessoa mexe.
   const carrossel = useRef<HTMLDivElement>(null);
   useEffect(() => {

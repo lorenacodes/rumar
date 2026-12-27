@@ -402,8 +402,8 @@ export function NovaViagem() {
                 </div>
                 <div className="nv-resumo-linha">
                   <span>Seu dinheiro</span>
-                  <b className={num(guardado) || num(mensal) ? '' : 'falta'}>{num(guardado) || num(mensal) ? [num(guardado) ? f0(num(guardado)) : null, num(mensal) ? `${f0(num(mensal))}/mês` : null].filter(Boolean).join(' + ') : 'Falta anotar'}</b>
-                  <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label="Alterar seu dinheiro">Alterar</button>
+                  <b className={num(guardado) || num(mensal) ? '' : 'falta'}>{num(guardado) || num(mensal) ? [num(guardado) ? f0(num(guardado)) : null, num(mensal) ? `${f0(num(mensal))}/mês` : null].filter(Boolean).join(' + ') : 'Depois'}</b>
+                  <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label={num(guardado) || num(mensal) ? 'Alterar seu dinheiro' : 'Anotar seu dinheiro'}>{num(guardado) || num(mensal) ? 'Alterar' : 'Anotar'}</button>
                 </div>
                 {!sabeTotal ? ([
                   ['Passagem', custoPassagem, 3],
@@ -412,8 +412,8 @@ export function NovaViagem() {
                 ] as const).map(([nome, valor, ir]) => (
                   <div key={nome} className="nv-resumo-linha">
                     <span>{nome}</span>
-                    <b className={valor ? '' : 'falta'}>{valor ? f0(valor) : 'Falta anotar'}</b>
-                    <button type="button" className="r-btn" onClick={() => { setPasso(ir); window.scrollTo({ top: 0 }); }} aria-label={`Alterar ${nome.toLowerCase()}`}>Alterar</button>
+                    <b className={valor ? '' : 'falta'}>{valor ? f0(valor) : 'Depois'}</b>
+                    <button type="button" className="r-btn" onClick={() => { setPasso(ir); window.scrollTo({ top: 0 }); }} aria-label={`${valor ? 'Alterar' : 'Anotar'} ${nome.toLowerCase()}`}>{valor ? 'Alterar' : 'Anotar'}</button>
                   </div>
                 )) : null}
               </div>

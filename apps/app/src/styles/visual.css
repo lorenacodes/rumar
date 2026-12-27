@@ -476,7 +476,8 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .nv-resumo-linha { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--linha); font-size: 15px; }
 .nv-resumo-linha:last-child { border-bottom: 0; }
 .nv-resumo-linha b { font: 700 16px 'Open Sans'; }
-.nv-resumo-linha b.falta { font-weight: 600; color: var(--ambar); }
+/* 27/12: o que falta no resumo não é alerta (dá para anotar depois): texto neutro. */
+.nv-resumo-linha b.falta { font-weight: 500; color: var(--texto-sec); }
 .nv-resumo-linha button { min-height: 44px; padding: 0 4px; color: var(--azul); font: 600 14px 'Open Sans'; }
 .nv-sub { margin: 24px 0 0; font: 600 20px 'Lexend Exa'; letter-spacing: -0.02em; }
 .quando-ir.so-meses { background: transparent; padding: 0; margin-top: 14px; }

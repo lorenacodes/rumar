@@ -1402,3 +1402,9 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   outro da mesma categoria e horário. Procura perto de onde a pessoa está, se ela deixar a localização e já estiver
   na cidade (até 30 km); senão, perto da parada. A localização é pedida só no toque e não é guardada (LGPD).
   O lugar recusado não volta (`roteiro_tirados`). Android: permissões de localização aproximada e precisa.
+- D-136 (27/12, fundadora: "atenção a detalhes de UX e design"): navegação como usuário comum.
+  Início não repete o destino da próxima viagem nos destaques. Custo da viagem com um nome só ("Custo provável"),
+  só na aba Etapas e só com valor (zerado, a Etapas já tem "Quanto custa essa viagem?"). Resumo da nova viagem:
+  o que falta aparece neutro ("Depois" / "Anotar"), não em alerta. Hospedagens perto: sem quadrado com letra quando
+  não há foto e botão "Vou ficar aqui" discreto (eram seis botões fortes iguais). Café da manhã: "Incluir".
+  Nomes da base com preposição maiúscula ("Praia Da Pajuçara") aparecem certos ("Praia da Pajuçara").

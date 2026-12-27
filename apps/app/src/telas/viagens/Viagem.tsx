@@ -202,10 +202,11 @@ export function Viagem() {
           </div>
         ) : null}
         {/* D-100: custo numa linha clara, sem caixa escura. O que falta somar fica na aba Dinheiro. */}
-        {orc && !registrada && v.papel && aba !== 'dinheiro' ? (
+        {/* 27/12: só no resumo (Etapas) e só com valor; zerado, a Etapas já tem "Quanto custa essa viagem?". */}
+        {orc && !registrada && v.papel && aba === 'etapas' && orc.o.provavelBRL > 0 ? (
           <button type="button" className="r-btn cartao-app" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '64px', marginTop: '12px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '18px', color: 'var(--texto)', textAlign: 'left' }}>
             <span>
-              <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 && parcial ? 'Somado até agora' : 'Custo estimado'}{orc.o.semCambio ? ' (falta o câmbio)' : ''}</span>
+              <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{parcial ? 'Custo provável até agora' : 'Custo provável'}{orc.o.semCambio ? ' (falta o câmbio)' : ''}</span>
               <b style={{ font: "700 18px 'Lexend Exa'" }}>{orc.o.provavelBRL > 0 ? reais(orc.o.provavelBRL) : 'Nada somado ainda'}</b>
             </span>
             <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 ? `${reais(orc.o.porPessoaBRL)} por pessoa` : 'Anotar custos'} ›</span>
@@ -495,7 +496,7 @@ function CafeDaManha({ v, dia, primeira, usados, pode, recarregar, refeicoes }: 
       {perto.map(({ o, km }) => (
         <div key={o.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minHeight: '44px' }}>
           <span style={{ minWidth: 0, fontSize: '14px' }}><b>{o.nome}</b> <span style={{ color: 'var(--texto-sec)' }}>· {textoDistancia(km).replace(' em linha reta', '')}</span></span>
-          <button type="button" className="r-btn" onClick={() => void adicionarItem(v.viagem.id, o.id, dia, 'morning', false, '08:30', true).then(recarregar)} style={{ ...acao, flex: 'none' }}>Pôr às 8h30</button>
+          <button type="button" className="r-btn" onClick={() => void adicionarItem(v.viagem.id, o.id, dia, 'morning', false, '08:30', true).then(recarregar)} style={{ ...acao, flex: 'none', color: 'var(--azul)' }} aria-label={`Incluir ${o.nome} às 8h30`}>Incluir</button>
         </div>
       ))}
       {h ? <button type="button" className="r-btn" onClick={() => void marcarCafeIncluso(v.viagem.id, true).then(recarregar)} style={{ minHeight: '36px', fontSize: '13px', color: 'var(--azul)', fontWeight: 600 }}>O hotel já serve café</button> : null}
@@ -774,15 +775,18 @@ function PertoDoRoteiro({ v, centro, doRoteiro, pode, recarregar }: { v: ViagemC
       <ul className="perto-lista" style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
         {lista.map((h) => (
           <li key={h.id} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '10px', borderRadius: '16px', background: 'var(--cartao-1)' }}>
-            <span className="perto-foto" aria-hidden="true" style={{ flex: 'none', width: '72px', height: '72px', borderRadius: '12px', overflow: 'hidden', display: 'grid', placeItems: 'center', background: 'var(--cartao-2)', font: "600 26px 'Lexend Exa'", color: 'var(--texto-sec)' }}>
-              {h.foto && !semFoto.includes(h.id) ? <img src={h.foto} alt="" loading="lazy" onError={() => setSemFoto((l) => [...l, h.id])} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : h.nome.trim().charAt(0).toUpperCase()}
-            </span>
+            {/* 27/12: sem foto, sem quadrado com letra (parecia inacabado). */}
+            {h.foto && !semFoto.includes(h.id) ? (
+              <span className="perto-foto" aria-hidden="true" style={{ flex: 'none', width: '72px', height: '72px', borderRadius: '12px', overflow: 'hidden', background: 'var(--cartao-2)' }}>
+                <img src={h.foto} alt="" loading="lazy" onError={() => setSemFoto((l) => [...l, h.id])} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              </span>
+            ) : null}
             <span style={{ flex: 1, minWidth: 0 }}>
               <b style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', fontSize: '15px', lineHeight: '20px', overflow: 'hidden', overflowWrap: 'anywhere' }}>{h.nome}</b>
               <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{[NOME_TIPO[h.tipo ?? ''] ?? 'Hospedagem', h.estrelas ? `${h.estrelas} estrelas` : null, `a ${textoKm(h.km)}`].filter(Boolean).join(' · ')}</span>
             </span>
             {pode ? <button type="button" className="r-btn" disabled={escolhendo !== null} onClick={() => void escolher(h)} aria-label={`Vou ficar em ${h.nome}`}
-              style={{ flex: 'none', minHeight: '40px', padding: '0 14px', borderRadius: '20px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', fontWeight: 600, fontSize: '14px' }}>{escolhendo === h.id ? 'Salvando…' : 'Vou ficar aqui'}</button> : null}
+              style={{ flex: 'none', minHeight: '40px', padding: '0 14px', borderRadius: '8px', background: 'var(--fundo)', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>{escolhendo === h.id ? 'Salvando…' : 'Vou ficar aqui'}</button> : null}
           </li>
         ))}
       </ul>

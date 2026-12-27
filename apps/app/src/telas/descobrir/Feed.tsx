@@ -15,6 +15,7 @@ import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
 import { fotosAprovadas } from '../../lib/fotosEnviadas';
 import { useViajante } from '../../state/viajante';
 import { FotoLugar, temFoto } from '../../ui/foto';
+import { nomeLugar } from '../../lib/nomeLugar';
 
 /** Um post do feed: lugar da base (com foto do Commons ou cartão de texto) ou da curadoria de Paris. */
 interface Post {
@@ -40,7 +41,7 @@ interface Post {
 }
 
 const deBase = (b: LugarBase): Post => ({
-  id: b.id, nome: b.nome, tipo: nomeTipo(b.tipo), bairro: b.bairro, foto: b.foto, fotoPagina: b.foto_pagina, curioso: b.curioso ?? null, curadoria: false, categoria: b.categoria,
+  id: b.id, nome: nomeLugar(b.nome), tipo: nomeTipo(b.tipo), bairro: b.bairro, foto: b.foto, fotoPagina: b.foto_pagina, curioso: b.curioso ?? null, curadoria: false, categoria: b.categoria,
   gratuito: b.gratuito === true, horario: b.horario, cozinha: b.cozinha, lat: b.lat, lon: b.lon, lugar: paraLugar(b),
   ilustrativa: b.foto || !ILUSTRATIVAS_LIGADAS ? null : (fotoIlustrativa(b)?.arquivo ?? null),
 });

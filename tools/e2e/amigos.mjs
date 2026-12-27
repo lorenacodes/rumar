@@ -23,7 +23,7 @@ confere('Início: "Onde seus amigos estiveram" com cartão', (await faixa.getByR
 await faixa.getByRole('button').first().click(); await p.waitForTimeout(5000);
 const t = await p.locator('main').innerText();
 confere('abre a viagem da amiga', /Olinda/.test(t));
-confere('quem só olha: sem custo nem abas de dinheiro/hospedagem', !/Custo estimado|Somado até agora/.test(t) && (await p.getByRole('radio', { name: 'Hospedagem' }).count()) === 0 && (await p.getByText('Hospedagem', { exact: true }).count()) === 0);
+confere('quem só olha: sem custo nem abas de dinheiro/hospedagem', !/Custo estimado|Somado até agora|Custo provável/.test(t) && (await p.getByRole('radio', { name: 'Hospedagem' }).count()) === 0 && (await p.getByText('Hospedagem', { exact: true }).count()) === 0);
 confere('quem só olha: vê as fotos da viagem', (await p.locator('section[aria-label="Fotos da viagem"] img').count()) > 0);
 await p.goto(URL + '#/perfil/amigos'); await p.waitForTimeout(3000);
 await p.getByText('Ana', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(4000);

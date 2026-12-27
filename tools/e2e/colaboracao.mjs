@@ -48,7 +48,7 @@ await passo(ana, 3); await ana.getByRole('button', { name: 'Já sei o valor tota
 await ana.getByRole('button', { name: /Criar viagem/ }).click(); await ana.waitForTimeout(6000); await foto(ana, 'viagem-roteiro');
 const idViagem = ana.url().split('/viagem/')[1]?.split('?')[0];
 console.log('    viagem:', idViagem, '|', await texto(ana, 260));
-const total1 = (await texto(ana, 400)).match(/Custo estimado.*?R\$\s?[\d.]+/)?.[0];
+const total1 = (await texto(ana, 400)).match(/Custo provável.*?R\$\s?[\d.]+/)?.[0];
 console.log('— 7. Mapa');
 await ana.getByRole('tab', { name: 'Mapa' }).click(); await ana.waitForTimeout(5000); await foto(ana, 'viagem-mapa');
 console.log('    marcadores no mapa:', await ana.locator('.maplibregl-marker').count(), '| canvas:', await ana.locator('canvas.maplibregl-canvas').count());
@@ -95,7 +95,7 @@ console.log('— 12. A dona vê a mudança e o orçamento recalculado');
 await ana.goto(URL + `#/viagem/${idViagem}?aba=grupo`); await ana.waitForTimeout(4000); await foto(ana, 'ana-historico');
 console.log('    participantes:', (await texto(ana, 2500)).match(/QUEM PARTICIPA.*?CONVIDAR|QUEM PARTICIPA.*?ROTEIRO/i)?.[0]?.slice(0, 200));
 console.log('    histórico:', (await texto(ana, 4000)).match(/ÚLTIMAS ALTERAÇÕES.*/i)?.[0]?.slice(0, 420));
-console.log('    total antes:', total1, '| agora:', (await texto(ana, 400)).match(/Custo estimado.*?R\$\s?[\d.]+/)?.[0]);
+console.log('    total antes:', total1, '| agora:', (await texto(ana, 400)).match(/Custo provável.*?R\$\s?[\d.]+/)?.[0]);
 console.log('ERROS:', erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum');
 console.log('VIAGEM', idViagem);
 await apagarViagem(ana, idViagem);
