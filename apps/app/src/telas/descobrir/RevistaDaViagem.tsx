@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { CATEGORIAS_LUGAR, lugaresPorIds } from '../../lib/lugares';
 import { carregarViagem } from '../../lib/viagens';
-import { lugaresPerto, naoPodePerder, textoDistancia, type LugarPerto } from '../../lib/perto';
+import { lugaresPerto, naoPodePerder, premiadosParaComer, textoDistancia, type LugarPerto } from '../../lib/perto';
 import { nomeLugar } from '../../lib/nomeLugar';
 import { hojeLocal } from '../../lib/datas';
 import { FotoMini } from '../../ui/fotoMini';
@@ -13,7 +13,7 @@ import { FotoMini } from '../../ui/fotoMini';
  * Na cidade da viagem em andamento, seções com foto do que ainda não está no roteiro:
  * o que não pode perder, onde comer perto do hotel, esta noite e o que é de graça por perto.
  */
-type Cartao = Omit<LugarPerto, 'km'> & { km?: number };
+type Cartao = Omit<LugarPerto, 'km' | 'foto'> & { km?: number | null; foto: string | null; selo?: string };
 type Secao = { titulo: string; sub: string; itens: Cartao[] };
 
 const COMER = ['restaurantes', 'cafes', 'mercados'] as const;
@@ -42,8 +42,9 @@ export function RevistaDaViagem({ tripId, destinoId }: { tripId: string; destino
       const parada = !hotel && prox ? (await lugaresPorIds([prox.place_id]))[0] : undefined;
       const centro = hotel ?? (parada ? { lat: parada.lat, lon: parada.lon } : null);
       const onde = hotel ? 'do hotel' : 'da próxima parada';
-      const [top, comer, noite, gratis] = await Promise.all([
+      const [top, premiados, comer, noite, gratis] = await Promise.all([
         naoPodePerder(destinoId, tirar, 10),
+        premiadosParaComer(destinoId, centro, tirar, 10),
         centro ? lugaresPerto(destinoId, centro, tirar, 10, { categorias: [...COMER], raioKm: 1.5, porTipo: 6 }) : Promise.resolve([]),
         centro ? lugaresPerto(destinoId, centro, tirar, 10, { categorias: [...NOITE], raioKm: 4, porTipo: 6 }) : Promise.resolve([]),
         centro ? lugaresPerto(destinoId, centro, tirar, 10, { gratis: true, raioKm: 4, porTipo: 3 }) : Promise.resolve([]),
@@ -51,6 +52,7 @@ export function RevistaDaViagem({ tripId, destinoId }: { tripId: string; destino
       if (!vivo) return;
       setSecoes([
         { titulo: 'Não pode perder', sub: 'Os mais famosos que ainda não estão no seu roteiro.', itens: top },
+        { titulo: 'Premiados para comer e beber', sub: centro ? `Do mais perto ${onde} ao mais longe.` : 'Os prêmios de 2026 na cidade.', itens: premiados },
         { titulo: `Para comer perto ${onde}`, sub: 'Dá para ir a pé.', itens: comer },
         { titulo: 'Esta noite', sub: 'Bares, shows e baladas por perto.', itens: noite },
         { titulo: 'Grátis por perto', sub: 'Não custa nada para entrar.', itens: gratis },
@@ -70,9 +72,10 @@ export function RevistaDaViagem({ tripId, destinoId }: { tripId: string; destino
             {s.itens.map((l) => {
               const linha = [l.km != null ? textoDistancia(l.km) : null, preco(l)].filter(Boolean).join(' · ');
               return (
-                <button key={l.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(`/lugar/${l.id}?viagem=${tripId}`)} aria-label={`${nomeLugar(l.nome)}${linha ? `, ${linha}` : ''}`}>
-                  <FotoMini url={l.foto} className="perto-foto" />
+                <button key={l.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(`/lugar/${l.id}?viagem=${tripId}`)} aria-label={[nomeLugar(l.nome), l.selo, linha].filter(Boolean).join(', ')}>
+                  {l.foto ? <FotoMini url={l.foto} className="perto-foto" /> : <span className="perto-foto selo-cartao" aria-hidden="true">{l.selo}</span>}
                   <b>{nomeLugar(l.nome)}</b>
+                  {l.foto && l.selo ? <small className="selo-linha">{l.selo}</small> : null}
                   {linha ? <small>{linha}</small> : null}
                   <small>{CATEGORIAS_LUGAR[l.categoria].nome}</small>
                 </button>

@@ -60,3 +60,20 @@ export async function naoPodePerder(destinoId: string, tirar: string[] = [], n =
   }
   return saida;
 }
+
+/** Os premiados para comer e beber (D-151): só lugares com selo da curadoria, com fonte. Do mais perto ao mais longe. */
+export interface Premiado { id: string; nome: string; categoria: CategoriaLugar; foto: string | null; selo: string; km: number | null }
+export async function premiadosParaComer(destinoId: string, centro: { lat: number; lon: number } | null, tirar: string[] = [], n = 10): Promise<Premiado[]> {
+  const { data, error } = await supabase.from('lugares').select('id, nome, categoria, foto, selo, lat, lon')
+    .eq('destino_id', destinoId).eq('ativo', true).not('selo', 'is', null).in('categoria', ['restaurantes', 'cafes', 'mercados', 'bares', 'vida-noturna']).limit(60);
+  if (error || !data) return [];
+  const fora = new Set(tirar);
+  const vistos = new Set<string>();
+  return (data as { id: string; nome: string; categoria: CategoriaLugar; foto: string | null; selo: string; lat: number; lon: number }[])
+    .filter((l) => !fora.has(l.id))
+    .map((l) => ({ id: l.id, nome: l.nome, categoria: l.categoria, foto: l.foto, selo: l.selo, km: centro ? distanciaKm(centro, l) : null }))
+    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0))
+    // Duas casas da mesma rede com o mesmo prêmio: só a mais perto.
+    .filter((l) => { const k = `${l.nome}|${l.selo}`; if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .slice(0, n);
+}

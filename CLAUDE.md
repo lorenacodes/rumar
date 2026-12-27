@@ -36,6 +36,11 @@
   Bo Vair (pesquisa com fonte pública citada, gravada via SQL), de fontes abertas (OpenStreetMap, Wikimedia, Wikidata)
   e das avaliações e fotos de quem usa o app. Nada de Google Places ou outra API paga ("já não posso gastar mais"),
   nada copiado do Google Maps (termos de uso e direitos das fotos). O mapa do Google embutido (grátis) continua.
+- **Todas as cidades do Brasil (27/12/2026).** Tudo o que for feito vale para todas as cidades, nunca só para
+  Salvador, Recife ou Rio. Código sempre genérico (por `destino_id`, sem nome de cidade no código). Conteúdo
+  pesquisado (prêmios, curadoria, fotos) segue em lotes por todas as cidades da base, das mais visitadas para as
+  menores, e o que falta fica anotado com a contagem (ex.: "selos em 12 de 208 cidades"). Nunca dizer "pronto" para
+  uma cidade só como se fosse para todas.
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito

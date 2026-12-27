@@ -668,3 +668,8 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .mapa-google iframe { display: block; width: 100%; height: 100%; border: 0; }
 .botao-ir { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-top: 10px; border-radius: 12px; background: var(--azul); color: #fff !important; font: 600 16px 'Open Sans', sans-serif; text-decoration: none; }
 .botao-ir.contorno { background: #f1f2f4; color: var(--texto) !important; }
+/* Selo da curadoria (D-151): prêmio com fonte. Sem foto, o cartão mostra o prêmio em destaque, nunca foto inventada. */
+.selo-cartao { display: flex !important; align-items: flex-end; padding: 14px; box-sizing: border-box; background: var(--fundo-escuro) !important; color: #fff; font: 600 17px/22px 'Lexend Exa', sans-serif; letter-spacing: -0.01em; }
+.perto-cartao small.selo-linha { color: var(--texto); font-weight: 600; }
+.selo-curadoria { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.selo-curadoria > .selo-texto { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--amarelo, #ffd84d); color: var(--texto); font: 700 13px/18px 'Open Sans', sans-serif; }

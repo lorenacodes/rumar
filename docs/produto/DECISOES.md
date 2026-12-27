@@ -1480,3 +1480,8 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   paga, e sem copiar nada do Google Maps. O "só o melhor" vem de: (1) curadoria do Bo Vair, com fonte pública citada
   (prêmios, guias e imprensa), gravada via SQL, nunca no repositório; (2) fontes abertas (OpenStreetMap, Wikimedia,
   Wikidata); (3) avaliações, gastos e fotos de quem usa o app. Registrado também no CLAUDE.md.
+- D-152 (27/12): Selo de premiado (colunas `selo`, `selo_fonte`, `selo_em`; fonte https obrigatória). Na revista de
+  quem viaja, "Premiados para comer e beber", do mais perto do hotel ao mais longe; sem foto, o cartão mostra o prêmio,
+  nunca foto inventada. Na página do lugar, o selo amarelo com a fonte no (i). Primeiro lote: 18 casas de Salvador
+  (ranking Exame Casual 2026 e Prêmio Melhores da Gastronomia Salvador 2026). Regra da fundadora: vale para todas as
+  cidades do Brasil; a pesquisa segue em lotes pelas 208 cidades da base.

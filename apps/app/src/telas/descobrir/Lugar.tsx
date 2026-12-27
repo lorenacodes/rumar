@@ -222,6 +222,12 @@ function LugarDaBase() {
         {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? (
           <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 10px', borderRadius: '999px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 12px 'Open Sans'", letterSpacing: '0.02em' }}>{SELO_POPULARIDADE[b.popularidade]}</span>
         ) : null}
+        {b.selo ? (
+          <p className="selo-curadoria" style={{ margin: '10px 0 0' }}>
+            <span className="selo-texto">{b.selo}</span>
+            {b.selo_fonte ? <Info rotulo="Fonte do prêmio"><a href={b.selo_fonte} target="_blank" rel="noreferrer">Ver a matéria</a>. Escolhido pela curadoria do Bo Vair.</Info> : null}
+          </p>
+        ) : null}
         {b.destaque ? <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '23px' }}>{b.destaque}</p> : null}
         {!b.destaque && exp ? <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '23px' }}>{exp.resumo}</p> : null}
         {exp?.dica ? <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>{exp.dica}</p> : null}
