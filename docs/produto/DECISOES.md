@@ -1515,3 +1515,9 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   a cidade e a data de hoje, números ao vivo da base (`numeros_da_porta`) e "Criar conta grátis" / "Já tenho conta"
   (Google aparece quando estiver ligado). Ao tocar, o carimbo "Voalá!" bate no cartão.
 - Sem Apple e sem WhatsApp: Apple exige conta de desenvolvedor paga e WhatsApp exige serviço pago de mensagens.
+
+## D-158 — Painel da viagem no visual novo (28/12/2026)
+- Aprovado pela fundadora ("Sim"). Só no tema claro, dentro da viagem: creme, terracota e verde (as cores da
+  marca são trocadas por CSS em `styles/viagemNova.css`). Capa que se funde no creme com o nome grande, partes da
+  viagem em blocos com ícone (o escolhido fica escuro), dias em blocos com o escolhido em terracota, voltar redondo
+  translúcido. Mesmos nomes e papéis acessíveis de antes (testes continuam valendo).

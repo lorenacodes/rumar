@@ -37,6 +37,7 @@ import { AbaDinheiro, PlanejadoReal, textoCotacao } from './Dinheiro';
 import { AbaEtapas, Seta } from './Etapas';
 import { montarJornada } from './jornada';
 import { Abas } from '../../ui/abas';
+import '../../styles/viagemNova.css';
 import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
 import { FotoLugar, temFoto } from '../../ui/foto';
 import { Mapa, type Ponto } from '../../ui/Mapa';
@@ -185,7 +186,7 @@ export function Viagem() {
       {/* Topo com fotos do destino passando: a viagem começa pelo desejo, não pelos números. */}
       <div className="viagem-capa" style={{ position: 'relative', height: 'calc(300px + env(safe-area-inset-top))', background: 'var(--marinho)', overflow: 'hidden' }}>
         <FotosQuePassam destinoId={v.viagem.destino_id ?? null} nome={v.viagem.destino} lugares={[...v.itens].sort((a, b) => a.dia - b.dia || a.ordem - b.ordem).map((x) => x.place_id)} />
-        <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.35) 55%, rgba(11,31,75,.15) 100%)' }} />
+        <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'var(--capa-degrade, linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.35) 55%, rgba(11,31,75,.15) 100%))' }} />
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}><Voltar para="/viagens" sobreFoto /></div>
         {/* D-144: viagem terminada vira story com os números dela (botão discreto, sem texto). */}
         {terminou ? (
@@ -200,8 +201,8 @@ export function Viagem() {
               numeros: numerosDaViagem(itens.map(({ it, l }) => ({ dia: it.dia, ordem: it.ordem, feito: it.feito, place_id: it.place_id, categoria: l.categoria, lat: l.lat, lon: l.lon })), v.viagem.noites),
               carimbo: textoCarimbo(v.viagem.data_ida) }} />
         ) : null}
-        <div style={{ position: 'absolute', left: '20px', right: '20px', bottom: '16px', zIndex: 2, color: '#fff' }}>
-          <div style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
+        <div className="viagem-capa-texto" style={{ position: 'absolute', left: '20px', right: '20px', bottom: '16px', zIndex: 2, color: '#fff' }}>
+          <div className="viagem-capa-periodo" style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
           <h1 className="titulo-capa" style={{ margin: '2px 0 0', font: "600 30px/35px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.viagem.destino}</h1>
           {textoMotivo(v.viagem) ? <div style={{ marginTop: '2px', fontSize: '14px', fontWeight: 600, opacity: 0.9 }}>{textoMotivo(v.viagem)}</div> : null}
         </div>
@@ -238,7 +239,7 @@ export function Viagem() {
         {/* Álbum só a partir do início da viagem (D-089): antes disso, a viagem é planejamento. */}
         {registrada || v.viagem.data_ida <= hojeLocal() ? <AlbumDaViagem v={v} lugares={itens.map((x) => x.l)} pode={pode || v.papel === 'leitor'} recarregar={recarregar} /> : null}
         <div style={{ marginTop: '12px' }}>
-          <AbasDeTexto rotulo="Partes da viagem" valor={aba} aoMudar={(a) => setParams({ aba: a }, { replace: true })}
+          <AbasDeTexto icones rotulo="Partes da viagem" valor={aba} aoMudar={(a) => setParams({ aba: a }, { replace: true })}
             opcoes={!v.papel
               // Quem só olha a viagem de um amigo: roteiro e mapa (sem dinheiro, hospedagem nem etapas).
               ? [{ id: 'roteiro', nome: registrada ? 'Lugares' : 'Roteiro' }, { id: 'mapa', nome: 'Mapa' }]
