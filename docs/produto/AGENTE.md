@@ -291,7 +291,7 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
 
 ## Selos de premiados: como continuar (27/12/2026, pedido da fundadora: "todas as cidades, sem parar")
 - Andamento é sempre pelo banco: `select count(distinct destino_id), count(*) from lugares where selo is not null`.
-  Em 27/12: 80 selos em 19 de 208 cidades.
+  Em 27/12: 86 selos em 21 de 208 cidades.
 - Próximas cidades: as da base sem selo, pela ordem de número de restaurantes (consulta em D-152/D-153).
 - Fontes que rendem: prêmios estaduais Bom Gourmet (PR, SC, RS, com lista dos 30/35 melhores), Prazeres da Mesa
   (vencedor por região), Exame Casual 100, Michelin (SP e Rio), prêmios locais (Encontro Gastrô DF, Curta Mais GO,

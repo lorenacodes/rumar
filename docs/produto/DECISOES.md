@@ -1493,5 +1493,5 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
   número mais perto, até 500 de diferença; senão, centro do bairro). Na página, o mapa do Google busca pelo nome e
   endereço (o alfinete fica certo) e "Ir com o Google Maps" também. Custo zero, sem serviço novo. Primeiro lote:
   19 casas (Michelin 2026 em SP e Rio; Exame 2026 em BH e Curitiba). Total: 45 selos em 6 de 208 cidades.
-  Andamento ao fim de 27/12: 80 selos em 19 de 208 cidades. Processo para continuar em AGENTE.md ("Selos de
+  Andamento ao fim de 27/12: 86 selos em 21 de 208 cidades. Processo para continuar em AGENTE.md ("Selos de
   premiados: como continuar").
