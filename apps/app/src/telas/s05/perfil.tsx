@@ -117,6 +117,7 @@ function SecaoViajante() {
         detalhe={amizades === null ? '…' : nAmigos ? `${nAmigos} ${nAmigos === 1 ? 'amigo' : 'amigos'} · encontrar mais pelo nome ou @` : 'Encontrar amigos pelo nome ou @ e viajar junto'} onClick={() => navegar('/perfil/amigos')} />
       {moderadora ? <Linha minHeight="44px" titulo="Moderação de fotos" detalhe="Aprovar fotos enviadas" fixo onClick={() => navegar('/perfil/moderar')} /> : null}
       <Linha minHeight="44px" titulo="Nome de usuário" detalhe={usuario ? `@${usuario}` : usuario === null ? 'Escolher (para amigos te encontrarem)' : '…'} onClick={() => navegar('/perfil/usuario')} />
+      <Linha minHeight="44px" titulo="Bio e gostos" detalhe="O que amigos veem no seu perfil" onClick={() => navegar('/pessoa/eu?bio=1')} />
       <Linha minHeight="44px" titulo="Meu jeito de viajar" detalhe={preferencias ? `Estilo ${NOME_ESTILO[preferencias.estilo]} · ritmo ${RITMO[preferencias.ritmo]}` : 'Responder em 1 minuto'} onClick={() => navegar('/perfil-viajante')} />
       {!demo ? <Linha minHeight="44px" titulo="Idiomas para viagem" detalhe="Frases prontas para o exterior" fixo onClick={() => navegar('/idiomas')} /> : null}
       <Linha minHeight="44px" titulo="Minhas viagens" detalhe="Roteiros, hospedagem e orçamento" fixo onClick={() => navegar('/viagens')} />

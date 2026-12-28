@@ -274,6 +274,8 @@ export function Descobrir() {
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
               Para onde você vai?
             </button>
+            {/* 28/12: "Para onde dá?" saiu do Início (era redundante com Planejar) e mora aqui, onde se escolhe destino. */}
+            <button type="button" className="r-btn vg-link-dinheiro" onClick={() => navegar('/para-onde-da')} style={{ marginTop: '10px' }}>Não sabe para onde? Veja o que cabe no bolso ›</button>
             {/* 28/12: o que era do Início com conta (amigos e curiosos) mora no Descobrir. */}
             {sessao ? <ViagensDaGalera /> : null}
             {sessao ? <AmigosEstiveram /> : null}

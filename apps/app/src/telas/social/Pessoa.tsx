@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { hojeLocal } from '../../lib/datas';
 import { fotosDePerfil } from '../../lib/amigos';
@@ -56,7 +56,10 @@ export function Pessoa() {
   const [amados, setAmados] = useState<LugarAmado[] | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
   const [carimbo, setCarimbo] = useState<string | null>(null);
-  const [editando, setEditando] = useState(false);
+  // 28/12: a bio se edita pela Configuração (Perfil > Bio), que abre aqui com ?bio=1.
+  const [busca] = useSearchParams();
+  const [editando, setEditando] = useState(busca.get('bio') === '1');
+  useEffect(() => { if (busca.get('bio') === '1') setEditando(true); }, [busca]);
   const [pedido, setPedido] = useState<'nada' | 'enviado' | 'recebido'>('nada');
   // No meu perfil: quem pediu para ser meu amigo e espera resposta.
   const [pedidos, setPedidos] = useState<Amizade[]>([]);
@@ -165,11 +168,6 @@ export function Pessoa() {
       <div style={{ padding: '0 16px 28px' }}>
         {p.eu ? <AvisoExclusao /> : null}
         <div className="perfil-cartao">
-        {p.eu && !editando ? (
-          <button type="button" className="r-btn perfil-editar" onClick={() => setEditando(true)} aria-label={semBio ? 'Escrever minha bio' : 'Editar bio'}>
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
-          </button>
-        ) : null}
         <header className="perfil-ig-topo">
           {p.eu && semFoto ? (
             <button type="button" className="r-btn perfil-ig-semfoto" onClick={() => navegar('/perfil/nome')} aria-label="Pôr foto de perfil" style={{ borderRadius: '50%' }}>
