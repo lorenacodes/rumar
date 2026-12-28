@@ -105,8 +105,8 @@ const rioId = await p.evaluate(async () => {
   const r = await fetch(`https://${k.slice(3, -11)}.supabase.co/rest/v1/trips`, { method: 'POST', headers: { apikey: 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG', Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ user_id: s.user.id, destino: 'Rio de Janeiro', destino_id: 'br-3304557', data_ida: '2027-03-10', noites: 3, viajantes: 1 }) });
   return (await r.json())[0]?.id;
 });
-await p.goto(URL + '#/descobrir?d=br-3304557'); await p.waitForTimeout(5000);
-confere('menu com 4 abas, sem Social', (await p.locator('nav[aria-label="Abas"] button').allInnerTexts()).join('|') === 'Início|Descobrir|Viagens|Perfil');
+await p.goto(URL + `#/descobrir?d=br-3304557&viagem=${rioId}`); await p.waitForTimeout(5000); // D-100: "No roteiro" só quando veio da viagem
+confere('menu com 3 abas (Início é o perfil)', (await p.locator('nav[aria-label="Abas"] button').allInnerTexts()).join('|') === 'Início|Descobrir|Viagens');
 // D-100: o verso do postal (motivos "Combina") saiu da tela limpa; a ordem por afinidade continua.
 confere('botão "No roteiro" (já tem viagem para o Rio)', (await p.getByRole('button', { name: /No roteiro/ }).count()) > 0);
 await p.screenshot({ path: `${OUT}/05-feed-com-conta.png` });
@@ -120,7 +120,7 @@ const linhaAmigos = p.getByRole('button', { name: /^Amigos/ });
 confere('Perfil tem a linha Amigos', (await linhaAmigos.count()) === 1);
 await p.screenshot({ path: `${OUT}/06-perfil-amigos.png` });
 await linhaAmigos.click(); await p.waitForTimeout(2500);
-confere('Amigos abre a busca de pessoas, com Perfil ativo no menu', /#\/perfil\/amigos/.test(p.url()) && (await p.locator('#busca-pessoa').count()) === 1 && (await p.locator('nav[aria-label="Abas"] [aria-current="page"]').innerText()) === 'Perfil');
+confere('Amigos abre a busca de pessoas, com Início (perfil) ativo no menu', /#\/perfil\/amigos/.test(p.url()) && (await p.locator('#busca-pessoa').count()) === 1 && (await p.locator('nav[aria-label="Abas"] [aria-current="page"]').innerText()) === 'Início');
 await p.screenshot({ path: `${OUT}/07-amigos.png` });
 await p.goto(URL + '#/social'); await p.waitForTimeout(1500);
 confere('endereço antigo /social leva para Amigos', /#\/perfil\/amigos/.test(p.url()));

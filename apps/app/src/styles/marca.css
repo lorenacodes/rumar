@@ -227,3 +227,6 @@ html:not(.modo-design) .tela button.r-btn.ed-usuario { display: flex; align-item
 /* 28/12: Editar perfil logo abaixo da cidade, sem cortar no canto. */
 .perfil-ig-quem { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
 html:not(.modo-design) .tela button.r-btn.perfil-editar { position: static !important; margin: 8px 0 0 !important; min-height: 30px; padding: 0 12px !important; border: 1px solid #EADCC8 !important; background: #fff; font-size: 13px; }
+/* O cartão do perfil é sempre claro: no modo escuro o texto também fica escuro (antes sumia, 28/12). */
+.perfil-cartao { --texto: #2A2018; --texto-sec: #6E5E50; color: var(--texto); }
+.perfil-cartao .perfil-ig-botoes button { color: var(--texto) !important; }

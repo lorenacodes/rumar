@@ -59,7 +59,7 @@ const pa = await sessao('e2e.ana@bovair.com.br', 320, true);
 await pa.goto(URL + `#/pessoa/${bia.user.id}`); await pa.waitForTimeout(5000);
 confere('Ana não vê "Dar nota à cidade"', (await pa.getByRole('button', { name: 'Dar nota à cidade' }).count()) === 0);
 await pa.screenshot({ path: (process.env.E2E_OUT ?? '/tmp') + '/ana-ve-bia.png', fullPage: true });
-await pa.getByRole('button', { name: /Olinda.*abrir/ }).first().click(); await pa.waitForTimeout(800);
+await pa.locator('section[aria-label="Viagens feitas"]').getByRole('button', { name: /Olinda.*abrir/ }).first().click(); await pa.waitForTimeout(800);
 confere('carimbo abre a cidade com a nota', (await pa.getByRole('dialog', { name: 'Olinda' }).innerText()).includes('5 de 5'));
 confere('Ana não vê "Mudar nota"', (await pa.getByRole('button', { name: 'Mudar nota' }).count()) === 0);
 const larg = await pa.evaluate(() => document.documentElement.scrollWidth);

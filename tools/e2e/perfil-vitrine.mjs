@@ -59,7 +59,7 @@ await pb.locator('#bio').fill('Viajo pela comida e por praias calmas.');
 await pb.getByRole('button', { name: 'Salvar' }).click(); await pb.waitForTimeout(2500);
 confere('bio salva fecha o editor', (await pb.locator('#bio').count()) === 0);
 await pb.goto(URL + '#/pessoa/eu'); await pb.waitForTimeout(3000);
-await pb.getByRole('button', { name: /Porto de Galinhas.*abrir/ }).click(); await pb.waitForTimeout(800);
+await pb.locator('section[aria-label="Viagens feitas"]').getByRole('button', { name: /Porto de Galinhas.*abrir/ }).first().click(); await pb.waitForTimeout(800);
 confere('meu perfil: viagem na grade, com "quem vê" ao abrir', /Amigos veem|Só quem vai|Todos veem/.test(await pb.getByRole('dialog').innerText()));
 await pb.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(400);
 // 28/12: sem aba Fotos; a foto da viagem aparece no carimbo.
