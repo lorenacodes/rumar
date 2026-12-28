@@ -1631,3 +1631,19 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   as curiosidades, os idiomas e para criar a viagem. A conta é pedida ao salvar a viagem
   ("Criar conta grátis e salvar"); depois de criar a conta, a pessoa volta para a viagem que estava montando.
 - Pedem conta: perfil, amigos, avisos, viagens salvas, a página de uma viagem e as telas sociais.
+
+## D-169 — Descobrir em cartas de arrastar (28/12/2026)
+- Pedido da fundadora ("o nosso está muito sem graça"). Só no Descobrir geral; dentro da cidade continua a grade.
+- Direita (coração inflado) = Quero ir; esquerda (X) = pular; toque abre o lugar; Desfazer volta a última.
+- Na primeira visita, uma prévia mostra a carta indo para a direita e para a esquerda. Sem legenda fixa.
+- Só entra carta com foto já carregada (nunca cartão vazio).
+
+## D-170 — As cartas aprendem o gosto (28/12/2026)
+- Cada lugar tem categoria e tipo. Quero ir soma pontos (+1) nos dois; pular tira um pouco (−0,4); Desfazer devolve.
+- O tipo pesa 1,5 vez a categoria. As cartas ainda não vistas se reordenam pelo gosto a cada escolha.
+- Por enquanto o gosto fica no aparelho (localStorage). Próximo passo: gravar no perfil da conta e usar nas
+  recomendações de roteiro e de destinos.
+
+## D-171 — Meu mapa só com a vista de mapa (28/12/2026)
+- Saíram Satélite e 3D do Meu mapa do perfil (pedido da fundadora). Cidade sem foto mostra a inicial.
+- "Não sabe para onde? Veja o que cabe no bolso" saiu da tela do Descobrir e aparece ao tocar na busca.
