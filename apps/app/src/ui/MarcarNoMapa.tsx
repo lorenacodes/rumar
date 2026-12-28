@@ -53,7 +53,9 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
       marcador.current.on('dragend', () => { const p = marcador.current!.getLngLat(); aviso.current({ lat: p.lat, lon: p.lng }); });
     } else marcador.current.setLngLat([ponto.lon, ponto.lat]);
     // Ponto fora da vista (ex.: veio do link colado): leva o mapa até ele.
-    if (!m.getBounds().contains([ponto.lon, ponto.lat]) || m.getZoom() < 14) m.easeTo({ center: [ponto.lon, ponto.lat], zoom: 16, duration: 900 });
+    const px = m.project([ponto.lon, ponto.lat]); const c = m.getContainer();
+    const noMeio = px.x > c.clientWidth * 0.2 && px.x < c.clientWidth * 0.8 && px.y > c.clientHeight * 0.2 && px.y < c.clientHeight * 0.8;
+    if (!noMeio || m.getZoom() < 15) m.easeTo({ center: [ponto.lon, ponto.lat], zoom: Math.max(m.getZoom(), 16), duration: 900 });
   }, [ponto]);
 
   if (erro) return <p style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>O mapa não abriu. Confira a internet e tente de novo.</p>;

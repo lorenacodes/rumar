@@ -52,10 +52,8 @@ export function CadastrarLugar() {
       if (r.url && pontoDoLink(r.url)) return aplicar(r.url);
       if (r.nome) setNome(r.nome);
       if (r.busca && destino?.lat != null && destino.lon != null) {
-        // O link longo traz só "Nome - Endereço": acha o ponto do endereço (OpenStreetMap).
-        const sem = r.busca.split(', ');
-        const pt = (await localizarEndereco(r.busca, { lat: destino.lat, lon: destino.lon }))
-          ?? (sem.length >= 4 ? await new Promise<Awaited<ReturnType<typeof localizarEndereco>>>((ok) => window.setTimeout(() => void localizarEndereco([sem[0], sem[1], ...sem.slice(-2)].join(', '), { lat: destino.lat!, lon: destino.lon! }).then(ok), 1100)) : null);
+        // O link longo traz só "Nome - Endereço": acha o ponto do endereço (OpenStreetMap, nossa base).
+        const pt = await pontoDoEndereco(r.busca, destino);
         if (pt) { setPonto({ lat: pt.lat, lon: pt.lon }); setAvisoLink(`Pronto: ${r.endereco ?? r.busca}. Confira no mapa.`); return; }
         return setAvisoLink(`${r.endereco ?? r.busca}. Toque nesse ponto do mapa.`);
       }
@@ -164,4 +162,24 @@ async function cidadeMaisPerto(p: { lat: number; lon: number }): Promise<Destino
   const todos = (await Promise.all(ids.map((id) => destinoPorId(id)))).filter((d): d is Destino => Boolean(d && d.lat != null && d.lon != null));
   todos.sort((a, b) => ((a.lat! - p.lat) ** 2 + (a.lon! - p.lon) ** 2) - ((b.lat! - p.lat) ** 2 + (b.lon! - p.lon) ** 2));
   return todos[0] ?? null;
+}
+
+/** Ponto de um endereço: Photon e Nominatim (OpenStreetMap); se falharem, a mesma rua na nossa base. */
+async function pontoDoEndereco(busca: string, destino: Destino): Promise<{ lat: number; lon: number } | null> {
+  const perto = { lat: destino.lat!, lon: destino.lon! };
+  const longe = (p: { lat: number; lon: number }) => Math.abs(p.lat - perto.lat) > 0.6 || Math.abs(p.lon - perto.lon) > 0.6;
+  try {
+    const r = await fetch(`https://photon.komoot.io/api/?limit=1&lat=${perto.lat}&lon=${perto.lon}&q=${encodeURIComponent(busca)}`);
+    const f = r.ok ? ((await r.json()) as { features?: { geometry: { coordinates: [number, number] } }[] }).features?.[0] : null;
+    if (f) { const p = { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; if (!longe(p)) return p; }
+  } catch { /* segue */ }
+  const n = await localizarEndereco(busca, perto).catch(() => null);
+  if (n) return { lat: n.lat, lon: n.lon };
+  const rua = busca.split(',')[0]?.trim() ?? '';
+  if (rua.length >= 6) {
+    const { data } = await supabase.from('lugares').select('lat, lon').eq('destino_id', destino.id).ilike('endereco', `${rua}%`).not('lat', 'is', null).limit(20);
+    const l = (data ?? []) as { lat: number; lon: number }[];
+    if (l.length) return { lat: l.reduce((a, x) => a + x.lat, 0) / l.length, lon: l.reduce((a, x) => a + x.lon, 0) / l.length };
+  }
+  return null;
 }
