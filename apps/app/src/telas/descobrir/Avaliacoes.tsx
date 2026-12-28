@@ -129,25 +129,36 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     r.gastoTipico != null && r.moeda ? `Gasto típico ${dinheiro(r.gastoTipico, r.moeda)} por pessoa` : null,
   ].filter(Boolean) as string[] : [];
 
+  const todasFotos = (lista ?? []).flatMap((x) => midias.get(x.id) ?? []);
+  // Frase de quem foi: a melhor nota com comentário curto (só com 2 ou mais avaliações, para não repetir a lista).
+  const destaque = (lista ?? []).length >= 2 ? [...(lista ?? [])].filter((x) => x.comentario && x.nota >= 4).sort((x, y) => y.nota - x.nota)[0]?.comentario?.split(/(?<=[.!?])\s/)[0]?.slice(0, 110) ?? null : null;
+  const apagarMinha = () => { if (minha && window.confirm('Apagar sua avaliação e as fotos dela?')) void apagarAvaliacao(minha.id).then(() => { setAberto(false); setMsg(null); carregar(); }); };
+  const editarMinha = () => { abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); };
   // Gasto por pessoa: em restaurante, café e bar vem logo depois da nota (é o que mais ajuda quem vai depois).
   const blocoGasto = (
-    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Quanto gastou por pessoa? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
+    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Gastou por pessoa <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
       <CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={moeda} />
-      {comida ? <span style={{ display: 'block', fontWeight: 400, fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Seu valor ajuda quem vem depois.</span> : null}
     </label>
   );
   return (
     <section aria-label="Avaliações" style={{ marginTop: '24px' }}>
       <h2 style={{ margin: 0, font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Avaliações</h2>
       {r ? (
-        <div style={{ marginTop: '8px', padding: '14px', borderRadius: '14px', background: 'var(--cartao-2)' }}>
+        <div className="av-resumo">
+          {/* 28/12 (fundadora): gerar desejo. As fotos de quem foi abrem o resumo. */}
+          {todasFotos.length ? (
+            <div className="av-tira">
+              {todasFotos.slice(0, 12).map((m) => <a key={m.id} href={m.url} target="_blank" rel="noopener noreferrer">{m.tipo === 'video' ? <video src={m.url} muted playsInline preload="metadata" /> : <img src={m.url} alt="" loading="lazy" />}</a>)}
+            </div>
+          ) : null}
+          {destaque ? <p className="av-destaque">“{destaque}”</p> : null}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <b style={{ font: "600 32px/1 'Lexend Exa'" }}>{String(r.media).replace('.', ',')}</b>
             <span><Estrelas nota={r.media} tamanho={18} /><span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{r.quantidade} {r.quantidade === 1 ? 'avaliação' : 'avaliações'}</span></span>
           </div>
           {fatos.length ? (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
-              {fatos.map((f) => <span key={f} style={{ padding: '6px 10px', borderRadius: '14px', background: 'var(--fundo)', fontSize: '13px', fontWeight: 600 }}>{f}</span>)}
+              {fatos.map((f) => <span key={f} className="av-fato">{f}</span>)}
             </div>
           ) : null}
         </div>
@@ -161,13 +172,14 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           style={{ marginTop: '8px', minHeight: '44px', padding: '0 16px', borderRadius: '22px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 15px 'Open Sans'" }}>Tem uma foto daqui? Mandar foto</button>
       ) : null}
 
-      {!aberto ? (
+      {aberto ? null : minha ? null : (
         <button type="button" className="r-btn" onClick={abrir} style={{ width: '100%', height: '48px', marginTop: '10px', borderRadius: '999px', background: 'var(--cartao-2)', color: 'var(--texto)', font: "600 15px 'Open Sans'" }}>
-          {!sessao ? 'Entre para avaliar' : minha ? 'Editar minha avaliação' : 'Avaliar este lugar'}
+          {!sessao ? 'Entre para avaliar' : 'Avaliar este lugar'}
         </button>
-      ) : (
-        <div id="avaliar" style={{ marginTop: '10px', padding: '16px', borderRadius: '14px', background: 'var(--cartao-2)' }}>
-          <div style={{ font: "600 16px 'Lexend Exa'" }}>Como foi em {nome}?</div>
+      )}
+      {!aberto ? null : (
+        <div id="avaliar" className="av-form">
+          <div style={{ font: "600 16px 'Lexend Exa'" }}>{minha ? 'Sua avaliação' : `Como foi em ${nome}?`}</div>
           <div style={{ marginTop: '6px' }}><EscolherEstrelas valor={nota} aoMudar={setNota} /></div>
           <div style={{ marginTop: '14px' }}>
             {/* 28/12 (fundadora gostou da caixa grande): a foto entra aqui, numa caixa só. */}
@@ -197,37 +209,39 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           </div>
 
 
-          <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Comentário <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
-            <textarea ref={texto} className="r-input" maxLength={600} rows={2} value={comentario} onChange={(e) => setComentario(e.target.value)}
-              placeholder="O que você mais gostou?" style={{ ...campo, resize: 'none', overflow: 'hidden', minHeight: '64px' }} />
-          </label>
+          <textarea ref={texto} className="r-input" maxLength={600} rows={2} value={comentario} onChange={(e) => setComentario(e.target.value)} aria-label="Comentário"
+            placeholder="Conte como foi (opcional)" style={{ ...campo, marginTop: '14px', resize: 'none', overflow: 'hidden', minHeight: '64px' }} />
           {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
           {comida ? blocoGasto : null}
 
           <Opcoes rotulo="Com qual objetivo você foi?" valor={objetivo} aoMudar={setObjetivo} opcoes={OBJETIVOS} />
-          <Opcoes rotulo="Tem Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
-          <Opcoes rotulo="Acessível para cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
+          <Opcoes rotulo="Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
+          <Opcoes rotulo="Dá para ir de cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
 
           {!comida ? blocoGasto : null}
 
-          <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-            <button type="button" className="r-btn" onClick={() => (setAberto(false), setArquivos([]), window.dispatchEvent(new Event('avaliacao-fechada')))} style={{ flex: 1, height: '48px', borderRadius: '12px', border: '1px solid var(--linha)', font: "600 15px 'Open Sans'" }}>Cancelar</button>
-            <button type="button" className="r-btn" disabled={salvando} onClick={() => void salvar()} style={{ flex: 2, height: '48px', borderRadius: '12px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>{salvando ? 'Publicando…' : 'Publicar'}</button>
+          <div className="mf-acoes" style={{ marginTop: '18px' }}>
+            <button type="button" className="r-btn mf-cancelar" onClick={() => (setAberto(false), setArquivos([]), window.dispatchEvent(new Event('avaliacao-fechada')))}>Cancelar</button>
+            <button type="button" className="r-btn mf-publicar" disabled={salvando} onClick={() => void salvar()}>{salvando ? 'Salvando…' : minha ? 'Salvar' : 'Publicar'}</button>
           </div>
-          {minha ? <button type="button" className="r-btn alvo-toque" onClick={() => void apagarAvaliacao(minha.id).then(() => { setAberto(false); carregar(); })} style={{ marginTop: '6px', color: 'var(--vermelho)', fontWeight: 600, fontSize: '14px' }}>Apagar minha avaliação</button> : null}
         </div>
       )}
 
       {lista?.length ? (
         <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
-          {lista.slice(0, 20).map((a) => {
+          {lista.filter((a) => !(aberto && a.minha)).slice(0, 20).map((a) => {
             const fotos = midias.get(a.id) ?? [];
             const meta = [a.wifi ? (a.wifi === 'sim' ? 'Wi-Fi livre' : 'Sem Wi-Fi livre') : null, a.acessivel ? NOME_ACESSIVEL[a.acessivel] : null, a.gasto_centavos != null && a.gasto_moeda ? `gastou ${dinheiro(a.gasto_centavos, a.gasto_moeda)} por pessoa` : null].filter(Boolean);
             return (
               <li key={a.id} style={{ padding: '12px 14px', borderRadius: '14px', border: '1px solid var(--linha)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' }}>
                   <b style={{ fontSize: '15px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.minha ? 'Você' : a.usuario ? `@${a.usuario}` : 'Viajante'}</b>
-                  <span style={{ flex: 'none', fontSize: '13px', color: 'var(--texto-sec)' }}>{dataBR(a.created_at)}</span>
+                  {a.minha && !aberto ? (
+                    <span className="av-acoes">
+                      <button type="button" className="r-btn" aria-label="Editar minha avaliação" onClick={editarMinha}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg></button>
+                      <button type="button" className="r-btn" aria-label="Apagar minha avaliação" onClick={apagarMinha}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button>
+                    </span>
+                  ) : <span style={{ flex: 'none', fontSize: '13px', color: 'var(--texto-sec)' }}>{dataBR(a.created_at)}</span>}
                 </div>
                 <div style={{ marginTop: '2px' }}><Estrelas nota={a.nota} tamanho={14} /></div>
                 {a.comentario ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '22px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{a.comentario}</p> : null}

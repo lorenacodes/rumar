@@ -338,10 +338,26 @@ html:not(.modo-design) .tela button.r-btn.mf-foto { position: relative; display:
 .mf-declaro a { color: #B04A33; font-weight: 600; }
 .mf-acoes { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 html:not(.modo-design) .tela button.r-btn.mf-cancelar { flex: none; min-height: 48px; padding: 0 12px !important; background: none; color: var(--texto-sec); font: 600 15px 'Open Sans'; }
-html:not(.modo-design) .tela button.r-btn.mf-publicar { flex: 1; min-height: 48px; border-radius: 999px !important; background: #C9553B; color: #fff; font: 700 16px 'Open Sans'; }
+html:not(.modo-design) .tela button.r-btn.mf-publicar { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px !important; background: #C9553B; color: #fff; font: 700 16px 'Open Sans'; }
 html:not(.modo-design) .tela button.r-btn.mf-publicar:disabled { opacity: .45; }
 .mf-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .mf-mini { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #F1E6D7; }
 .mf-mini img, .mf-mini video { width: 100%; height: 100%; object-fit: cover; display: block; }
 html:not(.modo-design) .tela .mf-mini button.r-btn { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0 !important; border-radius: 50% !important; background: rgba(0, 0, 0, .55); color: #fff; }
 html:not(.modo-design) .tela button.r-btn.mf-mais { aspect-ratio: 1; display: grid; place-items: center; padding: 0 !important; border-radius: 10px !important; border: 2px dashed #E3C9B8; background: #FBF4EE; color: #B04A33; }
+/* 28/12: avaliações com fotos no topo e lápis/lixeira na minha. */
+.av-resumo { margin-top: 8px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 2px 12px rgba(80, 50, 30, .08); }
+.av-tira { display: flex; gap: 6px; overflow-x: auto; margin: -2px -2px 12px; padding: 2px; scrollbar-width: none; }
+.av-tira::-webkit-scrollbar { display: none; }
+.av-tira a { flex: none; width: 132px; height: 132px; border-radius: 12px; overflow: hidden; background: #F1E6D7; }
+.av-tira a:only-child { width: 100%; height: 190px; }
+.av-tira img, .av-tira video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.av-destaque { margin: 0 0 10px; font: italic 500 16px/23px 'Open Sans'; color: var(--texto); }
+.av-fato { padding: 6px 10px; border-radius: 14px; background: #FBF4EE; font-size: 13px; font-weight: 600; }
+.av-acoes { display: flex; gap: 4px; flex: none; }
+html:not(.modo-design) .tela .av-acoes button.r-btn { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0 !important; border-radius: 50% !important; background: #FBF4EE; color: var(--texto-sec); }
+.av-form { margin-top: 10px; padding: 16px; border-radius: 18px; background: #fff; box-shadow: 0 2px 12px rgba(80, 50, 30, .08); }
+/* 28/12 (fundadora): Cancelar e Publicar do mesmo tamanho, lado a lado, texto no centro. */
+.mf-acoes { gap: 10px; }
+html:not(.modo-design) .tela button.r-btn.mf-cancelar { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px !important; border: 1.5px solid var(--linha); background: #fff; color: var(--texto); font: 600 16px 'Open Sans'; }
+html:not(.modo-design) .tela button.r-btn.mf-publicar { flex: 1; }

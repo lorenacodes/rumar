@@ -36,9 +36,8 @@ await p.goto(URL + `#/lugar/${SEM}`); await p.waitForTimeout(4000);
 await p.getByRole('button', { name: /^Avaliar / }).first().click(); await p.waitForTimeout(1200);
 const form = p.locator('#avaliar');
 confere('convite abre a avaliação', await form.isVisible());
-const ordem = await form.evaluate((f) => { const txt = f.innerText; return [txt.indexOf('Quanto gastou por pessoa?'), txt.indexOf('Tem Wi-Fi livre?')]; });
+const ordem = await form.evaluate((f) => { const txt = f.innerText; return [txt.indexOf('Gastou por pessoa'), txt.indexOf('Wi-Fi livre?')]; });
 confere('em restaurante, o gasto vem antes das outras perguntas', ordem[0] > 0 && ordem[1] > ordem[0]);
-confere('explica para que serve', /Seu valor ajuda quem vem depois/.test(await form.innerText()));
 
 await limpar();
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');

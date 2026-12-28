@@ -40,6 +40,7 @@ confere('mapa sem os dias', !(await p.getByRole('tablist', { name: 'Dias' }).cou
 confere('mapa com os lugares onde esteve', await p.getByText(/onde você esteve em/).isVisible().catch(() => false));
 await p.getByText('Lugares', { exact: true }).click(); await p.waitForTimeout(1500);
 await linha.getByRole('button', { name: 'Editar' }).click(); await p.waitForTimeout(4000);
+await p.getByRole('button', { name: 'Cancelar' }).first().click(); await p.waitForTimeout(600);
 await p.getByRole('button', { name: 'Apagar minha avaliação' }).click(); await p.waitForTimeout(2500);
 await p.goBack(); await p.waitForTimeout(4000);
 await p.getByRole('button', { name: 'Apagar viagem' }).click(); await p.waitForTimeout(4000);
