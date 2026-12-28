@@ -33,6 +33,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
   const escolher = useRef(aoEscolher);
   escolher.current = aoEscolher;
   const [n, setN] = useState(0);
+  const pontinhosRef = useRef<{ id: string; nome: string; lat: number; lon: number }[]>([]);
 
   useEffect(() => {
     let vivo = true;
@@ -40,14 +41,28 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
     let m: MapaLibre | null = null;
     void (async () => {
       const nomes = COM_FOTO.map(([nome]) => nome);
-      const { data } = await supabase.from('destinos').select('id, nome, lat, lon').in('nome', nomes).not('lat', 'is', null).order('peso', { ascending: false }); // homônimos (Barcelona, RN x Espanha): fica o mais visitado
+      // 28/12 (fundadora: "infinitas possibilidades"): além das 26 fotos de destaque, toda cidade da base entra.
+      // Com foto de um lugar famoso dela vira foto no planeta; as outras viram pontinhos que também se tocam.
+      const [{ data }, { data: todas }] = await Promise.all([
+        supabase.from('destinos').select('id, nome, lat, lon').in('nome', nomes).not('lat', 'is', null).order('peso', { ascending: false }),
+        supabase.rpc('globo_cidades', { limite: 2500 }),
+      ]);
       const vistos = new Set<string>();
       const pontos: Ponto[] = [];
       for (const d of (data ?? []) as { id: string; nome: string; lat: number; lon: number }[]) {
         if (vistos.has(d.nome)) continue; // nomes repetidos (ex.: Santiago): fica o primeiro com coordenada
         vistos.add(d.nome);
-        pontos.push({ ...d, foto: (FOTOS as Record<string, { arquivo: string }>)[d.nome]!.arquivo });
+        pontos.push({ ...d, foto: `${import.meta.env.BASE_URL}${(FOTOS as Record<string, { arquivo: string }>)[d.nome]!.arquivo}` });
       }
+      const usados = new Set(pontos.map((p) => p.id));
+      const pontinhos: { id: string; nome: string; lat: number; lon: number }[] = [];
+      for (const d of (todas ?? []) as { id: string; nome: string; lat: number; lon: number; foto: string | null }[]) {
+        if (usados.has(d.id) || vistos.has(d.nome)) continue;
+        usados.add(d.id);
+        if (d.foto) { vistos.add(d.nome); pontos.push({ id: d.id, nome: d.nome, lat: d.lat, lon: d.lon, foto: fotoPequena(d.foto) }); }
+        else pontinhos.push(d);
+      }
+      pontinhosRef.current = pontinhos;
       if (!vivo || !caixa.current) return;
       setN(pontos.length);
       const maplibregl = await import('maplibre-gl');
@@ -70,13 +85,29 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
       });
       mapa.on('load', () => {
         caixa.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+        try {
+          mapa.addSource('pontinhos', { type: 'geojson', data: { type: 'FeatureCollection', features: pontinhosRef.current.map((d) => ({ type: 'Feature', properties: { id: d.id, nome: d.nome }, geometry: { type: 'Point', coordinates: [d.lon, d.lat] } })) } });
+          mapa.addLayer({ id: 'pontinhos', type: 'circle', source: 'pontinhos', paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.8, 4, 3.5, 7, 5],
+            'circle-color': '#C8553D', 'circle-opacity': 0.75, 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 5, 1.2] } });
+          mapa.addLayer({ id: 'pontinhos-nome', type: 'symbol', source: 'pontinhos', minzoom: 4.2, layout: { 'text-field': ['get', 'nome'], 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#4a3b2f', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } });
+          mapa.on('click', 'pontinhos', (e) => {
+            const f = e.features?.[0]; if (!f) return;
+            const [lon, lat] = (f.geometry as { coordinates: [number, number] }).coordinates;
+            mapa.easeTo({ center: [lon, lat], zoom: 5, duration: calmo() ? 0 : 900 });
+            window.setTimeout(() => escolher.current(String(f.properties?.id)), calmo() ? 0 : 700);
+          });
+          mapa.on('mouseenter', 'pontinhos', () => { mapa.getCanvas().style.cursor = 'pointer'; });
+          mapa.on('mouseleave', 'pontinhos', () => { mapa.getCanvas().style.cursor = ''; });
+        } catch { /* sem pontinhos: só as fotos */ }
         pontos.forEach((p, i) => {
           const el = document.createElement('button');
           el.type = 'button';
           el.className = 'globo-pino';
           el.setAttribute('aria-label', `Ir para ${p.nome}`);
           el.style.animationDelay = `${300 + i * 60}ms`;
-          el.innerHTML = `<img src="${import.meta.env.BASE_URL}${p.foto}" alt="" loading="lazy" /><span></span>`;
+          el.innerHTML = `<img src="${p.foto}" alt="" loading="lazy" /><span></span>`;
+          el.querySelector('img')!.onerror = () => el.remove();
           el.querySelector('span')!.textContent = p.nome;
           el.onclick = (e) => { e.stopPropagation(); mapa.easeTo({ center: [p.lon, p.lat], zoom: 4, duration: calmo() ? 0 : 900 }); window.setTimeout(() => escolher.current(p.id), calmo() ? 0 : 700); };
           new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(mapa);
@@ -117,7 +148,8 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
     if (!pronto || !mapa || !lib) return;
     alvoRef.current?.remove(); alvoRef.current = null;
     pinosRef.current.forEach((x) => x.remove()); pinosRef.current = [];
-    const rotulos = (ver: boolean) => { for (const c of mapa.getStyle().layers) if (c.type === 'symbol' && !/poi/.test(c.id)) mapa.setLayoutProperty(c.id, 'visibility', ver ? 'visible' : 'none'); };
+    const rotulos = (ver: boolean) => { for (const c of mapa.getStyle().layers) if (c.type === 'symbol' && !/poi|^pontinhos/.test(c.id)) mapa.setLayoutProperty(c.id, 'visibility', ver ? 'visible' : 'none'); };
+    for (const c of ['pontinhos', 'pontinhos-nome']) if (mapa.getLayer(c)) mapa.setLayoutProperty(c, 'visibility', foco ? 'none' : 'visible');
     if (!foco) { try { mapa.setTerrain(null); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom: 1.15, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
     // 3D realista (o mesmo do mapinha, grátis): relevo real, sombra dos morros, prédios em volume e nomes dos bairros.
     try {
