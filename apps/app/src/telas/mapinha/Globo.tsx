@@ -25,6 +25,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
   const focoRef = useRef(foco);
   focoRef.current = foco;
   const mapaRef = useRef<MapaLibre | null>(null);
+  const passeio = useRef<number | undefined>(undefined);
   const pinosRef = useRef<{ remove: () => void }[]>([]);
   const alvoRef = useRef<{ remove: () => void } | null>(null);
   const libRef = useRef<typeof import('maplibre-gl') | null>(null);
@@ -131,6 +132,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
           mapa.setPaintProperty('building-3d', 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, '#efe2cc', 30, '#e6cfae', 120, '#d9b98f']);
           mapa.setPaintProperty('building-3d', 'fill-extrusion-height', ['*', 1.4, ['coalesce', ['get', 'render_height'], 6]]);
           mapa.setPaintProperty('building-3d', 'fill-extrusion-vertical-gradient', true);
+          mapa.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.95);
         }
       }
       mapa.setTerrain({ source: 'relevo', exaggeration: 1.8 });
@@ -164,15 +166,22 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
         const r = document.createElement('span'); r.className = 'mapinha-rot'; r.textContent = l.nome.length > 22 ? l.nome.slice(0, 21) + '…' : l.nome; el.appendChild(r);
         return new lib.Marker({ element: el, anchor: 'bottom' }).setLngLat([l.lon, l.lat]).addTo(mapa);
       });
+      // Passeio de perto, como no mapinha: chega em cada lugar com os prédios em volume, inclinado e girando.
       const lista = ls.slice(0, 12);
-      if (lista.length > 1) {
-        const b = new lib.LngLatBounds([lista[0]!.lon, lista[0]!.lat], [lista[0]!.lon, lista[0]!.lat]);
-        lista.forEach((l) => b.extend([l.lon, l.lat]));
-        const enquadrar = () => vivo && mapa.fitBounds(b, { padding: { top: 90, bottom: 30, left: 40, right: 40 }, pitch: 55, bearing: -20, maxZoom: 14.5, duration: calmo() ? 0 : 1800 });
-        if (mapa.isMoving()) mapa.once('moveend', enquadrar); else enquadrar();
-      }
+      if (!lista.length || calmo()) return;
+      let k = 0;
+      const proximo = () => {
+        if (!vivo || !mapaRef.current) return;
+        const l = lista[k % lista.length]!; k++;
+        mapa.easeTo({ center: [l.lon, l.lat], zoom: 16.2, pitch: 70, bearing: mapa.getBearing() + 40, duration: 2600 });
+        passeio.current = window.setTimeout(proximo, 6000);
+      };
+      // Quando a pessoa mexe no mapa, o passeio para e ela gira à vontade.
+      const parar = () => { window.clearTimeout(passeio.current); vivo = false; };
+      mapa.once('touchstart', parar); mapa.once('mousedown', parar);
+      if (mapa.isMoving()) mapa.once('moveend', () => { passeio.current = window.setTimeout(proximo, 800); }); else proximo();
     });
-    return () => { vivo = false; };
+    return () => { vivo = false; window.clearTimeout(passeio.current); };
   }, [pronto, foco?.lat, foco?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

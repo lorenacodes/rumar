@@ -98,6 +98,9 @@ export interface Viagem {
   noites: number;
   /** Hospedagem (D-054): cada dia começa perto dela. */
   inicio?: { lat: number; lon: number } | null;
+  /** 28/12 (fundadora): a que horas chega no 1º dia e sai no último ("HH:MM"). Sem isso, vale o padrão. */
+  chegada?: string | null;
+  saida?: string | null;
 }
 
 /** O que a parada é no dia (D-053): passeio ou refeição. */
@@ -357,8 +360,21 @@ const LA: Slot = { papel: 'lanche', per: 'afternoon', hora: '17:30' };
  * O dia (D-053): passeios intercalados com almoço e jantar. O ritmo diz quantos passeios:
  * tranquilo 2, equilibrado 4, intenso 4 e a noite. Chegada é tarde e jantar; partida, só a manhã.
  */
-export function slotsDoDia(p: Preferencias, tipo: Dia['tipo']): Slot[] {
+const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function slotsDoDia(p: Preferencias, tipo: Dia['tipo'], horas: { chegada?: string | null; saida?: string | null } = {}): Slot[] {
   const semNoite = p.periodo === 'dia' || p.evitar.includes('festas');
+  // 28/12: com o horário informado, o 1º dia começa 1 h depois de chegar (bagagem, hotel) e o último termina
+  // 3 h antes de sair (ir ao aeroporto ou rodoviária). Sem horário, o padrão: chegada à tarde, partida de manhã.
+  if (tipo === 'chegada' && horas.chegada && HORA.test(horas.chegada)) {
+    const a = minutos(horas.chegada) + 60;
+    return slotsDoDia(p, 'cheio').filter((x) => minutos(x.hora) >= a);
+  }
+  if (tipo === 'partida' && horas.saida && HORA.test(horas.saida)) {
+    const ate = minutos(horas.saida) - 180;
+    return slotsDoDia(p, 'cheio').filter((x) => minutos(x.hora) + 60 <= ate);
+  }
   if (tipo === 'partida') return p.ritmo === 'calm' ? [M1] : [M1, M2];
   if (tipo === 'chegada') return [T2, JA, ...(!semNoite && p.ritmo !== 'calm' ? [NO] : [])];
   // 26/12 (fundadora): viajar é também sair à noite; o equilibrado ganha a noite (quem evita festa não).
@@ -427,7 +443,7 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
 
   for (let n = 1; n <= total; n++) {
     const tipo: Dia['tipo'] = n === 1 ? 'chegada' : n === total ? 'partida' : 'cheio';
-    const slots = slotsDoDia(p, tipo);
+    const slots = slotsDoDia(p, tipo, { chegada: viagem.chegada, saida: viagem.saida });
     const paradas: Parada[] = [];
     let anterior: (Lugar & { lat?: number; lon?: number }) | null = viagem.inicio ? ({ id: 'hotel', area: '', ...viagem.inicio } as unknown as Lugar) : null;
     let doHotel = Boolean(viagem.inicio);

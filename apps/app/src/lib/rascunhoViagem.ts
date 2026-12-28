@@ -22,6 +22,8 @@ export interface RascunhoViagem {
   sabeTotal: boolean;
   /** 28/12: orçamento em faixa (baixo, médio, alto), sem valor. */
   faixa?: 'economico' | 'intermediario' | 'conforto' | null;
+  horaChegada?: string;
+  horaSaida?: string;
 }
 
 function ler<T>(chave: string): (T & { em: number }) | null {

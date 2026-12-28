@@ -55,6 +55,16 @@ describe('planejador', () => {
     expect(dias).toHaveLength(5);
   });
 
+  it('segue a hora de chegada e de saída', () => {
+    const dias = planejar(LUGARES, base, { ...viagem, chegada: '08:00', saida: '18:00' });
+    expect(dias[0]!.paradas.some((p) => p.periodo === 'morning')).toBe(true);
+    expect(dias.at(-1)!.paradas.length).toBeGreaterThan(1);
+    expect(dias.at(-1)!.paradas.every((p) => p.hora <= '14:00')).toBe(true);
+    const tarde = planejar(LUGARES, base, { ...viagem, chegada: '19:00', saida: '07:00' });
+    expect(tarde[0]!.paradas.every((p) => p.hora >= '20:00')).toBe(true);
+    expect(tarde.at(-1)!.paradas).toHaveLength(0);
+  });
+
   it('data e dia da semana corretos', () => {
     const dias = planejar(LUGARES, base, viagem);
     expect(dias[0]!.data).toBe('12/07');
