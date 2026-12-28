@@ -10,30 +10,37 @@ O app mudou de nome para **voalar** e ganhou identidade fixa. Antes de mudar qua
 ## Cores (fixas)
 | Token | Hex | Uso |
 |---|---|---|
-| terracota | #B85C45 | botões, destaques, sol da logo, fundo do ícone |
-| terracota-escuro | #9C4A36 | texto pequeno em terracota sobre creme, botão pressionado |
-| creme | #F8F3E9 | fundo das telas e dos posts |
+| terracota | #C8553D | botões, destaques, sol da logo, fundo do ícone |
+| terracota-escuro | #B04A33 | texto pequeno e links em terracota sobre creme ou branco |
+| terracota-claro | #F6DCCF | fundo de chip ou aba selecionada |
+| rosado | #FBEDE6 | fundo de destaque suave |
+| creme | #FBF4E9 | fundo das telas e dos posts |
+| papel | #FFFCF6 | cartões sobre o creme |
+| areia-clara | #F5EDE2 | campos e caixas de apoio |
 | branco | #FFFFFF | cartões |
-| tinta | #2B2521 | texto principal |
-| cinza-quente | #6B5F55 | texto secundário |
-| areia | #E6CBB8 | bordas tracejadas e divisórias |
-| dourado | #E8A84C | somente estrelas de avaliação |
+| tinta | #2A211B | texto principal |
+| cinza-quente | #75675B | texto secundário |
+| linha | #E6D6BF | bordas tracejadas e divisórias |
+| marrom-noite | #3A2F27 | fundo escuro e tema escuro |
+| terracota-noite | #F0957C | destaque sobre fundo escuro |
+| amarelo | #E9A23B | só estrelas de avaliação |
+| verde | #2F7D5B | só confirmação ("salvo") |
 
-Texto sobre terracota: branco para texto pequeno; creme só em títulos grandes. Não usar o verde da caixa de números nem outros tons de terracota.
+- Texto pequeno em terracota: #B04A33. Texto branco sobre #C8553D só com 18 px em negrito ou maior.
+- Proporção: 70% creme, 20% terracota, 10% tinta. Sem gradiente.
 
 ## Combinações de cores (use só estas)
 | Fundo | Texto | Destaque | Logo | Onde usar |
 |---|---|---|---|---|
-| creme #F8F3E9 | tinta #2B2521 | terracota #B85C45 | principal | telas e posts (padrão) |
-| branco #FFFFFF | tinta #2B2521 | terracota-escuro #9C4A36 | principal | cartões |
-| terracota #B85C45 | creme #F8F3E9, só títulos grandes | creme | creme | abertura, story, ícone |
-| terracota #B85C45 | branco #FFFFFF | branco | creme | botões |
-| tinta #2B2521 | creme #F8F3E9 | terracota, só em elementos grandes | creme | bastidores, tema escuro |
-| foto escurecida | branco #FFFFFF | branco | creme | topo com foto |
+| creme #FBF4E9 | tinta #2A211B | terracota #C8553D | principal | telas e posts (padrão) |
+| papel #FFFCF6 ou branco | tinta #2A211B | terracota-escuro #B04A33 | principal | cartões |
+| terracota #C8553D | branco, 18 px negrito ou maior | branco | creme | botões, faixa dos posts, ícone |
+| terracota-claro #F6DCCF | tinta #2A211B | tinta | principal não se aplica | chip ou aba selecionada |
+| marrom-noite #3A2F27 | creme #FBF4E9 | terracota-noite #F0957C | creme | tema escuro |
+| foto escurecida | branco | branco | creme | topo com foto |
 
-- Texto secundário #6B5F55 só sobre creme ou branco.
-- Texto pequeno em terracota sobre creme: use #9C4A36.
-- Proporção em cada tela ou post: cerca de 70% creme, 20% terracota, 10% tinta.
+- Texto secundário: cinza-quente #75675B, sobre creme, papel ou branco.
+- Proporção: 70% creme, 20% terracota, 10% tinta. Sem gradiente.
 
 ## Animações
 | Momento | O que acontece | Duração |
@@ -46,10 +53,10 @@ Texto sobre terracota: branco para texto pequeno; creme só em títulos grandes.
 
 - Curva: cubic-bezier(.3,.7,.3,1). A abertura toca uma vez.
 - Com "reduzir movimento" ligado, mostre tudo parado no estado final.
-- Sobre creme: voalar-animada-principal.svg. Sobre terracota, tinta ou foto: voalar-animada-creme.svg.
+- Sobre creme: voalar-animada-principal.svg. Sobre terracota, marrom-noite ou foto: voalar-animada-creme.svg.
 - Em app nativo, o CSS dentro do SVG pode não rodar: recrie com a biblioteca de animação da stack.
 
-## Fonte: Inter
+## Fonte: Inter em tudo
 Se o app já usa outra fonte muito parecida, me avise antes de trocar.
 
 | Estilo | Peso | App (px) | Post 1080 px |
@@ -64,7 +71,7 @@ A logo é desenho em SVG: nunca escreva "voalar" em Inter para fazer as vezes de
 
 ## Logo
 - Sempre minúscula, sem acento. O "o" é uma janela de avião com o sol.
-- principal: sobre creme ou branco. creme: sobre terracota, tinta ou foto. preta: uma cor só.
+- principal: sobre creme ou branco. creme: sobre terracota, marrom-noite ou foto. preta: uma cor só.
 - Área livre em volta: a largura do "o". Largura mínima: 80 px.
 
 ## Formas
@@ -73,7 +80,7 @@ A logo é desenho em SVG: nunca escreva "voalar" em Inter para fazer as vezes de
 
 ## Instagram
 - Posts 1080 × 1350, story 1080 × 1920, perfil 1080 × 1080.
-- Fundos: creme, terracota ou tinta. Uma ideia por arte, sem emojis.
+- Fundo creme com faixa terracota de cerca de 20%. Uma ideia por arte, sem emojis.
 - Frase: "Viaje como quem mora lá. O famoso, o escondido e o grátis."
 
 ## Bom uso da marca
@@ -87,7 +94,7 @@ Não faça:
 - Escrever o nome em outra fonte no lugar da logo.
 - Mudar as cores, a altura ou o tamanho do sol.
 - Trocar o "o" janela por um "o" comum dentro da logo.
-- Usar gradiente, verde ou outro tom de terracota.
+- Usar gradiente ou tons fora da paleta. Verde só em confirmação, amarelo só em estrelas.
 
 ## Voz
 - Acolhedora, curiosa e direta. Dá vontade de ir. Pouco texto, sem emojis.
@@ -113,3 +120,6 @@ Público: brasileiros de 20 a 45 anos que viajam com orçamento e querem fugir d
 - `icone/`: SVG e PNG
 - `tokens/`: cores, fonte e cantos em CSS e JSON
 - `redes-sociais/`: perfil, posts, story, logo em PNG e vídeo da abertura
+
+## Site
+Veja `site/SITE.md`.

@@ -1,12 +1,19 @@
 :root{
-  --voalar-terracota: #B85C45;
-  --voalar-terracota-escuro: #9C4A36;
-  --voalar-creme: #F8F3E9;
+  --voalar-terracota: #C8553D;
+  --voalar-terracota-escuro: #B04A33;
+  --voalar-terracota-claro: #F6DCCF;
+  --voalar-rosado: #FBEDE6;
+  --voalar-creme: #FBF4E9;
+  --voalar-papel: #FFFCF6;
+  --voalar-areia-clara: #F5EDE2;
   --voalar-branco: #FFFFFF;
-  --voalar-tinta: #2B2521;
-  --voalar-cinza-quente: #6B5F55;
-  --voalar-areia: #E6CBB8;
-  --voalar-dourado: #E8A84C;
+  --voalar-tinta: #2A211B;
+  --voalar-cinza-quente: #75675B;
+  --voalar-linha: #E6D6BF;
+  --voalar-marrom-noite: #3A2F27;
+  --voalar-terracota-noite: #F0957C;
+  --voalar-amarelo: #E9A23B;
+  --voalar-verde: #2F7D5B;
   --voalar-fonte: 'Inter', system-ui, sans-serif;
   --voalar-raio-botao: 16px;
   --voalar-raio-cartao: 24px;
