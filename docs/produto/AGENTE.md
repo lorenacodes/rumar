@@ -289,6 +289,17 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
   teste usa.
 - Erros do app (erros_app 24 h): ver próxima rodada. Próximo passo: jornada de quem acabou de chegar ao destino.
 
+### 28/12/2026 (rotina diária)
+- Supabase certo; erros_app 24 h: nenhum. Wikimedia ainda em 429 (nova tentativa agendada para 29/12).
+- Tarefa: testes de conta desatualizados (criar-conta, cadastro) com a porta nova (D-157) e a etapa "Seu jeito de viajar".
+- Achado e corrigido (bug real): ao sair, a proteção de rotas guardava `/perfil/sair` como "voltar depois de entrar";
+  quem entrava de novo caía no "Sair do Voalá?" e nunca via "Até a próxima". Agora navega antes de sair e a rota
+  não é guardada (`lib/rascunhoViagem.ts`, `telas/s05/perfil.tsx`). Sem conta no celular, o app volta para a porta
+  (`/comecar`), não para o site antigo que a fundadora reprovou ("Não tá nada bom") (`App.tsx`).
+- Testes: `lib/rascunhoViagem.test.ts` novo (3/3); criar-conta 17/17; cadastro sem erros (passa pela etapa jeito e
+  pelo Agora não, confere Até a próxima e o login de volta); tsc ok. Publicado 18303fc.
+- Pendente: no computador o site (`/site`) continua sendo a entrada; a fundadora decide se troca também.
+
 ## Selos de premiados: como continuar (27/12/2026, pedido da fundadora: "todas as cidades, sem parar")
 - Andamento é sempre pelo banco: `select count(distinct destino_id), count(*) from lugares where selo is not null`.
   Em 27/12: 86 selos em 21 de 208 cidades.
