@@ -31,6 +31,7 @@ const nomeBonito = (n: string) => n.replace(/(?<=\S\s)(Da|De|Do|Das|Dos|E)(?=\s)
 export function Mapinha() {
   const navegar = useNavigate();
   const [params] = useSearchParams();
+  const deDescobrir = params.get('de') === 'descobrir';
   const [destino, setDestino] = useState<Destino | null>(null);
   const [viagem, setViagem] = useState<Viagem | null>(null);
   const [escolher, setEscolher] = useState(false);
@@ -99,7 +100,8 @@ export function Mapinha() {
     <main className="tela mapinha" data-tela="mapinha" data-real="mapinha">
       <div className="mapinha-sol" aria-hidden="true" />
       <header className="mapinha-topo">
-        <button type="button" className="r-btn mapinha-pular" onClick={() => navegar('/inicio', { replace: true })}>Pular</button>
+        {/* Vindo do Descobrir (de=descobrir): o botão volta, não "pula". */}
+        <button type="button" className="r-btn mapinha-pular" onClick={() => (deDescobrir ? navegar(-1) : navegar('/inicio', { replace: true }))}>{deDescobrir ? 'Voltar' : 'Pular'}</button>
         {destino ? (
           <h1 key={destino.id} aria-label={destino.nome}>
             {[...destino.nome].map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${120 + i * 55}ms` }}>{c === ' ' ? ' ' : c}</span>)}
@@ -149,8 +151,8 @@ export function Mapinha() {
 
       <div className="mapinha-base">
         {lugares?.length ? <div className="mapinha-dica">Arraste e gire com dois dedos</div> : null}
-        <button type="button" className="r-btn mapinha-acao" disabled={salvando || !destino} onClick={() => void terminar()}>
-          {salvando ? 'Guardando…' : guardados.length ? (viagem ? 'Guardar na viagem' : 'Montar minha viagem') : 'Ver depois'}
+        <button type="button" className="r-btn mapinha-acao" disabled={salvando || !destino || (deDescobrir && !guardados.length)} onClick={() => void terminar()}>
+          {salvando ? 'Guardando…' : guardados.length ? (viagem ? 'Guardar na viagem' : 'Montar minha viagem') : deDescobrir ? 'Toque nos lugares que quer ver' : 'Ver depois'}
           {guardados.length ? <span key={guardados.length} className="mapinha-cont">{guardados.length}</span> : null}
         </button>
       </div>

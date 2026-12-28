@@ -300,7 +300,7 @@ export function Descobrir() {
                 {nFiltros ? <span aria-hidden="true">{nFiltros}</span> : null}
               </button>
               {/* D-140: mapa vira ícone ao lado da busca (antes era link solto numa linha própria). */}
-              <button type="button" className="r-btn" aria-pressed={mapa} aria-label={mapa ? 'Fechar mapa' : 'Ver no mapa'} onClick={() => setMapa(!mapa)}
+              <button type="button" className="r-btn" aria-pressed={mapa} aria-label={mapa ? 'Fechar mapa' : 'Ver no mapa'} onClick={() => { /* 28/12 (fundadora): o mapa é o nosso mapinha, com fotos e monumentos. */ if (mapa) setMapa(false); else navegar(`/mapinha?d=${destino.id}&de=descobrir`); }}
                 style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '52px', minWidth: '52px', borderRadius: '26px', ...(mapa ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)', color: 'var(--texto)' }) }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11v13.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
               </button>
