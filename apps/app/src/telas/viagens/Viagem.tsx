@@ -122,8 +122,11 @@ export function Viagem() {
     const parar = acompanhar(id, recarregar);
     const aoVoltar = () => document.visibilityState === 'visible' && recarregar();
     document.addEventListener('visibilitychange', aoVoltar);
+    // 28/12: a internet voltou: espera o envio do que ficou guardado e mostra a versão nova (some o aviso vermelho).
+    const online = () => setTimeout(recarregar, 1500);
+    window.addEventListener('online', online);
     const relogio = setInterval(() => document.visibilityState === 'visible' && recarregar(), 15_000);
-    return () => (parar(), document.removeEventListener('visibilitychange', aoVoltar), clearInterval(relogio));
+    return () => (parar(), document.removeEventListener('visibilitychange', aoVoltar), window.removeEventListener('online', online), clearInterval(relogio));
   }, [id, recarregar]);
 
   const { preferencias } = useViajante();
@@ -221,7 +224,7 @@ export function Viagem() {
         {aba === 'grupo' ? <QuemVe v={v} recarregar={recarregar} /> : null}
         {v.offline ? (
           <div role="status" style={{ marginTop: '8px', padding: '10px 12px', borderRadius: '10px', background: 'var(--fundo-escuro)', color: '#fff', fontSize: '14px', lineHeight: '19px' }}>
-            Sem internet. Você está vendo a versão salva {new Date(v.offline).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Mudanças só com conexão.
+            Sem internet: versão salva {new Date(v.offline).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Gastos e paradas feitas salvam depois.
           </div>
         ) : null}
         {soOlha && !v.offline && v.viagem.destino_id && itens.length ? (

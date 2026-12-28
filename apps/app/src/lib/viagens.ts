@@ -11,6 +11,7 @@ import { candidatosRoteiro, lugaresPorIds, reporLugares, type LugarBase } from '
 import { apagarOffline, copiasOffline, guardarOffline, lerOffline, semRede } from './offline';
 import { mesclar, type Pessoa } from './grupo';
 import { planejar, REGRAS_ROTEIRO, type Preferencias } from './planejador';
+import { guardarPendente } from './pendentes';
 import type { Diagnostico } from './linhaDoTempo';
 
 export type Companhia = 'sozinho' | 'casal' | 'familia' | 'amigos' | 'trabalho';
@@ -514,8 +515,9 @@ export async function adicionarLugarLivre(tripId: string, nomeLivre: string): Pr
   return !error;
 }
 export async function marcarFeito(it: Item, feito: boolean) {
-  await supabase.from('trip_items').update({ feito }).eq('id', it.id);
-  if (feito) await registrar(it.trip_id, `Marcou ${nome(it.place_id)} como feito.`);
+  const { error } = await supabase.from('trip_items').update({ feito }).eq('id', it.id).then((r) => r, (e: Error) => ({ error: e }));
+  if (error && semRede(error)) return guardarPendente({ tipo: 'feito', id: it.id, feito });
+  if (feito) await registrar(it.trip_id, `Marcou ${nome(it.place_id)} como feito.`).catch(() => undefined);
 }
 export async function mudarHora(it: Item, hora: string | null) {
   await supabase.from('trip_items').update({ hora: hora || null, automatico: false }).eq('id', it.id);
@@ -525,8 +527,10 @@ export async function mudarHora(it: Item, hora: string | null) {
 /** Marca (ou desmarca) uma tarefa do sistema pela chave. */
 export async function marcarTarefaSistema(tripId: string, chave: string, etapa: string, feita: boolean, titulo: string) {
   const uid = await eu();
-  await supabase.from('trip_tasks').upsert({ trip_id: tripId, chave, etapa, feita, feita_em: feita ? new Date().toISOString() : null, criado_por: uid }, { onConflict: 'trip_id,chave' });
-  if (feita) await registrar(tripId, `Concluiu: ${titulo}.`);
+  const linha = { trip_id: tripId, chave, etapa, feita, feita_em: feita ? new Date().toISOString() : null, criado_por: uid };
+  const { error } = await supabase.from('trip_tasks').upsert(linha, { onConflict: 'trip_id,chave' }).then((r) => r, (e: Error) => ({ error: e }));
+  if (error && semRede(error)) return guardarPendente({ tipo: 'tarefa', linha });
+  if (feita) await registrar(tripId, `Concluiu: ${titulo}.`).catch(() => undefined);
 }
 export async function marcarTarefaPessoal(t: TarefaSalva, tripId: string, feita: boolean) {
   await supabase.from('trip_tasks').update({ feita, feita_em: feita ? new Date().toISOString() : null }).eq('id', t.id);
@@ -559,8 +563,11 @@ export async function removerAporte(tripId: string, id: string) {
 
 export async function adicionarGastoReal(tripId: string, g: Omit<GastoReal, 'id'>) {
   const uid = await eu();
-  const { error } = await supabase.from('trip_spend').insert({ trip_id: tripId, ...g, criado_por: uid });
-  if (!error) await registrar(tripId, `Anotou um gasto: ${g.descricao}.`);
+  const linha = { trip_id: tripId, ...g, criado_por: uid };
+  const { error } = await supabase.from('trip_spend').insert(linha).then((r) => r, (e: Error) => ({ error: e }));
+  // Sem internet: guarda no aparelho e envia sozinho quando voltar (28/12).
+  if (error && semRede(error)) { guardarPendente({ tipo: 'gasto', linha }); return true; }
+  if (!error) await registrar(tripId, `Anotou um gasto: ${g.descricao}.`).catch(() => undefined);
   return !error;
 }
 export async function removerGastoReal(tripId: string, id: string) {
