@@ -35,3 +35,8 @@ Comparação feita com as 16 telas que ela enviou. Inspiração, sem copiar dese
 | Conquistas ("Primeira viagem", "Viagem solo") | — | Falta (fazer à nossa moda: carimbos de passaporte) |
 | Descobrir: filtros tipo, onde (Brasil/fora), custo, "em alta", "roteiro pronto", "nas redes" | Categorias | Falta: tipo, onde, custo e roteiro pronto dá; "em alta"/"nas redes"/nº de viajantes só com dado real |
 | Barra "Monte um dia em [cidade]" no Descobrir | Planejador | Falta o atalho |
+| Página da cidade (Salvador): foto, país, custo $–$$$$ | Não temos página de cidade | Falta: juntar tudo da cidade numa tela |
+| "Lugares em alta" ranqueados, com filtro por tipo e "+" que põe no roteiro, "Já no roteiro" | Mapinha (D-164) tem o "+" | Falta a lista. Contagem de viajantes só com dado nosso (hoje é pouco); ordenar por curadoria/fama até lá |
+| "Antes de ir": dicas em bilhetes (escritas por IA) | Dicas das experiências, com fonte | Falta reunir; as nossas têm fonte, as deles são de IA |
+| "Das redes sociais": listas de criadores | — | Só com autorização do criador (direitos) |
+| Comentários de quem já foi | Avaliações de lugares | Falta recado por cidade |
