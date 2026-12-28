@@ -27,9 +27,20 @@ async function pagina() {
 console.log('— Sem conta');
 let p = await pagina();
 // Descobrir sem escolher cidade (D-036): mural de várias cidades.
-await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
-const cidadesNoMural = new Set(await p.locator('article.postal .postal-legenda small').allInnerTexts().then((t) => t.map((x) => x.split('·')[0].trim())));
-confere(`Descobrir abre com lugares sem escolher cidade (${[...cidadesNoMural].join(', ')})`, (await p.locator('article.postal').count()) >= 8 && cidadesNoMural.size >= 3);
+// 28/12 (fundadora): o mural geral virou cartas de arrastar. Direita: Quero ir; esquerda: pula; Desfazer volta.
+await p.evaluate(() => localStorage.setItem('bovair.descobrir.dica', '1'));
+await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('.cartas-arrastar article.carta').first().waitFor({ timeout: 30000 }).catch(() => {}); await p.waitForTimeout(800);
+const carta = () => p.locator('.cartas-arrastar article.carta').first();
+const primeira = await carta().getAttribute('aria-label').catch(() => null);
+confere(`Descobrir abre com uma carta com foto (${primeira})`, Boolean(primeira) && (await carta().locator('img').count()) === 1);
+await p.getByRole('button', { name: `Quero ir: ${primeira}` }).evaluate((e) => e.click()); await p.waitForTimeout(900);
+confere('direita salva em Quero ir e passa para a próxima', (await p.locator('.cartas-aviso').innerText()).includes('Quero ir') && (await carta().getAttribute('aria-label')) !== primeira);
+await p.getByRole('button', { name: 'Desfazer o último' }).click(); await p.waitForTimeout(600);
+confere('Desfazer volta a carta', (await carta().getAttribute('aria-label')) === primeira);
+const segunda = primeira;
+await p.getByRole('button', { name: `Pular ${segunda}` }).evaluate((e) => e.click()); await p.waitForTimeout(900);
+confere('esquerda pula', (await carta().getAttribute('aria-label')) !== segunda);
+await p.getByRole('button', { name: 'Desfazer o último' }).click(); await p.waitForTimeout(600);
 await p.screenshot({ path: `${OUT}/00-descobrir-geral.png` });
 // D-100: o mural geral não tem mais fileira de selos; as curiosidades abrem pela faixa com foto.
 confere('mural geral sem fileira de selos', (await p.locator('.mural-selo').count()) === 0);
@@ -49,7 +60,7 @@ await p.screenshot({ path: `${OUT}/00b-curiosos.png` });
 await p.goto(URL + '#/inicio'); await p.waitForTimeout(4000);
 confere('Início tem a faixa "Lugares curiosos"', (await p.getByRole('list', { name: 'Lugares curiosos' }).getByRole('button').count()) >= 4);
 await p.getByRole('list', { name: 'Lugares curiosos' }).scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/00c-inicio-curiosos.png` });
-await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('article.postal').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1000);
+await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('article.carta').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1000);
 // Fundadora (10/12): sem cidades aleatórias no topo; só as da pessoa (viagens, favoritas, a última aberta).
 // D-100: no topo, uma busca só ("Para onde você vai?"); sem fileira de cidades nem filtros antes das fotos.
 confere('topo com uma busca só', (await p.getByRole('button', { name: 'Escolher cidade' }).count()) === 1 && (await p.getByRole('group', { name: 'Cidades' }).count()) === 0 && (await p.locator('#estado-cidade').count()) === 0);
