@@ -20,10 +20,13 @@ async function pagina(entrar) {
   return p;
 }
 // 28/12 (D-128): sem conta o app só mostra a porta; a faixa é testada com conta, no Descobrir.
-for (const entrar of [true]) {
+// 28/12 (noite): o convite do Descobrir saiu (fundadora); a faixa "Lugares curiosos" do Início sem conta é a entrada.
+for (const entrar of [false]) {
   console.log(entrar ? '— Com conta' : '— Sem conta');
   const p = await pagina(entrar);
   // 28/12: com conta, a faixa mora no Descobrir (Início virou Viagens).
+  // Sem conta, o Início abre depois do "Começar" da porta.
+  if (!entrar) { await p.goto(URL); await p.waitForTimeout(2500); await p.getByRole('button', { name: 'Começar' }).click(); await p.waitForTimeout(3000); }
   await p.goto(URL + (entrar ? '#/descobrir' : '#/inicio')); await todasCidades(p); await p.waitForTimeout(2500);
   // Sem conta: a faixa do Início. Com conta: o convite com foto do Descobrir (uma entrada só).
   const faixa = p.getByRole('list', { name: 'Lugares curiosos' });

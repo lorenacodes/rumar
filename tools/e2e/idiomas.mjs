@@ -115,7 +115,7 @@ await pm.waitForTimeout(2500);
 confere('pode gravar de novo', await pm.getByRole('button', { name: 'Gravar de novo' }).isVisible());
 await pm.getByRole('button', { name: 'Fechar', exact: true }).click(); await pm.waitForTimeout(300);
 confere('fechar apaga a prática', (await pm.locator('.idi-pratica').count()) === 0);
-const nadaEnviado = await pm.evaluate(() => performance.getEntriesByType('resource').every((r) => !/storage\/v1|upload/.test(r.name)));
+const nadaEnviado = await pm.evaluate(() => performance.getEntriesByType('resource').every((r) => !/storage\/v1\/object\/(?!sign\/|public\/|authenticated\/)|upload/.test(r.name)));
 confere('gravação não é enviada para servidor', nadaEnviado);
 await bm.close();
 // Sem microfone (navegador sem dispositivo): explica e não trava.

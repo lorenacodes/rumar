@@ -106,7 +106,7 @@ const rioId = await p.evaluate(async () => {
   return (await r.json())[0]?.id;
 });
 await p.goto(URL + `#/descobrir?d=br-3304557&viagem=${rioId}`); await p.waitForTimeout(5000); // D-100: "No roteiro" só quando veio da viagem
-confere('menu com 3 abas (Início é o perfil)', (await p.locator('nav[aria-label="Abas"] button').allInnerTexts()).join('|') === 'Início|Descobrir|Viagens');
+confere('menu com 3 abas (Início é o perfil)', (await p.locator('nav[aria-label="Abas"] button').allInnerTexts()).map((t) => t.split('\n').pop()).join('|') === 'Início|Descobrir|Viagens');
 // D-100: o verso do postal (motivos "Combina") saiu da tela limpa; a ordem por afinidade continua.
 confere('botão "No roteiro" (já tem viagem para o Rio)', (await p.getByRole('button', { name: /No roteiro/ }).count()) > 0);
 await p.screenshot({ path: `${OUT}/05-feed-com-conta.png` });
@@ -120,7 +120,7 @@ const linhaAmigos = p.getByRole('button', { name: /^Amigos/ });
 confere('Perfil tem a linha Amigos', (await linhaAmigos.count()) === 1);
 await p.screenshot({ path: `${OUT}/06-perfil-amigos.png` });
 await linhaAmigos.click(); await p.waitForTimeout(2500);
-confere('Amigos abre a busca de pessoas, com Início (perfil) ativo no menu', /#\/perfil\/amigos/.test(p.url()) && (await p.locator('#busca-pessoa').count()) === 1 && (await p.locator('nav[aria-label="Abas"] [aria-current="page"]').innerText()) === 'Início');
+confere('Amigos abre a busca de pessoas, com Início (perfil) ativo no menu', /#\/perfil\/amigos/.test(p.url()) && (await p.locator('#busca-pessoa').count()) === 1 && (await p.locator('nav[aria-label="Abas"] [aria-current="page"]').innerText()).split('\n').pop() === 'Início');
 await p.screenshot({ path: `${OUT}/07-amigos.png` });
 await p.goto(URL + '#/social'); await p.waitForTimeout(1500);
 confere('endereço antigo /social leva para Amigos', /#\/perfil\/amigos/.test(p.url()));

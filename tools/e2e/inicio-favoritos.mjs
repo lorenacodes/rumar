@@ -20,11 +20,12 @@ for (const largura of [390, 320]) {
   await painel.getByRole('button', { name: /Lugares que quero ir/ }).click(); await p.waitForTimeout(1500);
   confere(`${largura}px: abre os lugares salvos`, /#\/descobrir\?ver=salvos/.test(p.url()));
   await p.goto(URL + '#/inicio'); await p.waitForTimeout(6000);
-  const cartao = p.getByRole('list', { name: 'Próximas viagens' }).getByRole('button', { name: /^Ver a viagem para/ }).first(); // 28/12: o Início é o perfil
-  if (await cartao.count()) {
-    const n = await cartao.locator('img').count();
-    confere(`${largura}px: fotos na próxima viagem (${n})`, n >= 1);
-  } else confere(`${largura}px: conta de teste tem próxima viagem`, false);
+  // 28/12 (fundadora): as próximas viagens saíram do perfil (ficam na aba Viagens), salvo a que está acontecendo agora.
+  confere(`${largura}px: perfil sem "Suas próximas viagens"`, (await p.getByText(/^Suas? próximas? viage/).count()) === 0);
+  await p.goto(URL + '#/viagens'); await p.waitForTimeout(5000);
+  const n = await p.locator('.vg-alto img').count();
+  confere(`${largura}px: a próxima viagem aparece com foto na aba Viagens (${n})`, n >= 1);
+  await p.goto(URL + '#/inicio'); await p.waitForTimeout(3000);
   confere(`${largura}px: link antigo de favoritos saiu`, (await p.getByText('Mudar meus destinos favoritos').count()) === 0);
   confere(`${largura}px: sem rolagem para o lado`, (await p.evaluate(() => document.documentElement.scrollWidth)) <= largura);
 }

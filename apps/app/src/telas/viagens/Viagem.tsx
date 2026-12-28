@@ -123,10 +123,11 @@ export function Viagem() {
     const aoVoltar = () => document.visibilityState === 'visible' && recarregar();
     document.addEventListener('visibilitychange', aoVoltar);
     // 28/12: a internet voltou: espera o envio do que ficou guardado e mostra a versão nova (some o aviso vermelho).
-    const online = () => setTimeout(recarregar, 1500);
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const online = () => { clearTimeout(espera); espera = setTimeout(recarregar, 1500); };
     window.addEventListener('online', online);
     const relogio = setInterval(() => document.visibilityState === 'visible' && recarregar(), 15_000);
-    return () => (parar(), document.removeEventListener('visibilitychange', aoVoltar), window.removeEventListener('online', online), clearInterval(relogio));
+    return () => (parar(), document.removeEventListener('visibilitychange', aoVoltar), window.removeEventListener('online', online), clearTimeout(espera), clearInterval(relogio));
   }, [id, recarregar]);
 
   const { preferencias } = useViajante();
