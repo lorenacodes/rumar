@@ -157,7 +157,7 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
           {forca >= 0 ? <Coracao /> : <Xis />}
         </span>
         {estouro ? <span key={estouro.n} className={`cartas-estouro cartas-estouro--${estouro.dir === 1 ? 'sim' : 'nao'}`} aria-hidden="true">{estouro.dir === 1 ? <Coracao /> : <Xis />}</span> : null}
-        {estouro?.dir === 1 ? <span key={`f${estouro.n}`} className="cartas-faiscas" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} />)}</span> : null}
+        {estouro?.dir === 1 ? <span key={`f${estouro.n}`} className="cartas-faiscas" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i}>{i % 2 ? null : <Coracao />}</i>)}</span> : null}
       </div>
       <div className="cartas-aviso" role="status">{aviso}</div>
       <Acoes feitos={feitos.length} desfazer={desfazer}>
@@ -205,31 +205,35 @@ function Carta({ c, camada, subir = 0, aoFalhar }: { c: CartaLugar; camada: 0 | 
   );
 }
 
-/** Coração com volume (desenho próprio, sem emoji): gradiente, brilho e sombra. */
-function Coracao() {
-  const id = useId().replace(/:/g, '');
+/**
+ * Coração e X "inflados" (desenho próprio, sem emoji): a luz especular sobre a forma borrada dá o volume de balão,
+ * uma sombra interna afunda as bordas e um aro branco grosso separa da foto.
+ */
+function Inflado({ id, d, cor, viewBox, aro = 7 }: { id: string; d: string; cor: [string, string, string]; viewBox: string; aro?: number }) {
   return (
-    <svg viewBox="0 0 100 92" width="100%" height="100%">
+    <svg viewBox={viewBox} width="100%" height="100%" style={{ overflow: 'visible' }}>
       <defs>
-        <linearGradient id={`c${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FF8A73" /><stop offset=".55" stopColor="#E4573F" /><stop offset="1" stopColor="#B8402B" /></linearGradient>
-        <radialGradient id={`b${id}`} cx=".3" cy=".25" r=".5"><stop offset="0" stopColor="#fff" stopOpacity=".85" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`g${id}`} x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stopColor={cor[0]} /><stop offset=".5" stopColor={cor[1]} /><stop offset="1" stopColor={cor[2]} /></linearGradient>
+        <filter id={`f${id}`} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b" />
+          <feSpecularLighting in="b" surfaceScale="7" specularConstant=".9" specularExponent="22" lightingColor="#ffffff" result="s">
+            <fePointLight x="-40" y="-80" z="160" />
+          </feSpecularLighting>
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="si" />
+          <feOffset in="SourceAlpha" dx="0" dy="-6" result="o" />
+          <feGaussianBlur in="o" stdDeviation="5" result="ob" />
+          <feComposite in="SourceAlpha" in2="ob" operator="out" result="borda" />
+          <feFlood floodColor="#000" floodOpacity=".22" />
+          <feComposite in2="borda" operator="in" result="sombra" />
+          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="sombra" /><feMergeNode in="si" /></feMerge>
+        </filter>
       </defs>
-      <path d="M50 88C20 66 4 49 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 21-16 38-46 60z" fill={`url(#c${id})`} stroke="#fff" strokeWidth="3.5" />
-      <path d="M50 88C20 66 4 49 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 21-16 38-46 60z" fill={`url(#b${id})`} />
+      <path d={d} fill="#fff" stroke="#fff" strokeWidth={aro * 2} strokeLinejoin="round" />
+      <path d={d} fill={`url(#g${id})`} filter={`url(#f${id})`} />
     </svg>
   );
 }
-
-/** X com volume, no tom neutro da marca. */
-function Xis() {
-  const id = useId().replace(/:/g, '');
-  return (
-    <svg viewBox="0 0 100 100" width="100%" height="100%">
-      <defs>
-        <linearGradient id={`x${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8C7E74" /><stop offset="1" stopColor="#4E423A" /></linearGradient>
-      </defs>
-      <path d="M22 10 50 38 78 10a8.5 8.5 0 0 1 12 12L62 50l28 28a8.5 8.5 0 0 1-12 12L50 62 22 90a8.5 8.5 0 0 1-12-12l28-28L10 22a8.5 8.5 0 0 1 12-12z" fill={`url(#x${id})`} stroke="#fff" strokeWidth="3.5" strokeLinejoin="round" />
-      <path d="M24 16 50 42 76 16" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
+const CORACAO = 'M50 90C19 68 4 50 4 29 4 15 15 5 28.5 5 37.5 5 45.5 10 50 18 54.5 10 62.5 5 71.5 5 85 5 96 15 96 29c0 21-15 39-46 61z';
+const XIS = 'M24 9 50 35 76 9a10.5 10.5 0 0 1 15 15L65 50l26 26a10.5 10.5 0 0 1-15 15L50 65 24 91A10.5 10.5 0 0 1 9 76l26-26L9 24A10.5 10.5 0 0 1 24 9z';
+function Coracao() { const id = useId().replace(/:/g, ''); return <Inflado id={id} d={CORACAO} viewBox="0 0 100 95" cor={['#FF9A86', '#F2563F', '#C2352A']} />; }
+function Xis() { const id = useId().replace(/:/g, ''); return <Inflado id={id} d={XIS} viewBox="0 0 100 100" cor={['#8FD3E8', '#3E9BBC', '#22627D']} />; }
