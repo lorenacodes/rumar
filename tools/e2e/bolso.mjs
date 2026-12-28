@@ -32,6 +32,7 @@ confere('gráfico aparece', (await p.locator('figure svg[role=img]').count()) ==
 if (OUT) await p.screenshot({ path: `${OUT}/nova-bolso.png`, fullPage: true });
 await p.getByRole('button', { name: 'Criar viagem' }).click(); await p.waitForTimeout(8000);
 confere('abre a viagem', /#\/viagem\//.test(p.url()));
+await p.getByRole('button', { name: /para preparar|Tudo pronto/ }).first().click().catch(() => {}); await p.waitForTimeout(1500);
 const bolso = p.getByRole('region', { name: 'Dinheiro da viagem' });
 confere('topo da viagem mostra o bolso com gráfico', (await bolso.locator('svg[role=img]').count()) === 1);
 if (OUT) await p.screenshot({ path: `${OUT}/viagem-bolso.png` });

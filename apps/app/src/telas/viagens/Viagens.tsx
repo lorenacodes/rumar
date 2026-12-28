@@ -18,6 +18,9 @@ import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
 import { perfilPublico } from '../../lib/social';
 import { periodo, Rotulo } from './comum';
 import { PertoDeVoce } from '../s25/PertoDeVoce';
+import { BotaoFavoritos } from '../s25/Inicio';
+import { meusFavoritos } from '../../lib/social';
+import { cancelarExclusao, estadoExclusao } from '../../lib/privacidade';
 
 /** Viagens: as minhas (e convites), as que os amigos compartilharam, e criar uma nova. */
 export function Viagens() {
@@ -30,6 +33,10 @@ export function Viagens() {
   const carregar = () => void listarViagens().then(setDados);
   // Andamento de cada viagem: paradas no roteiro, hospedagem escolhida e quanto do orçamento já foi guardado.
   const [aba, setAba] = useState<'proximas' | 'feitas' | 'salvas'>('proximas');
+  // Vieram do Início (28/12): aviso de exclusão da conta (LGPD) e o coração dos favoritos.
+  const [exclusao, setExclusao] = useState<Date | null>(null);
+  const [nFavs, setNFavs] = useState(0);
+  useEffect(() => { if (!sessao) return; void estadoExclusao().then((e) => setExclusao(e?.apagaEm ?? null)); void meusFavoritos().then((f) => setNFavs(f.length)); }, [sessao]);
   const [andamento, setAndamento] = useState<Map<string, { paradas: number; hosp: boolean; pct: number | null }>>(new Map());
   // O que dá vontade: os lugares mais conhecidos do roteiro e quantas experiências únicas a cidade tem.
   const [desejo, setDesejo] = useState<Map<string, { lugares: string[]; total: number; experiencias: number }>>(new Map());
@@ -172,10 +179,19 @@ export function Viagens() {
         {/* 28/12 (fundadora: "nada organizado"): título com +, três abas e só os cartões. Ideias de destino ficam no Descobrir. */}
         <div className="vg-cab">
           <h1 style={{ ...titulo, margin: 0 }}>Minhas viagens</h1>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <BotaoFavoritos quantos={nFavs} sessao />
           <button type="button" className="r-btn vg-nova" aria-label="Nova viagem" onClick={() => navegar('/viagens/nova')} style={{ borderRadius: '50%' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
           </button>
+          </span>
         </div>
+        {exclusao ? (
+          <div role="status" className="vg-exclusao">
+            Sua conta será apagada em <b>{exclusao.toLocaleDateString('pt-BR')}</b>.{' '}
+            <button type="button" className="r-btn" onClick={() => void cancelarExclusao().then(() => setExclusao(null))}>Desistir da exclusão</button>
+          </div>
+        ) : null}
         {convites.length ? (
           <div className="viagens-grupo viagens-convites">
             <Rotulo>Convites</Rotulo>

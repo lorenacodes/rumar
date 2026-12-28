@@ -21,10 +21,11 @@ if (process.env.DEBUG) console.log(await p.evaluate(async (id) => {
   const base = `https://${k.slice(3, -11)}.supabase.co/rest/v1`;
   return JSON.stringify({ m: await (await fetch(`${base}/trip_members?trip_id=eq.${id}&select=*`, { headers: h })).json(), t: await (await fetch(`${base}/trips?id=eq.${id}&select=id,data_ida,noites`, { headers: h })).json() });
 }, id));
-await p.goto(URL + '#/inicio'); await p.reload(); await p.waitForTimeout(5000);
+// 28/12: o convite para avaliar está nos Avisos.
+await p.goto(URL + '#/notificacoes'); await p.reload(); await p.waitForTimeout(5000);
 if (process.env.DEBUG) console.log((await p.locator('main').innerText()).slice(0, 400));
 const botao = p.getByRole('button', { name: /Como foi Maceió\?/ });
-confere('Início convida a avaliar a viagem que acabou', await botao.isVisible().catch(() => false));
+confere('Avisos convidam a avaliar a viagem que acabou', await botao.isVisible().catch(() => false));
 await botao.click().catch(() => {}); await p.waitForTimeout(4000);
 confere('abre a viagem para avaliar e postar', /#\/viagem\//.test(p.url()) && /(Onde você foi|Como foi|Fotos da viagem)/.test(await p.locator('main').innerText()));
 await apagarViagem(p, id);

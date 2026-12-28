@@ -53,7 +53,7 @@ console.log('— 7. Mapa');
 await ana.getByRole('tab', { name: 'Mapa' }).click(); await ana.waitForTimeout(5000); await foto(ana, 'viagem-mapa');
 console.log('    marcadores no mapa:', await ana.locator('.maplibregl-marker').count(), '| canvas:', await ana.locator('canvas.maplibregl-canvas').count());
 console.log('— 5. Hospedagem');
-await ana.getByRole('tab', { name: /Hospedagem/ }).click(); await ana.waitForTimeout(500);
+await ana.getByRole('tab', { name: 'Roteiro' }).click(); await ana.waitForTimeout(800); await ana.getByRole('button', { name: /Onde ficar/ }).first().click(); await ana.waitForTimeout(500);
 await ana.waitForTimeout(2500);
 // Sem a chave da LiteAPI, a aba explica antes (sem botão); com a chave, busca de verdade.
 if (await ana.getByRole('button', { name: /Buscar para 2 pessoas/ }).count()) { await ana.getByRole('button', { name: /Buscar para 2 pessoas/ }).click(); await ana.waitForTimeout(6000); }

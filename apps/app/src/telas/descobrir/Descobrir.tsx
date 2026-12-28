@@ -26,6 +26,8 @@ import { Voltar } from '../../ui/pecas';
 import { FotoLugar } from '../../ui/foto';
 import { Mapa } from '../../ui/Mapa';
 import { ConviteCuriosidades, FeedGeral, FeedLugares } from './Feed';
+import { useSessao } from '../../conta/servico';
+import { AmigosEstiveram, ViagensDaGalera } from '../s25/Inicio';
 import { Experiencias } from './Experiencias';
 import { ExplorarCidades } from './ExplorarCidades';
 import { faixaDoLugar, NOME_FAIXA } from '../../lib/nivel';
@@ -91,6 +93,7 @@ function ConviteRoteiro({ destinoId, cidade }: { destinoId: string; cidade: stri
 }
 
 export function Descobrir() {
+  const sessao = useSessao();
   const navegar = useNavigate();
   const [params, setParams] = useSearchParams();
   const viagem = params.get('viagem');
@@ -267,10 +270,13 @@ export function Descobrir() {
           <>
             {/* D-100: uma busca só, com cara de busca. Nada de fileiras de botões antes das fotos. */}
             <button type="button" className="r-btn" onClick={() => setTrocando(true)} aria-label="Escolher cidade"
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', marginTop: '14px', padding: '0 18px', borderRadius: '27px', background: 'var(--cartao-1)', color: 'var(--texto-sec)', font: "500 16px 'Open Sans'", textAlign: 'left' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', marginTop: '14px', padding: '0 18px', borderRadius: '27px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06)', color: 'var(--texto-sec)', font: "500 16px 'Open Sans'", textAlign: 'left' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
               Para onde você vai?
             </button>
+            {/* 28/12: o que era do Início com conta (amigos e curiosos) mora no Descobrir. */}
+            {sessao ? <ViagensDaGalera /> : null}
+            {sessao ? <AmigosEstiveram /> : null}
             <ConviteCuriosidades />
             {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
           </>

@@ -60,3 +60,5 @@ html:not(.modo-design) .tela button.r-btn.vg-aba.sel { background: #FBE3D8; bord
 .vg-vazio-cartao b { font: 600 17px 'Lexend Exa'; }
 .vg-vazio-cartao span { font-size: 14px; color: var(--texto-sec); margin-bottom: 8px; }
 html:not(.modo-design) .tela button.r-btn.vg-linha { display: block; width: 100%; min-height: 48px; margin-top: 8px; color: #B04A33; font: 700 15px 'Open Sans'; }
+.vg-exclusao { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: #fff; font-size: 14px; line-height: 20px; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06); }
+html:not(.modo-design) .tela .vg-exclusao button.r-btn { min-height: 36px; padding: 0; color: #B04A33; font-weight: 700; }

@@ -654,7 +654,8 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   </div>
                   {semOutra === it.id ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem outra opção dessa categoria por perto.</div> : null}
                   {it.situacao === 'sugerido' ? <div style={{ font: "600 13px 'Open Sans'", color: 'var(--ambar)', marginTop: '6px' }}>Sugestão de um participante</div> : null}
-                  {quem ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem}</div> : null}
+                  {/* Uma linha só: para quem é, ou o motivo principal (ex.: "opção vegetariana"). */}
+                  {quem || motivos.length ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? motivos[0]}</div> : null}
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
                   {l.tags.includes('beach') ? <div style={{ fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginTop: '6px' }}>Vá de roupa de banho e leve toalha.</div> : null}
                   {/* 28/12 (organização): uma ação à mostra; o resto fica em "Mais". */}

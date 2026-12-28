@@ -22,13 +22,20 @@ async function pagina(entrar) {
 for (const entrar of [false, true]) {
   console.log(entrar ? '— Com conta' : '— Sem conta');
   const p = await pagina(entrar);
-  await p.goto(URL + '#/inicio'); await p.waitForTimeout(4000);
+  // 28/12: com conta, a faixa mora no Descobrir (Início virou Viagens).
+  await p.goto(URL + (entrar ? '#/descobrir' : '#/inicio')); await p.waitForTimeout(5000);
+  // Sem conta: a faixa do Início. Com conta: o convite com foto do Descobrir (uma entrada só).
   const faixa = p.getByRole('list', { name: 'Lugares curiosos' });
-  confere('Início tem a faixa de curiosidades', (await faixa.getByRole('button').count()) >= 4);
-  const primeiro = (await faixa.getByRole('button').first().innerText()).split('\n')[0];
-  await faixa.getByRole('button').first().click(); await p.waitForTimeout(3500);
+  let primeiro = null;
+  if (!entrar) {
+    confere('Início tem a faixa de curiosidades', (await faixa.getByRole('button').count()) >= 4);
+    primeiro = (await faixa.getByRole('button').first().innerText()).split('\n')[0];
+    await faixa.getByRole('button').first().click(); await p.waitForTimeout(3500);
+  } else {
+    await p.getByRole('button', { name: /^Curiosidades do mundo:/ }).click(); await p.waitForTimeout(3500);
+  }
   const fichas = p.locator('article.ficha');
-  confere(`abre a ficha tocada primeiro (${primeiro})`, /#\/curiosos/.test(p.url()) && (await fichas.first().getAttribute('aria-label')) === primeiro);
+  confere(`abre a ficha tocada primeiro (${primeiro})`, /#\/curiosos/.test(p.url()) && (primeiro === null || (await fichas.first().getAttribute('aria-label')) === primeiro));
   confere('ficha tem "Você sabia?" com fonte', (await p.getByText('Você sabia?').count()) > 0 && (await p.getByRole('link', { name: 'Wikipédia' }).count()) > 0);
   await p.screenshot({ path: `${OUT}/ficha-${entrar ? 'com' : 'sem'}-conta.png` });
   const antes = await fichas.count();

@@ -31,7 +31,7 @@ try {
   t = await texto();
   confere('pedido registrado com data (14 dias)', /Sua conta será apagada em \d\d\/\d\d\/\d{4}/.test(t));
   await p.goto(URL + '#/inicio'); await p.waitForTimeout(3000);
-  confere('aviso de exclusão no Início', /Sua conta será apagada em/.test(await texto()));
+  confere('aviso de exclusão em Viagens (tela inicial)', /Sua conta será apagada em/.test(await texto()));
   await p.getByRole('button', { name: 'Desistir da exclusão' }).click(); await p.waitForTimeout(2000);
   await p.goto(URL + '#/perfil/privacidade'); await p.waitForTimeout(2000);
   confere('desistir cancela o pedido', /Excluir minha conta/.test(await texto()));

@@ -21,6 +21,7 @@ await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair
 await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
 await p.goto(URL + '#/viagens/nova?d=fr-paris'); await p.waitForTimeout(2000); await passo(p, 5);
 await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(7000);
+await p.getByRole('button', { name: /para preparar|Tudo pronto/ }).first().click().catch(() => {}); await p.waitForTimeout(1500);
 await p.getByRole('button', { name: /Antes de partir/ }).click(); await p.waitForTimeout(500);
 let t = await texto();
 confere('tarefa "Aprender frases básicas em francês" na linha do tempo', /Aprender frases básicas em francês/.test(t));

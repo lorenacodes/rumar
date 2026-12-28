@@ -24,8 +24,8 @@ await t.getByRole('button', { name: 'Postar', exact: true }).click(); await t.wa
 confere('foto postada na viagem pública', /postad/i.test((await t.locator('[role=status]').first().textContent().catch(() => '')) ?? ''));
 
 const bia = await entrar('e2e.bia@bovair.com.br');
-await bia.goto(URL + '#/inicio'); await bia.waitForTimeout(5000);
-confere('Início mostra "Viagens da galera"', await bia.getByRole('list', { name: 'Viagens da galera' }).isVisible().catch(() => false));
+await bia.goto(URL + '#/descobrir'); await bia.waitForTimeout(6000);
+confere('Descobrir mostra "Viagens da galera"', await bia.getByRole('list', { name: 'Viagens da galera' }).isVisible().catch(() => false));
 await bia.goto(URL + '#/viagens/galera'); await bia.waitForTimeout(5000);
 const card = bia.locator('article', { hasText: 'Olinda' }).first();
 confere('feed mostra a viagem de Olinda', await card.isVisible().catch(() => false));

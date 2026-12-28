@@ -93,7 +93,7 @@ function CartaoPequeno({ d, i = 0, total = 0 }: { d: DestinoCartao; i?: number; 
 }
 
 /** "Onde seus amigos estiveram" (D-063): só o que tem foto (álbum das viagens e fotos de lugares aprovadas). */
-function AmigosEstiveram() {
+export function AmigosEstiveram() {
   const navegar = useNavigate();
   const [itens, setItens] = useState<AmigoEsteve[]>([]);
   useEffect(() => void amigosEstiveram(20).then(setItens), []);
@@ -129,7 +129,7 @@ function AmigosEstiveram() {
 }
 
 /** Faixa "Viagens da galera" (D-071): prévia do feed; o último cartão abre o feed inteiro. */
-function ViagensDaGalera() {
+export function ViagensDaGalera() {
   const navegar = useNavigate();
   const [itens, setItens] = useState<PostViagem[]>([]);
   useEffect(() => void feedViagens(8).then(setItens), []);
@@ -165,7 +165,7 @@ function ViagensDaGalera() {
 }
 
 /** Faixa "Lugares curiosos" (D-038/D-039): curiosidades do mundo; toque abre a ficha. */
-function Curiosos() {
+export function Curiosos() {
   const navegar = useNavigate();
   const [itens, setItens] = useState<{ id: string; nome: string; foto: string; onde: string; mundo: boolean }[]>([]);
   useEffect(() => {
@@ -283,7 +283,7 @@ function OQueFaz() {
 
 
 /** Coração no topo: favoritos à mão (destinos e lugares que quero ir). */
-function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean }) {
+export function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean }) {
   const navegar = useNavigate();
   const [aberto, setAberto] = useState(false);
   const item = { display: 'block', width: '100%', minHeight: '44px', padding: '0 14px', textAlign: 'left' as const, fontSize: '15px', fontWeight: 600 };

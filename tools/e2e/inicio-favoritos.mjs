@@ -17,7 +17,7 @@ for (const largura of [390, 320]) {
   await p.getByRole('menuitem', { name: /Destinos favoritos/ }).click(); await p.waitForTimeout(1500);
   confere(`${largura}px: abre os destinos favoritos`, /#\/destinos/.test(p.url()));
   await p.goto(URL + '#/inicio'); await p.waitForTimeout(6000);
-  const cartao = p.getByRole('button', { name: /^Próxima viagem/ });
+  const cartao = p.getByRole('button', { name: /: (Faltam \d+ dias|Falta 1 dia|É hoje|Acontecendo agora)/ }).first();
   if (await cartao.count()) {
     const n = await cartao.locator('img').count();
     confere(`${largura}px: fotos na próxima viagem (${n})`, n >= 1);

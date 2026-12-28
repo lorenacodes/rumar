@@ -51,13 +51,14 @@ await foto('nova-viagem');
 await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(7000);
 const id = p.url().split('/viagem/')[1]?.split('?')[0];
 console.log('   viagem', id);
+await p.getByRole('button', { name: /para preparar|Tudo pronto/ }).first().click().catch(() => {}); await p.waitForTimeout(1500);
 await foto('etapas');
 await p.getByRole('button', { name: /Documentos/ }).first().click(); await p.waitForTimeout(400);
 // Cara de app (26/12): a fonte fica no "Fonte" de cada tarefa; abre a do próximo passo.
 await p.getByRole('button', { name: 'Fonte', exact: true }).first().click(); await p.waitForTimeout(300);
 let t = await texto();
 await foto('etapas-documentos');
-confere('abre em Etapas com dias faltando', /Faltam \d+ dias/.test(t));
+confere('Preparar mostra os dias faltando', /Faltam \d+ dias/.test(t));
 confere('pede renovação do passaporte (regra Schengen)', /Renovar o passaporte/.test(t));
 confere('visto: brasileiros não precisam', /não precisam para turismo/.test(t));
 confere('ETIAS como "ainda não está em funcionamento"', /ETIAS.*ainda não está em funcionamento/.test(t));
@@ -144,7 +145,7 @@ const hora = p.locator('input[type="time"]').first();
 if (await hora.count()) { await hora.fill('10:15'); await hora.blur(); await p.waitForTimeout(2500); confere('horário alterado', /10h15/.test(await texto())); }
 
 console.log('— Encerrar');
-await p.getByRole('tab', { name: 'Etapas' }).click(); await p.waitForTimeout(800);
+await p.getByRole('button', { name: /para preparar|Tudo pronto/ }).first().click(); await p.waitForTimeout(800);
 await p.getByRole('button', { name: 'Encerrar a viagem' }).click(); await p.waitForTimeout(400);
 await p.getByRole('radio', { name: '4 de 5' }).click();
 await p.getByRole('dialog').getByRole('button', { name: 'Encerrar a viagem' }).click(); await p.waitForTimeout(3000);
