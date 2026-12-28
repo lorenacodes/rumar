@@ -98,6 +98,8 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
       const i = new Image();
       i.onload = () => setProntas((s) => new Set(s).add(c.id));
       i.onerror = () => setFalhou((s) => new Set(s).add(c.id));
+      // Foto que demora demais sai do baralho: uma só não pode travar as outras (fundadora viu a mesa vazia, 28/12).
+      window.setTimeout(() => { if (!i.complete || !i.naturalWidth) setFalhou((s) => new Set(s).add(c.id)); }, 7000);
       i.src = c.foto;
     }
   }, [candidatos, pos]);

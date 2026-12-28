@@ -25,7 +25,7 @@ import { EscolherDestino } from '../../ui/escolherDestino';
 import { Voltar } from '../../ui/pecas';
 import { FotoLugar } from '../../ui/foto';
 import { Mapa } from '../../ui/Mapa';
-import { ConviteCuriosidades, FeedGeral, FeedLugares } from './Feed';
+import { FeedGeral, FeedLugares } from './Feed';
 import { useSessao } from '../../conta/servico';
 import { AmigosEstiveram, ViagensDaGalera } from '../s25/Inicio';
 import { Experiencias } from './Experiencias';
@@ -281,7 +281,9 @@ export function Descobrir() {
             {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
             {sessao ? <ViagensDaGalera /> : null}
             {sessao ? <AmigosEstiveram /> : null}
-            <ConviteCuriosidades />
+            {/* 28/12 (fundadora): sem a faixa "Curiosidades do mundo" (os curiosos já entram nas cartas).
+                Espaço no fim para nada ficar colado no menu. */}
+            <div aria-hidden="true" style={{ flex: 'none', height: '120px' }} />
           </>
         ) : null}
 
