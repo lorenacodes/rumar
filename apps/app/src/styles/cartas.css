@@ -57,15 +57,3 @@ html:not(.modo-design) .tela button.r-btn.cartas-desfazer:disabled { opacity: .4
 /* Prévia: o símbolo acompanha o cartão devagar; o rótulo diz o que o gesto faz. */
 .cartas-simbolo--demo { transition: opacity .45s ease, transform .55s cubic-bezier(.45,0,.2,1); }
 .cartas-simbolo-rotulo { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--texto); font: 700 15px/1 'Inter'; white-space: nowrap; box-shadow: 0 4px 14px rgba(60,20,10,.18); }
-
-
-/* 28/12 (fundadora): cada carta é uma janela de avião. Moldura creme da cabine, vidro com reflexo e a cortina
-   um pouco abaixada no alto; o texto fica no centro de baixo, dentro do vidro. */
-html:not(.modo-design) .carta { border-radius: 46% / 30%; border: 14px solid #F3E8DA; box-shadow: 0 0 0 1px #E6D6BF, 0 2px 4px rgba(80,50,30,.08), 0 18px 38px rgba(80,50,30,.2); background: #F3E8DA; }
-html:not(.modo-design) .carta::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), inset 0 10px 24px rgba(40,25,15,.35);
-  background: linear-gradient(180deg, #E9DCCB 0 7%, rgba(233,220,203,0) 7.2%) no-repeat; }
-html:not(.modo-design) .carta::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.16) 38%, rgba(255,255,255,0) 46%); }
-html:not(.modo-design) .carta-texto { z-index: 1; padding: 90px 40px 44px; text-align: center; }
-html:not(.modo-design) .carta-texto h3 { font-size: 25px; line-height: 29px; }
