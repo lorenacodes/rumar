@@ -15,6 +15,7 @@ import { BotaoFavoritos } from '../s25/Inicio';
 import { meusFavoritos } from '../../lib/social';
 import { useNaoLidos } from '../avisos/Avisos';
 import { LugaresEFotos } from './LugaresEFotos';
+import { bloquear, privacidadeDoPerfil, type PrivacidadeDoPerfil } from '../../lib/privacidadePerfil';
 import { Avatar } from '../../ui/avatar';
 import { FotoLugar } from '../../ui/foto';
 import { GradeDeFotos } from '../../ui/GradeDeFotos';
@@ -49,6 +50,7 @@ export function Pessoa() {
   const [p, setP] = useState<Vitrine | null | undefined>(undefined);
   // 28/12 (fundadora): tocar na cidade abre só a busca de cidade; nome e foto ficam em "Editar perfil".
   const [trocarCidade, setTrocarCidade] = useState(false);
+  const [priv, setPriv] = useState<PrivacidadeDoPerfil | null>(null);
   // Cidade de casa: ponto de partida da rota no mapa (só nome e coordenadas da base de destinos).
   const [casa, setCasa] = useState<Casa | null>(null);
   const cidadeCasa = p?.origin_city?.split(',')[0]?.trim() ?? '';
@@ -80,6 +82,7 @@ export function Pessoa() {
   const carregar = () => {
     if (!id) return;
     void perfilVitrine(id).then(setP);
+    void privacidadeDoPerfil(id).then(setPriv);
     void fotosDePerfil([id]).then((m) => setSemFoto(!m.get(id)));
     void lugaresAmados(id).then(setAmados);
     void amigosDoPerfil(id).then(setConexoes);
@@ -165,6 +168,10 @@ export function Pessoa() {
               {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
             </button>
             <BotaoFavoritos quantos={nFavs} sessao />
+            {/* 28/12 (fundadora): editar perfil é um lápis, como a engrenagem. */}
+            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil/nome')} aria-label="Editar perfil" style={{ borderRadius: '50%' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z" /><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M13.5 6.5l4 4" /></svg>
+            </button>
             <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil')} aria-label="Configurações da conta" style={{ borderRadius: '50%' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
             </button>
@@ -193,7 +200,6 @@ export function Pessoa() {
                 <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>
               </button>
             ) : <span className="perfil-ig-sub">{p.origin_city ? p.origin_city.split(',')[0] : null}</span>}
-            {p.eu ? <button type="button" className="r-btn perfil-editar" onClick={() => navegar('/perfil/nome')}>Editar perfil</button> : null}
           </div>
         </header>
         {p.eu && trocarCidade ? <TrocarCidade aoFechar={() => setTrocarCidade(false)} aoSalvar={(rotulo) => { setP((x) => (x ? { ...x, origin_city: rotulo } : x)); setTrocarCidade(false); }} /> : null}
@@ -222,10 +228,27 @@ export function Pessoa() {
               {!p.eu && p.amigos ? (
                 <button type="button" className="r-btn" onClick={() => { if (window.confirm(`Desfazer a amizade com ${primeiro}?`)) void desfazerAmizade(id).then(() => navegar('/perfil/amigos')); }} aria-label="Amigos. Toque para desfazer a amizade">Amigos</button>
               ) : null}
-              {!p.eu && !p.amigos ? (
+              {!p.eu && !p.amigos && !priv?.bloqueei ? (
                 pedido === 'enviado' ? <button type="button" className="r-btn" disabled>Pedido enviado</button>
                   : <button type="button" className="r-btn forte" onClick={() => void pedir()}>{pedido === 'recebido' ? 'Aceitar amizade' : 'Pedir amizade'}</button>
               ) : null}
+              {/* 28/12 (fundadora): bloquear e desbloquear. Bloquear desfaz a amizade. */}
+              {!p.eu ? (
+                <button type="button" className="r-btn perfil-bloquear" onClick={() => {
+                  const sim = !priv?.bloqueei;
+                  if (sim && !window.confirm(`Bloquear ${primeiro}? Vocês deixam de ser amigos e ${primeiro} não vê mais seu perfil.`)) return;
+                  void bloquear(id, sim).then((ok) => { if (ok) carregar(); });
+                }}>{priv?.bloqueei ? 'Desbloquear' : 'Bloquear'}</button>
+              ) : null}
+            </div>
+            {!p.eu && priv && !priv.posso_ver && !priv.bloqueei ? (
+              <div className="perfil-privado">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                <span><b>Perfil privado</b><small>Peça amizade para ver viagens e fotos de {primeiro}.</small></span>
+              </div>
+            ) : null}
+            {priv?.bloqueei ? <p className="perfil-ig-sub" style={{ marginTop: '8px' }}>Você bloqueou {primeiro}.</p> : null}
+            <div hidden>
             </div>
           </section>
         )}
@@ -273,7 +296,7 @@ export function Pessoa() {
         ) : null}
 
         {/* 28/12 (fundadora): lugares e fotos num bloco só, com a foto em destaque. */}
-        <LugaresEFotos userId={id} eu={p.eu} amados={amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
+        <LugaresEFotos userId={id} eu={p.eu} amados={priv && !priv.posso_ver ? [] : amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
 
       </div>
       {aberto ? (

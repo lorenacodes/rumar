@@ -41,6 +41,10 @@
   pesquisado (prêmios, curadoria, fotos) segue em lotes por todas as cidades da base, das mais visitadas para as
   menores, e o que falta fica anotado com a contagem (ex.: "selos em 12 de 208 cidades"). Nunca dizer "pronto" para
   uma cidade só como se fosse para todas.
+- **Limpo, organizado, estético, criativo e intuitivo (28/12/2026).** Em toda tela, escolher sempre a forma mais limpa
+  e intuitiva: ícone no lugar de botão de texto quando o sentido é óbvio (lápis = editar, engrenagem = ajustes),
+  nada sobreposto a mapa/foto sem necessidade, agrupar o que é parecido, nada repetido, sem texto que sobra. Buscar
+  uma solução criativa (que conte uma história, gere vontade), não a mais óbvia. Conferir no print antes de publicar.
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito

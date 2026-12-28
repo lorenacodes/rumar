@@ -36,6 +36,7 @@ import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './li
 const PUBLICAS = ['/inicio', '/descobrir', '/mapinha', '/lugar', '/destinos', '/para-onde-da', '/curiosos', '/idiomas', '/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r', '/cidade'];
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
+import { Bloqueados } from './telas/social/Bloqueados';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
 
 /** Raiz: links dos e-mails e sessão que terminou sozinha (28.7). */
@@ -208,6 +209,7 @@ const filhos: RouteObject[] = [
   { path: '/bem-vindo/usuario', element: <Usuario primeiraVez /> },
   { path: '/bem-vindo/jeito', element: <Montar soPerfil primeiraVez /> },
   { path: '/perfil/usuario', element: <Usuario /> },
+  { path: '/perfil/bloqueados', element: <Bloqueados /> },
   { path: '/perfil/privacidade', element: <Privacidade /> },
   { path: '/perfil/ajuda', element: <Ajuda /> },
   { path: '/perfil/sobre', element: <Sobre /> },

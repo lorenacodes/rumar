@@ -7,6 +7,16 @@ export interface Avaliacao {
   id: string; nota: number; comentario: string | null; acessivel: Acessivel | null; wifi?: Wifi | null; gasto_centavos: number | null; gasto_moeda: string | null;
   visitou_em: string | null; usuario: string | null; created_at: string; minha: boolean;
 }
+/** Com qual objetivo a pessoa foi (28/12, fundadora). */
+export type Objetivo = 'lazer' | 'networking' | 'trabalho' | 'comer' | 'cultura' | 'natureza' | 'compras' | 'familia' | 'romance';
+export const OBJETIVOS: [Objetivo, string][] = [['lazer', 'Lazer'], ['networking', 'Networking'], ['trabalho', 'Trabalho'], ['comer', 'Comer e beber'], ['cultura', 'Cultura'], ['natureza', 'Natureza'], ['compras', 'Compras'], ['familia', 'Família'], ['romance', 'A dois']];
+export const NOME_OBJETIVO = Object.fromEntries(OBJETIVOS) as Record<Objetivo, string>;
+export async function meuObjetivo(placeId: string): Promise<Objetivo | null> {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return null;
+  const { data } = await supabase.from('avaliacoes').select('objetivo').eq('place_id', placeId).eq('user_id', u.user.id).maybeSingle();
+  return ((data as { objetivo?: Objetivo | null } | null)?.objetivo) ?? null;
+}
 export const NOME_ACESSIVEL: Record<Acessivel, string> = { sim: 'Acessível', em_parte: 'Acessível em parte', nao: 'Não acessível' };
 
 export async function avaliacoesDoLugar(placeId: string): Promise<Avaliacao[]> {
@@ -39,12 +49,12 @@ export async function notasDosLugares(ids: string[]): Promise<Map<string, { medi
   return new Map(((data ?? []) as { place_id: string; media: number; quantidade: number }[]).map((r) => [r.place_id, { media: Number(r.media), quantidade: r.quantidade }]));
 }
 
-export async function salvarAvaliacao(placeId: string, a: { nota: number; comentario: string; acessivel: Acessivel | null; wifi?: Wifi | null; gastoCentavos: number | null; moeda: string; visitouEm: string | null }): Promise<{ ok: true; id: string } | { ok: false; mensagem: string }> {
+export async function salvarAvaliacao(placeId: string, a: { nota: number; comentario: string; acessivel: Acessivel | null; wifi?: Wifi | null; objetivo?: Objetivo | null; gastoCentavos: number | null; moeda: string; visitouEm: string | null }): Promise<{ ok: true; id: string } | { ok: false; mensagem: string }> {
   const { data: s } = await supabase.auth.getSession();
   const uid = s.session?.user.id;
   if (!uid) return { ok: false, mensagem: 'Entre na sua conta para avaliar.' };
   const { data, error } = await supabase.from('avaliacoes').upsert({
-    place_id: placeId, user_id: uid, nota: a.nota, comentario: a.comentario.trim() || null, acessivel: a.acessivel, wifi: a.wifi ?? null,
+    place_id: placeId, user_id: uid, nota: a.nota, comentario: a.comentario.trim() || null, acessivel: a.acessivel, wifi: a.wifi ?? null, objetivo: a.objetivo ?? null,
     gasto_centavos: a.gastoCentavos, gasto_moeda: a.gastoCentavos != null ? a.moeda : null, visitou_em: a.visitouEm, updated_at: new Date().toISOString(),
   }, { onConflict: 'place_id,user_id' }).select('id').single();
   return error || !data ? { ok: false, mensagem: 'Não deu para salvar a avaliação.' } : { ok: true, id: data.id as string };

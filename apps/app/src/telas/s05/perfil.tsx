@@ -9,6 +9,7 @@ import { ANA, useDemo, useValorInicial } from '../../dev/demo';
 import { ORIGEM_ANA, usePlano } from '../../state/plano';
 import { paisPorCodigo } from '../../lib/moedas';
 import { meuUsuario } from '../../lib/usuario';
+import { definirPerfilPrivado, meuPerfilPrivado } from '../../lib/privacidadePerfil';
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import { souModerador } from '../../lib/fotosEnviadas';
 import { NOME_ESTILO } from '../../lib/planejador';
@@ -110,24 +111,48 @@ function SecaoViajante() {
   const pedidos = amizades?.filter((a) => a.status === 'pendente' && !a.enviadaPorMim).length ?? 0;
   const nAmigos = amizades?.filter((a) => a.status === 'aceita').length ?? 0;
   const RITMO = { calm: 'tranquilo', balanced: 'equilibrado', intense: 'intenso' } as const;
+  const [privado, setPrivado] = useState<boolean | null>(null);
+  useEffect(() => void meuPerfilPrivado().then(setPrivado), []);
+  const trocarPrivado = async () => {
+    if (privado === null) return;
+    const novo = !privado;
+    setPrivado(novo);
+    if (!(await definirPerfilPrivado(novo))) setPrivado(!novo);
+  };
+  // 28/12 (fundadora: "precisa de uma organização melhor"): grupos em cartões, sem repetição.
   return (
-    <div style={{ marginTop: '10px' }}>
-      <div style={{ font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', margin: '8px 0 2px' }}>{demo ? 'Viagens' : 'Viagens e amigos'}</div>
-      <Linha minHeight="44px" titulo={pedidos ? `Amigos · ${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'} esperando` : 'Amigos'}
-        detalhe={amizades === null ? '…' : nAmigos ? `${nAmigos} ${nAmigos === 1 ? 'amigo' : 'amigos'} · encontrar mais pelo nome ou @` : 'Encontrar amigos pelo nome ou @ e viajar junto'} onClick={() => navegar('/perfil/amigos')} />
-      {moderadora ? <Linha minHeight="44px" titulo="Moderação de fotos" detalhe="Aprovar fotos enviadas" fixo onClick={() => navegar('/perfil/moderar')} /> : null}
-      <Linha minHeight="44px" titulo="Nome de usuário" detalhe={usuario ? `@${usuario}` : usuario === null ? 'Escolher (para amigos te encontrarem)' : '…'} onClick={() => navegar('/perfil/usuario')} />
-      <Linha minHeight="44px" titulo="Bio" detalhe="O que amigos veem no seu perfil" onClick={() => navegar('/pessoa/eu?bio=1')} />
-      <Linha minHeight="44px" titulo="Meu jeito de viajar" detalhe={preferencias ? `Gostos, estilo e ritmo · deixa o roteiro do seu jeito` : 'Responder em 1 minuto'} onClick={() => navegar('/perfil-viajante')} />
-      {!demo ? <Linha minHeight="44px" titulo="Idiomas para viagem" detalhe="Frases prontas para o exterior" fixo onClick={() => navegar('/idiomas')} /> : null}
-      <Linha minHeight="44px" titulo="Minhas viagens" detalhe="Roteiros, hospedagem e orçamento" fixo onClick={() => navegar('/viagens')} />
-      <Linha minHeight="44px" titulo="Minhas avaliações" detalhe="Restaurantes, passeios e hotéis onde fui" fixo onClick={() => navegar('/perfil/avaliacoes')} />
-      <Linha minHeight="44px" titulo="Minhas fotos" detalhe="De viagens e de lugares" fixo onClick={() => navegar('/perfil/fotos')} />
-      {!demo ? <Linha minHeight="44px" titulo="Cidade de onde saio" detalhe={origem ? origem.nome : 'Escolher, para ver o preço da passagem'} onClick={() => navegar('/perfil/nome')} /> : null}
-      <Linha minHeight="44px" titulo="País e moeda" detalhe={`${paisPorCodigo(paisResidencia)?.nome ?? paisResidencia} · ${moedaReferencia}`} onClick={() => navegar('/perfil-moeda')} />
-      <Aparencia />
-      <Linha minHeight="44px" titulo="Destinos favoritos" detalhe="Lugares que quero conhecer" fixo onClick={() => navegar('/destinos')} />
-      <Linha minHeight="44px" titulo="Lugares que quero ir" detalhe={salvos.length ? `${salvos.length} ${salvos.length === 1 ? 'lugar' : 'lugares'}` : 'Nenhum ainda'} onClick={() => navegar('/descobrir?ver=salvos')} />
+    <div className="ajustes">
+      <h2>Seu perfil</h2>
+      <div className="ajustes-grupo">
+        <Linha minHeight="44px" titulo="Editar perfil" detalhe={usuario ? `Nome, foto e @${usuario}` : 'Nome, foto e @'} onClick={() => navegar('/perfil/nome')} />
+        <button type="button" role="switch" aria-checked={Boolean(privado)} className="r-btn ajustes-chave" onClick={() => void trocarPrivado()} disabled={privado === null}>
+          <span><b>Perfil privado</b><small>{privado ? 'Só amigos veem suas viagens e fotos.' : 'Qualquer pessoa com conta vê seu perfil.'}</small></span>
+          <i aria-hidden="true" />
+        </button>
+        <Linha minHeight="44px" titulo="Bio" detalhe="O que aparece no seu perfil" onClick={() => navegar('/pessoa/eu?bio=1')} />
+        <Linha minHeight="44px" titulo={pedidos ? `Amigos · ${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'}` : 'Amigos'}
+          detalhe={amizades === null ? '…' : nAmigos ? `${nAmigos} ${nAmigos === 1 ? 'amigo' : 'amigos'}` : 'Encontre pelo nome ou @'} onClick={() => navegar('/perfil/amigos')} />
+        <Linha minHeight="44px" titulo="Bloqueados" detalhe="Quem não vê nem fala com você" onClick={() => navegar('/perfil/bloqueados')} />
+        {moderadora ? <Linha minHeight="44px" titulo="Moderação de fotos" detalhe="Aprovar fotos enviadas" fixo onClick={() => navegar('/perfil/moderar')} /> : null}
+      </div>
+      <h2>Suas viagens</h2>
+      <div className="ajustes-grupo">
+        <Linha minHeight="44px" titulo="Meu jeito de viajar" detalhe={preferencias ? `Ritmo ${RITMO[preferencias.ritmo as keyof typeof RITMO] ?? 'do seu jeito'}` : 'Responder em 1 minuto'} onClick={() => navegar('/perfil-viajante')} />
+        <Linha minHeight="44px" titulo="Minhas viagens" detalhe="Roteiros, hospedagem e orçamento" fixo onClick={() => navegar('/viagens')} />
+        <Linha minHeight="44px" titulo="Avaliações e fotos" detalhe="O que você postou" fixo onClick={() => navegar('/perfil/avaliacoes')} />
+        <Linha minHeight="44px" titulo="Cidade de onde saio" detalhe={origem ? origem.nome : 'Para ver o preço da passagem'} onClick={() => navegar('/pessoa/eu')} />
+        <Linha minHeight="44px" titulo="País e moeda" detalhe={`${paisPorCodigo(paisResidencia)?.nome ?? paisResidencia} · ${moedaReferencia}`} onClick={() => navegar('/perfil-moeda')} />
+      </div>
+      <h2>Guardados</h2>
+      <div className="ajustes-grupo">
+        <Linha minHeight="44px" titulo="Destinos que curti" detalhe="Cidades que quero conhecer" fixo onClick={() => navegar('/destinos')} />
+        <Linha minHeight="44px" titulo="Lugares que quero ir" detalhe={salvos.length ? `${salvos.length} ${salvos.length === 1 ? 'lugar' : 'lugares'}` : 'Nenhum ainda'} onClick={() => navegar('/descobrir?ver=salvos')} />
+      </div>
+      <h2>App</h2>
+      <div className="ajustes-grupo">
+        <Aparencia />
+        <Linha minHeight="44px" titulo="Idiomas para viagem" detalhe="Frases prontas para o exterior" fixo onClick={() => navegar('/idiomas')} />
+      </div>
     </div>
   );
 }
@@ -188,8 +213,19 @@ export function Tela5_13() {
         )}
         {/* Viagem e preferências da pessoa (no app; a comparação com o design mostra só a 5.13 original). */}
         {!demo ? <SecaoViajante /> : null}
-        <div style={{ marginTop: '6px' }}>
-          {!demo ? <div style={{ font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', margin: '14px 0 2px' }}>Conta</div> : null}
+        {!demo ? (
+          <div className="ajustes">
+            <h2>Conta</h2>
+            <div className="ajustes-grupo">
+              <Linha titulo="E-mail" onClick={() => navegar('/perfil/email')} />
+              <Linha titulo="Senha" detalhe="Trocar" onClick={() => navegar('/perfil/senha')} />
+              <Linha minHeight="44px" titulo="Privacidade e dados" detalhe="Baixar dados e excluir a conta" onClick={() => navegar('/perfil/privacidade')} />
+              <Linha titulo="Ajuda e contato" onClick={() => navegar('/perfil/ajuda')} />
+              <Linha minHeight="44px" titulo="Sobre o Voalá" detalhe="Termos e versão" onClick={() => navegar('/perfil/sobre')} />
+            </div>
+          </div>
+        ) : null}
+        {demo ? <div style={{ marginTop: '6px' }}>
           <Linha titulo="Nome e foto" onClick={() => navegar('/perfil/nome')} />
           {/* No app a cidade de saída fica na seção de cima (SecaoViajante); a comparação com o design mantém a linha aqui. */}
           {demo ? <Linha minHeight="44px" titulo="Cidade de onde saio" detalhe={p.origin_city ?? 'Escolher'} onClick={() => navegar('/perfil/nome')} /> : null}
@@ -206,7 +242,7 @@ export function Tela5_13() {
           <Linha minHeight="44px" titulo="Privacidade" detalhe={demo ? 'Dados, encontros e conta' : 'Baixar dados e excluir a conta'} onClick={demo ? emBreve('30.3') : () => navegar('/perfil/privacidade')} />
           <Linha titulo="Ajuda e contato" onClick={demo ? emBreve('29.1') : () => navegar('/perfil/ajuda')} />
           <Linha minHeight="44px" titulo="Sobre o Voalá" detalhe="Termos, privacidade e versão" onClick={demo ? emBreve('30.12') : () => navegar('/perfil/sobre')} />
-        </div>
+        </div> : null}
         <button type="button" className="r-btn" onClick={() => navegar('/perfil/sair')} style={{ width: '100%', height: '48px', marginTop: '0px', font: "600 15px 'Open Sans'", color: 'var(--vermelho)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           Sair da conta
         </button>

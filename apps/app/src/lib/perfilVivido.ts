@@ -23,12 +23,12 @@ export async function apagarNotaCidade(userId: string, tripId: string): Promise<
   return !error;
 }
 
-export interface LugarAmado { id: string; nome: string; foto: string | null; nota: number; categoria: string | null }
+export interface LugarAmado { id: string; nome: string; foto: string | null; nota: number; categoria: string | null; objetivo?: string | null }
 /** Lugares que a pessoa avaliou com 4 ou 5 (avaliações já são públicas no app), com foto do próprio lugar. */
 export async function lugaresAmados(userId: string, limite = 12): Promise<LugarAmado[]> {
-  const { data } = await supabase.from('avaliacoes').select('place_id, nota, updated_at').eq('user_id', userId).gte('nota', 4)
+  const { data } = await supabase.from('avaliacoes').select('place_id, nota, objetivo, updated_at').eq('user_id', userId).gte('nota', 4)
     .order('nota', { ascending: false }).order('updated_at', { ascending: false }).limit(60);
-  const linhas = (data ?? []) as { place_id: string; nota: number }[];
+  const linhas = (data ?? []) as { place_id: string; nota: number; objetivo: string | null }[];
   if (!linhas.length) return [];
   const { data: lug } = await supabase.from('lugares').select('id, nome, foto, categoria').in('id', [...new Set(linhas.map((l) => l.place_id))]);
   const info = new Map(((lug ?? []) as { id: string; nome: string; foto: string | null; categoria: string | null }[]).map((l) => [l.id, l]));
@@ -37,7 +37,7 @@ export async function lugaresAmados(userId: string, limite = 12): Promise<LugarA
   for (const l of linhas) {
     const x = info.get(l.place_id);
     if (!x || vistos.has(x.id)) continue;
-    vistos.add(x.id); lista.push({ ...x, nota: l.nota });
+    vistos.add(x.id); lista.push({ ...x, nota: l.nota, objetivo: l.objetivo });
   }
   // Com foto primeiro: o perfil vende o lugar pela imagem.
   return lista.sort((a, b) => Number(Boolean(b.foto)) - Number(Boolean(a.foto)) || b.nota - a.nota).slice(0, limite);

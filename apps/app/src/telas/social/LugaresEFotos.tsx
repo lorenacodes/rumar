@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { fotosDaPessoa, type FotoDaPessoa } from '../../lib/fotosPessoa';
 import { apagarComentarioFoto, comentarFoto, comentariosDaFoto, curtirFoto, MAX_COMENTARIO_FOTO, socialDasFotos, type ComentarioFoto, type SocialDaFoto } from '../../lib/fotoSocial';
 import type { LugarAmado } from '../../lib/perfilVivido';
+import { NOME_OBJETIVO, type Objetivo } from '../../lib/avaliacoes';
 import { supabase } from '../../lib/supabase';
 import { FotoLugar } from '../../ui/foto';
 
@@ -12,7 +13,7 @@ import { FotoLugar } from '../../ui/foto';
  * Cada cartão é um lugar com a foto de quem postou em destaque; foto sempre com o lugar dito.
  * Fotos antigas do álbum sem lugar aparecem com o nome da cidade da viagem.
  */
-interface Item { chave: string; nome: string; placeId: string | null; tripId: string | null; nota: number | null; fotos: FotoDaPessoa[]; capa: string | null }
+interface Item { chave: string; nome: string; placeId: string | null; tripId: string | null; nota: number | null; selo?: string | null; fotos: FotoDaPessoa[]; capa: string | null }
 
 export function LugaresEFotos({ userId, eu, amados, primeiro, destinos }: { userId: string; eu: boolean; amados: LugarAmado[] | null; primeiro: string; destinos: string[] }) {
   const [fotos, setFotos] = useState<FotoDaPessoa[] | null>(null);
@@ -40,7 +41,8 @@ export function LugaresEFotos({ userId, eu, amados, primeiro, destinos }: { user
     }
     for (const l of amados ?? []) {
       const it = m.get(`l:${l.id}`);
-      if (it) { it.nota = l.nota; it.nome = l.nome; } else m.set(`l:${l.id}`, { chave: `l:${l.id}`, nome: l.nome, placeId: l.id, tripId: null, nota: l.nota, fotos: [], capa: l.foto });
+      const selo = l.objetivo ? NOME_OBJETIVO[l.objetivo as Objetivo] ?? null : l.categoria ? NOME_CATEGORIA[l.categoria] ?? null : null;
+      if (it) { it.nota = l.nota; it.nome = l.nome; it.selo = selo; } else m.set(`l:${l.id}`, { chave: `l:${l.id}`, nome: l.nome, placeId: l.id, tripId: null, nota: l.nota, selo, fotos: [], capa: l.foto });
     }
     // Com foto da pessoa primeiro (o que ela postou é o destaque), depois os lugares que amou.
     return [...m.values()].sort((a, b) => Number(b.fotos.length > 0) - Number(a.fotos.length > 0));
@@ -64,12 +66,13 @@ export function LugaresEFotos({ userId, eu, amados, primeiro, destinos }: { user
         ) : null}
         {itens.map((it) => (
           <li key={it.chave}>
-            <button type="button" className="r-btn lf-cartao" onClick={() => setVendo(it)} aria-label={`${it.nome}${it.fotos.length ? `, ${it.fotos.length} ${it.fotos.length === 1 ? 'foto' : 'fotos'}` : ''}${it.nota ? `, nota ${it.nota} de 5` : ''}`}>
+                        <button type="button" className="r-btn lf-cartao" onClick={() => setVendo(it)} aria-label={`${it.nome}${it.fotos.length ? `, ${it.fotos.length} ${it.fotos.length === 1 ? 'foto' : 'fotos'}` : ''}${it.nota ? `, nota ${it.nota} de 5` : ''}`}>
               {it.capa ? <img src={it.capa} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <span className="lf-sem"><FotoLugar id={it.nome} proporcao="4/5" credito={false} compacto /></span>}
               {it.fotos.length > 1 ? <span className="lf-qtd">{it.fotos.length}</span> : null}
+              {it.selo ? <span className="lf-selo">{it.selo}</span> : null}
               <span className="lf-rot">
                 <b>{it.nome}</b>
-                {it.nota ? <span className="lf-nota" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < it.nota! ? 'cheia' : ''} />)}</span> : null}
+                {it.nota ? <Estrelas nota={it.nota} /> : null}
               </span>
             </button>
           </li>
@@ -169,6 +172,7 @@ function OndeFoi({ destinos, aoFechar }: { destinos: string[]; aoFechar: () => v
   const navegar = useNavigate();
   const [texto, setTexto] = useState('');
   const [achados, setAchados] = useState<{ id: string; nome: string; cidade: string | null }[]>([]);
+  const [cidadeAchada, setCidadeAchada] = useState<{ id: string; nome: string } | null>(null);
   useEffect(() => {
     const t = texto.trim().replace(/[,()%]/g, '');
     if (t.length < 2) return setAchados([]);
@@ -179,8 +183,22 @@ function OndeFoi({ destinos, aoFechar }: { destinos: string[]; aoFechar: () => v
         return c;
       };
       void (async () => {
-        let { data } = destinos.length ? await q(true) : { data: null };
-        if (!data?.length) ({ data } = await q(false));
+        // 28/12: palavra por palavra; se uma palavra é uma cidade (ex.: "Olinda art"), procura o resto dentro dela.
+        const palavras = t.split(/\s+/).filter((w) => w.length >= 2);
+        const { data: cids } = await supabase.from('destinos').select('id, nome').in('nome', palavras.map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase())).limit(3);
+        const cidade = ((cids ?? []) as { id: string; nome: string }[])[0] ?? null;
+        setCidadeAchada(cidade);
+        const resto = cidade ? palavras.filter((w) => w.toLowerCase() !== cidade.nome.toLowerCase()) : palavras;
+        const q = (filtro: string[] | null, termos: string[]) => {
+          let c = supabase.from('lugares').select('id, nome, destinos(nome)').limit(8);
+          for (const w of termos) c = c.or(`nome.ilike.${w}%,nome.ilike.% ${w}%`);
+          if (filtro) c = c.in('destino_id', filtro);
+          return c;
+        };
+        let data: unknown[] | null = null;
+        if (cidade && resto.length) ({ data } = await q([cidade.id], resto));
+        if (!data?.length && destinos.length) ({ data } = await q(destinos, palavras));
+        if (!data?.length) ({ data } = await q(null, palavras));
         setAchados(((data ?? []) as unknown as { id: string; nome: string; destinos: { nome: string } | null }[]).map((l) => ({ id: l.id, nome: l.nome, cidade: l.destinos?.nome ?? null })));
       })();
     }, 250);
@@ -196,8 +214,26 @@ function OndeFoi({ destinos, aoFechar }: { destinos: string[]; aoFechar: () => v
             <li key={l.id}><button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}?postar=1`)}><b>{l.nome}</b>{l.cidade ? <small>{l.cidade}</small> : null}</button></li>
           ))}
         </ul>
-        {texto.trim().length >= 2 && !achados.length ? <p className="lf-onde-nada">Não achou? <button type="button" className="r-btn" onClick={() => navegar('/cadastrar-lugar')}>Cadastre o lugar</button></p> : null}
+        {texto.trim().length >= 2 ? <p className="lf-onde-nada">Não está na lista? <button type="button" className="r-btn" onClick={() => {
+          const nomeLugar = cidadeAchada ? texto.replace(new RegExp(`\\b${cidadeAchada.nome}\\b`, 'i'), '').trim() : texto.trim();
+          const q = new URLSearchParams({ nome: nomeLugar || texto.trim(), postar: '1', ...(cidadeAchada ? { d: cidadeAchada.id } : destinos.length === 1 ? { d: destinos[0]! } : {}) });
+          navegar(`/cadastrar-lugar?${q}`);
+        }}>Cadastre o lugar</button></p> : null}
       </div>
     </div>
   );
 }
+
+/** Estrelas da nota que a pessoa deu (desenhadas, sem emoji). */
+function Estrelas({ nota }: { nota: number }) {
+  return (
+    <span className="lf-estrelas" role="img" aria-label={`Nota ${nota} de 5`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <svg key={i} width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill={i < nota ? '#F2B544' : 'rgba(255,255,255,.4)'} d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
+      ))}
+      <b>{nota.toFixed(1).replace('.', ',')}</b>
+    </span>
+  );
+}
+
+const NOME_CATEGORIA: Record<string, string> = { restaurantes: 'Restaurante', bares: 'Bar', cafes: 'Café', passeios: 'Passeio', museus: 'Museu', praias: 'Praia', natureza: 'Natureza', trabalho: 'Trabalho', compras: 'Compras', 'vida-noturna': 'Noite', hospedagem: 'Hospedagem', mercados: 'Mercado', cultura: 'Cultura' };

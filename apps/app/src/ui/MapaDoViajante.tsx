@@ -131,17 +131,20 @@ export function MapaDoViajante({ pontos, aoEscolher, resumo, casa }: { pontos: P
   const kmTexto = total >= 1 ? `${Math.round(total).toLocaleString('pt-BR')} km` : null;
   return (
     <section className="mapa-viajante-bloco" aria-label="Meu mapa">
+      <div className="mapa-viajante-cab">
+        <h2 className="perfil-h2">Meu mapa</h2>
+          <div className="mapa-viajante-vistas" role="radiogroup" aria-label="Vista do mapa">
+          {(['mapa', 'satelite', '3d'] as const).map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={vista === v} className="r-btn" onClick={() => trocar(v)}>{v === 'mapa' ? 'Mapa' : v === 'satelite' ? 'Satélite' : '3D'}</button>
+          ))}
+          </div>
+      </div>
       <div className="mapa-viajante">
         <div ref={caixa} style={{ position: 'absolute', inset: 0 }} role="region" aria-label="Mapa de onde já esteve" />
         {erro ? <span className="mapa-viajante-erro">O mapa precisa de internet.</span> : null}
         <div className="mapa-viajante-placa">
           <b>{resumo}</b>
           {kmTexto ? <span>{kmTexto}{casa ? ` desde ${casa.nome}` : ''}</span> : null}
-        </div>
-        <div className="mapa-viajante-vistas" role="radiogroup" aria-label="Vista do mapa">
-          {(['mapa', 'satelite', '3d'] as const).map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={vista === v} className="r-btn" onClick={() => trocar(v)}>{v === 'mapa' ? 'Mapa' : v === 'satelite' ? 'Satélite' : '3D'}</button>
-          ))}
         </div>
         <span className="mapa-viajante-credito">{vista === 'mapa' ? '© OpenStreetMap' : '© OpenStreetMap · Sentinel-2 2016 EOX (CC BY 4.0)'}</span>
         {pinos.map(({ el, p }) => createPortal(

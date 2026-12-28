@@ -3,7 +3,7 @@ import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoD
 import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
-import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, NOME_ACESSIVEL, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Wifi } from '../../lib/avaliacoes';
+import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { dinheiro } from '../../lib/moedas';
 import { EscolherEstrelas, Estrelas } from '../../ui/estrelas';
@@ -52,6 +52,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [comentario, setComentario] = useState('');
   const [acessivel, setAcessivel] = useState<Acessivel | null>(null);
   const [wifi, setWifi] = useState<Wifi | null>(null);
+  const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
+  useEffect(() => { void meuObjetivo(placeId).then((o) => o && setObjetivo(o)); }, [placeId]);
   const [gasto, setGasto] = useState('');
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [declaro, setDeclaro] = useState(false);
@@ -101,7 +103,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (arquivos.length && !declaro) return setMsg('Confirme que as fotos são suas.');
     setSalvando(true);
     const centavos = gasto ? centavosDoTexto(gasto) : null;
-    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel, wifi, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm: null });
+    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel, wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm: null });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
@@ -193,6 +195,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
           {comida ? blocoGasto : null}
 
+          <Opcoes rotulo="Com qual objetivo você foi?" valor={objetivo} aoMudar={setObjetivo} opcoes={OBJETIVOS} />
           <Opcoes rotulo="Tem Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não']]} />
           <Opcoes rotulo="Acessível para cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não']]} />
 
