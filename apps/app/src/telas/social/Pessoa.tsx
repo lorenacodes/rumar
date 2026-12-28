@@ -162,6 +162,7 @@ export function Pessoa() {
       <div style={{ padding: '0 16px 28px' }}>
         {p.eu ? <AvisoExclusao /> : null}
         <div className="perfil-cartao">
+        <span className="perfil-passaporte" aria-hidden="true">Passaporte Voalá{p.origin_city ? ` · ${p.origin_city.split(',')[0]}` : ''}</span>
         <header className="perfil-ig-topo">
           {p.eu && semFoto ? (
             <button type="button" className="r-btn perfil-ig-semfoto" onClick={() => navegar('/perfil/nome')} aria-label="Pôr foto de perfil">
