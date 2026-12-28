@@ -1580,3 +1580,13 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   O Início é o perfil (`/pessoa/eu`): no topo, avisos (com contagem), favoritos e ajustes. Depois vêm o cartão do perfil,
   "Planejar nova viagem" (+ "Para onde dá?"), as próximas viagens em fotos com selo, o mapa e as abas Viagens/Lugares/Fotos.
   Avisos é um botão, não uma aba. A aba Viagens mostra "Minhas viagens" com + e as abas Próximas, Já feitas e Salvas.
+
+## D-159 — Escolher arrastando (28/12/2026)
+- Pedido da fundadora ("cartões para arrastar, mas melhor que o deles", referência: Roameo). Dentro da viagem,
+  `/viagem/:id/escolher`: baralho de lugares da cidade com foto real. Direita (ou botão +) põe no roteiro no dia em
+  que o lugar fica mais perto do que já está planejado, sem lotar o dia (até 6 paradas); esquerda pula e não volta
+  nesta viagem; desfazer; setas do teclado. O cartão diz antes de escolher onde o lugar cabe ("Cabe no dia 3, perto
+  de X") e por que combina com a pessoa. Sem nota inventada: só a média de quem usa o app, quando existe.
+- Ordem: combina com o jeito de viajar, selo de premiado, pouco divulgado, fama; categorias alternadas.
+- Limite honesto: em Salvador só 3 de 190 lugares com foto têm "o que torna especial" (destaque). A curadoria desse
+  texto, cidade a cidade e com fonte, é o que vai deixar os cartões mais fortes.

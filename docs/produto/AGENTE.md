@@ -300,6 +300,10 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
   pelo Agora não, confere Até a próxima e o login de volta); tsc ok. Publicado 18303fc.
 - Pendente: no computador o site (`/site`) continua sendo a entrada; a fundadora decide se troca também.
 
+- Também em 28/12: "Escolher arrastando" (D-159), pedido da fundadora. Teste `tools/e2e/escolher-arrastando.mjs`
+  18/18 (cria viagem para Salvador, arrasta, desfaz, pula, confere no banco, 1366 px, teclado, apaga); vitest 183.
+  Achado: `destaque` quase vazio (Salvador 3/190 com foto); próximo conteúdo a pesquisar por cidade, com fonte.
+
 ## Selos de premiados: como continuar (27/12/2026, pedido da fundadora: "todas as cidades, sem parar")
 - Andamento é sempre pelo banco: `select count(distinct destino_id), count(*) from lugares where selo is not null`.
   Em 27/12: 86 selos em 21 de 208 cidades.
