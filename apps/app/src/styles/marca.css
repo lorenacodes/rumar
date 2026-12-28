@@ -12,8 +12,8 @@ html:not(.modo-design):not([data-tema='escuro']) {
   --fundo-escuro: #3a2f27;
   --texto: #2A211B;
   --texto-sec: #75675b;
-  --cartao-1: #F3E6D2;
-  --cartao-2: #F8EEDF;
+  --cartao-1: #F5EDE2;
+  --cartao-2: #FFFFFF;
   --azul-claro-1: #F6DCCF;
   --azul-claro-2: #FBEDE6;
   --destaque-claro: #FBEDE6;
@@ -38,3 +38,11 @@ html:not(.modo-design):not([data-tema='escuro']) [role='dialog'], html:not(.modo
 /* Tema escuro: ação em terracota clara, no lugar do azul. */
 html[data-tema='escuro']:not(.modo-design) { --azul: #F0957C; --acao: #D9654B; --carimbo: #F0957C; }
 html[data-tema='escuro']:not(.modo-design) :is(button, a)[style*="background: var(--amarelo)"] { background: #D9654B !important; }
+/* Coesão (28/12, fundadora): cartão é branco com sombra leve sobre o creme; nada de caixa bege dentro de caixa bege. */
+html:not(.modo-design):not([data-tema='escuro']) .tela :is(div, section, article, li, aside, figure)[style*="background: var(--cartao-2)"] {
+  box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06);
+}
+html:not(.modo-design):not([data-tema='escuro']) .tela .cartao-app { background: #fff; }
+html:not(.modo-design):not([data-tema='escuro']) .tela :is(div, section, article, li, aside, figure)[style*="background: var(--cartao-1)"] {
+  background: #fff !important; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06);
+}
