@@ -1566,3 +1566,13 @@ foto real passando, região e país, contagem real (praias, pouco conhecidos, à
 filtros e "+" que põe direto no roteiro (quem tem viagem para lá) ou guarda para a nova viagem; "Antes de ir" com as dicas
 das experiências (com fonte, nada escrito por IA); "Quem já foi" só aparece se houver recado (RPC `recados_da_cidade`).
 Sem números de "viajantes" até termos volume real. Entrada: botão "Ver a cidade" na foto do Descobrir.
+
+## D-166 — Organização: menos telas, menos fundos (28/12/2026)
+Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário").
+- Viagem: 4 abas (Roteiro, Mapa, Dinheiro, Grupo). Abre no roteiro. Etapas e Hospedagem viram o cartão
+  "Faltam N dias" / "Onde ficar" no topo. Um botão "Mais" por lugar; "Só o grupo vê" só na aba Grupo.
+- Cartões brancos com sombra leve sobre o creme no app todo (`--cartao-2` branco; `--cartao-1` em caixa vira branco).
+- Com conta, Início e Viagens são uma aba só (Viagens, tela inicial); a vaga vira **Avisos** (`/notificacoes`):
+  convites, pedidos de amizade, viagem chegando, "como foi" e @ faltando, com não lidos guardados no aparelho.
+  Sem conta, o menu continua Início, Descobrir, Viagens, Perfil.
+- Experiências: só a foto do próprio lugar (antes podia aparecer foto de outro ponto da cidade).

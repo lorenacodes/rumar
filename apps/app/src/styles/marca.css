@@ -47,3 +47,16 @@ html:not(.modo-design):not([data-tema='escuro']) .tela :is(div, section, article
   background: #fff !important; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06);
 }
 html:not(.modo-design):not([data-tema='escuro']) .tela button.r-btn.atalho-para-onde { background: #fff !important; border-radius: 18px !important; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06); }
+/* Minhas viagens (28/12): título com +, três abas, só cartões. */
+.vg-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html:not(.modo-design) .tela button.r-btn.vg-nova { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0 !important; background: #C8553D; color: #fff; box-shadow: 0 6px 16px rgba(200,85,61,.3); }
+.vg-abas { display: flex; gap: 6px; margin-top: 16px; }
+html:not(.modo-design) .tela button.r-btn.vg-aba { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; font: 600 14px 'Open Sans'; color: var(--texto); }
+html:not(.modo-design) .tela button.r-btn.vg-aba.sel { background: #FBE3D8; border-color: #FBE3D8; color: #B04A33; }
+.vg-aba span { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(0,0,0,.06); font: 700 12px/20px 'Open Sans'; text-align: center; }
+.vg-lista { margin-top: 10px; }
+.vg-vazio { margin: 14px 0 0; font-size: 15px; color: var(--texto-sec); }
+.vg-vazio-cartao { display: grid; gap: 6px; margin-top: 14px; padding: 22px 18px; background: #fff; border-radius: 22px; text-align: center; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); }
+.vg-vazio-cartao b { font: 600 17px 'Lexend Exa'; }
+.vg-vazio-cartao span { font-size: 14px; color: var(--texto-sec); margin-bottom: 8px; }
+html:not(.modo-design) .tela button.r-btn.vg-linha { display: block; width: 100%; min-height: 48px; margin-top: 8px; color: #B04A33; font: 700 15px 'Open Sans'; }

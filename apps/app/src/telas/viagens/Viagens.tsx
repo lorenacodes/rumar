@@ -17,7 +17,6 @@ import { Info } from '../../ui/info';
 import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
 import { perfilPublico } from '../../lib/social';
 import { periodo, Rotulo } from './comum';
-import { ParaOndeAgora } from '../s25/Inicio';
 import { PertoDeVoce } from '../s25/PertoDeVoce';
 
 /** Viagens: as minhas (e convites), as que os amigos compartilharam, e criar uma nova. */
@@ -30,7 +29,7 @@ export function Viagens() {
   const [dados, setDados] = useState<Awaited<ReturnType<typeof listarViagens>> | null>(null);
   const carregar = () => void listarViagens().then(setDados);
   // Andamento de cada viagem: paradas no roteiro, hospedagem escolhida e quanto do orçamento já foi guardado.
-  const [verFeitas, setVerFeitas] = useState(false);
+  const [aba, setAba] = useState<'proximas' | 'feitas' | 'salvas'>('proximas');
   const [andamento, setAndamento] = useState<Map<string, { paradas: number; hosp: boolean; pct: number | null }>>(new Map());
   // O que dá vontade: os lugares mais conhecidos do roteiro e quantas experiências únicas a cidade tem.
   const [desejo, setDesejo] = useState<Map<string, { lugares: string[]; total: number; experiencias: number }>>(new Map());
@@ -170,19 +169,13 @@ export function Viagens() {
   return (
     <main className="tela" data-tela="viagens" data-real="viagens">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
-        <h1 style={titulo}>Viagens</h1>
-        <div className="viagens-acoes">
-        <div style={{ marginTop: '12px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal></div>
-        {/* Segunda ação à vista (D-077): botão tonal do mesmo tamanho, não um link perdido. */}
-        <button type="button" className="r-btn" onClick={() => navegar('/viagens/ja-fiz')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', minHeight: '44px', marginTop: '6px', color: 'var(--texto)', font: "600 15px 'Open Sans'" }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
-          Registrar viagem que já fiz
-        </button>
+        {/* 28/12 (fundadora: "nada organizado"): título com +, três abas e só os cartões. Ideias de destino ficam no Descobrir. */}
+        <div className="vg-cab">
+          <h1 style={{ ...titulo, margin: 0 }}>Minhas viagens</h1>
+          <button type="button" className="r-btn vg-nova" aria-label="Nova viagem" onClick={() => navegar('/viagens/nova')} style={{ borderRadius: '50%' }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+          </button>
         </div>
-        {/* 26/12: veio do Início (o Início fica só com a próxima viagem e os destinos). */}
-        <button type="button" className="r-btn atalho-para-onde" onClick={() => navegar('/para-onde-da')}>
-          <b>Para onde dá?</b><span>Diga quanto tem e veja passagens que cabem.</span>
-        </button>
         {convites.length ? (
           <div className="viagens-grupo viagens-convites">
             <Rotulo>Convites</Rotulo>
@@ -203,60 +196,63 @@ export function Viagens() {
             ))}
           </div>
         ) : null}
-        {/* Organizadas por momento: agora, próximas (da mais perto) e já feitas (recolhidas). */}
-        {ativas.length ? (['agora', 'proximas', 'feitas'] as const).map((g) => {
-          const lista = ativas.filter((v) => grupo(v) === g).sort((x, y) => (g === 'feitas' ? y.data_ida.localeCompare(x.data_ida) : x.data_ida.localeCompare(y.data_ida)));
-          if (!lista.length) return null;
-          const papel = (v: (typeof lista)[number]) => (v.papel === 'dono' ? undefined : v.papel === 'editor' ? 'Você planeja junto' : 'Você acompanha');
-          if (g === 'feitas') return (
-            <div key={g} className="viagens-grupo">
-              <button type="button" className="r-btn" aria-expanded={verFeitas} onClick={() => setVerFeitas(!verFeitas)}
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', minHeight: '48px', marginTop: '14px', fontWeight: 600, fontSize: '15px' }}>
-                <span>Já feitas ({lista.length})</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style={{ transform: verFeitas ? 'rotate(180deg)' : 'none', transition: 'transform 200ms', color: 'var(--texto-sec)' }}><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </button>
-              {verFeitas ? lista.map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />) : null}
-            </div>
-          );
-          const [primeira, ...resto] = lista;
+        {(() => {
+          const prox = ativas.filter((v) => grupo(v) !== 'feitas').sort((x, y) => x.data_ida.localeCompare(y.data_ida));
+          const feitas = ativas.filter((v) => grupo(v) === 'feitas').sort((x, y) => y.data_ida.localeCompare(x.data_ida));
+          const nSalvas = salvos.length + (dados?.deAmigos.length ?? 0);
+          const papel = (v: (typeof ativas)[number]) => (v.papel === 'dono' ? undefined : v.papel === 'editor' ? 'Você planeja junto' : 'Você acompanha');
+          const abas = [{ id: 'proximas', nome: 'Próximas', n: prox.length }, { id: 'feitas', nome: 'Já feitas', n: feitas.length }, { id: 'salvas', nome: 'Salvas', n: nSalvas }] as const;
           return (
-            <div key={g} className="viagens-grupo">
-              <Rotulo>{g === 'agora' ? 'Acontecendo agora' : 'Próximas'}</Rotulo>
-              <CartaoDestaque v={primeira!} papel={papel(primeira!)} />
-              {resto.map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />)}
-            </div>
+            <>
+              <div role="tablist" aria-label="Viagens" className="vg-abas">
+                {abas.map((x) => <button key={x.id} type="button" role="tab" aria-selected={aba === x.id} className={`r-btn vg-aba ${aba === x.id ? 'sel' : ''}`} onClick={() => setAba(x.id)}>{x.nome}{x.n ? <span>{x.n}</span> : null}</button>)}
+              </div>
+              {!dados ? <p className="vg-vazio">Carregando…</p> : null}
+              {dados && aba === 'proximas' ? (prox.length ? (
+                <div className="vg-lista">
+                  <CartaoDestaque v={prox[0]!} papel={papel(prox[0]!)} />
+                  {prox.slice(1).map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />)}
+                </div>
+              ) : (
+                <div className="vg-vazio-cartao">
+                  <b>Nenhuma viagem marcada</b>
+                  <span>Escolha um destino e monte o roteiro.</span>
+                  <BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal>
+                </div>
+              )) : null}
+              {dados && aba === 'feitas' ? (
+                <div className="vg-lista">
+                  {feitas.map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />)}
+                  <button type="button" className="r-btn vg-linha" onClick={() => navegar('/viagens/ja-fiz')}>+ Registrar viagem que já fiz</button>
+                </div>
+              ) : null}
+              {dados && aba === 'salvas' ? (
+                <div className="vg-lista">
+                  {salvos.map((r) => (
+                    <button key={r.id} type="button" className="r-btn viagem-cartao" onClick={() => navegar(`/r/${r.id}`)} aria-label={`Roteiro de ${r.noites + 1} dias em ${r.destino}`}
+                      style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 0' }}>
+                      <span style={{ position: 'relative', display: 'block', height: '150px', borderRadius: '20px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
+                        <FotosQuePassam destinoId={r.destino_id} nome={r.destino} />
+                        <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '32px 16px 12px', background: 'linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 100%)', color: '#fff', pointerEvents: 'none' }}>
+                          <span style={{ display: 'block', font: "700 20px/24px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{r.noites + 1} dias em {r.destino}</span>
+                          <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>Roteiro de {r.usuario ? `@${r.usuario}` : r.autor}</span>
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                  {(dados.deAmigos ?? []).map((v) => <Cartao key={v.id} v={v} extra="De um amigo" />)}
+                  {!nSalvas ? <p className="vg-vazio">Roteiros de amigos e de quem você segue aparecem aqui.</p> : null}
+                </div>
+              ) : null}
+            </>
           );
-        }) : (
-          <>
-            <Rotulo>Minhas viagens</Rotulo>
-            <p style={{ fontSize: '15px', color: 'var(--texto-sec)', margin: 0 }}>{dados ? 'Nenhuma ainda. Toque em "Nova viagem".' : 'Carregando…'}</p>
-          </>
-        )}
-        {/* D-145: roteiros salvos de outras pessoas (ex.: de um influenciador), para usar nas suas datas. */}
-        {salvos.length ? (
-          <div className="viagens-grupo">
-            <Rotulo>Roteiros salvos</Rotulo>
-            {salvos.map((r) => (
-              <button key={r.id} type="button" className="r-btn viagem-cartao" onClick={() => navegar(`/r/${r.id}`)} aria-label={`Roteiro de ${r.noites + 1} dias em ${r.destino}`}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 0' }}>
-                <span style={{ position: 'relative', display: 'block', height: '150px', borderRadius: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
-                  <FotosQuePassam destinoId={r.destino_id} nome={r.destino} />
-                  <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '32px 16px 12px', background: 'linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 100%)', color: '#fff', pointerEvents: 'none' }}>
-                    <span style={{ display: 'block', font: "700 20px/24px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{r.noites + 1} dias em {r.destino}</span>
-                    <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>Roteiro de {r.usuario ? `@${r.usuario}` : r.autor}</span>
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
+        })()}
+        {(() => { const agora = ativas.find((v) => grupo(v) === 'agora'); return aba === 'proximas' && agora?.destino_id ? <PertoDeVoce destinoId={agora.destino_id} proxima={null} tirar={[]} /> : null; })()}
+        {aba === 'proximas' ? (
+          <button type="button" className="r-btn atalho-para-onde" onClick={() => navegar('/para-onde-da')}>
+            <b>Para onde dá?</b><span>Diga quanto tem e veja passagens que cabem.</span>
+          </button>
         ) : null}
-        {dados?.deAmigos.length ? (
-          <div className="viagens-grupo">
-            <Rotulo>Compartilhadas por amigos</Rotulo>
-            {dados.deAmigos.map((v) => <Cartao key={v.id} v={v} extra="Só para ver e se inspirar" />)}
-          </div>
-        ) : null}
-        {(() => { const agora = ativas.find((v) => grupo(v) === 'agora'); return agora?.destino_id ? <PertoDeVoce destinoId={agora.destino_id} proxima={null} tirar={[]} /> : null; })()}
-        <ParaOndeAgora tirar={ativas.filter((v) => grupo(v) !== 'feitas').map((v) => v.destino)} />
         <div style={{ height: '24px' }} />
       </div>
       <Abas ativa="viagem" />
