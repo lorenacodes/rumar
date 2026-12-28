@@ -92,7 +92,7 @@ const Subtitulo = ({ children }: { children: ReactNode }) => (
  * Montar a viagem: cidade e datas + descoberta do perfil de viajante, em etapas curtas.
  * Em /perfil-viajante, só as perguntas do perfil (para mudar depois).
  */
-export function Montar({ soPerfil = false }: { soPerfil?: boolean }) {
+export function Montar({ soPerfil = false, primeiraVez = false }: { soPerfil?: boolean; primeiraVez?: boolean }) {
   const navegar = useNavigate();
   const { preferencias, viagem, definirPreferencias, definirViagem } = useViajante();
   const [p, setP] = useState<Preferencias>(preferencias ?? PADRAO);
@@ -115,16 +115,17 @@ export function Montar({ soPerfil = false }: { soPerfil?: boolean }) {
     await definirPreferencias(p);
     if (!soPerfil) await definirViagem({ destino: CIDADE, dataIda, noites });
     setSalvando(false);
-    if (soPerfil) navegar(-1);
+    if (primeiraVez) navegar('/bem-vindo', { replace: true });
+    else if (soPerfil) navegar(-1);
     else navegar('/viagens/nova', { replace: true });
   };
 
   return (
     <main className="tela" data-tela="montar" data-real="montar">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
-        <Voltar />
+        {primeiraVez ? null : <Voltar />}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '2px' }}>
-          <span style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>{soPerfil ? 'Meu jeito de viajar' : 'Montar minha viagem'}</span>
+          <span style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>{primeiraVez ? 'Seu jeito de viajar' : soPerfil ? 'Meu jeito de viajar' : 'Montar minha viagem'}</span>
           <span style={{ font: "600 14px 'Open Sans'", color: 'var(--texto-sec)' }}>Passo {i + 1} de {etapas.length}</span>
         </div>
         <div aria-hidden style={{ height: '4px', background: 'var(--linha)', marginTop: '8px' }}>
@@ -272,6 +273,11 @@ export function Montar({ soPerfil = false }: { soPerfil?: boolean }) {
         <BotaoPrincipal onClick={() => void seguir()} disabled={!podeSeguir || salvando}>
           {i < etapas.length - 1 ? 'Continuar' : soPerfil ? 'Salvar' : salvando ? 'Montando…' : 'Montar meu roteiro'}
         </BotaoPrincipal>
+        {primeiraVez && i === 0 ? (
+          <button type="button" className="r-btn" onClick={() => navegar('/bem-vindo', { replace: true })} style={{ width: '100%', height: '44px', marginTop: '4px', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)' }}>
+            Agora não
+          </button>
+        ) : null}
         {i > 0 ? (
           <button type="button" className="r-btn" onClick={() => setI(i - 1)} style={{ width: '100%', height: '44px', marginTop: '4px', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)' }}>
             Voltar uma etapa

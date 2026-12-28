@@ -200,6 +200,7 @@ const filhos: RouteObject[] = [
   { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },
   { path: '/bem-vindo/usuario', element: <Usuario primeiraVez /> },
+  { path: '/bem-vindo/jeito', element: <Montar soPerfil primeiraVez /> },
   { path: '/perfil/usuario', element: <Usuario /> },
   { path: '/perfil/privacidade', element: <Privacidade /> },
   { path: '/perfil/ajuda', element: <Ajuda /> },

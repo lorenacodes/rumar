@@ -455,13 +455,12 @@ function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, nota, onFechar, onS
   );
 }
 
-/** Editar bio e "gosto numa viagem" (até 6). Todos no app veem. */
+/** Editar a bio. Todos no app veem. */
 function EditarVitrine({ inicial, onFim }: { inicial: Vitrine; onFim: (salvou: boolean) => void }) {
   const [bio, setBio] = useState(inicial.bio ?? '');
-  const [gostos, setGostos] = useState<GostoViagem[]>(inicial.gostos_viagem);
+  const gostos: GostoViagem[] = inicial.gostos_viagem;
   const [erro, setErro] = useState(false);
   const [salvando, setSalvando] = useState(false);
-  const alternar = (g: GostoViagem) => setGostos((l) => (l.includes(g) ? l.filter((x) => x !== g) : l.length < MAX_GOSTOS ? [...l, g] : l));
   const salvar = async () => {
     setSalvando(true); setErro(false);
     const ok = await salvarVitrine(limparBio(bio), gostos);
@@ -474,19 +473,7 @@ function EditarVitrine({ inicial, onFim }: { inicial: Vitrine; onFim: (salvou: b
       <textarea id="bio" value={bio} maxLength={MAX_BIO} rows={3} onChange={(e) => setBio(e.target.value)} placeholder="Ex.: Viajo pela comida e por praias calmas."
         style={{ width: '100%', boxSizing: 'border-box', marginTop: '6px', padding: '10px 12px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--fundo)', color: 'var(--texto)', font: "15px/21px 'Open Sans'", resize: 'vertical' }} />
       <span aria-live="polite" style={{ display: 'block', textAlign: 'right', fontSize: '12px', color: 'var(--texto-sec)' }}>{bio.length}/{MAX_BIO}</span>
-      <fieldset style={{ border: 0, padding: 0, margin: '6px 0 0' }}>
-        <legend style={{ fontWeight: 600, fontSize: '15px' }}>Gosto numa viagem <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(até {MAX_GOSTOS})</span></legend>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
-          {(Object.keys(GOSTOS_VIAGEM) as GostoViagem[]).map((g) => (
-            <button key={g} type="button" className="r-btn" aria-pressed={gostos.includes(g)} onClick={() => alternar(g)}
-              disabled={!gostos.includes(g) && gostos.length >= MAX_GOSTOS}
-              style={{ minHeight: '40px', padding: '0 14px', borderRadius: '999px', fontSize: '14px', fontWeight: 600,
-                border: `1.5px solid ${gostos.includes(g) ? 'var(--azul)' : 'var(--linha)'}`,
-                background: gostos.includes(g) ? 'var(--azul)' : 'transparent', color: gostos.includes(g) ? '#fff' : 'var(--texto)',
-                opacity: !gostos.includes(g) && gostos.length >= MAX_GOSTOS ? 0.45 : 1 }}>{GOSTOS_VIAGEM[g]}</button>
-          ))}
-        </div>
-      </fieldset>
+      {/* 28/12: os gostos saíram daqui; são perguntados ao criar a conta (Meu jeito de viajar) e mudam nos Ajustes. */}
       <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '10px 0 0' }}>Todos no app veem sua bio.</p>
       {erro ? <p role="alert" style={{ color: 'var(--vermelho)', fontSize: '14px', margin: '6px 0 0' }}>Não deu para salvar. Tente de novo.</p> : null}
       <div style={{ display: 'flex', gap: '10px', marginTop: '10px', alignItems: 'center' }}>
