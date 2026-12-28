@@ -296,34 +296,40 @@ export function Tela5_14() {
   return (
     <main className="tela" data-tela="5.14">
       <form onSubmit={(e) => (e.preventDefault(), void salvar())}>
-        <div style={{ padding: '22px 20px 0' }}>
-          <Voltar />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>Meu perfil</div>
-          <Titulo marginTop="6px">Nome e foto.</Titulo>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '16px' }}>
-            <Avatar nome={nome || 'R'} foto={foto} lado="72px" fonte="600 24px 'Lexend Exa'" />
-            {/* 28/12 (fundadora): trocar e remover a foto ao lado dela, não soltos no rodapé. */}
-            <div className="ed-foto">
-              <button type="button" className="r-btn ed-foto-trocar" disabled={enviando} onClick={() => seletor.current?.click()}>{enviando ? 'Enviando…' : foto ? 'Trocar foto' : 'Pôr foto'}</button>
-              {foto ? <button type="button" className="r-btn ed-foto-tirar" disabled={enviando} onClick={() => void tirarFoto()}>Remover</button> : null}
+        {/* 28/12 (fundadora: "pode ficar mais profissional"): barra com título, foto no centro e um cartão só com os campos. */}
+        <div className="ed-perfil">
+          <div className="ed-barra"><Voltar /><h1 className="ed-titulo">Editar perfil</h1><span aria-hidden="true" /></div>
+          <div className="ed-foto-centro">
+            <button type="button" className="r-btn ed-foto-botao" disabled={enviando} onClick={() => seletor.current?.click()} aria-label={foto ? 'Trocar foto' : 'Pôr foto'}>
+              <Avatar nome={nome || 'R'} foto={foto} lado="104px" fonte="600 34px 'Lexend Exa'" />
+              <span className="ed-foto-camera" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+              </span>
+            </button>
+            <div className="ed-foto-links">
+              <button type="button" className="r-btn ed-link" disabled={enviando} onClick={() => seletor.current?.click()}>{enviando ? 'Enviando…' : foto ? 'Trocar foto' : 'Pôr foto'}</button>
+              {foto ? <><span aria-hidden="true">·</span><button type="button" className="r-btn ed-link ed-link-sec" disabled={enviando} onClick={() => void tirarFoto()}>Remover</button></> : null}
             </div>
           </div>
-          <div style={{ marginTop: '18px' }}>
-            <Campo id="nome" rotulo="Nome" autoComplete="name" valor={nome} aoMudar={setNome} erro={erro && !nome.trim()} rotuloStyle={{ marginTop: 0 }} />
+          <div className="ed-cartao">
+            <label className="ed-linha" htmlFor="nome">
+              <span>Nome</span>
+              <input id="nome" className="ed-input" autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={erro && !nome.trim()} />
+            </label>
+            <button type="button" className="r-btn ed-linha ed-linha-botao" onClick={() => navegar('/perfil/usuario')} aria-label={usuario ? `Nome de usuário: @${usuario}. Trocar` : 'Escolher nome de usuário'}>
+              <span>Nome de usuário</span>
+              <b>{usuario ? `@${usuario}` : 'Escolher'}</b>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+            <div className="ed-linha">
+              <label htmlFor="cidade"><span>Cidade de onde saio</span></label>
+              <input id="cidade" className="ed-input" value={campo.texto} onChange={(e) => campo.digitar(e.target.value)} onFocus={campo.focar} {...campo.atributos} aria-expanded={campo.sugestoes.length > 0} aria-invalid={erro && cidadeInvalida} />
+              <SugestoesCidade campo={campo} />
+            </div>
           </div>
-          {/* 28/12 (fundadora): o nome de usuário (@) também se edita aqui. */}
-          <button type="button" className="r-btn ed-usuario" onClick={() => navegar('/perfil/usuario')} aria-label={usuario ? `Nome de usuário: @${usuario}. Trocar` : 'Escolher nome de usuário'}>
-            <span>Nome de usuário</span>
-            <b>{usuario ? `@${usuario}` : 'Escolher'}</b>
-            <i aria-hidden="true">Trocar</i>
-          </button>
-          <div style={{ marginTop: '12px' }}>
-            <Campo id="cidade" rotulo="Cidade de onde saio" valor={campo.texto} aoMudar={campo.digitar} onFocus={campo.focar} rotuloStyle={{ marginTop: 0 }} {...campo.atributos} aria-expanded={campo.sugestoes.length > 0} erro={erro && cidadeInvalida} />
-            <SugestoesCidade campo={campo} />
-          </div>
+          <p className="ed-ajuda">A cidade de saída define o preço das passagens.</p>
           {fotoMsg ? <Aviso>{fotoMsg}</Aviso> : null}
           {erro ? <Aviso>Não conseguimos salvar. Confira o nome e tente de novo.</Aviso> : null}
-          <Nota marginTop="14px">Mudar a cidade recalcula as passagens do plano.</Nota>
         </div>
         <Rodape padding="10px 20px 14px">
           {/*
