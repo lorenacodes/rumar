@@ -285,7 +285,7 @@ export function Tela18_3() {
           </span>
         </div>
         <div style={{ marginTop: "12px", background: "var(--cartao-1)", padding: "10px 14px", fontSize: "14px", lineHeight: "20px" }}>
-          O Voalá não vende nem indica seguradora. Compare no site de cada uma e guarde a sua apólice na Carteira.
+          O Voalar não vende nem indica seguradora. Compare no site de cada uma e guarde a sua apólice na Carteira.
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>

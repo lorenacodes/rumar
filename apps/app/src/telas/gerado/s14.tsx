@@ -194,7 +194,7 @@ export function Tela14_2() {
           , R$ 1.380, dividida em 3 (R$ 460). Quem reservou avisa o grupo, e cada um transfere direto a quem pagou.
         </div>
         <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "10px" }}>
-          O Voalá não recebe nem envia dinheiro entre vocês.
+          O Voalar não recebe nem envia dinheiro entre vocês.
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>

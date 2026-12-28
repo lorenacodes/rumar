@@ -1,5 +1,5 @@
 /**
- * Experiências (D-080): coisas para fazer, pesquisadas pelo Voalá, com site oficial e preço com fonte e data.
+ * Experiências (D-080): coisas para fazer, pesquisadas pelo Voalar, com site oficial e preço com fonte e data.
  * Ordem pelo jeito de viajar e pelo orçamento: estilo e gostos combinam, e quanto menos econômico, mais o
  * diferente sobe (mesma escala do roteiro, D-079). Inclui bate-voltas a até 80 km.
  */

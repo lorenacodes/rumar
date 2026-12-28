@@ -356,7 +356,7 @@ function Detalhes({ l, v, cidade, nota, previsao, motivo, fechar, pular, quero, 
           <Info rotulo="Fonte">
             {b?.foto_credito ? `Foto: ${b.foto_credito}. ` : 'Foto: Wikimedia Commons. '}
             {b?.selo_fonte ? <>Selo: <a href={b.selo_fonte} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{(() => { try { return new URL(b.selo_fonte).hostname.replace(/^www\./, ''); } catch { return 'fonte'; } })()}</a>. </> : null}
-            Lugar: OpenStreetMap e curadoria Voalá. Fotos de quem foi: enviadas no app.
+            Lugar: OpenStreetMap e curadoria Voalar. Fotos de quem foi: enviadas no app.
           </Info>
         </div>
         <div className="baralho-painel-acoes">

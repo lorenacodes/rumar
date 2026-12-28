@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 
 /**
  * Story da viagem (D-143): imagem 1080 x 1920 feita no próprio aparelho, no formato dos stories.
- * Assinatura visual do voalá: o cartão de embarque (canhoto picotado, avião, selo amarelo) e um código de barras
+ * Assinatura visual do voalar: o cartão de embarque (canhoto picotado, avião, selo amarelo) e um código de barras
  * único de cada viagem. Nada sai do aparelho até a pessoa escolher onde postar.
  */
 export type DadosStory = {
@@ -222,7 +222,7 @@ export async function gerarStory(d: DadosStory): Promise<Blob> {
   ctx.fillStyle = TEXTO;
   barras(d.id).forEach((b, i) => { if (i % 2 === 0) ctx.fillRect(bx, by, b * 4, 72); bx += b * 4 + 3; });
   ctx.textAlign = 'right'; ctx.font = `700 40px ${titulo}`; ctx.fillStyle = MARINHO;
-  ctx.fillText('voalá', FIM, by + 52); ctx.textAlign = 'left';
+  ctx.fillText('voalar', FIM, by + 52); ctx.textAlign = 'left';
 
   if (d.carimbo) {
     // Carimbo de passaporte: círculo duplo azul, girado, meio sobre a foto e meio sobre o canhoto.

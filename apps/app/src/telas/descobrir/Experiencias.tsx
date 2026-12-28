@@ -8,7 +8,7 @@ import { Info } from '../../ui/info';
 
 const NOME_TIPO: Record<string, string> = { passeio: 'Passeio', museu: 'Museu', natureza: 'Natureza', cultura: 'Cultura', gastronomia: 'Comida', noite: 'Noite' };
 
-/** "Experiências" (D-080): pesquisadas pelo Voalá, em ordem do jeito de viajar e do orçamento. */
+/** "Experiências" (D-080): pesquisadas pelo Voalar, em ordem do jeito de viajar e do orçamento. */
 export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiências', max = 4 }: { destino: { id: string; lat?: number | null; lon?: number | null }; cidade: string; preferencias: Preferencias | null; titulo?: string; max?: number }) {
   const navegar = useNavigate();
   const [lista, setLista] = useState<Experiencia[] | null>(null);

@@ -1,5 +1,5 @@
 /**
- * Planejador de roteiro do Voalá.
+ * Planejador de roteiro do Voalar.
  *
  * Entrada: o perfil de viajante (respostas da descoberta), a viagem (cidade, data, noites)
  * e o catálogo de lugares reais (categoria, bairro, coordenadas do OpenStreetMap).
@@ -46,7 +46,7 @@ export interface Lugar {
   destino?: string;
   /** Sinal de nível (lugares da base, sem preço): -1 simples, 0 neutro, 1 especial. Só ordena. */
   nivel?: -1 | 0 | 1;
-  /** É uma experiência pesquisada pelo Voalá (D-080). */
+  /** É uma experiência pesquisada pelo Voalar (D-080). */
   experiencia?: boolean;
   /** Experiência de noite (largo boêmio, roda de samba): só entra no horário da noite. */
   soNoite?: boolean;
@@ -286,7 +286,7 @@ export function afinidade(l: Lugar, p: Preferencias): { pontos: number; motivos:
     // Grátis e pouco conhecido (praça, igrejinha, monumento) perde espaço quando a pessoa quer mais.
     if (l.custo === 0 && !destaque && !l.curioso) pontos -= intensidade * 0.8;
   }
-  // Experiência pesquisada pelo Voalá (D-080): sobe quando combina com a pessoa, mais ainda quanto mais ela
+  // Experiência pesquisada pelo Voalar (D-080): sobe quando combina com a pessoa, mais ainda quanto mais ela
   // quer fugir do comum.
   // 26/12: experiência pesquisada é o motivo de ir à cidade (o que só existe ali): sobe sempre, mais se combina.
   if (l.experiencia) {

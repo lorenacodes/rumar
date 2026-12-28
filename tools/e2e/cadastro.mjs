@@ -73,7 +73,7 @@ if (!(await texto(300)).includes('Até a próxima')) erros.push('depois de sair 
 await p.goto(URL + '#/inicio'); await p.waitForTimeout(1500); console.log('    início depois de sair:', await texto(120));
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.teste@bovair.com.br'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })()));
 await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4500); await passo('entrou-de-novo');
-if (p.url().includes('/perfil/sair') || (await texto(400)).includes('Sair do Voalá?')) erros.push('entrou de novo e caiu no "Sair do Voalá?"');
+if (p.url().includes('/perfil/sair') || (await texto(400)).includes('Sair do Voalar?')) erros.push('entrou de novo e caiu no "Sair do Voalar?"');
 console.log('   ', await texto(160));
 console.log('— 10. Fotos dos destinos no Início');
 for (const rota of ['#/inicio']) {

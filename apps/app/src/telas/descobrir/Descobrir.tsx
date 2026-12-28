@@ -44,7 +44,7 @@ const dataBR = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').rever
 // Nenhum lugar tem preço no banco hoje (conferido em 22/11/2026): sem filtro de preço nem 'Grátis' até haver dado real.
 const TEM_PRECO = false;
 interface Item { id: string; nome: string; rotulo: string; detalhe: string; lat?: number; lon?: number; verificado: boolean }
-const deCuradoria = (l: Lugar): Item => ({ id: l.id, nome: l.nome, rotulo: NOME_CATEGORIA[l.categoria], detalhe: [l.area, l.custo === 0 ? 'grátis' : null, 'curadoria Voalá'].filter(Boolean).join(' · '), lat: l.lat, lon: l.lon, verificado: true });
+const deCuradoria = (l: Lugar): Item => ({ id: l.id, nome: l.nome, rotulo: NOME_CATEGORIA[l.categoria], detalhe: [l.area, l.custo === 0 ? 'grátis' : null, 'curadoria Voalar'].filter(Boolean).join(' · '), lat: l.lat, lon: l.lon, verificado: true });
 const deBase = (b: LugarBase): Item => ({
   id: b.id, nome: b.nome, rotulo: [nomeTipo(b.tipo), faixaDoLugar(b) ? NOME_FAIXA[faixaDoLugar(b)!] : null].filter(Boolean).join(' · '),
   detalhe: [b.cozinha, b.bairro, b.estrelas ? `${b.estrelas} estrelas` : null, b.gratuito ? 'grátis' : null, b.preco_min_centavos != null && b.preco_moeda ? dinheiro(b.preco_min_centavos, b.preco_moeda) : null].filter(Boolean).join(' · '),

@@ -1,4 +1,4 @@
-/* Cores da Voalá no app inteiro (D-162): creme, terracota, ouro e verde, no lugar do branco e azul.
+/* Cores da Voalar no app inteiro (D-162): creme, terracota, ouro e verde, no lugar do branco e azul.
    Vale fora do modo-design (o teste visual contra o design não muda). Telas com ajuste próprio
    (viagem, nova viagem, porta) continuam usando os mesmos valores. */
 html:not(.modo-design):not([data-tema='escuro']) {

@@ -17,7 +17,7 @@ export function Tela25_1() {
             r
           </div>
           <span style={{ font: "600 22px 'Lexend Exa'", letterSpacing: "-0.04em" }}>
-            voalá
+            voalar
           </span>
         </div>
         <span style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
@@ -125,7 +125,7 @@ export function Tela25_2() {
               jul de 2027 · 6 noites
             </div>
             <div style={{ font: "600 14px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-              Compartilhar com a marca Voalá
+              Compartilhar com a marca Voalar
             </div>
           </div>
         </div>

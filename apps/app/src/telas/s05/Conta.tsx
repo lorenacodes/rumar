@@ -119,7 +119,7 @@ export function AvisoPrivacidade() {
     ['Registro dos seus consentimentos', 'Provar o que você aceitou e quando', 'Obrigação legal', 'Enquanto a conta existir'],
   ];
   return (
-    <Pagina titulo="Aviso de privacidade" sobre="Voalá" voltar="-1">
+    <Pagina titulo="Aviso de privacidade" sobre="Voalar" voltar="-1">
       <p style={{ ...p, color: 'var(--texto-sec)' }}>Versão de {VERSAO_AVISO}. Em linguagem simples, como pede a LGPD.</p>
       <Rotulo>O que guardamos e por quê</Rotulo>
       {linhas.map(([dado, para, base, prazo]) => (
@@ -132,7 +132,7 @@ export function AvisoPrivacidade() {
       <Rotulo>Quem vê</Rotulo>
       <p style={p}>Cada viagem tem o seu "Quem vê": só quem vai, amigos ou todos com conta. Valores e gastos nunca aparecem para quem só olha; somados com os de outras 4 pessoas ou mais, sem nome, viram a faixa "quem foi gastou" da cidade. Quem tem conta encontra você pelo nome ou @ e vê sua bio, se você escrever uma. Avaliações e fotos de lugares aparecem para todos, com o seu @. No seu perfil, quem tem conta vê quantos amigos você tem; nomes, só de amigos em comum.</p>
       <Rotulo>Onde ficam e com quem compartilhamos</Rotulo>
-      <p style={p}>Os dados ficam no Supabase, com servidores em São Paulo. Para buscar hotéis, enviamos à LiteAPI só o local, as datas e o número de pessoas (nada de nome ou e-mail). Mapas (OpenFreeMap), fotos (Wikimedia e Google Maps), vídeos (YouTube) e a previsão do tempo (Open-Meteo, só com a cidade da viagem) são carregados direto no seu aparelho; esses serviços recebem o endereço de internet do aparelho, como em qualquer site. Se você entrar com o Google, o Google sabe que você usou o Voalá.</p>
+      <p style={p}>Os dados ficam no Supabase, com servidores em São Paulo. Para buscar hotéis, enviamos à LiteAPI só o local, as datas e o número de pessoas (nada de nome ou e-mail). Mapas (OpenFreeMap), fotos (Wikimedia e Google Maps), vídeos (YouTube) e a previsão do tempo (Open-Meteo, só com a cidade da viagem) são carregados direto no seu aparelho; esses serviços recebem o endereço de internet do aparelho, como em qualquer site. Se você entrar com o Google, o Google sabe que você usou o Voalar.</p>
       <p style={p}>Não vendemos dados, não mostramos anúncios e não usamos ferramentas de rastreamento ou de publicidade.</p>
       <Rotulo>Seus direitos</Rotulo>
       <ul style={{ fontSize: '15px', lineHeight: '22px', paddingLeft: '18px', margin: '6px 0 0' }}>
@@ -153,11 +153,11 @@ export function AvisoPrivacidade() {
 /** Termos de uso: o que o app faz e não faz, em linguagem simples. */
 export function Termos() {
   const secoes: [string, string][] = [
-    ['O que é o Voalá', 'Um aplicativo para planejar viagens: descobrir lugares, montar roteiros, organizar o dinheiro e planejar com amigos. O Voalá não vende passagens nem hospedagens e não recebe pagamentos pelo app.'],
+    ['O que é o Voalar', 'Um aplicativo para planejar viagens: descobrir lugares, montar roteiros, organizar o dinheiro e planejar com amigos. O Voalar não vende passagens nem hospedagens e não recebe pagamentos pelo app.'],
     ['Quem pode usar', 'Pessoas com 18 anos ou mais. Você é responsável por manter sua senha em segredo e pelas informações que coloca na conta.'],
     ['Preços, regras e prazos são referências', 'Mostramos preços, câmbio, regras de entrada, prazos e horários com a fonte e a data em que conferimos. Eles mudam: antes de pagar, viajar ou decidir, confirme na fonte oficial. Estimativas não são garantias, e a aceitação de cartões ou moedas depende de cada estabelecimento.'],
-    ['Lugares e conteúdo de terceiros', 'Lugares vêm do OpenStreetMap (mapa colaborativo) e da curadoria do Voalá; fotos, do Wikimedia Commons; aulas, de canais do YouTube. Esse conteúdo pertence a quem o criou, pode estar desatualizado e não é endossado pelo Voalá.'],
-    ['Fotos que você envia', 'Você pode mandar fotos de lugares e pratos. Ao enviar, você declara que a foto é sua, foi tirada no lugar e não mostra rostos de outras pessoas sem autorização, e dá ao Voalá uma licença gratuita e não exclusiva para mostrá-la no app com o seu @ como crédito, enquanto ela estiver publicada. A foto continua sua: você pode apagá-la quando quiser, e ela sai junto se você excluir a conta. A foto aparece na hora; qualquer pessoa pode denunciar, e retiramos fotos fora dessas regras. Fotos de outros apps ou sites (como apps de entrega) não podem ser enviadas.'],
+    ['Lugares e conteúdo de terceiros', 'Lugares vêm do OpenStreetMap (mapa colaborativo) e da curadoria do Voalar; fotos, do Wikimedia Commons; aulas, de canais do YouTube. Esse conteúdo pertence a quem o criou, pode estar desatualizado e não é endossado pelo Voalar.'],
+    ['Fotos que você envia', 'Você pode mandar fotos de lugares e pratos. Ao enviar, você declara que a foto é sua, foi tirada no lugar e não mostra rostos de outras pessoas sem autorização, e dá ao Voalar uma licença gratuita e não exclusiva para mostrá-la no app com o seu @ como crédito, enquanto ela estiver publicada. A foto continua sua: você pode apagá-la quando quiser, e ela sai junto se você excluir a conta. A foto aparece na hora; qualquer pessoa pode denunciar, e retiramos fotos fora dessas regras. Fotos de outros apps ou sites (como apps de entrega) não podem ser enviadas.'],
     ['Fotos do Google', 'Em alguns lugares, a foto vem do Google Maps, com o nome do autor. Ela pertence a quem a publicou no Google.'],
     ['Viagens em grupo', 'Quem você convida para uma viagem vê o roteiro, os gastos e o histórico dela; editores também podem alterar. Use com respeito: conteúdo ofensivo ou ilegal pode levar à suspensão da conta.'],
     ['Seus dados', 'Como tratamos seus dados está no Aviso de privacidade. Você pode baixar seus dados e excluir sua conta quando quiser, em Perfil → Privacidade.'],
@@ -165,7 +165,7 @@ export function Termos() {
     ['Lei aplicável', 'Valem as leis do Brasil, incluindo o Código de Defesa do Consumidor e a LGPD.'],
   ];
   return (
-    <Pagina titulo="Termos de uso" sobre="Voalá" voltar="-1">
+    <Pagina titulo="Termos de uso" sobre="Voalar" voltar="-1">
       <p style={{ ...p, color: 'var(--texto-sec)' }}>Versão de {VERSAO_AVISO}.</p>
       {secoes.map(([t, x]) => (
         <div key={t}>
@@ -192,7 +192,7 @@ export function Ajuda() {
         ['Quem vê minhas fotos e meu roteiro?', 'Você escolhe: Só eu, Amigos ou Todos. Hotel e gastos nunca aparecem para quem não está na viagem.'],
         ['Como convido amigos?', 'Perfil → Amigos: busque pelo nome ou @. Depois, na viagem, aba Grupo → Convidar.'],
         ['O que é "Especial" e "Em conta"?', 'Especial: lugar reconhecido ou com nota alta. Em conta: simples e barato. Sem dados, não marcamos.'],
-        ['De onde vêm lugares, preços e experiências?', 'Lugares: OpenStreetMap. Experiências: pesquisa do Voalá. Preço só aparece com fonte e data.'],
+        ['De onde vêm lugares, preços e experiências?', 'Lugares: OpenStreetMap. Experiências: pesquisa do Voalar. Preço só aparece com fonte e data.'],
         ['Funciona sem internet?', 'As viagens que você abriu ficam salvas no celular. Mudanças só com internet.'],
         ['Como apago uma foto ou minha conta?', 'Foto: Perfil → Minhas fotos → toque nela → Apagar. Conta: Perfil → Privacidade.'],
         ['Esqueci a senha.', 'Na tela de entrar, toque em "Esqueci a senha" e use o código do e-mail.'],
@@ -211,7 +211,7 @@ export function Ajuda() {
 export function Sobre() {
   const navegar = useNavigate();
   return (
-    <Pagina titulo="Sobre o Voalá" sobre="Perfil">
+    <Pagina titulo="Sobre o Voalar" sobre="Perfil">
       <p style={p}>Planejamento de viagens com preços de fonte conhecida, roteiro do seu jeito e amigos junto.</p>
       <p style={{ ...p, color: 'var(--texto-sec)' }}>Versão {import.meta.env.VITE_VERSAO ?? '0.1'}.</p>
       <button type="button" className="r-btn" onClick={() => navegar('/privacidade')} style={{ display: 'block', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Aviso de privacidade ›</button>

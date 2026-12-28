@@ -47,7 +47,7 @@ export const lerRascunho = (): RascunhoViagem | null => ler<RascunhoViagem>(CHAV
 export const apagarRascunho = () => apagar(CHAVE);
 
 /** Guarda para onde voltar depois de criar a conta ou entrar. */
-/** Telas que não fazem sentido reabrir depois de entrar (ex.: o "Sair do Voalá?" de quem acabou de sair). */
+/** Telas que não fazem sentido reabrir depois de entrar (ex.: o "Sair do Voalar?" de quem acabou de sair). */
 const NAO_VOLTAR = ['/perfil/sair'];
 const podeVoltar = (rota: string) => !NAO_VOLTAR.some((r) => rota === r || rota.startsWith(r + '?'));
 export const guardarDepoisDaConta = (rota: string) => { if (podeVoltar(rota)) gravar(DEPOIS, { rota }); };

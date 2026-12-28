@@ -69,7 +69,7 @@ export async function meusDados(): Promise<Record<string, unknown>> {
   }
   return {
     gerado_em: new Date().toISOString(),
-    aviso: 'Dados da sua conta no Voalá (LGPD, art. 18). A data de nascimento nunca foi guardada: só "maior de 18".',
+    aviso: 'Dados da sua conta no Voalar (LGPD, art. 18). A data de nascimento nunca foi guardada: só "maior de 18".',
     conta: { id: uid, email: u.user.email, criada_em: u.user.created_at },
     perfil: perfil.data, consentimentos: consentimentos.data, plano: plano.data, jeito_de_viajar: preferencias.data,
     destinos_favoritos: favoritos.data, lugares_salvos: salvos.data, amizades: amizades.data, participacao_em_viagens: membros.data, viagens, fotos_enviadas: fotos.data,
@@ -84,7 +84,7 @@ export async function baixarMeusDados(): Promise<'ok' | 'erro'> {
     const nome = `bovair-meus-dados-${hojeLocal()}.json`;
     if (Capacitor.isNativePlatform()) {
       const r = await Filesystem.writeFile({ path: nome, data: dados, directory: Directory.Cache, encoding: Encoding.UTF8 });
-      await Share.share({ title: 'Meus dados no Voalá', url: r.uri, dialogTitle: 'Salvar ou enviar seus dados' });
+      await Share.share({ title: 'Meus dados no Voalar', url: r.uri, dialogTitle: 'Salvar ou enviar seus dados' });
     } else {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([dados], { type: 'application/json' }));

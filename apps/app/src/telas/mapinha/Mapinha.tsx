@@ -177,7 +177,7 @@ function Cartao({ l, noRoteiro, aoAlternar }: { l: LugarMapinha; noRoteiro: bool
         <span className="frase">{fraseDoLugar(l)}</span>
         <Info>
           {l.tipo === 'viajantes' ? '' : l.tipo === 'gratis' ? 'Grátis segundo ' : l.tipo === 'escondido' || l.tipo === 'noite' ? 'Escolha da ' : l.tipo === 'praia' ? 'Praia segundo o ' : 'Fama: '}
-          {l.fonte_url ? <a href={l.fonte_url} target="_blank" rel="noreferrer">{l.fonte ?? 'fonte'}</a> : (l.fonte ?? 'Curadoria Voalá')}.
+          {l.fonte_url ? <a href={l.fonte_url} target="_blank" rel="noreferrer">{l.fonte ?? 'fonte'}</a> : (l.fonte ?? 'Curadoria Voalar')}.
           {l.foto ? ' Foto: Wikimedia Commons.' : ''}
         </Info>
         <button type="button" className={`r-btn mapinha-add ${noRoteiro ? 'dentro' : ''}`} aria-pressed={noRoteiro} onClick={aoAlternar}>

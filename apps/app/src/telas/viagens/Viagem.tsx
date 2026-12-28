@@ -467,7 +467,7 @@ function BotaoCompartilharRoteiro({ v, itens, recarregar }: { v: ViagemCompleta;
       linhas.push('', `Dia ${d} (${data})`);
       for (const { it, l } of itens.filter((x) => x.it.dia === d).sort((a, b) => a.it.ordem - b.it.ordem)) linhas.push(`${it.hora ? `${it.hora.slice(0, 5).replace(':', 'h')} ` : ''}${l.nome}`);
     }
-    linhas.push('', 'Feito no Voalá.');
+    linhas.push('', 'Feito no Voalar.');
     return linhas.join('\n');
   };
   return (
@@ -870,7 +870,7 @@ function PertoDoRoteiro({ v, centro, doRoteiro, pode, recarregar }: { v: ViagemC
 const NOME_TIPO: Record<string, string> = { hotel: 'Hotel', guest_house: 'Pousada', hostel: 'Hostel', apartment: 'Apartamento', chalet: 'Chalé' };
 
 const TIPO_HOSP: Record<string, string> = { hotel: 'Hotel', pousada: 'Pousada', airbnb: 'Airbnb', hostel: 'Hostel', outro: 'Hospedagem' };
-/** 28/12 (fundadora): onde quem usa o Voalá ficou na cidade, com link do Google Maps e preço do meio. */
+/** 28/12 (fundadora): onde quem usa o Voalar ficou na cidade, com link do Google Maps e preço do meio. */
 function QuemFoiFicou({ destinoId }: { destinoId: string }) {
   const [lista, setLista] = useState<HospedagemRecomendada[]>([]);
   useEffect(() => { let vivo = true; void hospedagensDeQuemFoi(destinoId).then((l) => vivo && setLista(l)); return () => { vivo = false; }; }, [destinoId]);
@@ -878,7 +878,7 @@ function QuemFoiFicou({ destinoId }: { destinoId: string }) {
   return (
     <section aria-label="Onde quem foi ficou" style={{ marginTop: '18px' }}>
       <h3 style={{ margin: 0, font: "600 18px/23px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Onde quem foi ficou</h3>
-      <Info rotulo="De onde vem">Informado por quem usa o Voalá, sem dizer quem nem quando. Preço do meio só com 2 pessoas ou mais.</Info>
+      <Info rotulo="De onde vem">Informado por quem usa o Voalar, sem dizer quem nem quando. Preço do meio só com 2 pessoas ou mais.</Info>
       <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
         {lista.map((h) => (
           <li key={`${h.nome}${h.link ?? ''}`} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 14px', borderRadius: '16px', background: 'var(--cartao-1)' }}>

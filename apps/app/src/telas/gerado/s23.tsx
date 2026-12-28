@@ -224,7 +224,7 @@ export function Tela23_4() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          Voalá
+          Voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "30px" }}>
           Ana S. quer você como contato de confiança.

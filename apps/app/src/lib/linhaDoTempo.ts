@@ -8,7 +8,7 @@
  * Prazos — nunca inventados. Cada prazo tem um tipo:
  *   oficial      → regra oficial aplicada às datas da viagem (ex.: validade do passaporte)
  *   viagem       → antes da ida / no dia (decorre da própria viagem)
- *   sugestao     → margem de segurança sugerida pelo Voalá, dita assim (não é prazo oficial)
+ *   sugestao     → margem de segurança sugerida pelo Voalar, dita assim (não é prazo oficial)
  *   a_confirmar  → depende de quem presta o serviço (PF, companhia aérea, atração)
  */
 import { diasEntre, somarMeses } from './poupanca';
@@ -142,7 +142,7 @@ export function gerarTarefas(c: Contexto): Tarefa[] {
         descricao: d.passaporte === 'sim' && pv.precisaAte ? `O seu vence em ${dataBR(d.validadePassaporte!)}; para ${c.destino.nome} ele precisa valer até pelo menos ${dataBR(pv.precisaAte)}.` : 'Agende no site da Polícia Federal, pague a taxa (GRU) e compareça ao atendimento.',
         orientacao: `Taxa do passaporte comum: R$ 257,25 (consulta em ${dataBR(C)}). A PF informa o prazo de entrega no atendimento, e a disponibilidade de agendamento muda de cidade para cidade.`,
         prazo: sugerido < c.hoje ? c.hoje : sugerido, tipoPrazo: 'sugestao',
-        prazoTexto: sugerido < c.hoje ? 'O quanto antes: faltam menos de 60 dias para a viagem' : 'Margem de segurança sugerida pelo Voalá (60 dias antes da ida), não é prazo oficial',
+        prazoTexto: sugerido < c.hoje ? 'O quanto antes: faltam menos de 60 dias para a viagem' : 'Margem de segurança sugerida pelo Voalar (60 dias antes da ida), não é prazo oficial',
       });
     } else if (pv.ok === null) {
       t.push({ chave: 'validade', etapa: 'documentos', titulo: 'Informar a validade do passaporte', descricao: pv.precisaAte ? `Para ${c.destino.nome}, ele precisa valer até pelo menos ${dataBR(pv.precisaAte)}.` : 'Confira a validade exigida pelo país de destino.', prioridade: 'alta', ir: 'diagnostico', fonte: SCHENGEN.has(pais) ? FONTES.schengen : FONTES.consular, prazo: pv.precisaAte, tipoPrazo: 'oficial', prazoTexto: SCHENGEN.has(pais) ? 'Regra Schengen: 3 meses após a saída prevista' : undefined });

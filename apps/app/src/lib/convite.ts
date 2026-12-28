@@ -32,7 +32,7 @@ export async function entrarPorConvite(codigo: string): Promise<string | null> {
 }
 
 /** Texto curto para WhatsApp ou o compartilhar do celular. */
-export const textoConvite = (destino: string, link: string) => `Bora planejar ${destino} juntos? Entra na viagem pelo Voalá: ${link}`;
+export const textoConvite = (destino: string, link: string) => `Bora planejar ${destino} juntos? Entra na viagem pelo Voalar: ${link}`;
 
 export async function compartilharConvite(destino: string, link: string): Promise<'ok' | 'copiado' | 'falhou'> {
   const texto = textoConvite(destino, link);

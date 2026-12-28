@@ -180,7 +180,7 @@ export function Lugar() {
         {linkSeguro(l.site) ? <a href={linkSeguro(l.site)!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '12px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Site oficial</a> : null}
         <p style={{ fontSize: '13px', lineHeight: '19px', color: 'var(--texto-sec)', marginTop: '16px' }}>
           {l.osm ? <>Endereço e horário: <a href={l.osm} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>OpenStreetMap</a>{OSM_ATUALIZADO_EM ? `, ${OSM_ATUALIZADO_EM.split('-').reverse().join('/')}` : ''}. </> : null}
-          Lugar escolhido pela curadoria do Voalá.
+          Lugar escolhido pela curadoria do Voalar.
         </p>
         <button type="button" className="r-btn" onClick={() => navegar('/descobrir')} style={{ marginTop: '4px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Ver mais lugares</button>
       </div>
@@ -226,7 +226,7 @@ function LugarDaBase() {
         {b.selo ? (
           <p className="selo-curadoria" style={{ margin: '10px 0 0' }}>
             <span className="selo-texto">{b.selo}</span>
-            {b.selo_fonte ? <Info rotulo="Fonte do prêmio"><a href={b.selo_fonte} target="_blank" rel="noreferrer">Ver a matéria</a>. Escolhido pela curadoria do Voalá.</Info> : null}
+            {b.selo_fonte ? <Info rotulo="Fonte do prêmio"><a href={b.selo_fonte} target="_blank" rel="noreferrer">Ver a matéria</a>. Escolhido pela curadoria do Voalar.</Info> : null}
           </p>
         ) : null}
         {b.destaque ? <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '23px' }}>{b.destaque}</p> : null}
@@ -263,8 +263,8 @@ function LugarDaBase() {
         <Info style={{ marginTop: '14px' }}>
           {fontes.length ? <>Pesquisa: {fontes.map((f, i) => <React.Fragment key={f.url}>{i ? ' · ' : ''}<a href={f.url} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{f.titulo ?? new URL(f.url).hostname.replace(/^www\./, '')}</a></React.Fragment>)}. </> : null}
           {b.fonte === 'cnpj' ? `Cadastro de empresas da Receita Federal (CNPJ ativo${b.dados_de ? `, ${b.dados_de.slice(5, 7)}/${b.dados_de.slice(0, 4)}` : ''}). ${b.local_preciso ? 'Local pelo endereço.' : 'Local aproximado, pela rua.'} Pode ter fechado: confira antes de ir.`
-            : b.fonte === 'curadoria' ? 'Escolhido pela curadoria do Voalá. Endereço pela fonte do prêmio; distância aproximada, pela rua. Confira antes de ir.'
-            : b.fonte === 'pesquisa' ? 'Lugar achado pela pesquisa do Voalá; localização pelo endereço no OpenStreetMap. Confira antes de ir.' : <>Dados: <a href={`https://www.openstreetmap.org/${b.fonte_id}`} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>OpenStreetMap</a> (© colaboradores, ODbL){b.dados_de ? `, ${b.dados_de.split('-').reverse().join('/')}` : ''}. Mapa colaborativo{b.verificado ? ', conferido pela curadoria do Voalá' : ''}: confira horário e preço antes de ir. Estrelas de hotel são a classificação oficial, não nota de clientes.</>}
+            : b.fonte === 'curadoria' ? 'Escolhido pela curadoria do Voalar. Endereço pela fonte do prêmio; distância aproximada, pela rua. Confira antes de ir.'
+            : b.fonte === 'pesquisa' ? 'Lugar achado pela pesquisa do Voalar; localização pelo endereço no OpenStreetMap. Confira antes de ir.' : <>Dados: <a href={`https://www.openstreetmap.org/${b.fonte_id}`} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>OpenStreetMap</a> (© colaboradores, ODbL){b.dados_de ? `, ${b.dados_de.split('-').reverse().join('/')}` : ''}. Mapa colaborativo{b.verificado ? ', conferido pela curadoria do Voalar' : ''}: confira horário e preço antes de ir. Estrelas de hotel são a classificação oficial, não nota de clientes.</>}
         </Info>
         {paraAvaliar ? null : <button type="button" className="r-btn" onClick={() => navegar(`/descobrir?d=${b.destino_id}`)} style={{ marginTop: '4px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Ver mais lugares desta cidade</button>}
       </div>

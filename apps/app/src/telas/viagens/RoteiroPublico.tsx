@@ -41,7 +41,7 @@ export function RoteiroPublico() {
         <div style={{ padding: 'calc(28px + env(safe-area-inset-top)) 20px 0' }}>
           <h1 style={{ margin: 0 }}>Este roteiro não está aberto.</h1>
           <p style={{ color: 'var(--texto-sec)' }}>Quem fez pode ter fechado o link.</p>
-          <button type="button" className="r-btn botao-largo" onClick={() => navegar(sessao ? '/inicio' : '/site')} style={{ width: '100%', minHeight: '52px', borderRadius: '12px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Conhecer o voalá</button>
+          <button type="button" className="r-btn botao-largo" onClick={() => navegar(sessao ? '/inicio' : '/site')} style={{ width: '100%', minHeight: '52px', borderRadius: '12px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Conhecer o voalar</button>
         </div>
       </main>
     );

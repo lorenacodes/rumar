@@ -15,7 +15,7 @@ describe('voltar depois de entrar', () => {
     expect(tomarDepoisDaConta()).toBe('/lugar/abc?de=1');
     expect(temDepoisDaConta()).toBe(false);
   });
-  it('quem acabou de sair não volta para o "Sair do Voalá?"', () => {
+  it('quem acabou de sair não volta para o "Sair do Voalar?"', () => {
     guardarDepoisDaConta('/perfil/sair');
     expect(temDepoisDaConta()).toBe(false);
     mem.set('bovair.depoisDaConta', JSON.stringify({ rota: '/perfil/sair', em: Date.now() }));

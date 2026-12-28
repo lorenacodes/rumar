@@ -686,7 +686,7 @@ export function Tela30_9() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          voalá
+          voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "50px" }}>
           Sua conta será apagada em 14 dias.
@@ -718,7 +718,7 @@ export function Tela30_10() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          voalá
+          voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "60px" }}>
           Sua conta foi apagada.
@@ -753,7 +753,7 @@ export function Tela30_11() {
           Configurações
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
-          Sobre o Voalá.
+          Sobre o Voalar.
         </div>
         <div style={{ marginTop: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
@@ -795,7 +795,7 @@ export function Tela30_11() {
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
               <div style={{ font: "600 16px 'Open Sans'" }}>
-                Como o Voalá se mantém
+                Como o Voalar se mantém
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Hoje é gratuito
@@ -827,7 +827,7 @@ export function Tela30_11() {
           </div>
         </div>
         <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "12px" }}>
-          Voalá não guarda nem movimenta seu dinheiro.
+          Voalar não guarda nem movimenta seu dinheiro.
         </div>
       </div>
       <Abas ativa="passaporte" />
@@ -846,7 +846,7 @@ export function Tela30_12() {
           ←
         </div>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          Sobre o Voalá
+          Sobre o Voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Seus dados, sem letra miúda.
@@ -930,7 +930,7 @@ export function Tela30_13() {
           ←
         </div>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          Sobre o Voalá
+          Sobre o Voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Quanto tempo guardamos.
@@ -1035,7 +1035,7 @@ export function Tela30_14() {
           ←
         </div>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          Sobre o Voalá
+          Sobre o Voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Com quem compartilhamos.
@@ -1137,7 +1137,7 @@ export function Tela30_15() {
             Mariana L.
           </div>
           <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "6px" }}>
-            privacidade@voalá.exemplo
+            privacidade@voalar.exemplo
           </div>
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "12px" }}>

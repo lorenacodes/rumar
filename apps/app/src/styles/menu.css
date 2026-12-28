@@ -1,4 +1,4 @@
-/* Menu de baixo do Voalá (D-159): barra flutuante de papel creme; no item ativo, um carimbo postal redondo
+/* Menu de baixo do Voalar (D-159): barra flutuante de papel creme; no item ativo, um carimbo postal redondo
    (anel picotado em terracota) que "bate" ao trocar de aba. Só no celular; no computador segue a barra do topo. */
 @media (max-width: 1099px) {
   html:not(.modo-design) nav.abas[aria-label='Abas'] {

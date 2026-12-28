@@ -300,7 +300,7 @@ export function Tela28_7() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          voalá
+          voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Entre de novo para continuar.
@@ -426,7 +426,7 @@ export function Tela28_10() {
           Ver roteiros de quem foi
         </div>
         <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          Conhecer o Voalá
+          Conhecer o Voalar
         </div>
       </div>
     </main>
@@ -441,7 +441,7 @@ export function Tela28_11() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          voalá
+          voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "40px" }}>
           Atualizamos os Termos.
@@ -552,7 +552,7 @@ export function Tela28_14() {
           Modelo do aviso · só se acontecer
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "4px" }}>
-          Houve um incidente com dados do Voalá.
+          Houve um incidente com dados do Voalar.
         </div>
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.bovair.app',
-  appName: 'Voalá',
+  appName: 'Voalar',
   webDir: 'dist',
   android: { backgroundColor: '#F7F4EA' },
   plugins: {

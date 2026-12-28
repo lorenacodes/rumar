@@ -108,7 +108,7 @@ export function Cidade() {
           </div>
           <div className="cidade-sub linha">
             <span>{viagem ? 'Toque no + e vai direto para o roteiro.' : 'Toque no + para guardar na sua viagem.'}</span>
-            <Info>Escolha da curadoria Voalá, com fama e fontes abertas (Wikipédia, OpenStreetMap). Fotos: Wikimedia Commons. Cada lugar tem a fonte no mapa.</Info>
+            <Info>Escolha da curadoria Voalar, com fama e fontes abertas (Wikipédia, OpenStreetMap). Fotos: Wikimedia Commons. Cada lugar tem a fonte no mapa.</Info>
           </div>
           <div className="cidade-chips" role="group" aria-label="Tipo de lugar">
             {(['todos', ...ORDEM] as const).filter((t) => t === 'todos' || contagem.get(t)).map((t) => (

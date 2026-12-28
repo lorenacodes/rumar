@@ -14,7 +14,7 @@ export function Tela5_6() {
           ←
         </div>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          voalá
+          voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Seu número.
@@ -195,7 +195,7 @@ export function Tela5_21() {
           ←
         </div>
         <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
-          voalá
+          voalar
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Digite o código.

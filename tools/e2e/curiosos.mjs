@@ -47,7 +47,7 @@ for (const entrar of [true]) {
   confere('Quero ir marca a curiosidade', (await visivel.getByRole('button', { name: /do Quero ir$/ }).count()) === 1);
   await visivel.getByRole('button', { name: 'Compartilhar' }).click(); await p.waitForTimeout(800);
   const copiado = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
-  confere('Compartilhar gera o texto com o nome e "Vi no Voalá"', copiado.length > 30 && /Vi no Voalá/.test(copiado));
+  confere('Compartilhar gera o texto com o nome e "Vi no Voalar"', copiado.length > 30 && /Vi no Voalar/.test(copiado));
   await visivel.getByRole('button', { name: /do Quero ir$/ }).click(); await p.waitForTimeout(500);
   await p.goto(URL + '#/descobrir'); await p.waitForTimeout(4000); await todasCidades(p);
   confere('Descobrir tem o convite para as curiosidades', (await p.getByRole('button', { name: /^Curiosidades do mundo:/ }).count()) === 1);

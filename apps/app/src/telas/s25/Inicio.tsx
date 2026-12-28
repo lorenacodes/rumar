@@ -268,7 +268,7 @@ function OQueFaz() {
   const navegar = useNavigate();
   const [valor, setValor] = useState('');
   return (
-    <section aria-label="O que o Voalá faz" className="oquefaz-limpo">
+    <section aria-label="O que o Voalar faz" className="oquefaz-limpo">
       {COLAGEM[0] ? (
         <span className="oquefaz-limpo-foto" aria-hidden="true"><FotoDestino nome={COLAGEM[0]} credito={false} /></span>
       ) : null}

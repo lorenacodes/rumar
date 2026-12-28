@@ -1647,3 +1647,8 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 ## D-171 — Meu mapa só com a vista de mapa (28/12/2026)
 - Saíram Satélite e 3D do Meu mapa do perfil (pedido da fundadora). Cidade sem foto mostra a inicial.
 - "Não sabe para onde? Veja o que cabe no bolso" saiu da tela do Descobrir e aparece ao tocar na busca.
+
+## D-172 — O nome passa a ser voalar (28/12/2026)
+- Decisão da fundadora. Troca de "voalá" para "voalar" no app, no título, no Android e no site. Instagram: @voalar.app.
+- Logo: a da marca nova sem o acento, com um "r" desenhado no mesmo traço; o "o" (janela com sol) e o ícone não mudam.
+- Ainda falta a versão oficial do "r" pela pessoa que desenhou a marca (a atual é adaptação nossa).

@@ -122,7 +122,7 @@ export function Tela29_2() {
           Por que o preço do site é diferente?
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto)", marginTop: "12px" }}>
-          O Voalá mostra uma estimativa, feita com a média de preços públicos recentes. O preço final é sempre o do site, na hora da reserva.
+          O Voalar mostra uma estimativa, feita com a média de preços públicos recentes. O preço final é sempre o do site, na hora da reserva.
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto)", marginTop: "10px" }}>
           Se você encontrou um valor diferente, conte o valor real. Isso melhora as estimativas para todo mundo.
@@ -331,7 +331,7 @@ export function Tela29_5() {
       <div style={{ position: "absolute", inset: "0", background: "rgba(11,31,75,.55)" }} />
       <div style={{ position: "absolute", left: "20px", right: "20px", top: "230px", background: "var(--fundo)", padding: "20px", borderTop: "6px solid var(--amarelo)" }}>
         <div style={{ font: "600 22px/27px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
-          Está gostando do Voalá?
+          Está gostando do Voalar?
         </div>
         <p style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
           Sua resposta ajuda a gente a melhorar. Leva 10 segundos.

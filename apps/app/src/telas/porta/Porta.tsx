@@ -112,7 +112,7 @@ export function Porta() {
             <text x="60" y="57" textAnchor="middle" className="d">{data.slice(0, 6)}</text>
             <text x="60" y="71" textAnchor="middle" className="a">{data.slice(7)}</text>
           </svg>
-          <span className="porta-voala" aria-hidden="true">Voalá!</span>
+          <span className="porta-voala" aria-hidden="true">Voalar!</span>
 
           {entrando ? (
             <form className="porta-login" onSubmit={(e) => { e.preventDefault(); void fazerLogin(); }}>

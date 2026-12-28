@@ -21,7 +21,7 @@ export function Tela11_1() {
           Hora de reservar.
         </div>
         <div style={{ background: "var(--cartao-1)", padding: "12px 14px", marginTop: "12px", fontSize: "15px", lineHeight: "22px" }}>
-          O Voalá ainda não vende passagens nem hotéis. Mostramos o preço de referência e levamos você ao site oficial para reservar.
+          O Voalar ainda não vende passagens nem hotéis. Mostramos o preço de referência e levamos você ao site oficial para reservar.
         </div>
         <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", marginTop: "8px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: "10px" }}>
@@ -154,21 +154,21 @@ export function Tela11_3() {
           Perfil · Sobre
         </div>
         <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
-          Como o Voalá se mantém.
+          Como o Voalar se mantém.
         </div>
         <p style={{ fontSize: "16px", lineHeight: "24px", margin: "10px 0 0" }}>
-          Hoje, o Voalá é gratuito e não recebe nada por reservas.
+          Hoje, o Voalar é gratuito e não recebe nada por reservas.
         </p>
         <div style={{ border: "2px solid var(--texto)", padding: "14px", marginTop: "14px" }}>
           <div style={{ font: "600 16px 'Open Sans'" }}>
             No futuro, pode mudar
           </div>
           <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "6px" }}>
-            Se o Voalá passar a receber comissão de sites de reserva, isso aparecerá claramente antes do link, com o selo abaixo. O preço para você não aumenta.
+            Se o Voalar passar a receber comissão de sites de reserva, isso aparecerá claramente antes do link, com o selo abaixo. O preço para você não aumenta.
           </div>
           <div style={{ marginTop: "10px" }}>
             <span style={{ font: "600 14px 'Open Sans'", background: "var(--amarelo)", padding: "3px 8px" }}>
-              Link com comissão para o Voalá
+              Link com comissão para o Voalar
             </span>
           </div>
         </div>
