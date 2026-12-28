@@ -54,6 +54,13 @@
   Quando aceitarem, me mande o nome do lugar, as fotos e o print do "pode" (vale como autorização). Eu gravo com o
   crédito. Grátis; só leva tempo.
 
+## Nome voalar (28/12/2026)
+- [ ] Buscar "voalar" no INPI (busca.inpi.gov.br), classes 9 (aplicativo) e 39 (viagens). Se estiver livre, registrar
+      (a partir de cerca de R$ 142 por classe para pessoa física ou MEI; conferir o valor atual no site do INPI).
+- [ ] Ver se voalar.com.br está livre no registro.br (cerca de R$ 40 por ano).
+- [ ] Pedir a quem desenhou a marca a versão oficial com o "r" (a atual é adaptação nossa) e o ícone em PNG.
+- [ ] Instagram @voalar.app: pôr o link do app na bio quando o site tiver o nome novo.
+
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por
