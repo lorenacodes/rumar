@@ -54,7 +54,7 @@ async function computador(comConta) {
       return { largo: a.width / b.width, alto: a.height / b.height };
     });
     confere(`primeiro destino é o grande do mosaico (${mosaico.largo.toFixed(1)}x, ${mosaico.alto.toFixed(1)}x)`, mosaico.largo > 1.9 && mosaico.alto > 1.9);
-  } else confere('viajando: Perto de você no lugar dos destinos', await perto(p));
+  } else { await ir(p, '/viagens'); confere('viajando: Perto de você em Viagens', await perto(p)); await ir(p, '/inicio'); } // 28/12: o Início é o perfil; Perto de você mora em Viagens
   if (!comConta) {
     // 26/12: boas-vindas limpa, com uma foto grande só (antes, colagem de 3 em caixa escura).
     const fotoGrande = await p.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
@@ -63,10 +63,12 @@ async function computador(comConta) {
   }
   const coberto = await p.evaluate(() => { const e = document.elementFromPoint(683, 150); return Boolean(e && e.closest('.tela > div')); });
   confere('conteúdo logo abaixo da barra está visível', coberto);
-  const coracao = await p.evaluate(() => { const r = document.querySelector('.botao-favoritos').getBoundingClientRect(); const perfil = [...document.querySelectorAll('nav.abas button')].pop().getBoundingClientRect(); return { dentro: r.top >= 0 && r.bottom <= 68, depois: r.left >= perfil.right - 1 }; });
-  confere('coração dos favoritos na barra do topo, depois de Perfil', coracao.dentro && coracao.depois);
-  await p.locator('.botao-favoritos > button').first().click(); await p.waitForTimeout(400);
-  confere('menu dos favoritos abre na barra', await p.locator('.botao-favoritos [role=menu]').isVisible());
+  // 28/12: o coração dos favoritos fica no topo do perfil (Início) e abre um painel.
+  const coracao = await p.evaluate(() => { const e = document.querySelector('.botao-favoritos'); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.top < 200; });
+  confere('coração dos favoritos no topo do Início', coracao);
+  await p.locator('.botao-favoritos > button').first().click(); await p.waitForTimeout(600);
+  confere('painel dos favoritos abre', await p.getByRole('dialog', { name: 'Meus favoritos' }).isVisible());
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.keyboard.press('Escape'); await p.locator('.botao-favoritos > button').first().click().catch(() => {});
   await p.screenshot({ path: `tools/e2e/out/computador-inicio${comConta ? '-conta' : ''}.png` });
 
@@ -140,7 +142,7 @@ if (await m.locator('.fileira-destaques').count()) {
     return { n: c.length, largo: c[0].width / c[1].width, dentro: c.every((r) => r.left >= 0 && r.right <= 390) };
   });
   confere(`mosaico no celular: 5 destinos, o 1º com o dobro da largura, nada cortado (${mosaicoCel.n}, ${mosaicoCel.largo.toFixed(1)}x)`, mosaicoCel.n === 5 && mosaicoCel.largo > 1.9 && mosaicoCel.dentro);
-} else confere('viajando no celular: Perto de você', await perto(m));
+} else { await ir(m, '/viagens'); confere('viajando no celular: Perto de você em Viagens', await perto(m)); }
 confere('sem erro no console (celular)', m.erros.length === 0);
 if (SENHA) {
   // Celular com conta: a viagem continua numa coluna só, na mesma ordem (o "lado" não existe no celular).

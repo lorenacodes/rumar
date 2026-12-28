@@ -20,7 +20,7 @@ for (const largura of [390, 320]) {
   await painel.getByRole('button', { name: /Lugares que quero ir/ }).click(); await p.waitForTimeout(1500);
   confere(`${largura}px: abre os lugares salvos`, /#\/descobrir\?ver=salvos/.test(p.url()));
   await p.goto(URL + '#/inicio'); await p.waitForTimeout(6000);
-  const cartao = p.getByRole('button', { name: /: (Faltam \d+ dias|Falta 1 dia|É hoje|Acontecendo agora)/ }).first();
+  const cartao = p.getByRole('list', { name: 'Próximas viagens' }).getByRole('button', { name: /^Ver a viagem para/ }).first(); // 28/12: o Início é o perfil
   if (await cartao.count()) {
     const n = await cartao.locator('img').count();
     confere(`${largura}px: fotos na próxima viagem (${n})`, n >= 1);

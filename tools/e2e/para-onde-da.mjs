@@ -54,8 +54,9 @@ await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair
 // 28/12: o atalho mora no Descobrir (mural geral). Conta em viagem abre na cidade: volta ao mural.
 await p.goto(URL + '#/descobrir'); await p.waitForTimeout(3000);
 if (/[?&]d=/.test(p.url())) { await p.evaluate(() => { location.hash = '#/descobrir'; }); await p.waitForTimeout(2000); }
+await p.getByRole('button', { name: 'Escolher cidade' }).click(); await p.waitForTimeout(800); // 28/12: o atalho mora dentro da busca
 const atalho = p.getByRole('button', { name: /Não sabe para onde\?/ });
-confere('no Descobrir, atalho "Não sabe para onde?"', await atalho.isVisible());
+confere('na busca do Descobrir, atalho "Não sabe para onde?"', await atalho.isVisible());
 await atalho.click(); await p.waitForTimeout(1000);
 confere('cidade de saída vem do perfil (não pergunta)', !(await p.locator('#saida').count()) && /Saindo de /.test(await p.locator('.pod-saida').innerText()));
 const cartoes2 = p.locator('.pod-cartao');

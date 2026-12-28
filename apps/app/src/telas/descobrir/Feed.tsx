@@ -327,7 +327,7 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
 
 
   const cartas = useMemo<CartaLugar[]>(() => posts.map((p) => ({
-    id: p.id, nome: p.nome, cidade: nome.get(basePorId(p.id)?.destino_id ?? '') ?? '', tipo: p.tipo, foto: p.foto, curadoria: p.curadoria, curioso: p.curioso, gratuito: p.gratuito,
+    id: p.id, nome: p.nome, cidade: nome.get(basePorId(p.id)?.destino_id ?? '') ?? '', tipo: p.tipo, foto: p.foto, curadoria: p.curadoria, curioso: p.curioso, gratuito: p.gratuito, categoria: p.categoria ?? p.lugar?.categoria ?? null, tipoBase: basePorId(p.id)?.tipo ?? null,
   })), [posts, nome]);
   return (
     <section aria-label="Mural de lugares">

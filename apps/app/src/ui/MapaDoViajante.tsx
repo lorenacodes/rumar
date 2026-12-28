@@ -5,7 +5,7 @@ import type { GeoJSONSource, Map as MapaLibre } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { FotoLugar } from './foto';
+import { FotoLugar, temFoto } from './foto';
 
 /** Um ponto no mapa do viajante: a cidade, com a foto da viagem (se houver) e a data da ida (ordem da rota). */
 export interface PontoViajante { id: string; lat: number; lon: number; cidade: string; foto?: string | null; data?: string | null }
@@ -133,11 +133,7 @@ export function MapaDoViajante({ pontos, aoEscolher, resumo, casa }: { pontos: P
     <section className="mapa-viajante-bloco" aria-label="Meu mapa">
       <div className="mapa-viajante-cab">
         <h2 className="perfil-h2">Meu mapa</h2>
-          <div className="mapa-viajante-vistas" role="radiogroup" aria-label="Vista do mapa">
-          {(['mapa', 'satelite', '3d'] as const).map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={vista === v} className="r-btn" onClick={() => trocar(v)}>{v === 'mapa' ? 'Mapa' : v === 'satelite' ? 'Satélite' : '3D'}</button>
-          ))}
-          </div>
+          {/* 28/12 (fundadora): só a vista de mapa (sem Satélite e 3D). */}
       </div>
       <div className="mapa-viajante">
         <div ref={caixa} style={{ position: 'absolute', inset: 0 }} role="region" aria-label="Mapa de onde já esteve" />
@@ -149,7 +145,7 @@ export function MapaDoViajante({ pontos, aoEscolher, resumo, casa }: { pontos: P
         <span className="mapa-viajante-credito">{vista === 'mapa' ? '© OpenStreetMap' : '© OpenStreetMap · Sentinel-2 2016 EOX (CC BY 4.0)'}</span>
         {pinos.map(({ el, p }) => createPortal(
           <>
-            <span className="mapa-polaroide-foto">{p.foto ? <img src={p.foto} alt="" /> : <FotoLugar id={p.cidade} proporcao="1" credito={false} compacto />}</span>
+            <span className="mapa-polaroide-foto">{p.foto ? <img src={p.foto} alt="" /> : temFoto(p.cidade) ? <FotoLugar id={p.cidade} proporcao="1" credito={false} compacto /> : <span className="mapa-polaroide-inicial" aria-hidden="true">{p.cidade.slice(0, 1)}</span>}</span>
             <span className="mapa-polaroide-nome">{p.cidade}</span>
           </>, el, p.id))}
       </div>

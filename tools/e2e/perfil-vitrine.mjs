@@ -15,7 +15,7 @@ await fetch(`${SB}/rest/v1/profiles?user_id=eq.${bia.user.id}`, { method: 'PATCH
 const trip = (await (await fetch(`${SB}/rest/v1/trips`, { method: 'POST', headers: H(bia), body: JSON.stringify({ user_id: bia.user.id, destino: 'Porto de Galinhas', destino_id: null, data_ida: '2026-09-05', noites: 3, viajantes: 1, visibilidade: 'amigos', diagnostico: { registrada: true }, encerrada_em: new Date().toISOString() }) })).json())[0]?.id;
 const caminho = `${bia.user.id}/${trip}_${randomUUID()}.jpg`;
 await fetch(`${SB}/storage/v1/object/fotos-viagem/${caminho}`, { method: 'POST', headers: { apikey: PK, Authorization: `Bearer ${bia.access_token}`, 'Content-Type': 'image/jpeg' }, body: readFileSync('tools/e2e/foto-teste.jpg') });
-await fetch(`${SB}/rest/v1/viagem_fotos`, { method: 'POST', headers: H(bia), body: JSON.stringify({ trip_id: trip, user_id: bia.user.id, caminho, tipo: 'foto' }) });
+await fetch(`${SB}/rest/v1/viagem_fotos`, { method: 'POST', headers: H(bia), body: JSON.stringify({ trip_id: trip, user_id: bia.user.id, place_id: 'osm-n11623363969', caminho, tipo: 'foto' }) });
 
 // --- Regras do banco ---
 const rpc = async (l, fn, body) => fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: l ? H(l) : { apikey: PK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -62,8 +62,8 @@ await pb.goto(URL + '#/pessoa/eu'); await pb.waitForTimeout(3000);
 await pb.getByRole('button', { name: /Porto de Galinhas.*abrir/ }).click(); await pb.waitForTimeout(800);
 confere('meu perfil: viagem na grade, com "quem vê" ao abrir', /Amigos veem|Só quem vai|Todos veem/.test(await pb.getByRole('dialog').innerText()));
 await pb.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(400);
-await pb.getByRole('tab', { name: 'Fotos' }).click(); await pb.waitForTimeout(2500);
-confere('aba Fotos mostra a grade', (await pb.locator('[role="tabpanel"] img').count()) > 0);
+// 28/12: sem aba Fotos; a foto da viagem aparece no carimbo.
+confere('carimbo mostra a foto da viagem', (await pb.locator('section[aria-label="Viagens feitas"] li', { hasText: 'Porto de Galinhas' }).locator('img').count()) >= 1);
 await pb.goto(URL + '#/pessoa/eu?bio=1'); await pb.reload(); await pb.waitForTimeout(4000);
 confere('bio continua depois de recarregar', (await pb.locator('#bio').inputValue()).includes('Viajo pela comida'));
 

@@ -361,3 +361,5 @@ html:not(.modo-design) .tela .av-acoes button.r-btn { display: grid; place-items
 .mf-acoes { gap: 10px; }
 html:not(.modo-design) .tela button.r-btn.mf-cancelar { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px !important; border: 1.5px solid var(--linha); background: #fff; color: var(--texto); font: 600 16px 'Open Sans'; }
 html:not(.modo-design) .tela button.r-btn.mf-publicar { flex: 1; }
+/* Cidade sem foto no Meu mapa: a inicial, em vez de um quadrado vazio. */
+.mapa-polaroide-inicial { display: grid; place-items: center; width: 100%; height: 100%; background: #F3E3D6; color: #A8432E; font: 600 26px/1 'Lexend Exa'; }

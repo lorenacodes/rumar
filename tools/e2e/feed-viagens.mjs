@@ -39,8 +39,10 @@ confere('cartão desliza entre as fotos da viagem (2)', (await card.locator('img
 // Perfil do Tempo: grade com as fotos que a Bia pode ver (D-082).
 await card.getByRole('button').first().click(); await bia.waitForTimeout(5000);
 // 28/12: o perfil virou uma página só; as fotos têm seção própria (sem aba).
-await bia.locator('section[aria-label="Fotos"]').scrollIntoViewIfNeeded().catch(() => {}); await bia.waitForTimeout(2000);
-confere('perfil mostra a grade de fotos', (await bia.locator('section[aria-label="Fotos"] img').count()) >= 2);
+// 28/12: as fotos da viagem aparecem no carimbo da cidade (seção Carimbos).
+const carimbos = bia.locator('section[aria-label="Viagens feitas"]');
+await carimbos.scrollIntoViewIfNeeded().catch(() => {}); await bia.waitForTimeout(2000);
+confere('perfil mostra o carimbo de Olinda com foto', (await carimbos.locator('li', { hasText: 'Olinda' }).locator('img').count()) >= 1);
 await bia.goBack(); await bia.waitForTimeout(4000);
 await card.getByRole('button', { name: /Ver a viagem/ }).click(); await bia.waitForTimeout(5000);
 confere('abre a viagem', /#\/viagem\//.test(bia.url()));

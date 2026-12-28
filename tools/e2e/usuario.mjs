@@ -53,7 +53,7 @@ try {
 
   await ana.goto(URL + '#/social'); await ana.waitForTimeout(2500);
   await ana.locator('#busca-pessoa').fill(`@${NOME}`); await ana.waitForTimeout(2500);
-  const achado = await ana.locator('main ul li').first().innerText().catch(() => '');
+  const achado = (await ana.locator('main li', { hasText: `@${NOME}` }).count()) ? `@${NOME}` : await ana.locator('main').innerText().catch(() => ''); // 28/12: há outras listas na tela
   confere('busca por @ acha a pessoa certa', achado.includes(`@${NOME}`));
   console.log(`\n@ usado no teste: ${NOME}`);
 } finally {

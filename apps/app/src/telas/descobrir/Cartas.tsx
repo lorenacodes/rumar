@@ -18,7 +18,19 @@ export interface CartaLugar {
   curadoria: boolean;
   curioso?: string | null;
   gratuito?: boolean;
+  /** Categoria e tipo do lugar: o baralho aprende o gosto por eles. */
+  categoria?: string | null;
+  tipoBase?: string | null;
 }
+
+// Gosto aprendido nas cartas (28/12, fundadora): cada Quero ir soma na categoria e no tipo; cada pulo tira um pouco.
+const CHAVE_GOSTO = 'bovair.descobrir.gosto';
+type Gosto = Record<string, number>;
+const lerGosto = (): Gosto => { try { return JSON.parse(localStorage.getItem(CHAVE_GOSTO) ?? '{}') as Gosto; } catch { return {}; } };
+const gravarGosto = (g: Gosto) => { try { localStorage.setItem(CHAVE_GOSTO, JSON.stringify(g)); } catch { /* sem espaço: só não aprende */ } };
+const chavesDo = (c: CartaLugar) => [c.categoria ? `c:${c.categoria}` : null, c.tipoBase ? `t:${c.tipoBase}` : null].filter((x): x is string => Boolean(x));
+/** Pontos de um lugar para o gosto: o tipo pesa mais que a categoria (é mais parecido). */
+export const pontosDoGosto = (c: CartaLugar, g: Gosto) => (c.categoria ? g[`c:${c.categoria}`] ?? 0 : 0) + 1.5 * (c.tipoBase ? g[`t:${c.tipoBase}`] ?? 0 : 0);
 
 const CHAVE = 'bovair.descobrir.pulados';
 const lerPulados = (): string[] => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '[]') as string[]; } catch { return []; } };
@@ -32,7 +44,18 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
   // Fora do baralho: o que a pessoa já pulou ou já salvou (fotografia do começo, para não sumir no meio do gesto).
   const [fora] = useState(() => new Set([...lerPulados(), ...salvos]));
   const [falhou, setFalhou] = useState<Set<string>>(new Set());
-  const candidatos = useMemo(() => itens.filter((c) => !fora.has(c.id) && !falhou.has(c.id) && (c.curadoria ? temFoto(c.id) : Boolean(c.foto))), [itens, fora, falhou]);
+  const [gosto, setGosto] = useState<Gosto>(lerGosto);
+  // Os cartões já vistos (e os dois à vista) ficam na ordem; o resto se reordena pelo gosto a cada escolha.
+  const fixos = useRef<string[]>([]);
+  const candidatos = useMemo(() => {
+    const base = itens.filter((c) => !fora.has(c.id) && !falhou.has(c.id) && (c.curadoria ? temFoto(c.id) : Boolean(c.foto)));
+    const porId = new Map(base.map((c) => [c.id, c]));
+    const fixo = new Set(fixos.current);
+    const cabeca = fixos.current.map((id) => porId.get(id)).filter((c): c is CartaLugar => Boolean(c));
+    const resto = base.map((c, i) => ({ c, i, pts: pontosDoGosto(c, gosto) })).filter((x) => !fixo.has(x.c.id))
+      .sort((a, b) => b.pts - a.pts || a.i - b.i).map((x) => x.c);
+    return [...cabeca, ...resto];
+  }, [itens, fora, falhou, gosto]);
   // Só entra no baralho com a foto já baixada: nunca um cartão vazio ou com foto quebrada.
   const [prontas, setProntas] = useState<Set<string>>(new Set());
   const lista = useMemo(() => {
@@ -81,6 +104,10 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
 
   const agir = (dir: 1 | -1) => {
     if (!atual) return;
+    for (const c of lista.slice(0, pos + 3)) if (!fixos.current.includes(c.id)) fixos.current.push(c.id);
+    const g = { ...gosto };
+    for (const k of chavesDo(atual)) g[k] = Math.max(-3, Math.min(8, (g[k] ?? 0) + (dir === 1 ? 1 : -0.4)));
+    setGosto(g); gravarGosto(g);
     if (dir === 1) {
       if (!salvos.includes(atual.id)) void alternarSalvo(atual.id);
       setAviso(`${atual.nome} está em Quero ir.`);
@@ -103,6 +130,8 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
     if (!u || saindo) return;
     if (u.acao === 'quero' && salvos.includes(u.id)) void alternarSalvo(u.id);
     if (u.acao === 'pular') gravarPulados(lerPulados().filter((x) => x !== u.id));
+    const carta = candidatos.find((c) => c.id === u.id);
+    if (carta) { const g = { ...gosto }; for (const k of chavesDo(carta)) g[k] = (g[k] ?? 0) - (u.acao === 'quero' ? 1 : -0.4); setGosto(g); gravarGosto(g); }
     setFeitos((f) => f.slice(0, -1));
     setPos((p) => Math.max(0, p - 1));
     setAviso('');
