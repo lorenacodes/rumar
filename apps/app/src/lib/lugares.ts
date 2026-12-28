@@ -354,6 +354,37 @@ export async function candidatosRoteiro(destino: string, nivel?: 'economico' | '
   return todos.filter((b) => !FORA_DO_ROTEIRO.has(b.tipo)).map(paraLugar).filter((l) => l !== null).map((l) => (exp.has(l!.id) ? { ...l!, experiencia: true, ...(noite.has(l!.id) ? { soNoite: true } : {}) } : l)) as Lugar[];
 }
 
+/**
+ * Lugares das cidades vizinhas (até 30 km do centro), para quem topa ir além (28/12, fundadora). Entram no baralho,
+ * onde a pessoa escolhe; o roteiro automático continua só na cidade. Genérico, por coordenada (ex.: Barra dos
+ * Coqueiros para Aracaju, Olinda para Recife). Traz comida e noite com curadoria (selo ou destaque) e passeios com
+ * foto, dos mais conhecidos. Devolve id do lugar → nome da cidade vizinha.
+ */
+export const RAIO_VIZINHAS_KM = 30;
+export async function lugaresPerto(destino: string): Promise<Map<string, string>> {
+  const { data: d } = await supabase.from('destinos').select('lat, lon').eq('id', destino).maybeSingle();
+  const c = d as { lat: number | null; lon: number | null } | null;
+  if (c?.lat == null || c.lon == null) return new Map();
+  const g = RAIO_VIZINHAS_KM / 100;
+  const { data: viz } = await supabase.from('destinos').select('id, nome, lat, lon').neq('id', destino)
+    .gte('lat', c.lat - g).lte('lat', c.lat + g).gte('lon', c.lon - g).lte('lon', c.lon + g).limit(40);
+  const perto = ((viz ?? []) as { id: string; nome: string; lat: number; lon: number }[])
+    .filter((v) => Math.hypot((v.lat - c.lat!) * 111, (v.lon - c.lon!) * 111 * Math.cos((c.lat! * Math.PI) / 180)) <= RAIO_VIZINHAS_KM);
+  if (!perto.length) return new Map();
+  const nomes = new Map(perto.map((v) => [v.id, v.nome]));
+  const ids = [...nomes.keys()];
+  const [comida, passeios] = await Promise.all([
+    supabase.from('lugares').select(COLS).in('destino_id', ids).eq('ativo', true)
+      .in('categoria', ['restaurantes', 'bares', 'cafes', 'vida-noturna']).or('selo.not.is.null,destaque.not.is.null').limit(60),
+    supabase.from('lugares').select(COLS).in('destino_id', ids).eq('ativo', true).not('foto', 'is', null)
+      .not('categoria', 'in', '(hospedagem,transporte,trabalho)').not('tipo', 'in', `(${TIPOS_FORA.join(',')})`)
+      .order('fama', { ascending: false, nullsFirst: false }).order('relevancia', { ascending: false }).limit(40),
+  ]);
+  const lista = [...(comida.data ?? []), ...(passeios.data ?? [])] as LugarBase[];
+  guardar(lista);
+  return new Map(lista.map((b) => [b.id, nomes.get(b.destino_id) ?? '']));
+}
+
 /** Busca por nome um lugar da cidade (restaurante, ponto turístico, hotel...), para registrar onde a pessoa foi (D-061). */
 export async function procurarNaCidade(destino: string, termo: string): Promise<LugarBase[]> {
   const t = termo.trim().replace(/[,()%]/g, '');

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { melhorDia, ordenarBaralho, periodoDo } from '../../lib/baralho';
 import { DESTINO_CURADORIA, horarioLegivel, lugarPorId, lugaresDoDestino } from '../../lib/catalogo';
 import { mesclar } from '../../lib/grupo';
-import { basePorId, candidatosRoteiro, SELO_POPULARIDADE } from '../../lib/lugares';
+import { basePorId, candidatosRoteiro, lugaresPerto, SELO_POPULARIDADE } from '../../lib/lugares';
 import { afinidade, distanciaKm, NOME_CATEGORIA, textoDistancia, type Lugar } from '../../lib/planejador';
 import { notasDosLugares } from '../../lib/avaliacoes';
 import { NOME_COZINHA } from '../../lib/comida';
@@ -42,6 +42,8 @@ export function Escolher() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [notas, setNotas] = useState<Map<string, Nota>>(new Map());
   const [extras, setExtras] = useState<Map<string, string[]>>(new Map());
+  // Lugar de cidade colada (id → nome da cidade), para o cartão dizer onde fica.
+  const [cidadeDe, setCidadeDe] = useState<Map<string, string>>(new Map());
   // Foto viva: true boa, false fora do baralho; sem chave = ainda medindo.
   const [vivas, setVivas] = useState<Map<string, boolean>>(new Map());
   const [ocupado, setOcupado] = useState(false);
@@ -66,13 +68,16 @@ export function Escolher() {
     if (!v || !destinoId || montado.current) return;
     montado.current = true;
     const nivel = nivelDaViagem(v.viagem)?.nivel;
-    void (destinoId === DESTINO_CURADORIA ? Promise.resolve([]) : candidatosRoteiro(destinoId, nivel)).then(() => {
+    const vizinhas = destinoId === DESTINO_CURADORIA ? Promise.resolve(new Map<string, string>()) : lugaresPerto(destinoId).catch(() => new Map<string, string>());
+    void Promise.all([destinoId === DESTINO_CURADORIA ? Promise.resolve([]) : candidatosRoteiro(destinoId, nivel), vizinhas]).then(([, viz]) => {
+      setCidadeDe(viz);
       const fora = new Set([...v.itens.map((x) => x.place_id), ...(v.viagem.roteiro_tirados ?? []), ...lerPulados(v.viagem.id)]);
       const prefs = grupo ? { ...grupo, orcamento: nivel ?? grupo.orcamento } : null;
-      const lista = ordenarBaralho(lugaresDoDestino(destinoId), fora, (lid) => {
+      const daVizinha = [...viz.keys()].map((x) => lugarPorId(x)).filter((l): l is Lugar => Boolean(l));
+      const lista = ordenarBaralho([...lugaresDoDestino(destinoId), ...daVizinha], fora, (lid) => {
         const b = basePorId(lid);
         return { foto: fotoDe(lid), selo: b?.selo ?? null, popularidade: b?.popularidade ?? null, curado: Boolean(b?.selo || b?.destaque) };
-      }, (l) => (prefs ? afinidade(l, prefs).pontos : 0));
+      }, (l) => (prefs ? afinidade(l, prefs).pontos : 0) - (viz.has(l.id) ? 1.5 : 0));
       setBaralho(lista);
       setPronto(true);
       const ids = lista.slice(0, 120).map((l) => l.id);
@@ -221,12 +226,12 @@ export function Escolher() {
             <button type="button" className="r-btn raio-proprio baralho-ver" onClick={concluir}>Ver o roteiro</button>
           </div>
         ) : null}
-        {proximo && atualPronto ? <Cartao key={proximo.id} l={proximo} v={v!} fotos={fotosDo(proximo)} nota={notas.get(proximo.id)} atras /> : null}
+        {proximo && atualPronto ? <Cartao key={proximo.id} l={proximo} v={v!} cidade={cidadeDe.get(proximo.id)} fotos={fotosDo(proximo)} nota={notas.get(proximo.id)} atras /> : null}
         {atual && atualPronto ? (
           <div className={`baralho-arrastar${dica && !feitos.length ? ' baralho-dica' : ''}`} key={atual.id}
             onPointerDown={aoDescer} onPointerMove={aoMover} onPointerUp={aoSubir} onPointerCancel={() => { inicio.current = null; setDx(0); setDy(0); }}
             style={{ transform: `translate(${desloc}px, ${subir}px) rotate(${desloc / 18}deg)`, transition: inicio.current ? 'none' : 'transform .2s ease' }}>
-            <Cartao l={atual} v={v!} fotos={fotosDo(atual)} fotoIdx={fotoIdx} nota={notas.get(atual.id)} previsao={previsao} motivo={motivo}
+            <Cartao l={atual} v={v!} cidade={cidadeDe.get(atual.id)} fotos={fotosDo(atual)} fotoIdx={fotoIdx} nota={notas.get(atual.id)} previsao={previsao} motivo={motivo}
               aoFalhar={() => setVivas((m) => new Map(m).set(atual.id, false))} abrir={() => setDetalhes(true)} />
             <span className="baralho-carimbo baralho-carimbo--sim" style={{ opacity: Math.max(0, Math.min(1, desloc / 90)) }} aria-hidden="true">No roteiro</span>
             <span className="baralho-carimbo baralho-carimbo--nao" style={{ opacity: Math.max(0, Math.min(1, -desloc / 90)) }} aria-hidden="true">Pular</span>
@@ -249,7 +254,7 @@ export function Escolher() {
         ) : null}
       </div>
 
-      {detalhes && atual ? <Detalhes l={atual} v={v!} nota={notas.get(atual.id)} previsao={previsao} motivo={motivo} fechar={() => setDetalhes(false)} pular={() => soltar(-1)} quero={() => soltar(1)} abrirLugar={() => navegar(`/lugar/${atual.id}?viagem=${id}`)} /> : null}
+      {detalhes && atual ? <Detalhes l={atual} v={v!} cidade={cidadeDe.get(atual.id)} nota={notas.get(atual.id)} previsao={previsao} motivo={motivo} fechar={() => setDetalhes(false)} pular={() => soltar(-1)} quero={() => soltar(1)} abrirLugar={() => navegar(`/lugar/${atual.id}?viagem=${id}`)} /> : null}
     </main>
   );
 }
@@ -267,7 +272,7 @@ function marcasDo(l: Lugar, nota?: Nota) {
 }
 
 /** O cartão: foto real grande (várias, quando há) e só o que faz querer ir. */
-function Cartao({ l, v, fotos, fotoIdx = 0, nota, atras = false, previsao = null, motivo = null, aoFalhar, abrir }: { l: Lugar; v: ViagemCompleta; fotos: string[]; fotoIdx?: number; nota?: Nota; atras?: boolean; previsao?: string | null; motivo?: string | null; aoFalhar?: () => void; abrir?: () => void }) {
+function Cartao({ l, v, cidade, fotos, fotoIdx = 0, nota, atras = false, previsao = null, motivo = null, aoFalhar, abrir }: { l: Lugar; v: ViagemCompleta; cidade?: string; fotos: string[]; fotoIdx?: number; nota?: Nota; atras?: boolean; previsao?: string | null; motivo?: string | null; aoFalhar?: () => void; abrir?: () => void }) {
   const b = basePorId(l.id);
   const hosp = v.hospedagem && temCoord(v.hospedagem) ? v.hospedagem : null;
   const km = hosp && temCoord(l) ? distanciaKm(hosp, l) : null;
@@ -275,7 +280,7 @@ function Cartao({ l, v, fotos, fotoIdx = 0, nota, atras = false, previsao = null
   const marcas = marcasDo(l, nota);
   const foto = fotos[Math.min(fotoIdx, fotos.length - 1)];
   return (
-    <article className={`baralho-cartao${atras ? ' baralho-cartao--atras' : ''}`} aria-hidden={atras} aria-label={atras ? undefined : l.nome}>
+    <article className={`baralho-cartao${atras ? ' baralho-cartao--atras' : ''}`} data-vizinha={cidade || undefined} aria-hidden={atras} aria-label={atras ? undefined : l.nome}>
       <div className="baralho-foto">
         {foto ? <img key={foto} src={foto} alt="" draggable={false} onError={fotoIdx === 0 ? aoFalhar : undefined} /> : temFoto(l.id) ? <FotoLugar id={l.id} proporcao="3 / 4" credito={false} /> : <CapaSemFoto l={l} />}
       </div>
@@ -285,7 +290,7 @@ function Cartao({ l, v, fotos, fotoIdx = 0, nota, atras = false, previsao = null
       <div className="baralho-texto">
         {marcas.length ? <div className="baralho-marcas">{marcas.map((m) => <span key={m.t} className={m.cls}>{m.t}</span>)}</div> : null}
         <h2>{l.nome}</h2>
-        <div className="baralho-sub">{[NOME_CATEGORIA[l.categoria], l.area].filter(Boolean).join(' · ')}{km !== null ? ` · ${textoDistancia(km).replace(' em linha reta', '')} da hospedagem` : ''}</div>
+        <div className="baralho-sub">{[NOME_CATEGORIA[l.categoria], cidade ?? l.area].filter(Boolean).join(' · ')}{km !== null ? ` · ${textoDistancia(km).replace(' em linha reta', '')} da hospedagem` : ''}</div>
         {porque ? <p className="baralho-porque">{porque}</p> : null}
         {previsao ? <div className="baralho-previsao"><Calendario />{previsao}</div> : null}
         {!atras && abrir ? (
@@ -316,7 +321,7 @@ function CapaSemFoto({ l }: { l: Lugar }) {
 const Calendario = () => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>;
 
 /** Painel de detalhes (puxar para cima): endereço, horário, preço, melhor hora, onde cabe e as fontes. */
-function Detalhes({ l, v, nota, previsao, motivo, fechar, pular, quero, abrirLugar }: { l: Lugar; v: ViagemCompleta; nota?: Nota; previsao: string | null; motivo: string | null; fechar: () => void; pular: () => void; quero: () => void; abrirLugar: () => void }) {
+function Detalhes({ l, v, cidade, nota, previsao, motivo, fechar, pular, quero, abrirLugar }: { l: Lugar; v: ViagemCompleta; cidade?: string; nota?: Nota; previsao: string | null; motivo: string | null; fechar: () => void; pular: () => void; quero: () => void; abrirLugar: () => void }) {
   const b = basePorId(l.id);
   const hosp = v.hospedagem && temCoord(v.hospedagem) ? v.hospedagem : null;
   const km = hosp && temCoord(l) ? distanciaKm(hosp, l) : null;
@@ -339,7 +344,7 @@ function Detalhes({ l, v, nota, previsao, motivo, fechar, pular, quero, abrirLug
         <div className="baralho-painel-cab">
           <div>
             <h2>{l.nome}</h2>
-            <div className="baralho-painel-sub">{[NOME_CATEGORIA[l.categoria], l.area].filter(Boolean).join(' · ')}</div>
+            <div className="baralho-painel-sub">{[NOME_CATEGORIA[l.categoria], cidade ? `em ${cidade}` : l.area].filter(Boolean).join(' · ')}</div>
           </div>
           <button type="button" className="r-btn raio-proprio baralho-painel-fechar" onClick={fechar} aria-label="Fechar detalhes" autoFocus>
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
