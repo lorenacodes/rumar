@@ -1576,3 +1576,7 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   convites, pedidos de amizade, viagem chegando, "como foi" e @ faltando, com não lidos guardados no aparelho.
   Sem conta, o menu continua Início, Descobrir, Viagens, Perfil.
 - Experiências: só a foto do próprio lugar (antes podia aparecer foto de outro ponto da cidade).
+- (28/12, revisão, a pedido da fundadora com a referência): com conta, o menu é **Início, Descobrir, Viagens**.
+  O Início é o perfil (`/pessoa/eu`): no topo, avisos (com contagem), favoritos e ajustes. Depois vêm o cartão do perfil,
+  "Planejar nova viagem" (+ "Para onde dá?"), as próximas viagens em fotos com selo, o mapa e as abas Viagens/Lugares/Fotos.
+  Avisos é um botão, não uma aba. A aba Viagens mostra "Minhas viagens" com + e as abas Próximas, Já feitas e Salvas.
