@@ -452,31 +452,52 @@ export function NovaViagem() {
           <>
             {destino ? (
               <div className="nv-resumo">
+                {/* 28/12 (navegação): a foto da cidade no topo; só o que já foi escolhido; valores num link opcional. */}
+                <div className="cal-capa nv-resumo-capa">
+                  <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
+                  <span aria-hidden="true" className="cal-capa-sombra" />
+                  <b>{destino.nome}</b>
+                </div>
                 <div className="nv-resumo-topo">
                   <b>{rotuloDestino(destino)}</b>
                   <span>{dataIda.split('-').reverse().slice(0, 2).join('/')} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
                 </div>
+                {horaChegada || horaSaida ? (
+                  <div className="nv-resumo-linha">
+                    <span>Horários</span>
+                    <b>{[horaChegada ? `chega ${horaChegada}` : null, horaSaida ? `sai ${horaSaida}` : null].filter(Boolean).join(' · ')}</b>
+                    <button type="button" className="r-btn" onClick={() => { setPasso(3); window.scrollTo({ top: 0 }); }} aria-label="Alterar horários">Alterar</button>
+                  </div>
+                ) : null}
+                {hotel ? (
+                  <div className="nv-resumo-linha">
+                    <span>Onde fica</span>
+                    <b>{hotel.nome}</b>
+                    <button type="button" className="r-btn" onClick={() => { setPasso(3); window.scrollTo({ top: 0 }); }} aria-label="Alterar hospedagem">Alterar</button>
+                  </div>
+                ) : null}
                 <div className="nv-resumo-linha">
                   <span>Orçamento</span>
                   <b className={faixa ? '' : 'falta'}>{faixa ? FAIXAS.find((f) => f.id === faixa)!.nome : 'Pelo valor'}</b>
                   <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label="Alterar orçamento">Alterar</button>
                 </div>
-                <div className="nv-resumo-linha">
+                {verValores || num(guardado) || num(mensal) ? <div className="nv-resumo-linha">
                   <span>Seu dinheiro</span>
                   <b className={num(guardado) || num(mensal) ? '' : 'falta'}>{num(guardado) || num(mensal) ? [num(guardado) ? f0(num(guardado)) : null, num(mensal) ? `${f0(num(mensal))}/mês` : null].filter(Boolean).join(' + ') : 'Depois'}</b>
                   <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label={num(guardado) || num(mensal) ? 'Alterar seu dinheiro' : 'Anotar seu dinheiro'}>{num(guardado) || num(mensal) ? 'Alterar' : 'Anotar'}</button>
-                </div>
+                </div> : null}
                 {!sabeTotal ? ([
                   ['Passagem', custoPassagem, 3],
                   ['Hospedagem', custoHosp, 4],
                   ['Dia a dia', custoDia, 4],
-                ] as const).map(([nome, valor, ir]) => (
+                ] as const).filter(([, valor]) => verValores || valor).map(([nome, valor, ir]) => (
                   <div key={nome} className="nv-resumo-linha">
                     <span>{nome}</span>
                     <b className={valor ? '' : 'falta'}>{valor ? f0(valor) : 'Depois'}</b>
                     <button type="button" className="r-btn" onClick={() => { setPasso(ir); window.scrollTo({ top: 0 }); }} aria-label={`${valor ? 'Alterar' : 'Anotar'} ${nome.toLowerCase()}`}>{valor ? 'Alterar' : 'Anotar'}</button>
                   </div>
                 )) : null}
+                {!verValores && !sabeTotal ? <button type="button" className="r-btn nv-resumo-mais" onClick={() => setVerValores(true)}>Anotar valores (opcional)</button> : null}
               </div>
             ) : null}
             {sabeTotal ? (

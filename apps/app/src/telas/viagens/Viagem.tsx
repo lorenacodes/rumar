@@ -244,9 +244,8 @@ export function Viagem() {
         ) : null}
         </aside>
         <div className="viagem-principal">
-        {/* Álbum só a partir do início da viagem (D-089): antes disso, a viagem é planejamento. */}
-        {registrada || v.viagem.data_ida <= hojeLocal() ? <AlbumDaViagem v={v} lugares={itens.map((x) => x.l)} pode={pode || v.papel === 'leitor'} recarregar={recarregar} /> : null}
-        {aba !== 'etapas' && aba !== 'hospedagem' && !registrada && v.papel && j ? <Preparar j={j} temHospedagem={Boolean(v.hospedagem)} irPara={irPara} /> : null}
+        {/* 28/12 (fundadora, navegação): preparar só no roteiro e antes de viajar; durante a viagem abre direto no dia. */}
+        {aba === 'roteiro' && !registrada && v.papel && j && j.etapa !== 'durante' ? <Preparar j={j} temHospedagem={Boolean(v.hospedagem)} irPara={irPara} /> : null}
         <div style={{ marginTop: '12px' }}>
           <AbasDeTexto icones rotulo="Partes da viagem" valor={aba} aoMudar={(a) => setParams({ aba: a }, { replace: true })}
             opcoes={!v.papel
@@ -289,6 +288,8 @@ export function Viagem() {
         {aba === 'hospedagem' ? <AbaHospedagem v={v} itens={itens} pode={pode} recarregar={recarregar} destino={destino} /> : null}
         {aba === 'dinheiro' && orc && j ? <AbaDinheiro v={v} j={j} orc={orc.o} pode={pode} recarregar={recarregar} resumo={<AbaOrcamento v={v} orc={orc} itens={itens} pode={pode} recarregar={recarregar} moeda={j.moedaPlano} cotacao={textoCotacao(j.moedaDestino, j.moedaPlano)} />} /> : null}
         {aba === 'grupo' ? <GrupoDaViagem v={v} pode={pode} recarregar={recarregar} /> : null}
+        {/* Álbum só a partir do início da viagem (D-089), no fim do roteiro (28/12: antes ficava no topo de todas as abas). */}
+        {aba === 'roteiro' && (registrada || v.viagem.data_ida <= hojeLocal()) ? <AlbumDaViagem v={v} lugares={itens.map((x) => x.l)} pode={pode || v.papel === 'leitor'} recarregar={recarregar} /> : null}
         {v.papel === 'dono' && !v.offline && (aba === 'grupo' || (registrada && aba === 'roteiro')) ? <ApagarViagem id={v.viagem.id} /> : null}
         {v.papel !== 'dono' && !v.offline && aba === 'grupo' ? <SairDaViagem id={v.viagem.id} /> : null}
         <div style={{ height: '24px' }} />

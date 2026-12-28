@@ -92,3 +92,5 @@ html:not(.modo-design) .tela button.r-btn.ovf-tipo.ativo { background: #FBE7DF; 
 html:not(.modo-design) .tela button.r-btn.ovf-ok { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 14px; min-height: 48px; border-radius: 12px; background: #C9553B; color: #fff; font-weight: 700; }
 html:not(.modo-design) .tela button.r-btn.ovf-ok:disabled { opacity: .5; }
 .ovf-ajuda { margin: 8px 0 0; font-size: 13px; color: var(--texto-sec); }
+.nv-resumo-capa { margin: 12px 0 0; border-radius: 16px; }
+html:not(.modo-design) .tela button.r-btn.nv-resumo-mais { display: block; margin: 12px 0 2px; padding: 0; min-height: 36px; background: none; color: #B04A33; font-weight: 600; font-size: 14px; }
