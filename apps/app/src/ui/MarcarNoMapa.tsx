@@ -16,8 +16,6 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
   const aviso = useRef(aoMarcar);
   aviso.current = aoMarcar;
   const [erro, setErro] = useState(false);
-  const [satelite, setSatelite] = useState(false);
-  const trocarVista = (sim: boolean) => { setSatelite(sim); const m = mapa.current; if (m?.getLayer('satelite')) m.setLayoutProperty('satelite', 'visibility', sim ? 'visible' : 'none'); };
 
   useEffect(() => {
     let vivo = true;
@@ -30,12 +28,6 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
         m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
         m.on('click', (e) => aviso.current({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
         m.on('error', (e: { error?: { message?: string } }) => { if (String(e?.error?.message ?? '').includes('Failed to fetch')) setErro(true); });
-        // Satélite aberto (Sentinel-2 2016, EOX, CC BY 4.0), embaixo dos nomes das ruas.
-        m.on('load', () => {
-          m.addSource('satelite', { type: 'raster', tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize: 256, maxzoom: 15, attribution: 'Sentinel-2 cloudless 2016 by EOX (CC BY 4.0)' });
-          const primeiroNome = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-          m.addLayer({ id: 'satelite', type: 'raster', source: 'satelite', layout: { visibility: 'none' } }, primeiroNome);
-        });
         mapa.current = m;
       } catch {
         setErro(true);
@@ -61,10 +53,6 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
   if (erro) return <p style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>O mapa não abriu. Confira a internet e tente de novo.</p>;
   return (
     <div>
-      <div className="mapa-viajante-vistas marcar-vistas" role="radiogroup" aria-label="Vista do mapa">
-        <button type="button" role="radio" aria-checked={!satelite} className="r-btn" onClick={() => trocarVista(false)}>Mapa</button>
-        <button type="button" role="radio" aria-checked={satelite} className="r-btn" onClick={() => trocarVista(true)}>Satélite</button>
-      </div>
       <div ref={caixa} role="application" aria-label="Mapa: toque onde fica o lugar" style={{ width: '100%', height: altura, borderRadius: '16px', overflow: 'hidden', background: 'var(--cartao-2)' }} />
     </div>
   );
