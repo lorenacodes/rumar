@@ -1624,3 +1624,10 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   (`preco_min_centavos`, `preco_max_centavos`, `preco_fonte`) com a fonte. Sem fonte, fica vazio.
 - Dados: 3.502 lugares estavam no município errado e foram corrigidos pelo limite oficial do IBGE (ex.: Recife
   para Olinda, Teresina para Timon).
+
+## D-168 — O app abre sem conta (revê a D-128) (28/12/2026)
+- Pedido da fundadora ("Pode abrir sem conta"). A porta de entrada tem "Começar" (vai ao Início) e "Já tenho conta".
+- Sem conta dá para usar o Início, o Descobrir, o mapinha, as páginas de cidade e de lugar, os destinos, o "Para onde dá",
+  as curiosidades, os idiomas e para criar a viagem. A conta é pedida ao salvar a viagem
+  ("Criar conta grátis e salvar"); depois de criar a conta, a pessoa volta para a viagem que estava montando.
+- Pedem conta: perfil, amigos, avisos, viagens salvas, a página de uma viagem e as telas sociais.

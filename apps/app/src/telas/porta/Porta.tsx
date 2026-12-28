@@ -151,7 +151,8 @@ export function Porta() {
                 Continuar com Google
               </button>
             ) : null}
-            <button type="button" className="r-btn porta-btn principal" onClick={() => seguir(() => navegar('/conta/criar'))}>Criar conta grátis</button>
+            {/* 28/12 (fundadora): o app abre sem conta; a conta é pedida ao salvar a viagem. */}
+            <button type="button" className="r-btn porta-btn principal" onClick={() => seguir(() => navegar('/inicio'))}>Começar</button>
             <button type="button" className="r-btn porta-btn linha" onClick={() => { setEntrando(true); setErro(null); }}>Já tenho conta</button>
           </div>
             </>

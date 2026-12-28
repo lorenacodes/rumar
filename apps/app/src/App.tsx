@@ -32,8 +32,8 @@ import { useSessao } from './conta/servico';
 import { PainelConta, Site } from './telas/site/Site';
 import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
 
-/** Rotas que abrem sem conta (D-128). */
-const PUBLICAS = ['/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r', '/cidade'];
+/** Rotas que abrem sem conta (D-128; 28/12: o app abre sem conta e pede a conta ao salvar a viagem). */
+const PUBLICAS = ['/inicio', '/descobrir', '/mapinha', '/lugar', '/destinos', '/para-onde-da', '/curiosos', '/idiomas', '/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r', '/cidade'];
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
@@ -55,9 +55,9 @@ function Raiz() {
       if (rota) navegar(rota, { replace: true });
     }
   }, [sessaoRaiz, pathname, navegar]);
-  // 26/12 (D-128): o app só abre com conta. Sem conta, só a entrada, as telas de conta, o convite e os textos legais.
+  // D-128 revisto em 28/12 (fundadora): sem conta dá para navegar e montar a viagem; perfil, amigos, avisos e viagens salvas pedem conta.
   // Quem chega por um link (ex.: um lugar) volta para ele depois de entrar.
-  const livre = PUBLICAS.some((r) => pathname === r || pathname.startsWith(r + '/')) || pathname === '/';
+  const livre = PUBLICAS.some((r) => pathname === r || pathname.startsWith(r + '/')) || pathname === '/' || pathname === '/viagens' || pathname === '/viagens/nova';
   useEffect(() => {
     if (sessaoRaiz === null && !livre) {
       if (pathname !== '/inicio') guardarDepoisDaConta(pathname + search);
