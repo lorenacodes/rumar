@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { LINK_MAPA, nomeDoLink, pontoDoLink } from '../../lib/endereco';
+import { LINK_MAPA, localizarEndereco, nomeDoLink, pontoDoLink } from '../../lib/endereco';
 
 import { useSessao } from '../../conta/servico';
 import { destinoPorId, type Destino } from '../../lib/lugares';
@@ -47,9 +47,19 @@ export function CadastrarLugar() {
     };
     if (pontoDoLink(t)) return aplicar(t);
     setAvisoLink('Abrindo o link…');
-    void supabase.functions.invoke('abrir-link-mapa', { body: { link: t } }).then(({ data }) => {
-      const url = (data as { url?: string | null } | null)?.url;
-      if (url) aplicar(url); else setAvisoLink('Não deu para abrir o link. Toque no mapa abaixo.');
+    void supabase.functions.invoke('abrir-link-mapa', { body: { link: t } }).then(async ({ data }) => {
+      const r = (data ?? {}) as { url?: string | null; nome?: string; endereco?: string; busca?: string };
+      if (r.url && pontoDoLink(r.url)) return aplicar(r.url);
+      if (r.nome) setNome(r.nome);
+      if (r.busca && destino?.lat != null && destino.lon != null) {
+        // O link longo traz só "Nome - Endereço": acha o ponto do endereço (OpenStreetMap).
+        const sem = r.busca.split(', ');
+        const pt = (await localizarEndereco(r.busca, { lat: destino.lat, lon: destino.lon }))
+          ?? (sem.length >= 4 ? await new Promise<Awaited<ReturnType<typeof localizarEndereco>>>((ok) => window.setTimeout(() => void localizarEndereco([sem[0], sem[1], ...sem.slice(-2)].join(', '), { lat: destino.lat!, lon: destino.lon! }).then(ok), 1100)) : null);
+        if (pt) { setPonto({ lat: pt.lat, lon: pt.lon }); setAvisoLink(`Pronto: ${r.endereco ?? r.busca}. Confira no mapa.`); return; }
+        return setAvisoLink(`${r.endereco ?? r.busca}. Toque nesse ponto do mapa.`);
+      }
+      setAvisoLink(r.nome ? 'Achamos o nome. Toque no mapa onde fica.' : 'Não deu para abrir o link. Toque no mapa abaixo.');
     });
   };
 
