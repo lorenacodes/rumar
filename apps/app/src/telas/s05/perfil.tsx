@@ -10,6 +10,8 @@ import { ANA, useDemo, useValorInicial } from '../../dev/demo';
 import { ORIGEM_ANA, usePlano } from '../../state/plano';
 import { paisPorCodigo } from '../../lib/moedas';
 import { meuUsuario } from '../../lib/usuario';
+import { compartilharPerfil, linkDoPerfil } from '../../lib/compartilharPerfil';
+import { eu } from '../../lib/viagens';
 import { definirPerfilPrivado, meuPerfilPrivado } from '../../lib/privacidadePerfil';
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import { souModerador } from '../../lib/fotosEnviadas';
@@ -120,12 +122,21 @@ function SecaoViajante() {
     setPrivado(novo);
     if (!(await definirPerfilPrivado(novo))) setPrivado(!novo);
   };
+  // 28/12 (fundadora): compartilhar o próprio perfil por link (pelo @).
+  const [copiado, setCopiado] = useState(false);
+  const compartilhar = async () => {
+    const id = await eu();
+    if (!id) return;
+    const nome = (await meuUsuario())?.nome ?? 'Meu perfil';
+    if ((await compartilharPerfil(nome, linkDoPerfil(usuario ?? null, id))) === 'copiado') { setCopiado(true); setTimeout(() => setCopiado(false), 2500); }
+  };
   // 28/12 (fundadora: "precisa de uma organização melhor"): grupos em cartões, sem repetição.
   return (
     <div className="ajustes">
       <h2>Seu perfil</h2>
       <div className="ajustes-grupo">
         <Linha minHeight="44px" titulo="Editar perfil" detalhe={usuario ? `Nome, foto e @${usuario}` : 'Nome, foto e @'} onClick={() => navegar('/perfil/nome')} />
+        <Linha minHeight="44px" titulo="Compartilhar meu perfil" detalhe={copiado ? 'Link copiado.' : 'Mande o link para amigos'} onClick={() => void compartilhar()} />
         <button type="button" role="switch" aria-checked={Boolean(privado)} className="r-btn ajustes-chave" onClick={() => void trocarPrivado()} disabled={privado === null}>
           <span><b>Perfil privado</b><small>{privado ? 'Só amigos veem suas viagens e fotos.' : 'Qualquer pessoa com conta vê seu perfil.'}</small></span>
           <i aria-hidden="true" />

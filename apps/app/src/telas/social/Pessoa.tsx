@@ -7,7 +7,7 @@ import { fotosDePerfil } from '../../lib/amigos';
 import { fotosDasViagens } from '../../lib/fotosPessoa';
 import { amigosDoPerfil, lugaresAmados, MAX_COMENTARIO_CIDADE, notasDaCidade, salvarNotaCidade, type Conexoes, type LugarAmado, type NotaCidade } from '../../lib/perfilVivido';
 import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
-import { desfazerAmizade, minhasAmizades, pedirAmizade, type Amizade } from '../../lib/social';
+import { desfazerAmizade, minhasAmizades, pedirAmizade, type Amizade, idPorUsuario } from '../../lib/social';
 import { supabase } from '../../lib/supabase';
 import { eu, listarViagens, textoMotivo, viagensDoPerfil, type Viagem } from '../../lib/viagens';
 import { Abas } from '../../ui/abas';
@@ -80,7 +80,7 @@ export function Pessoa() {
   // 28/12 (fundadora): avaliar ou postar foto de um lugar também carimba a cidade dele (e põe no mapa).
   const [porLugar, setPorLugar] = useState<CidadePorLugar[]>([]);
 
-  useEffect(() => { if (param === 'eu') void eu().then((u) => (u ? setId(u) : navegar('/entrar', { replace: true }))); else setId(param); }, [param]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (param === 'eu') void eu().then((u) => (u ? setId(u) : navegar('/entrar', { replace: true }))); else if (param.startsWith('@')) void idPorUsuario(decodeURIComponent(param)).then((u) => (u ? setId(u) : setP(null))); else setId(param); }, [param]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const carregar = () => {
     if (!id) return;
@@ -266,17 +266,21 @@ export function Pessoa() {
         {p.eu ? (agoraV ? <ProximosDestinos planos={[]} hoje={hoje} agora={agoraV} topo eu /> : null)
           : agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={false} /> : null}
 
-        {pontosMapa.length ? (
-          <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
-            resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
-        ) : null}
-
         {/* 28/12 (fundadora): sem abas. Três blocos, cada um só quando tem algo: carimbos (viagens feitas), lugares que amei e fotos. */}
         {viagens === null ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
         {grade.length || extras.length ? (
           <section id="perfil-viagens" aria-label="Viagens feitas" className="perfil-bloco">
-            <div className="perfil-secao-cab"><h2 className="perfil-h2">Carimbos</h2><span className="qtd">{grade.length + extras.length}</span>{p.eu ? <button type="button" className="r-btn perfil-ver" onClick={() => navegar('/viagens/ja-fiz')}>+ Adicionar</button> : null}</div>
+            <div className="perfil-secao-cab"><h2 className="perfil-h2">Carimbos</h2><span className="qtd">{grade.length + extras.length}</span></div>
             <ul className="perfil-carimbos" aria-label="Viagens feitas">
+              {/* 28/12 (fundadora): como os destaques do Instagram, o "Novo" vem primeiro. */}
+              {p.eu ? (
+                <li className="perfil-carimbo-novo">
+                  <button type="button" className="r-btn" onClick={() => navegar('/viagens/ja-fiz')} aria-label="Adicionar carimbo">
+                    <span className="perfil-carimbo-foto"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>
+                    <span className="perfil-carimbo-t"><b>Novo</b></span>
+                  </button>
+                </li>
+              ) : null}
               {grade.map((v, i) => {
                 const capa = capas.get(v.id)?.[0];
                 const nota = notas.get(v.id)?.nota;
@@ -313,6 +317,11 @@ export function Pessoa() {
           </button>
         ) : viagens ? (
           <p className="perfil-ig-vazio">{viagens.length ? `${primeiro} ainda não mostrou viagens feitas.` : p.amigos ? `${primeiro} ainda não mostrou viagens.` : 'Viagens para amigos aparecem quando vocês forem amigos.'}</p>
+        ) : null}
+
+        {pontosMapa.length ? (
+          <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
+            resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
         ) : null}
 
         {/* 28/12 (fundadora): lugares e fotos num bloco só, com a foto em destaque. */}

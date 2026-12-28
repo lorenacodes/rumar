@@ -291,3 +291,15 @@ button.r-btn.instalar-fechar { flex: none; width: 32px; height: 32px; display: g
 @media (prefers-reduced-motion: reduce) { .instalar { animation: none; } }
 .instalar--alto { top: calc(env(safe-area-inset-top) + 76px); bottom: auto; animation-name: instalar-desce; }
 @keyframes instalar-desce { from { transform: translateY(-16px); opacity: 0; } }
+
+/* 28/12 (fundadora): carimbos como os destaques do Instagram: círculos numa fileira, nome embaixo, "Novo" primeiro. */
+html:not(.modo-design) .tela .perfil-carimbos { display: flex; gap: 14px; margin: 8px -20px 0; padding: 4px 20px 8px; overflow-x: auto; scrollbar-width: none; }
+.perfil-carimbos::-webkit-scrollbar { display: none; }
+html:not(.modo-design) .tela .perfil-carimbos li { flex: none; width: 76px; }
+html:not(.modo-design) .tela .perfil-carimbos button.r-btn { flex-direction: column; align-items: center; gap: 7px; width: 76px; min-height: 0; padding: 0 !important; border-radius: 0 !important; background: none; box-shadow: none; text-align: center; }
+html:not(.modo-design) .tela .perfil-carimbos .perfil-carimbo-foto { width: 68px; height: 68px; outline: 1.5px dashed #D9A48E; outline-offset: 3px; }
+html:not(.modo-design) .tela .perfil-carimbos .perfil-carimbo-t { align-items: center; width: 100%; }
+html:not(.modo-design) .tela .perfil-carimbos .perfil-carimbo-t b { font: 500 13px/16px 'Inter'; letter-spacing: 0; max-width: 100%; }
+html:not(.modo-design) .tela .perfil-carimbos .perfil-carimbo-t small { font: 500 10px/13px 'Inter'; letter-spacing: .04em; color: #75675B; }
+html:not(.modo-design) .tela .perfil-carimbos .perfil-carimbo-t > :not(b):not(small) { display: none; }
+.perfil-carimbo-novo .perfil-carimbo-foto { display: grid; place-items: center; background: #FFFCF6 !important; color: #2A211B; outline: 1.5px solid #E6D6BF !important; }

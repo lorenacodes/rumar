@@ -64,3 +64,10 @@ export async function favoritar(f: Favorito, sim: boolean) {
   if (sim) await supabase.from('favorite_destinations').upsert({ user_id: uid, ...f });
   else await supabase.from('favorite_destinations').delete().eq('user_id', uid).eq('chave', f.chave);
 }
+
+/** Link de perfil por @ (28/12): acha a pessoa pelo nome de usuário exato (respeita bloqueios da busca). */
+export async function idPorUsuario(usuario: string): Promise<string | null> {
+  const u = usuario.replace(/^@/, '').trim().toLowerCase();
+  if (u.length < 2) return null;
+  return (await buscarPessoas(u)).find((p) => p.username?.toLowerCase() === u)?.user_id ?? null;
+}
