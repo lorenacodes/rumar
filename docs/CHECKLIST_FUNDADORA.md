@@ -10,7 +10,7 @@
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
-- [ ] **0.2 Nome: voltar para "Rumar"? (25/12).** Risco: "RUMAR" tem registro em vigor da RUMAR VIAGENS LTDA no INPI,
+- [x] **0.2 Nome: voltar para "Rumar"? (25/12).** Resolvido: o nome escolhido é Voalá (ver 8.0). Risco: "RUMAR" tem registro em vigor da RUMAR VIAGENS LTDA no INPI,
       classe 39 (viagens), e rumar.com.br tem dono (D-013). Usar no app publicado pode gerar notificação e troca forçada.
       Hoje "rumar" está só nas telas do Figma. Decidir: (a) manter Bo Vair; (b) consultar advogado de marcas antes; (c) assumir o risco.
 - [ ] **0.3 Foco do app em avaliações de lugares feitas por quem viajou (25/12).** Proposta: avaliação curta (estrelas,
@@ -88,7 +88,7 @@
 
 ## 2. iPhone (grátis)
 
-- [ ] **2.1 Ligar o GitHub Pages** — github.com/lorenacodes/rumar → Settings → Pages → Source: **GitHub Actions**.
+- [x] **2.1 Ligar o GitHub Pages** (feito: o site publica sozinho a cada mudança, conferido em 28/12) — github.com/lorenacodes/rumar → Settings → Pages → Source: **GitHub Actions**.
       Depois me avise: eu publico e mando o link. No iPhone: Safari → Compartilhar → Adicionar à Tela de Início.
 - [ ] **2.2 (Depois, para a App Store)** conta Apple Developer: US$ 99/ano ≈ R$ 575. Só quando for lançar no iPhone.
 
