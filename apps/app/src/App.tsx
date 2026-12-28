@@ -25,6 +25,7 @@ import { Tela5_10, Tela5_11, Tela5_12, Tela5_16, Tela5_8, Tela5_9 } from './tela
 import { Tela28_7 } from './telas/s28/Tela28_7';
 import { AvisoAtualizar } from './ui/atualizar';
 import { SemInternet } from './ui/semInternet';
+import { InstalarApp } from './ui/instalarApp';
 import { Viagens } from './telas/viagens/Viagens';
 import { Inicio } from './telas/s25/Inicio';
 import { Capacitor } from '@capacitor/core';
@@ -90,6 +91,7 @@ function Raiz() {
       </Suspense>
       <AvisoAtualizar />
       <SemInternet />
+      <InstalarApp />
     </>
   );
 }

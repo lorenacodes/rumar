@@ -277,3 +277,15 @@ html:not(.modo-design) .tela button.r-btn.imp-item { padding: 12px 14px !importa
 html:not(.modo-design) .tela button.r-btn.imp-cad { min-height: 36px; padding: 0 14px !important; border-radius: 999px !important; background: #C8553D; color: #fff; font: 600 14px 'Inter'; }
 html:not(.modo-design) .tela button.r-btn.imp-ver { width: 100%; min-height: 46px; margin-top: 12px; color: #B04A33; font: 600 15px 'Inter'; background: none; }
 html:not(.modo-design) .tela button.r-btn.imp-entrada { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 8px; border: 1px dashed #C8553D !important; border-radius: 12px !important; background: #FFF8F4; color: #B04A33; font: 600 15px 'Inter'; }
+
+/* Convite para instalar (ui/instalarApp.tsx). */
+.instalar { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 90; max-width: 440px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; background: #FFFCF6; border: 1px solid #E6D6BF; border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(42,33,27,.18); animation: instalar-sobe .35s ease-out; }
+.instalar-icone { flex: none; border-radius: 11px; }
+.instalar-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font: 400 13px/18px 'Inter'; color: #75675B; }
+.instalar-texto strong { font: 600 15px/20px 'Inter'; color: #2A211B; }
+html:not(.modo-design) .tela button.r-btn.instalar-botao, button.r-btn.instalar-botao { flex: none; height: 38px; padding: 0 16px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 14px/1 'Inter'; }
+button.r-btn.instalar-fechar { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #75675B; }
+@keyframes instalar-sobe { from { transform: translateY(16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .instalar { animation: none; } }
