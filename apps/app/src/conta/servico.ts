@@ -3,6 +3,7 @@
  * Regras: docs/ESPECIFICACAO.md, seções 5 e 8. Nada de senha, código ou e-mail em log.
  */
 import type { Session } from '@supabase/supabase-js';
+import { esquecerFotoDePerfil } from '../lib/amigos';
 import { useEffect, useState } from 'react';
 
 import { CODIGO_DIGITOS, CODIGO_VALIDADE_MIN, DEEP_LINK, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, VERSAO_TEXTOS_LEGAIS } from '../config';
@@ -456,9 +457,10 @@ export async function enviarFoto(arquivo: File): Promise<Resultado<'tipo' | 'red
   } catch {
     return { ok: false, motivo: 'tipo' };
   }
-  const envio = await supabase.storage.from(PASTA_FOTOS).upload(caminhoFoto(u.user.id), blob, { upsert: true, contentType: 'image/jpeg' });
+  const envio = await supabase.storage.from(PASTA_FOTOS).upload(caminhoFoto(u.user.id), blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '0' });
   if (envio.error) return { ok: false, motivo: 'rede' };
   const { error } = await supabase.from('profiles').update({ photo_updated_at: new Date().toISOString() }).eq('user_id', u.user.id);
+  esquecerFotoDePerfil(u.user.id);
   return error ? { ok: false, motivo: 'rede' } : { ok: true };
 }
 
@@ -468,6 +470,7 @@ export async function removerFoto(): Promise<boolean> {
   const apagou = await supabase.storage.from(PASTA_FOTOS).remove([caminhoFoto(u.user.id)]);
   if (apagou.error) return false;
   const { error } = await supabase.from('profiles').update({ photo_updated_at: null }).eq('user_id', u.user.id);
+  esquecerFotoDePerfil(u.user.id);
   return !error;
 }
 

@@ -58,8 +58,7 @@ const curiosos = await p.locator('article.postal').evaluateAll((a) => a.map((x) 
 confere(`em Paris, selo Curiosos filtra (${curiosos.slice(0, 3).join(', ')})`, curiosos.length >= 4 && curiosos.some((n) => /Catacomb|Lachaise|Crypt/i.test(n ?? '')));
 await p.screenshot({ path: `${OUT}/00b-curiosos.png` });
 await p.goto(URL + '#/inicio'); await p.waitForTimeout(4000);
-confere('Início tem a faixa "Lugares curiosos"', (await p.getByRole('list', { name: 'Lugares curiosos' }).getByRole('button').count()) >= 4);
-await p.getByRole('list', { name: 'Lugares curiosos' }).scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/00c-inicio-curiosos.png` });
+// 28/12: a faixa "Lugares curiosos" saiu do Início (os curiosos ficam no Descobrir, conferidos acima).
 await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('article.carta').first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1000);
 // Fundadora (10/12): sem cidades aleatórias no topo; só as da pessoa (viagens, favoritas, a última aberta).
 // D-100: no topo, uma busca só ("Para onde você vai?"); sem fileira de cidades nem filtros antes das fotos.
