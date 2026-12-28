@@ -1,0 +1,13 @@
+:root{
+  --voalar-terracota: #B85C45;
+  --voalar-terracota-escuro: #9C4A36;
+  --voalar-creme: #F8F3E9;
+  --voalar-branco: #FFFFFF;
+  --voalar-tinta: #2B2521;
+  --voalar-cinza-quente: #6B5F55;
+  --voalar-areia: #E6CBB8;
+  --voalar-dourado: #E8A84C;
+  --voalar-fonte: 'Inter', system-ui, sans-serif;
+  --voalar-raio-botao: 16px;
+  --voalar-raio-cartao: 24px;
+}
