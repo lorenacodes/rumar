@@ -6,13 +6,27 @@ import { chromium } from 'playwright';
 import { comConta } from './lib/conta.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:8797/';
-const ID = '4df68c01-36a4-4507-a627-715f2cee890c';
+// 28/12: a viagem fixa sumiu. Usa (ou cria) um roteiro público de 3 dias em Salvador da e2e.tempo.
+const SB0 = 'https://iunrivtuhwaytmwclmui.supabase.co'; const K0 = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
+const loginT = await (await fetch(`${SB0}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: K0, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'e2e.tempo@bovair.com.br', password: process.env.E2E_SENHA }) })).json();
+const HT = { apikey: K0, Authorization: `Bearer ${loginT.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+let ID = (await (await fetch(`${SB0}/rest/v1/trips?select=id&user_id=eq.${loginT.user.id}&destino=eq.Salvador&visibilidade=eq.publica&noites=eq.2&limit=1`, { headers: HT })).json())[0]?.id;
+if (!ID) {
+  ID = (await (await fetch(`${SB0}/rest/v1/trips`, { method: 'POST', headers: HT, body: JSON.stringify({ user_id: loginT.user.id, destino: 'Salvador', destino_id: 'br-2927408', data_ida: '2027-06-10', noites: 2, viajantes: 1, visibilidade: 'publica' }) })).json())[0]?.id;
+}
+if (!(await (await fetch(`${SB0}/rest/v1/trip_items?select=id&trip_id=eq.${ID}&limit=1`, { headers: HT })).json()).length) {
+  const lugares = await (await fetch(`${SB0}/rest/v1/lugares?select=id&destino_id=eq.br-2927408&foto=not.is.null&limit=6`, { headers: HT })).json();
+  const itens = lugares.map((l, i) => ({ trip_id: ID, dia: (i % 3) + 1, periodo: 'afternoon', ordem: Math.floor(i / 3), place_id: l.id, adicionado_por: loginT.user.id, situacao: 'confirmado' }));
+  const r = await fetch(`${SB0}/rest/v1/trip_items`, { method: 'POST', headers: HT, body: JSON.stringify(itens) });
+  if (!r.ok) console.log('itens:', r.status, (await r.text()).slice(0, 200));
+}
+console.log('ROTEIRO', ID);
 const SB = 'https://iunrivtuhwaytmwclmui.supabase.co';
 const K = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
 const erros = [];
 const confere = (rotulo, ok) => { console.log(`   ${ok ? 'ok' : 'FALHOU'} ${rotulo}`); if (!ok) erros.push(rotulo); };
 const MES = /\b\d{1,2} (de )?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)/i;
-const b = await chromium.launch();
+const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 try {
   // Sem conta.
   const c1 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' });
@@ -46,8 +60,10 @@ try {
   if ((await botao.innerText()) === 'Salvo') { await botao.click(); await q.waitForTimeout(1500); }
   await botao.click(); await q.waitForTimeout(2000);
   confere('salvou', (await botao.innerText()) === 'Salvo');
-  await q.goto(`${URL}#/viagens`); await q.waitForTimeout(6000);
-  confere('aparece em "Roteiros salvos"', await q.getByText('Roteiros salvos').count() > 0);
+  // 28/12: Viagens tem a aba "Salvas" (roteiros de outras pessoas).
+  await q.goto(`${URL}#/viagens`); await q.waitForTimeout(5000);
+  await q.getByRole('tab', { name: /^Salvas/ }).click(); await q.waitForTimeout(2000);
+  confere('aparece em "Salvas"', /Salvador/.test(await q.locator('main').innerText()));
   await q.goto(`${URL}#/r/${ID}`); await q.waitForTimeout(5000);
   await botao.click(); await q.waitForTimeout(1500);
   confere('tirou dos salvos', (await botao.innerText()) === 'Salvar roteiro');

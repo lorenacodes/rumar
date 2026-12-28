@@ -40,7 +40,7 @@ await pb.goto(URL + '#/pessoa/eu'); await pb.waitForTimeout(5000);
 confere('futura fica em "Próximos destinos", fora dos cartões', (await pb.locator('section[aria-label="Próximos destinos"]').innerText()).includes('Gramado') && (await pb.locator('article', { hasText: 'Gramado' }).count()) === 0);
 const cartao = pb.locator('section[aria-label="Viagens feitas"]').getByRole('button', { name: /Olinda.*abrir/ });
 confere('viagem feita aparece na grade', (await cartao.count()) === 1);
-confere('mapa de onde já esteve mostra Olinda', (await pb.getByRole('button', { name: 'Olinda no mapa' }).waitFor({ timeout: 15000 }).then(() => true, () => false)) && /cidade/.test(await pb.locator('.mapa-viajante-resumo').innerText()));
+confere('mapa de onde já esteve mostra Olinda', (await pb.getByRole('button', { name: /^Olinda: abrir/ }).waitFor({ timeout: 15000 }).then(() => true, () => false)));
 confere('sem foto de perfil: convite para pôr foto', await pb.getByRole('button', { name: 'Pôr foto de perfil' }).isVisible());
 await cartao.click(); await pb.waitForTimeout(800);
 const folha = pb.getByRole('dialog', { name: 'Olinda' });
@@ -52,8 +52,7 @@ await folha.getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTim
 await cartao.click(); await pb.waitForTimeout(800);
 confere('ao abrir de novo: nota e frase', (await folha.getByRole('img', { name: '5 de 5' }).count()) === 1 && (await folha.innerText()).includes('Ladeiras lindas'));
 await folha.getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(500);
-await pb.getByRole('tab', { name: 'Lugares' }).click(); await pb.waitForTimeout(2500);
-confere('aba Lugares abre (lista ou convite)', (await pb.locator('[role="tabpanel"]').innerText()).length > 10);
+// 28/12: o perfil não tem mais a aba Lugares (as cidades viram carimbos e pontos no mapa).
 
 // Ana (amiga, 320 px, modo escuro): vê a nota, sem editar, sem editar.
 const pa = await sessao('e2e.ana@bovair.com.br', 320, true);

@@ -51,13 +51,10 @@
 .cartas-vazio { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 24px; border-radius: 26px; background: #F3EADF; color: var(--texto-sec); font-size: 15px; }
 .cartas-vazio b { font: 600 20px/26px 'Lexend Exa'; color: var(--texto); letter-spacing: -0.02em; }
 .cartas-aviso { min-height: 20px; margin-top: 12px; text-align: center; font: 600 14px/20px 'Open Sans'; color: #A8432E; }
-.cartas-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.cartas-acoes { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; }
 html:not(.modo-design) .tela button.r-btn.cartas-desfazer { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px !important; border-radius: 999px !important; background: #fff; color: var(--texto-sec); font: 600 14px 'Open Sans'; box-shadow: 0 1px 2px rgba(80,50,30,.08), 0 4px 12px rgba(80,50,30,.08); }
 html:not(.modo-design) .tela button.r-btn.cartas-desfazer:disabled { opacity: .4; }
-.cartas-legenda { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-sec); }
-.cartas-legenda-x, .cartas-legenda-c { display: inline-block; width: 18px; height: 18px; }
-.cartas-legenda-sep { width: 1px; height: 14px; background: var(--linha); margin: 0 4px; }
 /* Prévia: o símbolo acompanha o cartão devagar; o rótulo diz o que o gesto faz. */
 .cartas-simbolo--demo { transition: opacity .45s ease, transform .55s cubic-bezier(.45,0,.2,1); }
 .cartas-simbolo-rotulo { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--texto); font: 700 15px/1 'Open Sans'; white-space: nowrap; box-shadow: 0 4px 14px rgba(60,20,10,.18); }
-html:not(.modo-design) .tela button.r-btn.cartas-legenda { min-height: 40px; padding: 0 4px !important; background: none; box-shadow: none; }
+

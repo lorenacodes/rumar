@@ -48,7 +48,7 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
   const [estouro, setEstouro] = useState<{ dir: 1 | -1; n: number } | null>(null);
   const [aviso, setAviso] = useState('');
   const inicio = useRef<{ x: number; y: number } | null>(null);
-  // Prévia (primeira vez, ou ao tocar na legenda): o cartão vai à direita com o coração, à esquerda com o X e volta.
+  // Prévia (primeira vez): o cartão vai à direita com o coração, à esquerda com o X e volta.
   const [demo, setDemo] = useState(() => { try { return !localStorage.getItem(DICA); } catch { return false; } });
   const [demoDx, setDemoDx] = useState(0);
   const temCarta = lista.length > 0;
@@ -172,7 +172,7 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
         {estouro?.dir === 1 ? <span key={`f${estouro.n}`} className="cartas-faiscas" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i}>{i % 2 ? null : <Coracao />}</i>)}</span> : null}
       </div>
       <div className="cartas-aviso" role="status">{aviso}</div>
-      <Acoes feitos={feitos.length} desfazer={desfazer} mostrar={() => { setDemoDx(0); setDemo(true); }}>
+      <Acoes feitos={feitos.length} desfazer={desfazer}>
         <button type="button" className="visualmente-oculto" onClick={() => soltar(-1)}>{`Pular ${atual.nome}`}</button>
         <button type="button" className="visualmente-oculto" onClick={() => soltar(1)}>{`Quero ir: ${atual.nome}`}</button>
       </Acoes>
@@ -180,17 +180,12 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
   );
 }
 
-function Acoes({ feitos, desfazer, mostrar, children }: { feitos: number; desfazer: () => void; mostrar?: () => void; children?: React.ReactNode }) {
+function Acoes({ feitos, desfazer, children }: { feitos: number; desfazer: () => void; children?: React.ReactNode }) {
   return (
     <div className="cartas-acoes">
       <button type="button" className="r-btn cartas-desfazer" onClick={desfazer} disabled={!feitos} aria-label="Desfazer o último">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Desfazer
-      </button>
-      <button type="button" className="r-btn cartas-legenda" onClick={mostrar} aria-label="Ver como funciona: esquerda pula, direita é Quero ir">
-        <span className="cartas-legenda-x"><Xis /></span>pular
-        <span className="cartas-legenda-sep" />
-        quero ir<span className="cartas-legenda-c"><Coracao /></span>
       </button>
       {children}
     </div>
