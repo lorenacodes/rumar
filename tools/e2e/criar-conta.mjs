@@ -27,11 +27,11 @@ for (const largura of [390, 320]) {
 {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await p.goto(URL); await p.waitForTimeout(2500);
-  // No navegador, sem conta: abre a página de apresentação (Entrar e Criar conta no topo), sem pedir idade.
-  confere('site: abre a apresentação com Entrar e Criar conta, sem pedir idade', /#\/site/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
-    && await p.getByRole('button', { name: 'Entrar' }).isVisible() && await p.getByRole('button', { name: 'Criar conta' }).isVisible());
+  // Sem conta: abre a porta de entrada (D-157) com Criar conta grátis e Já tenho conta, sem pedir idade.
+  confere('porta de entrada com Criar conta grátis e Já tenho conta, sem pedir idade', /#\/comecar/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
+    && await p.getByRole('button', { name: 'Criar conta grátis' }).isVisible() && await p.getByRole('button', { name: 'Já tenho conta' }).isVisible());
   await p.goto(URL + '#/inicio'); await p.waitForTimeout(2500);
-  confere('sem conta, o app volta para a entrada (D-128)', /#\/site/.test(p.url()));
+  confere('sem conta, o app volta para a porta de entrada (D-128, D-157)', /#\/comecar/.test(p.url()));
   await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500);
   confere('cadastro pede a data de nascimento', (await p.locator('#nascimento').count()) === 1);
   await p.locator('#nome').fill('Teste'); await p.locator('#email').fill('teste@exemplo.com'); await p.locator('#senha').fill('abc12345');

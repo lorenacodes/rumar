@@ -349,8 +349,9 @@ export function Tela5_17() {
   const confirmar = async () => {
     // A carteira de documentos (seção 17) ainda não existe: a escolha fica registrada para ela.
     localStorage.setItem('bovair.docs.manter', String(manterDocs));
-    await sair();
+    // Vai para "Até a próxima" antes de sair: assim a proteção de rotas não guarda esta tela para depois do login.
     navegar('/conta/saiu', { replace: true });
+    await sair();
   };
   return (
     <main className="tela" data-tela="5.17">

@@ -50,8 +50,15 @@ console.log('    tela do @:', p.url().includes('bem-vindo/usuario'), '|', await 
 await p.locator('#usuario').fill('admin'); await p.waitForTimeout(1500); console.log('    @admin:', (await texto(600)).match(/@admin [^.]*\./)?.[0]);
 await p.locator('#usuario').fill('teste.e2e.bovair'); await p.waitForTimeout(1800); console.log('    @teste.e2e.bovair:', (await texto(600)).match(/@teste\.e2e\.bovair [^.]*/)?.[0]);
 if (await p.getByRole('button', { name: /Continuar/ }).isEnabled()) await p.getByRole('button', { name: /Continuar/ }).click(); else await p.getByRole('button', { name: 'Agora não' }).click();
-await p.waitForTimeout(2500); await passo('cadastro-concluido');
-console.log('   ', await texto(160));
+await p.waitForTimeout(2500); await passo('jeito-de-viajar');
+// 28/12: depois do @ vem "Seu jeito de viajar" (os gostos que montam o roteiro), com "Agora não" para pular.
+const naEtapaJeito = p.url().includes('bem-vindo/jeito') && (await texto(400)).includes('Seu jeito de viajar');
+const temAgoraNao = await p.getByRole('button', { name: 'Agora não' }).isVisible().catch(() => false);
+console.log('    etapa jeito de viajar:', naEtapaJeito, '| Agora não:', temAgoraNao);
+if (!naEtapaJeito || !temAgoraNao) erros.push('etapa Seu jeito de viajar não apareceu depois do @');
+await p.getByRole('button', { name: 'Agora não' }).click(); await p.waitForTimeout(2500); await passo('cadastro-concluido');
+console.log('    pulou para', p.url().split('#')[1], '|', await texto(160));
+if (!p.url().endsWith('#/bem-vindo')) erros.push('Agora não não levou a /bem-vindo');
 console.log('— 7. Perfil');
 await p.getByRole('button', { name: /Pular por agora|Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/perfil'); await p.waitForTimeout(3000); await passo('perfil');
@@ -62,9 +69,11 @@ console.log('   ', await texto(150));
 console.log('— 9. Sair e entrar de novo');
 await p.getByText('Sair da conta').click(); await p.waitForTimeout(800);
 await p.getByRole('button', { name: /^Sair/ }).last().click(); await p.waitForTimeout(2000); await passo('saiu');
+if (!(await texto(300)).includes('Até a próxima')) erros.push('depois de sair não mostrou "Até a próxima"');
 await p.goto(URL + '#/inicio'); await p.waitForTimeout(1500); console.log('    início depois de sair:', await texto(120));
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.teste@bovair.com.br'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })()));
 await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4500); await passo('entrou-de-novo');
+if (p.url().includes('/perfil/sair') || (await texto(400)).includes('Sair do Voalá?')) erros.push('entrou de novo e caiu no "Sair do Voalá?"');
 console.log('   ', await texto(160));
 console.log('— 10. Fotos dos destinos no Início');
 for (const rota of ['#/inicio']) {
@@ -72,5 +81,8 @@ for (const rota of ['#/inicio']) {
   const imgs = await p.locator('img').evaluateAll((l) => l.map((i) => `${i.alt}:${i.complete && i.naturalWidth > 0 ? 'ok' : 'FALHOU'}`));
   console.log('    imagens:', imgs.join(', ') || 'nenhuma');
 }
+// O 403 do código errado é esperado (passo 5): não conta como erro.
+const esperado = (e) => e === '403 POST /auth/v1/verify' || /status of 403/.test(e);
+const reais = erros.filter((e) => !esperado(e)); erros.length = 0; erros.push(...reais);
 console.log('ERROS:', erros.length ? '\n  ' + erros.join('\n  ') : 'nenhum');
-await b.close();
+await b.close(); process.exit(erros.length ? 1 : 0);

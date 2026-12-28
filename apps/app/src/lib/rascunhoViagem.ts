@@ -43,11 +43,14 @@ export const lerRascunho = (): RascunhoViagem | null => ler<RascunhoViagem>(CHAV
 export const apagarRascunho = () => apagar(CHAVE);
 
 /** Guarda para onde voltar depois de criar a conta ou entrar. */
-export const guardarDepoisDaConta = (rota: string) => gravar(DEPOIS, { rota });
+/** Telas que não fazem sentido reabrir depois de entrar (ex.: o "Sair do Voalá?" de quem acabou de sair). */
+const NAO_VOLTAR = ['/perfil/sair'];
+const podeVoltar = (rota: string) => !NAO_VOLTAR.some((r) => rota === r || rota.startsWith(r + '?'));
+export const guardarDepoisDaConta = (rota: string) => { if (podeVoltar(rota)) gravar(DEPOIS, { rota }); };
 /** Lê e apaga o destino guardado (só rotas internas do app). */
 export function tomarDepoisDaConta(): string | null {
   const v = ler<{ rota: string }>(DEPOIS);
   apagar(DEPOIS);
-  return v && /^\/[a-z0-9/?=&_.-]*$/i.test(v.rota) ? v.rota : null;
+  return v && /^\/[a-z0-9/?=&_.-]*$/i.test(v.rota) && podeVoltar(v.rota) ? v.rota : null;
 }
 export const temDepoisDaConta = (): boolean => ler<{ rota: string }>(DEPOIS) !== null;

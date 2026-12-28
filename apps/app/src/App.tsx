@@ -61,7 +61,7 @@ function Raiz() {
   useEffect(() => {
     if (sessaoRaiz === null && !livre) {
       if (pathname !== '/inicio') guardarDepoisDaConta(pathname + search);
-      navegar('/site', { replace: true });
+      navegar(entradaSemConta(), { replace: true });
     }
   }, [sessaoRaiz, livre, pathname, search, navegar]);
   useEffect(() => ouvirLinks(navegar), [navegar]);
@@ -136,6 +136,13 @@ function TelaPorId({ id: fixo }: { id?: string }) {
   return <TelaDoRegistro id={id} />;
 }
 
+/** Entrada de quem está sem conta: no app instalado e no celular, a porta (D-157); no computador, o site. */
+function entradaSemConta(): '/comecar' | '/site' {
+  const nativo = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+  const celular = window.matchMedia?.('(max-width: 760px)').matches;
+  return nativo || celular ? '/comecar' : '/site';
+}
+
 /** Primeira tela: conferência de idade, ou o início se ela já foi feita. */
 function Comeco() {
   // A idade agora é pedida só ao criar a conta (a pessoa navega antes). A 1.1 continua em /idade.
@@ -143,9 +150,7 @@ function Comeco() {
   const sessao = useSessao();
   if (sessao === undefined) return null;
   // Sem conta, no app instalado ou no celular (navegador), começa pela porta de entrada (D-157). No computador, pelo site.
-  const nativo = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
-  const celular = window.matchMedia?.('(max-width: 760px)').matches;
-  return sessao ? <Navigate to="/inicio" replace /> : <Navigate to={nativo || celular ? '/comecar' : '/site'} replace />;
+  return sessao ? <Navigate to="/inicio" replace /> : <Navigate to={entradaSemConta()} replace />;
 }
 
 const filhos: RouteObject[] = [
