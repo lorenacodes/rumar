@@ -340,3 +340,8 @@ html:not(.modo-design) .tela button.r-btn.mf-foto { position: relative; display:
 html:not(.modo-design) .tela button.r-btn.mf-cancelar { flex: none; min-height: 48px; padding: 0 12px !important; background: none; color: var(--texto-sec); font: 600 15px 'Open Sans'; }
 html:not(.modo-design) .tela button.r-btn.mf-publicar { flex: 1; min-height: 48px; border-radius: 999px !important; background: #C9553B; color: #fff; font: 700 16px 'Open Sans'; }
 html:not(.modo-design) .tela button.r-btn.mf-publicar:disabled { opacity: .45; }
+.mf-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mf-mini { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #F1E6D7; }
+.mf-mini img, .mf-mini video { width: 100%; height: 100%; object-fit: cover; display: block; }
+html:not(.modo-design) .tela .mf-mini button.r-btn { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0 !important; border-radius: 50% !important; background: rgba(0, 0, 0, .55); color: #fff; }
+html:not(.modo-design) .tela button.r-btn.mf-mais { aspect-ratio: 1; display: grid; place-items: center; padding: 0 !important; border-radius: 10px !important; border: 2px dashed #E3C9B8; background: #FBF4EE; color: #B04A33; }

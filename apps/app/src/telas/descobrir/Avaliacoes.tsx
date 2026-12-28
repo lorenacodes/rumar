@@ -50,8 +50,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [aberto, setAberto] = useState(false);
   const [nota, setNota] = useState(0);
   const [comentario, setComentario] = useState('');
-  const [acessivel, setAcessivel] = useState<Acessivel | null>(null);
-  const [wifi, setWifi] = useState<Wifi | null>(null);
+  const [acessivel, setAcessivel] = useState<Acessivel | 'nao_sei' | null>(null);
+  const [wifi, setWifi] = useState<Wifi | 'nao_sei' | null>(null);
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
   useEffect(() => { void meuObjetivo(placeId).then((o) => o && setObjetivo(o)); }, [placeId]);
   const [gasto, setGasto] = useState('');
@@ -103,7 +103,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (arquivos.length && !declaro) return setMsg('Confirme que as fotos são suas.');
     setSalvando(true);
     const centavos = gasto ? centavosDoTexto(gasto) : null;
-    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel, wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm: null });
+    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm: null });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
@@ -196,8 +196,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           {comida ? blocoGasto : null}
 
           <Opcoes rotulo="Com qual objetivo você foi?" valor={objetivo} aoMudar={setObjetivo} opcoes={OBJETIVOS} />
-          <Opcoes rotulo="Tem Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não']]} />
-          <Opcoes rotulo="Acessível para cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não']]} />
+          <Opcoes rotulo="Tem Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
+          <Opcoes rotulo="Acessível para cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
 
           {!comida ? blocoGasto : null}
 

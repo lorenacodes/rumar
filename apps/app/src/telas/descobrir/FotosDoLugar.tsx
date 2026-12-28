@@ -1,4 +1,6 @@
 import '../../styles/perfil.css';
+import { supabase } from '../../lib/supabase';
+import { CampoDinheiro, centavosDoTexto } from '../../ui/CampoDinheiro';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -55,9 +57,11 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
   const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('postar') === '1');
   const caixaEnvio = useRef<HTMLDivElement>(null);
   useEffect(() => { if (aberto) window.setTimeout(() => caixaEnvio.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [arquivo, setArquivo] = useState<File | null>(null);
-  const [previa, setPrevia] = useState<string | null>(null);
-  const [tipo, setTipo] = useState<'lugar' | 'prato'>(comida ? 'prato' : 'lugar');
+  const [arquivos, setArquivos] = useState<File[]>([]);
+  const [previas, setPrevias] = useState<string[]>([]);
+  const [progresso, setProgresso] = useState<string | null>(null);
+  const [gasto, setGasto] = useState('');
+  const tipo: 'lugar' | 'prato' = comida ? 'prato' : 'lugar';
   const [legenda, setLegenda] = useState('');
   const [declaro, setDeclaro] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -75,15 +79,22 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
     window.addEventListener('bovair:mandar-foto', abrir);
     return () => window.removeEventListener('bovair:mandar-foto', abrir);
   }, []);
-  useEffect(() => { if (!arquivo) { setPrevia(null); return; } const u = URL.createObjectURL(arquivo); setPrevia(u); return () => URL.revokeObjectURL(u); }, [arquivo]);
+  useEffect(() => { const u = arquivos.map((a) => URL.createObjectURL(a)); setPrevias(u); return () => u.forEach((x) => URL.revokeObjectURL(x)); }, [arquivos]);
 
   const enviar = async () => {
-    if (!arquivo || !declaro) return;
+    if (!arquivos.length || !declaro) return;
     setEnviando(true);
-    const r = await enviarFoto(placeId, arquivo, tipo, legenda);
-    setEnviando(false);
-    if (r.ok) { setMsg('Foto publicada. Obrigado!'); setArquivo(null); setLegenda(''); setDeclaro(false); setAberto(false); carregar(); }
-    else setMsg(r.mensagem);
+    let ok = 0; let erro: string | null = null;
+    for (let i = 0; i < arquivos.length; i++) {
+      setProgresso(`Enviando ${i + 1} de ${arquivos.length}…`);
+      const r = await enviarFoto(placeId, arquivos[i]!, tipo, legenda);
+      if (r.ok) ok++; else { erro = r.mensagem; break; }
+    }
+    const centavos = centavosDoTexto(gasto);
+    if (ok && comida && centavos != null && centavos > 0) await supabase.rpc('registrar_gasto', { p_lugar: placeId, p_centavos: centavos, p_moeda: 'BRL' });
+    setEnviando(false); setProgresso(null); setGasto('');
+    if (ok) { setMsg(`Foto publicada. Obrigado!${ok > 1 ? ` (${ok})` : ''}${erro ? ` ${erro}` : ''}`); setArquivos([]); setLegenda(''); setDeclaro(false); setAberto(false); carregar(); }
+    else if (erro) setMsg(erro);
   };
   const pendentes = minhas.filter((m) => m.status === 'pendente').length;
   const recusadas = minhas.filter((m) => m.status === 'recusada');
@@ -107,7 +118,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
             </figure>
           ))}
         </div>
-      ) : <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>{comida ? 'Mostre o prato que você comeu.' : 'Mande a primeira foto daqui.'}</p>}
+      ) : <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>{comida ? 'Mostre o que você comeu.' : 'Mande a primeira foto daqui.'}</p>}
 
       {pendentes ? <p role="status" style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>{pendentes === 1 ? '1 foto sua está em análise.' : `${pendentes} fotos suas estão em análise.`}</p> : null}
       {recusadas.length ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>{recusadas.length === 1 ? '1 foto sua não foi aprovada.' : `${recusadas.length} fotos suas não foram aprovadas.`} <button type="button" className="r-btn" onClick={() => void Promise.all(recusadas.map((r) => apagarMinhaFoto(r.id, r.caminho))).then(carregar)} style={{ color: 'var(--azul)', fontWeight: 600 }}>Apagar</button></p> : null}
@@ -120,29 +131,35 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
         </button>
       ) : (
         <div id="mandar-foto" ref={caixaEnvio} className="mf">
-          <input ref={campo} type="file" accept="image/*,video/mp4,video/quicktime,video/webm" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} style={{ display: 'none' }} aria-label="Escolher foto" />
+          <input ref={campo} type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple onChange={(e) => { const novos = [...(e.target.files ?? [])]; setArquivos((v) => [...v, ...novos].slice(0, 10)); e.target.value = ''; }} style={{ display: 'none' }} aria-label="Escolher foto" />
           {/* 28/12 (fundadora: "mal formatada e muito texto"): uma caixa de foto, duas pílulas, um campo. */}
-          <button type="button" className="r-btn mf-foto" onClick={() => campo.current?.click()} aria-label={previa ? 'Trocar a foto' : 'Escolher foto ou vídeo'}>
-            {previa ? (arquivo?.type.startsWith('video/')
-              ? <video src={previa} muted playsInline />
-              : <img src={previa} alt="Prévia da foto" />) : (
-              <span><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>Foto ou vídeo</span>
-            )}
-            {previa ? <i>Trocar</i> : null}
-          </button>
-          {comida ? (
-            <div role="radiogroup" aria-label="A foto é de quê" className="cad-chips" style={{ marginTop: '12px' }}>
-              {(['prato', 'lugar'] as const).map((t) => <button key={t} type="button" role="radio" aria-checked={tipo === t} className="r-btn" onClick={() => setTipo(t)}>{t === 'prato' ? 'Prato ou bebida' : 'O lugar'}</button>)}
+          {/* 28/12 (fundadora): várias fotos e vídeos de uma vez (até 10). */}
+          {arquivos.length ? (
+            <div className="mf-grade">
+              {arquivos.map((a, i) => (
+                <div key={`${a.name}-${i}`} className="mf-mini">
+                  {a.type.startsWith('video/') ? <video src={previas[i]} muted playsInline /> : <img src={previas[i]} alt="" />}
+                  <button type="button" className="r-btn" aria-label="Tirar esta" onClick={() => setArquivos((v) => v.filter((_, j) => j !== i))}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></button>
+                </div>
+              ))}
+              {arquivos.length < 10 ? <button type="button" className="r-btn mf-mais" onClick={() => campo.current?.click()} aria-label="Pôr mais fotos"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></button> : null}
             </div>
-          ) : null}
-          <input className="r-input mf-legenda" maxLength={140} value={legenda} onChange={(e) => setLegenda(e.target.value)} placeholder={tipo === 'prato' ? 'Nome do prato (opcional)' : 'Legenda (opcional)'} aria-label={tipo === 'prato' ? 'Nome do prato' : 'Legenda'} />
+          ) : (
+            <button type="button" className="r-btn mf-foto" onClick={() => campo.current?.click()} aria-label="Escolher fotos ou vídeos">
+              <span><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>Fotos ou vídeos</span>
+            </button>
+          )}
+          <input className="r-input mf-legenda" maxLength={140} value={legenda} onChange={(e) => setLegenda(e.target.value)} placeholder="Legenda (opcional)" aria-label="Legenda" />
+          {/* 28/12 (fundadora): em restaurante, bar e café, quanto gastou por pessoa. */}
+          {comida ? <label htmlFor="mf-gasto" style={{ display: 'block', margin: '12px 0 4px', font: "600 14px 'Open Sans'" }}>Gastou por pessoa <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span></label> : null}
+          {comida ? <CampoDinheiro id="mf-gasto" valor={gasto} aoMudar={setGasto} rotulo="Quanto gastou por pessoa" /> : null}
           <label className="mf-declaro">
             <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} />
             <span>É minha e não mostra rostos de outros. <a href="#/termos">Regras</a></span>
           </label>
           <div className="mf-acoes">
-            <button type="button" className="r-btn mf-cancelar" onClick={() => (setAberto(false), setArquivo(null))}>Cancelar</button>
-            <button type="button" className="r-btn mf-publicar" disabled={!arquivo || !declaro || enviando} onClick={() => void enviar()}>{enviando ? 'Enviando…' : 'Publicar'}</button>
+            <button type="button" className="r-btn mf-cancelar" onClick={() => (setAberto(false), setArquivos([]))}>Cancelar</button>
+            <button type="button" className="r-btn mf-publicar" disabled={!arquivos.length || !declaro || enviando} onClick={() => void enviar()}>{progresso ?? (arquivos.length > 1 ? `Publicar ${arquivos.length}` : 'Publicar')}</button>
           </div>
         </div>
       )}
