@@ -74,7 +74,8 @@ html:not(.modo-design) .postal-acoes,
 html:not(.modo-design) .postal > a { padding-left: 20px; padding-right: 20px; }
 html:not(.modo-design) .postal-acoes { border-top: 0; }
 html:not(.modo-design) .mural-esqueleto { margin-left: -20px; margin-right: -20px; }
-html:not(.modo-design) .convite-curiosidades { margin-left: -20px !important; margin-right: -20px !important; width: calc(100% + 40px) !important; }
+/* 28/12 (fundadora): Curiosidades como cartão, com cantos e dentro da margem, igual ao resto. */
+html:not(.modo-design) .tela button.r-btn.convite-curiosidades { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; border-radius: 20px !important; overflow: hidden; margin-top: 18px !important; }
 html:not(.modo-design) .ficha-etiqueta { margin-left: 0; margin-right: 0; border-radius: var(--raio) var(--raio) 0 0; }
 
 /* Botões de largura cheia com fundo: texto centralizado. */
@@ -669,7 +670,8 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .botao-ir { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-top: 10px; border-radius: 12px; background: var(--azul); color: #fff !important; font: 600 16px 'Open Sans', sans-serif; text-decoration: none; }
 .botao-ir.contorno { background: #f1f2f4; color: var(--texto) !important; }
 /* Selo da curadoria (D-151): prêmio com fonte. Sem foto, o cartão mostra o prêmio em destaque, nunca foto inventada. */
-.selo-cartao { display: flex !important; align-items: flex-end; padding: 14px; box-sizing: border-box; background: var(--fundo-escuro) !important; color: #fff; font: 600 17px/22px 'Lexend Exa', sans-serif; letter-spacing: -0.01em; }
+/* 28/12 (fundadora: sem blocos pretos): prêmio sem foto vira capa terracota clara, igual à dos cartões de arrastar. */
+.selo-cartao { display: flex !important; align-items: flex-end; padding: 14px; box-sizing: border-box; background: linear-gradient(160deg, #F3C9A8 0%, #D9765A 60%, #A8432E 100%) !important; color: #fff; font: 600 17px/22px 'Lexend Exa', sans-serif; letter-spacing: -0.01em; text-shadow: 0 1px 6px rgba(120,40,20,.25); }
 .perto-cartao small.selo-linha { color: var(--texto); font-weight: 600; }
 .selo-curadoria { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .selo-curadoria > .selo-texto { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--amarelo, #ffd84d); color: var(--texto); font: 700 13px/18px 'Open Sans', sans-serif; }

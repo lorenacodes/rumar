@@ -144,8 +144,9 @@ export function ViagensDaGalera() {
         {itens.map((c, i) => (
           <div role="listitem" key={c.trip_id} style={{ display: 'contents' }}>
             <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${c.trip_id}?aba=roteiro`)} aria-label={`Viagem de ${c.nome} para ${c.destino}`}
-              style={{ flex: 'none', width: '58%', maxWidth: '260px', textAlign: 'left', scrollSnapAlign: 'start' }}>
-              <span style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '16px', background: 'var(--cartao-2)' }}>
+              style={{ flex: 'none', width: itens.length === 1 ? '100%' : '58%', maxWidth: itens.length === 1 ? 'none' : '260px', textAlign: 'left', scrollSnapAlign: 'start' }}>
+              {/* 28/12: com uma viagem só, o cartão ocupa a largura toda (sem buraco ao lado). */}
+              <span style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: itens.length === 1 ? '16 / 10' : '3 / 4', overflow: 'hidden', borderRadius: '16px', background: 'var(--cartao-2)' }}>
                 <img src={c.url} alt="" loading="lazy" onError={() => setItens((l) => l.filter((x) => x !== c))} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 14px 14px', background: 'linear-gradient(transparent, rgba(0,0,0,.72))', color: '#fff' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
