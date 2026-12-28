@@ -332,7 +332,7 @@ function ProximosDestinos({ planos, hoje, topo, agora, eu: souEu }: { planos: Vi
     };
     return (
       <section aria-label="Próximos destinos" style={{ marginTop: '22px' }}>
-        <div className="perfil-secao-cab"><h2 className="perfil-h2">{agora ? 'Viajando agora' : todas.length > 1 ? 'Suas próximas viagens' : 'Sua próxima viagem'}</h2>{todas.length > 1 ? <span className="qtd">{todas.length}</span> : null}<button type="button" className="r-btn perfil-ver" onClick={() => navegar('/viagens')}>Ver todas</button></div>
+        <div className="perfil-secao-cab"><h2 className="perfil-h2">{agora ? 'Viajando agora' : todas.length > 1 ? 'Suas próximas viagens' : 'Sua próxima viagem'}</h2>{todas.length > 1 && !agora ? <span className="qtd">{todas.length}</span> : null}<button type="button" className="r-btn perfil-ver" onClick={() => navegar('/viagens')}>Ver todas</button></div>
         <div className="vg-carrossel" role="list" aria-label="Próximas viagens">
           {todas.map((v) => (
             <div role="listitem" key={v.id}>
