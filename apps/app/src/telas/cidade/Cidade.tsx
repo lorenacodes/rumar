@@ -102,8 +102,14 @@ export function Cidade() {
 
       <div className="cidade-folha">
         <section>
-          <h2>Não dá para perder</h2>
-          <p className="cidade-sub">{viagem ? 'Toque no + e vai direto para o seu roteiro.' : 'Toque no + para guardar na sua viagem.'}</p>
+          <div className="cidade-cab">
+            <h2>Imperdíveis{lugares?.length ? <span className="qtd">{lugares.length}</span> : null}</h2>
+            <button type="button" className="r-btn cidade-mapa" onClick={() => navegar(`/mapinha?d=${id}`)}>Ver no mapa</button>
+          </div>
+          <div className="cidade-sub linha">
+            <span>{viagem ? 'Toque no + e vai direto para o roteiro.' : 'Toque no + para guardar na sua viagem.'}</span>
+            <Info>Escolha da curadoria Voalá, com fama e fontes abertas (Wikipédia, OpenStreetMap). Fotos: Wikimedia Commons. Cada lugar tem a fonte no mapa.</Info>
+          </div>
           <div className="cidade-chips" role="group" aria-label="Tipo de lugar">
             {(['todos', ...ORDEM] as const).filter((t) => t === 'todos' || contagem.get(t)).map((t) => (
               <button key={t} type="button" className={`r-btn cidade-chip ${t} ${filtro === t ? 'sel' : ''}`} aria-pressed={filtro === t} onClick={() => { setFiltro(t); setTodos(false); }}>
@@ -112,6 +118,7 @@ export function Cidade() {
             ))}
           </div>
           {lugares === null ? <div className="cidade-lista carregando" aria-busy="true" /> : lista.length ? (
+            <div className="cidade-cartao">
             <ol className="cidade-lista">
               {visiveis.map((l, i) => {
                 const dentro = noRoteiro.has(chave(l));
@@ -131,22 +138,18 @@ export function Cidade() {
                 );
               })}
             </ol>
+            {lista.length > 6 ? <button type="button" className="r-btn cidade-vertodos" onClick={() => setTodos(!todos)}>{todos ? 'Ver menos' : `Ver todos os ${lista.length}`}</button> : null}
+            </div>
           ) : <p className="cidade-sub">Ainda estamos escolhendo os lugares daqui.</p>}
-          <div className="cidade-botoes">
-            {lista.length > 6 ? <button type="button" className="r-btn cidade-sec" onClick={() => setTodos(!todos)}>{todos ? 'Ver menos' : `Ver todos (${lista.length})`}</button> : null}
-            <button type="button" className="r-btn cidade-sec" onClick={() => navegar(`/mapinha?d=${id}`)}>Ver no mapa</button>
-          </div>
-          <Info>Escolha da curadoria Voalá, com fama e fontes abertas (Wikipédia, OpenStreetMap). Fotos: Wikimedia Commons. Cada lugar tem a fonte no mapa.</Info>
         </section>
 
         {dicas.length ? (
           <section>
-            <h2>Antes de ir</h2>
+            <div className="cidade-cab"><h2>Antes de ir<span className="qtd">{dicas.length}</span></h2></div>
             <p className="cidade-sub">Dicas que poupam tempo e dinheiro.</p>
             <div className="cidade-bilhetes">
               {dicas.map((d, k) => (
                 <article key={d.id} className={`cidade-bilhete c${k % 3}`}>
-                  <span className="fita" aria-hidden="true" />
                   <small>{d.titulo}</small>
                   <p>{d.dica}</p>
                   {d.fonte ? <Info>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{d.fonte}</a> : d.fonte}</Info> : null}
@@ -158,7 +161,7 @@ export function Cidade() {
 
         {recados.length ? (
           <section>
-            <h2>Quem já foi</h2>
+            <div className="cidade-cab"><h2>Quem já foi<span className="qtd">{recados.length}</span></h2></div>
             <div className="cidade-recados">
               {recados.slice(0, 4).map((r) => (
                 <figure key={r.id}>
