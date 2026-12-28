@@ -17,3 +17,21 @@ export async function localizarEndereco(texto: string, perto: { lat: number; lon
     return { lat: Number(a.lat), lon: Number(a.lon), endereco: a.display_name.split(',').slice(0, 4).join(',').trim() };
   } catch { return null; }
 }
+
+/** Link do Google Maps que a pessoa colou (dado dela). Aceita só endereços do Google Maps, em https. */
+export const LINK_MAPA = /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i;
+
+/** Coordenadas escritas no próprio link (ex.: ".../@-10.95,-37.05,17z" ou "!3d-10.95!4d-37.05"). Link curto não tem. */
+export function pontoDoLink(link: string): { lat: number; lon: number } | null {
+  const m = link.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ?? link.match(/[@=](-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]); const lon = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
+
+/** Nome do lugar escrito no link (".../maps/place/Hotel+Tal/..."), quando houver. */
+export function nomeDoLink(link: string): string | null {
+  const m = link.match(/\/maps\/place\/([^/@?]+)/);
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]!.replace(/\+/g, ' ')).trim() || null; } catch { return null; }
+}

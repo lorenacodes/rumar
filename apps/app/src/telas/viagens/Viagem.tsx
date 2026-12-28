@@ -2,7 +2,8 @@ import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
-import { localizarEndereco } from '../../lib/endereco';
+import { OndeVouFicar } from './OndeVouFicar';
+import { hospedagensDeQuemFoi, type HospedagemRecomendada } from '../../lib/quemFoi';
 import { BlocoNetworking } from '../descobrir/Networking';
 import { Experiencias } from '../descobrir/Experiencias';
 import { precosDeExperiencias } from '../../lib/experiencias';
@@ -23,7 +24,7 @@ import { linkGoogleMaps, modoDaRota, type Rota } from '../../lib/rotas';
 import { afinidade, distanciaKm, NOME_CATEGORIA, rotaMapa, textoDistancia, type Gosto, type Lugar, type Periodo } from '../../lib/planejador';
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import {
-  acompanhar, adicionarGasto, adicionarItem, informarHospedagem, marcarCafeIncluso, procurarHospedagem, hoteisLigados, atualizarViagem, buscarHoteis, carregarViagem, confirmarSugestao, convidar, escolherHotel,
+  acompanhar, adicionarGasto, adicionarItem, informarHospedagem, marcarCafeIncluso, salvarHospedagem, hoteisLigados, atualizarViagem, buscarHoteis, carregarViagem, confirmarSugestao, convidar, escolherHotel,
   marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, mudarHora, removerGasto, removerItem, trocarItem, outraOpcao, type Busca, type Item, type ViagemCompleta,
   textoMotivo,
   apagarViagem,
@@ -867,41 +868,38 @@ function PertoDoRoteiro({ v, centro, doRoteiro, pode, recarregar }: { v: ViagemC
 }
 const NOME_TIPO: Record<string, string> = { hotel: 'Hotel', guest_house: 'Pousada', hostel: 'Hostel', apartment: 'Apartamento', chalet: 'Chalé' };
 
-/** "Já sei onde vou ficar" (D-054): acha a hospedagem na base da cidade e usa a localização no roteiro. */
-function JaSeiOnde({ v, recarregar, perto }: { v: ViagemCompleta; recarregar: () => void; perto: { lat: number; lon: number } | null }) {
-  const [buscando, setBuscando] = useState(false);
-  const [naoAchou, setNaoAchou] = useState(false);
-  const [aberto, setAberto] = useState(false);
-  const [termo, setTermo] = useState('');
-  const [achados, setAchados] = useState<Awaited<ReturnType<typeof procurarHospedagem>>>([]);
-  useEffect(() => {
-    const t = setTimeout(() => void procurarHospedagem(v.viagem.destino_id!, termo).then(setAchados), 300);
-    return () => clearTimeout(t);
-  }, [termo, v.viagem.destino_id]);
-  if (!aberto) return <button type="button" className="r-btn" onClick={() => setAberto(true)} style={{ ...botaoTexto, display: 'block', marginTop: '6px' }}>{v.hospedagem ? 'Trocar hospedagem' : 'Já sei onde vou ficar'}</button>;
+const TIPO_HOSP: Record<string, string> = { hotel: 'Hotel', pousada: 'Pousada', airbnb: 'Airbnb', hostel: 'Hostel', outro: 'Hospedagem' };
+/** 28/12 (fundadora): onde quem usa o Voalá ficou na cidade, com link do Google Maps e preço do meio. */
+function QuemFoiFicou({ destinoId }: { destinoId: string }) {
+  const [lista, setLista] = useState<HospedagemRecomendada[]>([]);
+  useEffect(() => { let vivo = true; void hospedagensDeQuemFoi(destinoId).then((l) => vivo && setLista(l)); return () => { vivo = false; }; }, [destinoId]);
+  if (!lista.length) return null;
   return (
-    <div style={{ marginTop: '10px' }}>
-      <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Nome ou endereço do hotel
-        <input className="r-input" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} style={campo} />
-      </label>
-      {achados.map((h) => (
-        <button key={h.id} type="button" className="r-btn" onClick={() => void informarHospedagem(v.viagem.id, h, v.viagem.data_ida, dataMais(v.viagem.data_ida, v.viagem.noites), null).then(() => { setAberto(false); recarregar(); })}
-          style={{ display: 'block', width: '100%', textAlign: 'left', minHeight: '48px', padding: '6px 0' }}>
-          <b style={{ fontSize: '15px' }}>{h.nome}</b>{h.endereco ? <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{h.endereco}</span> : null}
-        </button>
-      ))}
-      {/* 28/12 (fundadora): fora da base, vale o endereço; o roteiro passa a começar perto dele. */}
-      {termo.trim().length >= 5 && !achados.length && perto ? (
-        <button type="button" className="r-btn" disabled={buscando} style={{ ...botaoTexto, display: 'block', marginTop: '8px' }} onClick={() => void (async () => {
-          setBuscando(true); setNaoAchou(false);
-          const p = await localizarEndereco(termo, perto);
-          if (!p) { setBuscando(false); return setNaoAchou(true); }
-          await informarHospedagem(v.viagem.id, { id: `endereco:${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, nome: p.endereco.split(',')[0]!, endereco: p.endereco, lat: p.lat, lon: p.lon }, v.viagem.data_ida, dataMais(v.viagem.data_ida, v.viagem.noites), null);
-          setBuscando(false); setAberto(false); recarregar();
-        })()}>{buscando ? 'Buscando…' : 'Usar este endereço'}</button>
-      ) : null}
-      {naoAchou ? <p style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Não achamos. Ponha rua e número.</p> : null}
-    </div>
+    <section aria-label="Onde quem foi ficou" style={{ marginTop: '18px' }}>
+      <h3 style={{ margin: 0, font: "600 18px/23px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Onde quem foi ficou</h3>
+      <Info rotulo="De onde vem">Informado por quem usa o Voalá, sem dizer quem nem quando. Preço do meio só com 2 pessoas ou mais.</Info>
+      <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
+        {lista.map((h) => (
+          <li key={`${h.nome}${h.link ?? ''}`} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 14px', borderRadius: '16px', background: 'var(--cartao-1)' }}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ display: 'block', fontSize: '15px', lineHeight: '20px', overflowWrap: 'anywhere' }}>{h.nome}</b>
+              <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{[TIPO_HOSP[h.tipo ?? 'outro'], h.diaria ? `${reais(h.diaria)} a noite` : null, h.pessoas > 1 ? `${h.pessoas} pessoas ficaram` : '1 pessoa ficou'].filter(Boolean).join(' · ')}</span>
+            </span>
+            {h.link ? <a className="r-btn" href={h.link} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', minHeight: '40px', padding: '0 14px', borderRadius: '20px', background: 'var(--fundo)', color: 'var(--azul)', fontWeight: 600, fontSize: '14px', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Ver no mapa</a> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** "Já sei onde vou ficar" (D-054; 28/12: tipo, link do Google Maps, endereço e diária). O roteiro se ajusta ao lugar. */
+function JaSeiOnde({ v, recarregar, perto }: { v: ViagemCompleta; recarregar: () => void; perto: { lat: number; lon: number } | null }) {
+  const [aberto, setAberto] = useState(false);
+  if (!aberto || !perto) return <button type="button" className="r-btn" onClick={() => setAberto(true)} style={{ ...botaoTexto, display: 'block', marginTop: '6px' }}>{v.hospedagem ? 'Trocar hospedagem' : 'Já sei onde vou ficar'}</button>;
+  return (
+    <OndeVouFicar titulo="Onde você vai ficar?" destino={{ id: v.viagem.destino_id!, lat: perto.lat, lon: perto.lon }}
+      aoSalvar={async (h) => { await salvarHospedagem(v.viagem.id, h, v.viagem.data_ida, dataMais(v.viagem.data_ida, v.viagem.noites), v.viagem.noites); setAberto(false); recarregar(); }} />
   );
 }
 
@@ -967,6 +965,7 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
         </div>
       ) : <p style={{ fontSize: '15px', lineHeight: '22px', margin: 0 }}>Onde você vai ficar?</p>}
       {pode && v.viagem.destino_id ? <JaSeiOnde v={v} recarregar={recarregar} perto={destino} /> : null}
+      {v.viagem.destino_id ? <QuemFoiFicou destinoId={v.viagem.destino_id} /> : null}
       {!v.hospedagem && v.viagem.destino_id && (comCoord.length || destino) ? <PertoDoRoteiro v={v} centro={centro} doRoteiro={comCoord.length > 0} pode={pode} recarregar={recarregar} /> : null}
       {ligada === false ? (
         <div style={{ marginTop: '10px', padding: '12px 14px', background: 'var(--cartao-2)', fontSize: '14px', lineHeight: '20px' }}>

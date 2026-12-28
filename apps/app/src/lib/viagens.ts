@@ -210,7 +210,7 @@ export async function remontarSeRegrasMudaram(v: Viagem, itens: Item[], pessoas:
   return true;
 }
 
-export async function criarViagem(dados: { destino: string; destinoId?: string | null; dataIda: string; noites: number; viajantes: number; orcamento: number | null; dataDefinida?: boolean; moedaDestino?: string | null; guardado?: number; capacidadeMensal?: number | null; diagnostico?: Diagnostico; moedaPlanejamento?: string; nivel?: Nivel | null; horaChegada?: string | null; horaSaida?: string | null; hotel?: { nome: string; endereco: string; lat: number; lon: number } | null }, prefs: Preferencias | null): Promise<string | null> {
+export async function criarViagem(dados: { destino: string; destinoId?: string | null; dataIda: string; noites: number; viajantes: number; orcamento: number | null; dataDefinida?: boolean; moedaDestino?: string | null; guardado?: number; capacidadeMensal?: number | null; diagnostico?: Diagnostico; moedaPlanejamento?: string; nivel?: Nivel | null; horaChegada?: string | null; horaSaida?: string | null; hotel?: HospedagemInformada | null }, prefs: Preferencias | null): Promise<string | null> {
   const uid = await eu();
   if (!uid) return null;
   const { data, error } = await supabase
@@ -221,7 +221,7 @@ export async function criarViagem(dados: { destino: string; destinoId?: string |
   if (error || !data) return null;
   await registrar(data.id as string, 'Viagem criada.');
   // 28/12: hotel já definido entra antes do roteiro, para cada dia começar perto dele.
-  if (dados.hotel) await supabase.from('trip_lodging').upsert({ trip_id: data.id, hotel_id: `endereco:${dados.hotel.lat.toFixed(5)},${dados.hotel.lon.toFixed(5)}`, nome: dados.hotel.nome, endereco: dados.hotel.endereco, lat: dados.hotel.lat, lon: dados.hotel.lon, checkin: dados.dataIda, checkout: new Date(Date.parse(`${dados.dataIda}T12:00:00Z`) + dados.noites * 864e5).toISOString().slice(0, 10), total_centavos: 0, moeda: 'BRL', fonte: 'informado por você', cotado_em: new Date().toISOString(), escolhido_por: uid });
+  if (dados.hotel) await salvarHospedagem(data.id as string, dados.hotel, dados.dataIda, new Date(Date.parse(`${dados.dataIda}T12:00:00Z`) + dados.noites * 864e5).toISOString().slice(0, 10), dados.noites, false);
   await montarRoteiro(data as Viagem, await pessoasDaViagem(data.id as string), prefs);
   return data.id as string;
 }
@@ -410,6 +410,15 @@ export async function procurarHospedagem(destinoId: string, termo: string): Prom
   if (t.length < 3) return [];
   const { data } = await supabase.from('lugares').select('id, nome, endereco, lat, lon').eq('destino_id', destinoId).eq('categoria', 'hospedagem').ilike('nome', `%${t}%`).limit(8);
   return (data ?? []) as { id: string; nome: string; endereco: string | null; lat: number; lon: number }[];
+}
+/** 28/12 (fundadora): o que a pessoa conta da hospedagem; serve para o roteiro e para recomendar a outros. */
+export interface HospedagemInformada { nome: string; endereco: string | null; lat: number; lon: number; tipo: 'hotel' | 'pousada' | 'airbnb' | 'hostel' | 'outro' | null; link: string | null; diaria: number | null }
+export async function salvarHospedagem(tripId: string, h: HospedagemInformada, checkin: string, checkout: string, noites: number, remontar = true) {
+  const uid = await eu();
+  await supabase.from('trip_lodging').upsert({ trip_id: tripId, hotel_id: `informado:${h.lat.toFixed(5)},${h.lon.toFixed(5)}`, nome: h.nome, endereco: h.endereco, lat: h.lat, lon: h.lon, checkin, checkout,
+    total_centavos: h.diaria ? h.diaria * noites : 0, moeda: 'BRL', fonte: 'informado por você', cotado_em: new Date().toISOString(), escolhido_por: uid, tipo: h.tipo, link_mapa: h.link, diaria_centavos: h.diaria });
+  await registrar(tripId, `Informou a hospedagem ${h.nome}.`);
+  if (remontar) await supabase.from('trips').update({ regras_roteiro: null }).eq('id', tripId);
 }
 export async function informarHospedagem(tripId: string, h: { id: string; nome: string; endereco: string | null; lat: number; lon: number }, checkin: string, checkout: string, cafe: boolean | null) {
   const uid = await eu();

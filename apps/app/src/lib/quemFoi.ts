@@ -48,3 +48,11 @@ export async function contarOnibus(origem: string, destino: string, idaCentavos:
   );
   return !error;
 }
+
+/** 28/12 (fundadora): onde quem usa o app ficou na cidade. Sem dizer quem nem quando; preço do meio só com 2+ pessoas. */
+export interface HospedagemRecomendada { nome: string; tipo: string | null; link: string | null; lat: number; lon: number; pessoas: number; diaria: number | null }
+export async function hospedagensDeQuemFoi(destinoId: string): Promise<HospedagemRecomendada[]> {
+  const { data, error } = await supabase.rpc('hospedagens_de_quem_foi', { p_destino: destinoId });
+  if (error || !Array.isArray(data)) return [];
+  return data.map((r) => ({ nome: r.nome, tipo: r.tipo, link: r.link_mapa, lat: r.lat, lon: r.lon, pessoas: r.pessoas, diaria: r.diaria_centavos ? Number(r.diaria_centavos) : null }));
+}

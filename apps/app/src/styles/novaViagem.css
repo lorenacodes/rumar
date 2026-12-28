@@ -81,3 +81,14 @@ html:not(.modo-design) .tela button.r-btn.nv-faixa.ativo { background: #FBE7DF; 
 html:not(.modo-design) .tela button.r-btn.nv-hotel-ok { flex: none; min-height: 48px; padding: 0 16px; border-radius: 12px; background: #C9553B; color: #fff; font-weight: 700; }
 html:not(.modo-design) .tela button.r-btn.nv-hotel-ok:disabled { opacity: .45; }
 .nv-hotel { margin-top: 18px; }
+.ovf { margin-top: 18px; padding: 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px #EADFD3; }
+.ovf-t { display: block; font: 600 17px/22px 'Lexend Exa', sans-serif; letter-spacing: -0.02em; }
+.ovf-tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+html:not(.modo-design) .tela button.r-btn.ovf-tipo { min-height: 40px; padding: 0 14px; border-radius: 20px; background: #F6EEE6; color: var(--texto); font-weight: 600; font-size: 14px; }
+html:not(.modo-design) .tela button.r-btn.ovf-tipo.ativo { background: #FBE7DF; box-shadow: inset 0 0 0 2px #C9553B; color: #B04A33; }
+.ovf-campo { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--texto); }
+.ovf-campo input.r-input { min-height: 48px; font-size: 16px; font-weight: 400; }
+.ovf-erro { margin: 8px 0 0; font-size: 14px; color: #B04A33; }
+html:not(.modo-design) .tela button.r-btn.ovf-ok { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 14px; min-height: 48px; border-radius: 12px; background: #C9553B; color: #fff; font-weight: 700; }
+html:not(.modo-design) .tela button.r-btn.ovf-ok:disabled { opacity: .5; }
+.ovf-ajuda { margin: 8px 0 0; font-size: 13px; color: var(--texto-sec); }

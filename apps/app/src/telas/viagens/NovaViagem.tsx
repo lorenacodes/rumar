@@ -9,7 +9,8 @@ import { paisPorCodigo } from '../../lib/moedas';
 import { useDestinoAtual } from '../../state/destino';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
-import { adicionarGasto, criarViagem, listarViagens, procurarHospedagem } from '../../lib/viagens';
+import { adicionarGasto, criarViagem, listarViagens, type HospedagemInformada } from '../../lib/viagens';
+import { OndeVouFicar } from './OndeVouFicar';
 import { apagarRascunho, guardarDepoisDaConta, guardarRascunho, lerRascunho } from '../../lib/rascunhoViagem';
 import { carregarPerfil, salvarCidadeDeSaida, useSessao } from '../../conta/servico';
 import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
@@ -32,7 +33,6 @@ import { QuadroVoos } from './QuadroVoos';
 import { OnibusQuemFoi } from './OnibusQuemFoi';
 import { Info } from '../../ui/info';
 import { lazy, Suspense } from 'react';
-import { localizarEndereco } from '../../lib/endereco';
 const Globo = lazy(() => import('../mapinha/Globo').then((m) => ({ default: m.Globo })));
 import { useViajante } from '../../state/viajante';
 import { Aviso, BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
@@ -55,7 +55,7 @@ export function NovaViagem() {
   const [horaChegada, setHoraChegada] = useState('');
   const [horaSaida, setHoraSaida] = useState('');
   // 28/12 (fundadora): se o hotel já está definido, o endereço faz cada dia começar perto dele.
-  const [hotel, setHotel] = useState<{ nome: string; endereco: string; lat: number; lon: number } | null>(null);
+  const [hotel, setHotel] = useState<HospedagemInformada | null>(null);
   const [verValores, setVerValores] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
@@ -584,32 +584,12 @@ function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { i
 
 const passoBtn = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
 
-/** 28/12: "Já tem hotel?" Nome (se estiver na base) ou endereço, localizado perto da cidade da viagem. */
-function HotelDefinido({ destino, hotel, aoMudar }: { destino: Destino; hotel: { nome: string; endereco: string } | null; aoMudar: (h: { nome: string; endereco: string; lat: number; lon: number } | null) => void }) {
-  const [texto, setTexto] = useState('');
-  const [buscando, setBuscando] = useState(false);
-  const [naoAchou, setNaoAchou] = useState(false);
+/** 28/12: hotel já definido (resumo com Trocar) ou o formulário de onde vai ficar. */
+function HotelDefinido({ destino, hotel, aoMudar }: { destino: Destino; hotel: HospedagemInformada | null; aoMudar: (h: HospedagemInformada | null) => void }) {
   if (hotel) return (
-    <p className="nv-saida nv-hotel">Hotel: {hotel.nome}
-      <button type="button" className="r-btn" onClick={() => { aoMudar(null); setTexto(''); }} aria-label="Trocar hotel">Trocar</button>
+    <p className="nv-saida nv-hotel">{hotel.tipo === 'airbnb' ? 'Airbnb' : 'Hotel'}: {hotel.nome}
+      <button type="button" className="r-btn" onClick={() => aoMudar(null)} aria-label="Trocar hospedagem">Trocar</button>
     </p>
   );
-  const achar = async () => {
-    setBuscando(true); setNaoAchou(false);
-    const [base] = await procurarHospedagem(destino.id, texto);
-    const ponto = base ? { lat: base.lat, lon: base.lon, endereco: base.endereco ?? texto } : await localizarEndereco(texto, destino);
-    setBuscando(false);
-    if (!ponto) return setNaoAchou(true);
-    aoMudar({ nome: base?.nome ?? ponto.endereco.split(',')[0]!, endereco: ponto.endereco, lat: ponto.lat, lon: ponto.lon });
-  };
-  return (
-    <div className="nv-hotel-campo">
-      <Rotulo><label htmlFor="hotel">Já tem hotel? Endereço ou nome</label></Rotulo>
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <input id="hotel" className="r-input" placeholder="Ex.: Av. Santos Dumont, 1000" value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void achar(); }} style={{ flex: 1, minWidth: 0 }} />
-        <button type="button" className="r-btn nv-hotel-ok" disabled={buscando || texto.trim().length < 5} onClick={() => void achar()}>{buscando ? 'Buscando…' : 'Usar'}</button>
-      </div>
-      {naoAchou ? <p className="nv-horas-ajuda" role="status">Não achamos. Ponha rua e número.</p> : <p className="nv-horas-ajuda">Cada dia começa perto dele.</p>}
-    </div>
-  );
+  return <OndeVouFicar destino={destino} aoSalvar={aoMudar} />;
 }
