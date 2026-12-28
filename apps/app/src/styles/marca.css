@@ -199,3 +199,14 @@ html:not(.modo-design) .tela button.r-btn.perfil-editar { position: absolute; to
 .perfil-cartao .perfil-ig-numeros dt { font-size: 12px !important; }
 .perfil-cartao .perfil-ig-botoes:empty { display: none; }
 .perfil-cartao section[aria-label='Sobre']:not(:has(*:not(.perfil-ig-botoes:empty))) { display: none; }
+
+/* Minhas viagens (28/12): a próxima em destaque, as outras em lista, todas à vista. */
+.vg-pilha { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.vg-pilha .vg-alto img, .vg-pilha .vg-alto > span:first-child, .vg-pilha .vg-alto .foto-lugar { aspect-ratio: 1 / 1; }
+html:not(.modo-design) .tela button.r-btn.vg-linha-viagem { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px !important; border-radius: 20px !important; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06); }
+.vg-linha-foto { flex: none; width: 64px; height: 64px; border-radius: 14px; overflow: hidden; }
+.vg-linha-foto img, .vg-linha-foto > * { width: 100%; height: 100%; object-fit: cover; }
+.vg-linha-t { flex: 1; min-width: 0; }
+.vg-linha-t b { display: block; font: 600 17px/22px 'Lexend Exa'; letter-spacing: -0.02em; color: var(--texto); }
+.vg-linha-t small { display: block; margin-top: 2px; font: 400 14px/19px 'Open Sans'; color: var(--texto-sec); }
+.vg-linha-selo { flex: none; padding: 5px 9px; border-radius: 4px; background: #FFFCF6; color: #B04A33; font: 700 12px 'Open Sans'; outline: 1.5px dashed #E8C9B8; outline-offset: -4px; }

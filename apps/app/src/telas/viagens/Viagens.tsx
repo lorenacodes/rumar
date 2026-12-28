@@ -186,6 +186,22 @@ export function Viagens() {
     </button>
   );
 
+  /** Demais viagens (28/12, fundadora: "essa parte não está legal"): lista com foto pequena, todas à vista. */
+  const LinhaViagem = ({ v, extra }: { v: Viagem; extra?: string }) => (
+    <button type="button" className="r-btn vg-linha-viagem" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${extra ?? situacao(v).texto}`}>
+      <span className="vg-linha-foto"><Foto v={v} proporcao="1 / 1" /></span>
+      <span className="vg-linha-t"><b>{v.destino}</b><small>{periodo(v.data_ida, v.noites)}{extra ? ` · ${extra}` : ''}</small></span>
+      <span className="vg-linha-selo">{rotuloFoto(v)}</span>
+    </button>
+  );
+  /** A primeira em foto grande; as outras em lista. */
+  const Pilha = ({ lista, rotulo }: { lista: Viagem[]; rotulo: string }) => (
+    <div className="vg-pilha" role="list" aria-label={rotulo}>
+      {lista.map((v, i) => <div role="listitem" key={v.id}>{i === 0 ? <CartaoAlto v={v} extra={papelDe(v)} /> : <LinhaViagem v={v} extra={papelDe(v)} />}</div>)}
+    </div>
+  );
+  const papelDe = (v: Viagem) => { const pp = (v as Viagem & { papel?: string }).papel; return !pp || pp === 'dono' ? undefined : pp === 'editor' ? 'Você planeja junto' : 'Você acompanha'; };
+
   return (
     <main className="tela" data-tela="viagens" data-real="viagens">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
@@ -221,7 +237,6 @@ export function Viagens() {
           const prox = ativas.filter((v) => grupo(v) !== 'feitas').sort((x, y) => x.data_ida.localeCompare(y.data_ida));
           const feitas = ativas.filter((v) => grupo(v) === 'feitas').sort((x, y) => y.data_ida.localeCompare(x.data_ida));
           const nSalvas = salvos.length + (dados?.deAmigos.length ?? 0);
-          const papel = (v: (typeof ativas)[number]) => (v.papel === 'dono' ? undefined : v.papel === 'editor' ? 'Você planeja junto' : 'Você acompanha');
           const abas = [{ id: 'proximas', nome: 'Próximas', n: prox.length }, { id: 'feitas', nome: 'Já feitas', n: feitas.length }, { id: 'salvas', nome: 'Salvas', n: nSalvas }] as const;
           return (
             <>
@@ -230,9 +245,7 @@ export function Viagens() {
               </div>
               {!dados ? <p className="vg-vazio">Carregando…</p> : null}
               {dados && aba === 'proximas' ? (prox.length ? (
-                <div className="vg-carrossel" role="list" aria-label="Próximas viagens">
-                  {prox.map((v) => <div role="listitem" key={v.id}><CartaoAlto v={v} extra={papel(v)} /></div>)}
-                </div>
+                <Pilha lista={prox} rotulo="Próximas viagens" />
               ) : (
                 <div className="vg-vazio-cartao">
                   <b>Nenhuma viagem marcada</b>
@@ -242,7 +255,7 @@ export function Viagens() {
               )) : null}
               {dados && aba === 'feitas' ? (
                 <div className="vg-lista">
-                  {feitas.length ? <div className="vg-carrossel" role="list" aria-label="Viagens feitas">{feitas.map((v) => <div role="listitem" key={v.id}><CartaoAlto v={v} extra={papel(v)} /></div>)}</div> : null}
+                  {feitas.length ? <Pilha lista={feitas} rotulo="Viagens feitas" /> : null}
                   <button type="button" className="r-btn vg-linha" onClick={() => navegar('/viagens/ja-fiz')}>+ Registrar viagem que já fiz</button>
                 </div>
               ) : null}
