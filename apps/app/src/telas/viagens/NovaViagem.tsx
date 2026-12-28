@@ -6,7 +6,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { cobertura, destinoPorId, pedirCidade, rotuloDestino, type Destino } from '../../lib/lugares';
 import { paisPorCodigo } from '../../lib/moedas';
-import { useDestinoAtual } from '../../state/destino';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { adicionarGasto, criarViagem, listarViagens, type HospedagemInformada } from '../../lib/viagens';
@@ -88,7 +87,6 @@ export function NovaViagem() {
   const [sabeTotal, setSabeTotal] = useState(false);
   const { moedaReferencia, paisResidencia, origem } = usePlano();
   const [params] = useSearchParams();
-  const ultimo = useDestinoAtual((x) => x.destino);
   const [destino, setDestino] = useState<Destino | null>(null);
   const [lugaresNaBase, setLugaresNaBase] = useState<number | null>(null);
   // Datas que se cruzam com outra viagem minha: avisa (pode ser comparação de destinos), não bloqueia.
@@ -117,9 +115,9 @@ export function NovaViagem() {
     if (pess >= 1 && pess <= 10) setViajantes(pess);
     const g = params.get('g');
     if (g && /^[\d.,]+$/.test(g)) setGuardado(deUrl(g));
+    // 28/12 (fundadora): a cidade só vem preenchida quando a pessoa escolheu (link de uma cidade ou rascunho dela).
     if (d) void destinoPorId(d).then(setDestino);
-    else if (ultimo) setDestino(ultimo);
-  }, [params, ultimo]);
+  }, [params]);
   useEffect(() => {
     setLugaresNaBase(null);
     if (destino) void cobertura(destino.id).then((c) => setLugaresNaBase(c.reduce((s, x) => s + x.quantidade, 0)));
