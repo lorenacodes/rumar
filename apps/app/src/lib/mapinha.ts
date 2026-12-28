@@ -9,7 +9,7 @@ import { destinoPorId, destinoPorNome, type Destino } from './lugares';
 import { hojeLocal } from './datas';
 import { md5 } from './md5';
 
-export type TipoMapinha = 'famoso' | 'escondido' | 'gratis';
+export type TipoMapinha = 'famoso' | 'praia' | 'escondido' | 'noite' | 'gratis';
 export interface LugarMapinha {
   id: string;
   place_id: string | null;
@@ -24,12 +24,12 @@ export interface LugarMapinha {
   fonte_url: string | null;
 }
 
-export const ROTULO_TIPO: Record<TipoMapinha, string> = { famoso: 'Clássico', escondido: 'Pouco conhecido', gratis: 'Grátis' };
-export const NOME_FILTRO: Record<TipoMapinha | 'todos', string> = { todos: 'Todos', famoso: 'Famosos', escondido: 'Pouco conhecidos', gratis: 'Grátis' };
+export const ROTULO_TIPO: Record<TipoMapinha, string> = { famoso: 'Clássico', praia: 'Praia', escondido: 'Pouco conhecido', noite: 'À noite', gratis: 'Grátis' };
+export const NOME_FILTRO: Record<TipoMapinha | 'todos', string> = { todos: 'Todos', famoso: 'Famosos', praia: 'Praias', escondido: 'Pouco conhecidos', noite: 'À noite', gratis: 'Grátis' };
 
 const NOME_CATEGORIA: Record<string, string> = {
   atracoes: 'Ponto turístico', historico: 'Lugar histórico', natureza: 'Natureza', praias: 'Praia', museus: 'Museu',
-  parques: 'Parque', mirantes: 'Mirante', cultura: 'Cultura', mercados: 'Mercado',
+  parques: 'Parque', mirantes: 'Mirante', cultura: 'Cultura', mercados: 'Mercado', bares: 'Bar', 'vida-noturna': 'Vida noturna',
 };
 /** Frase curta do cartão: o texto da curadoria ou, sem ele, o tipo do lugar. */
 export const fraseDoLugar = (l: LugarMapinha) => l.texto ?? (l.categoria ? NOME_CATEGORIA[l.categoria] ?? '' : '');

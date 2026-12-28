@@ -27,6 +27,7 @@ const REGRAS: [RegExp, string][] = [
   [/mercado|feira|bazar|shopping/i, 'mercado'],
   [/mirante|morro|serra|pico|vista|trilha/i, 'mirante'],
   [/teatro|cinema|audit[oó]rio|concha/i, 'teatro'],
+  [/vida-noturna|boate|balada|\bbares\b|\bpub\b|boteco|botequim|cervejaria|choperia/i, 'festa'],
   [/restaurante|moqueca|acaraj[eé]|bar |caf[eé]|comida|cozinha|sorvet|padaria|gastronom/i, 'comida'],
   [/parque|jardim|bosque|horto|pra[cç]a/i, 'parque'],
   [/samba|forr[oó]|festa|show|roda|ensaio|noite|carnaval|frevo/i, 'festa'],

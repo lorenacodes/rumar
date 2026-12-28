@@ -10,6 +10,7 @@ import { cidadeInicial, favoritasDoMapinha, fotoPequena, nucleo, colocarNaViagem
 import type { Viagem } from '../../lib/viagens';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { Info } from '../../ui/info';
+import { Check } from '../../ui/check';
 import { desenhoDoLugar } from '../../lib/desenhos';
 import { Globo } from './Globo';
 import '../../styles/mapinha.css';
@@ -69,16 +70,16 @@ export function Mapinha() {
     return () => { vivo = false; };
   }, [destino]);
 
-  const tipos = useMemo(() => (['famoso', 'escondido', 'gratis'] as const).filter((t) => lugares?.some((l) => l.tipo === t)), [lugares]);
+  const tipos = useMemo(() => (['famoso', 'praia', 'escondido', 'noite', 'gratis'] as const).filter((t) => lugares?.some((l) => l.tipo === t)), [lugares]);
   const visivel = (l: LugarMapinha) => filtro === 'todos' || l.tipo === filtro;
 
-  const guardar = (i: number) => {
-    setAberto(i);
-    if (!guardados.includes(i)) {
-      const novos = [...guardados, i];
-      setGuardados(novos);
-      if (novos.length === 3) { setFesta(true); window.setTimeout(() => setFesta(false), 2900); }
-    }
+  // Tocar no lugar só abre o cartão; quem decide é o botão "Adicionar ao roteiro" (D-164).
+  const abrir = (i: number) => setAberto(i);
+  const alternar = (i: number) => {
+    if (guardados.includes(i)) { setGuardados(guardados.filter((x) => x !== i)); return; }
+    const novos = [...guardados, i];
+    setGuardados(novos);
+    if (novos.length === 3) { setFesta(true); window.setTimeout(() => setFesta(false), 2900); }
   };
 
   const terminar = async () => {
@@ -134,10 +135,10 @@ export function Mapinha() {
         </div>
       ) : null}
 
-      {!escolher && aberto !== null && lugares?.[aberto] ? <Cartao key={aberto} l={lugares[aberto]!} /> : null}
+      {!escolher && aberto !== null && lugares?.[aberto] ? <Cartao key={aberto} l={lugares[aberto]!} noRoteiro={guardados.includes(aberto)} aoAlternar={() => alternar(aberto)} /> : null}
 
       {destino && lugares && lugares.length ? (
-        <MapaGirando lugares={lugares} visivel={lugares.map(visivel)} guardados={guardados} aberto={aberto} aoTocar={guardar} chave={destino.id} />
+        <MapaGirando lugares={lugares} visivel={lugares.map(visivel)} guardados={guardados} aberto={aberto} aoTocar={abrir} chave={destino.id} />
       ) : destino && lugares ? (
         <p className="mapinha-vazio">Ainda não temos fotos de lugares aqui. Já pedimos a coleta.</p>
       ) : null}
@@ -164,19 +165,22 @@ function FotoDoCartao({ l }: { l: LugarMapinha }) {
   return <div className={`f ${l.tipo}`}><img src={fotoPequena(l.foto)} alt="" onError={(e) => { if (e.currentTarget.src !== l.foto) e.currentTarget.src = l.foto!; else setFalhou(true); }} /></div>;
 }
 
-function Cartao({ l }: { l: LugarMapinha }) {
+function Cartao({ l, noRoteiro, aoAlternar }: { l: LugarMapinha; noRoteiro: boolean; aoAlternar: () => void }) {
   return (
-    <div className="mapinha-cartao" role="status">
+    <div className="mapinha-cartao" role="group" aria-label={l.nome}>
       <FotoDoCartao l={l} />
       <div className="t">
         <span className={`mapinha-carimbo ${l.tipo}`}>{ROTULO_TIPO[l.tipo]}</span>
         <b>{l.nome}</b>
         <span className="frase">{fraseDoLugar(l)}</span>
         <Info>
-          {l.tipo === 'gratis' ? 'Grátis segundo ' : l.tipo === 'escondido' ? 'Escolha da ' : 'Fama: '}
+          {l.tipo === 'gratis' ? 'Grátis segundo ' : l.tipo === 'escondido' || l.tipo === 'noite' ? 'Escolha da ' : l.tipo === 'praia' ? 'Praia segundo o ' : 'Fama: '}
           {l.fonte_url ? <a href={l.fonte_url} target="_blank" rel="noreferrer">{l.fonte ?? 'fonte'}</a> : (l.fonte ?? 'Curadoria Voalá')}.
           {l.foto ? ' Foto: Wikimedia Commons.' : ''}
         </Info>
+        <button type="button" className={`r-btn mapinha-add ${noRoteiro ? 'dentro' : ''}`} aria-pressed={noRoteiro} onClick={aoAlternar}>
+          {noRoteiro ? <><Check /> No roteiro</> : '+ Adicionar ao roteiro'}
+        </button>
       </div>
     </div>
   );

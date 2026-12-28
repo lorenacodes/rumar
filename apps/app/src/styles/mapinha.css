@@ -138,3 +138,20 @@ html:not(.modo-design) .tela .mapinha-sugestoes button.r-btn { min-height: 40px;
 .globo-pino.escondido { opacity: 0 !important; pointer-events: none; transition: opacity .3s; }
 .globo-pino { transition: opacity .3s; }
 .globo-pino img { width: 52px; height: 52px; }
+
+/* Praias e noite (D-164) */
+.mapinha-chip.praia { border-color: #2A8FA8; }
+.mapinha-chip.noite { border-color: #6B3E66; }
+.mapinha-cartao .f.praia, .mapinha-pino.sem.praia { background: linear-gradient(135deg, #1F7A93, #4FB3C8); }
+.mapinha-cartao .f.noite, .mapinha-pino.sem.noite { background: linear-gradient(135deg, #4A2B47, #8A4F7D); }
+.mapinha-carimbo.praia { border-color: #1F7A93; color: #1F7A93; }
+.mapinha-carimbo.noite { border-color: #6B3E66; color: #6B3E66; }
+.mapinha-pino.praia { border-color: #2A8FA8; }
+.mapinha-pino.noite { border-color: #6B3E66; }
+.mapinha-tag.praia { background: #1F7A93; color: #fff; }
+.mapinha-tag.noite { background: #6B3E66; color: #fff; }
+/* Botão do cartão: adicionar ao roteiro */
+html:not(.modo-design) .tela button.r-btn.mapinha-add.mapinha-add { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px !important; background: #C8553D; color: #fff; font: 700 14px 'Open Sans'; transition: transform .15s, background-color .2s; }
+html:not(.modo-design) .tela button.r-btn.mapinha-add.mapinha-add.dentro { background: #E4F1EA; color: #2F7D5B; }
+.mapinha-add:active { transform: scale(.95); }
+.mapinha-add svg { width: 16px; height: 16px; }

@@ -1551,3 +1551,11 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - "Para onde você quer ir?" mostra um planeta girando com fotos das cidades da base (fotos de destaque com
   coordenada no banco); tocar escolhe. Fotos que se amontoam se escondem até o planeta girar. Sem custo (OpenFreeMap).
 - Capa da viagem: a foto fica viva até embaixo, nome em branco sobre ela, e o conteúdo sobe como folha creme.
+
+## D-164 — Mapinha com Praias e À noite, mais lugares e botão de adicionar (28/12/2026)
+- Novos filtros "Praias" (lugares da categoria praias, com foto primeiro) e "À noite" (experiências de noite da
+  curadoria e bares/vida noturna marcados pela curadoria). Vale para todas as cidades (por destino_id).
+- Mais lugares: até 10 famosos e 8 em cada outro filtro.
+- Tocar num lugar só abre o cartão; o botão "Adicionar ao roteiro" decide (tocar de novo tira).
+- Cobertura hoje: praias com foto em 64 de 101 cidades que têm praia na base; bares e vida noturna quase sem foto
+  (aparece o desenho próprio). Falta curadoria de noite e fotos de praias nas outras cidades.
