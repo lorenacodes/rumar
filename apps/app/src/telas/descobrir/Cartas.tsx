@@ -48,8 +48,18 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
   const [estouro, setEstouro] = useState<{ dir: 1 | -1; n: number } | null>(null);
   const [aviso, setAviso] = useState('');
   const inicio = useRef<{ x: number; y: number } | null>(null);
-  const [dica, setDica] = useState(() => { try { return !localStorage.getItem(DICA); } catch { return false; } });
-  useEffect(() => { if (!dica) return; const t = window.setTimeout(() => { setDica(false); try { localStorage.setItem(DICA, '1'); } catch { /* ok */ } }, 2600); return () => window.clearTimeout(t); }, [dica]);
+  // Prévia (primeira vez, ou ao tocar na legenda): o cartão vai à direita com o coração, à esquerda com o X e volta.
+  const [demo, setDemo] = useState(() => { try { return !localStorage.getItem(DICA); } catch { return false; } });
+  const [demoDx, setDemoDx] = useState(0);
+  const temCarta = lista.length > 0;
+  useEffect(() => {
+    if (!demo || !temCarta) return;
+    const passos: [number, number][] = [[700, 115], [1900, 0], [2400, -115], [3600, 0]];
+    const ts = passos.map(([t, x]) => window.setTimeout(() => setDemoDx(x), t));
+    ts.push(window.setTimeout(() => { setDemo(false); try { localStorage.setItem(DICA, '1'); } catch { /* ok */ } }, 4200));
+    return () => ts.forEach((t) => window.clearTimeout(t));
+  }, [demo, temCarta]);
+  const pararDemo = () => { if (demo) { setDemo(false); setDemoDx(0); try { localStorage.setItem(DICA, '1'); } catch { /* ok */ } } };
 
   const atual = lista[pos] ?? null;
   const proximo = lista[pos + 1] ?? null;
@@ -100,6 +110,7 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
 
   const aoDescer = (e: PE<HTMLDivElement>) => {
     if (saindo || (e.target as HTMLElement).closest('button, a')) return;
+    pararDemo();
     inicio.current = { x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -121,7 +132,7 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
     return () => window.removeEventListener('keydown', tecla);
   });
 
-  const desloc = saindo ? saindo * 620 : dx;
+  const desloc = saindo ? saindo * 620 : demo ? demoDx : dx;
   const forca = Math.max(-1, Math.min(1, desloc / 110));
   const arrastando = Boolean(inicio.current);
 
@@ -146,21 +157,22 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
         <span className="cartas-aura cartas-aura--nao" style={{ opacity: Math.max(0, -forca) }} aria-hidden="true" />
         {depois ? <Carta c={depois} camada={2} /> : null}
         {proximo ? <Carta c={proximo} camada={1} subir={Math.abs(forca)} /> : null}
-        <div className={`cartas-arrastar${dica && !feitos.length ? ' cartas-dica' : ''}`} key={atual.id}
+        <div className="cartas-arrastar" key={atual.id}
           onPointerDown={aoDescer} onPointerMove={aoMover} onPointerUp={aoSubir} onPointerCancel={() => { inicio.current = null; setDx(0); setDy(0); }}
-          style={{ transform: `translate(${desloc}px, ${saindo ? 40 : dy / 5}px) rotate(${desloc / 16}deg)`, transition: arrastando ? 'none' : 'transform .23s cubic-bezier(.2,.7,.3,1)' }}>
+          style={{ transform: `translate(${desloc}px, ${saindo ? 40 : dy / 5}px) rotate(${desloc / 16}deg)`, transition: arrastando ? 'none' : demo ? 'transform .55s cubic-bezier(.45,0,.2,1)' : 'transform .23s cubic-bezier(.2,.7,.3,1)' }}>
           <Carta c={atual} camada={0} aoFalhar={() => setFalhou((s) => new Set(s).add(atual.id))} />
         </div>
         {/* O símbolo cresce no meio enquanto arrasta; ao soltar, estoura. */}
-        <span className="cartas-simbolo" aria-hidden="true"
+        <span className={`cartas-simbolo${demo ? ' cartas-simbolo--demo' : ''}`} aria-hidden="true"
           style={{ opacity: saindo ? 0 : Math.min(1, Math.abs(forca) * 1.4), transform: `translate(-50%, -50%) scale(${0.4 + Math.abs(forca) * 0.7}) rotate(${forca * -12}deg)` }}>
           {forca >= 0 ? <Coracao /> : <Xis />}
+          <b className="cartas-simbolo-rotulo">{forca >= 0 ? 'Quero ir' : 'Pular'}</b>
         </span>
         {estouro ? <span key={estouro.n} className={`cartas-estouro cartas-estouro--${estouro.dir === 1 ? 'sim' : 'nao'}`} aria-hidden="true">{estouro.dir === 1 ? <Coracao /> : <Xis />}</span> : null}
         {estouro?.dir === 1 ? <span key={`f${estouro.n}`} className="cartas-faiscas" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i}>{i % 2 ? null : <Coracao />}</i>)}</span> : null}
       </div>
       <div className="cartas-aviso" role="status">{aviso}</div>
-      <Acoes feitos={feitos.length} desfazer={desfazer}>
+      <Acoes feitos={feitos.length} desfazer={desfazer} mostrar={() => { setDemoDx(0); setDemo(true); }}>
         <button type="button" className="visualmente-oculto" onClick={() => soltar(-1)}>{`Pular ${atual.nome}`}</button>
         <button type="button" className="visualmente-oculto" onClick={() => soltar(1)}>{`Quero ir: ${atual.nome}`}</button>
       </Acoes>
@@ -168,18 +180,18 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
   );
 }
 
-function Acoes({ feitos, desfazer, children }: { feitos: number; desfazer: () => void; children?: React.ReactNode }) {
+function Acoes({ feitos, desfazer, mostrar, children }: { feitos: number; desfazer: () => void; mostrar?: () => void; children?: React.ReactNode }) {
   return (
     <div className="cartas-acoes">
       <button type="button" className="r-btn cartas-desfazer" onClick={desfazer} disabled={!feitos} aria-label="Desfazer o último">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Desfazer
       </button>
-      <span className="cartas-legenda" aria-hidden="true">
+      <button type="button" className="r-btn cartas-legenda" onClick={mostrar} aria-label="Ver como funciona: esquerda pula, direita é Quero ir">
         <span className="cartas-legenda-x"><Xis /></span>pular
         <span className="cartas-legenda-sep" />
         quero ir<span className="cartas-legenda-c"><Coracao /></span>
-      </span>
+      </button>
       {children}
     </div>
   );
