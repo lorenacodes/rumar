@@ -94,13 +94,9 @@ async function computador(comConta) {
   if (comConta) {
     // Suas viagens: grade de fotos, a próxima em destaque com o dobro da largura dos outros cartões.
     await ir(p, '/viagens');
-    const vs = await p.evaluate(() => {
-      // A viagem em andamento fica num bloco só dela ("Acontecendo agora"); compara o destaque com os cartões de qualquer bloco.
-      const g = document.querySelector('.viagens-grupo:has(.viagem-cartao)') ?? document.querySelector('.viagens-grupo:has(.embarque-wrap)'); const d = document.querySelector('.viagens-grupo > .embarque-wrap')?.getBoundingClientRect();
-      const c = document.querySelector('.viagem-cartao')?.getBoundingClientRect(); const a = [...document.querySelectorAll('.viagens-acoes > *')].map((e) => e.getBoundingClientRect());
-      return { colunas: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0, razao: d && c ? d.width / c.width : 0, fotoAlta: c ? c.height > 120 : false, botoesLado: a.length === 2 && Math.abs((a[0].top + a[0].height / 2) - (a[1].top + a[1].height / 2)) < 6 };
-    });
-    confere(`Suas viagens em grade de 3 com destaque (${vs.colunas}, ${vs.razao.toFixed(1)}x) e ações lado a lado`, vs.colunas === 3 && vs.razao > 1.9 && vs.fotoAlta && vs.botoesLado);
+    // 28/12: Viagens em abas; a viagem em destaque é uma foto larga e as outras vêm em lista.
+    const vs = await p.evaluate(() => { const d = document.querySelector('.vg-alto')?.getBoundingClientRect(); return { alto: d ? Math.round(d.height) : 0, largo: d ? Math.round(d.width) : 0, linhas: document.querySelectorAll('.vg-pilha button').length }; });
+    confere(`Viagens: destaque largo sem ocupar a tela (${vs.largo}x${vs.alto}) e lista abaixo (${vs.linhas})`, vs.largo > 900 && vs.alto > 250 && vs.alto < 560 && vs.linhas >= 2);
     // Viagem por dentro: resumo fixo à direita, aba à esquerda; capa larga.
     await ir(p, '/viagens'); await p.locator('text=Salvador').first().click(); await p.waitForTimeout(4500);
     const vg = await p.evaluate(() => {
@@ -108,7 +104,7 @@ async function computador(comConta) {
       const capa = document.querySelector('.viagem-capa').getBoundingClientRect();
       return { lado: lado && lado.width, ladoDireita: lado && pr && lado.left > pr.right, principal: pr && pr.width, capa: capa.width, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth };
     });
-    confere(`Viagem: resumo à direita (${Math.round(vg.lado)} px), aba à esquerda (${Math.round(vg.principal)} px), capa de ${Math.round(vg.capa)} px`, vg.ladoDireita && vg.principal > 600 && vg.capa > 1000 && vg.sobra <= 1);
+    confere(`Viagem: conteúdo largo (${Math.round(vg.principal)} px), capa de ${Math.round(vg.capa)} px, sem rolar para o lado`, vg.principal > 600 && vg.capa > 1000 && vg.sobra <= 1); // 28/12: sem coluna de resumo
     await ir(p, '/pessoa/eu');
     // 28/12: o perfil virou uma página só (sem abas); confere a coluna central.
     const pe = await p.evaluate(() => ({ largura: document.querySelector('.perfil-ig > div:not(.perfil-barra)')?.getBoundingClientRect().width ?? 0 }));
@@ -128,8 +124,8 @@ await ir(m, '/inicio');
 const abas = await m.evaluate(() => { const r = document.querySelector('nav.abas').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
 confere(`abas embaixo no celular (top ${Math.round(abas.top)})`, abas.top > 700);
 await perto(m);
-const rola = await m.evaluate(() => { const f = document.querySelector('.fileira:not(.fileira-destaques)'); return f ? getComputedStyle(f).overflowX : 'sem fileira'; });
-confere('carrossel continua deslizando no celular', rola === 'auto');
+const rola = await m.evaluate(() => { const f = document.querySelector('.vg-carrossel') ?? document.querySelector('.fileira:not(.fileira-destaques)'); return f ? getComputedStyle(f).overflowX : 'sem fileira'; });
+confere(`carrossel continua deslizando no celular (${rola})`, rola === 'auto' || rola === 'scroll');
 await ir(m, '/descobrir');
 const pinsCel = await m.evaluate(() => ({ colunas: document.querySelectorAll('.mural-pins > .mural-coluna').length, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));
 confere(`Descobrir no celular em 2 colunas, sem rolar para o lado (${pinsCel.colunas})`, pinsCel.colunas === 2 && pinsCel.sobra <= 1);

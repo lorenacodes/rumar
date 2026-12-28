@@ -52,7 +52,7 @@ try {
   confere('precisa de letra', /uma letra/.test(await situacao(ana)));
 
   await ana.goto(URL + '#/social'); await ana.waitForTimeout(2500);
-  await ana.locator('#busca-pessoa').fill(`@${NOME}`); await ana.waitForTimeout(2500);
+  await ana.locator('#busca-pessoa').fill(`@${NOME}`); await ana.locator('main li', { hasText: `@${NOME}` }).first().waitFor({ timeout: 15000 }).catch(() => {});
   const achado = (await ana.locator('main li', { hasText: `@${NOME}` }).count()) ? `@${NOME}` : await ana.locator('main').innerText().catch(() => ''); // 28/12: há outras listas na tela
   confere('busca por @ acha a pessoa certa', achado.includes(`@${NOME}`));
   console.log(`\n@ usado no teste: ${NOME}`);

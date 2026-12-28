@@ -1,3 +1,4 @@
+import { Logo } from '../../ui/logo';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -157,7 +158,7 @@ export function Site() {
   return (
     <div className="site" data-tela="site">
       <header className="site-topo">
-        <span className="site-logo">voalá</span>
+        <Logo altura={26} className="site-logo" />
         <nav aria-label="Conta" className="site-conta">
           <button type="button" className="r-btn site-entrar" onClick={entrar}>Entrar</button>
           <button type="button" className="r-btn site-criar" onClick={criar}>Criar conta</button>
@@ -214,7 +215,7 @@ export function PainelConta() {
     <aside className="painel-conta" aria-hidden="true">
       <FotoDestino nome="Recife" credito={false} />
       <div className="painel-conta-txt">
-        <span className="site-logo">voalá</span>
+        <Logo altura={26} className="site-logo" />
         <b>Sua viagem inteira num lugar só.</b>
         <ul>
           {RECURSOS.slice(0, 4).map((r) => <li key={r.t}>{r.t}</li>)}
