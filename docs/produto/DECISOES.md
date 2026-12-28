@@ -1616,6 +1616,10 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Hotel já definido: pode-se informar o nome (se estiver na base) ou o endereço, localizado no OpenStreetMap
   (Nominatim, grátis). Cada dia começa perto dele. Quem informa o hotel depois tem o roteiro remontado: o que a
   pessoa mexeu fica, e só as paradas automáticas mudam.
+- Onde vai ficar (pedido de 28/12): tipo (hotel, pousada, Airbnb, outro), link do Google Maps (o lugar sai das
+  coordenadas do próprio link), nome ou endereço e quanto paga por noite. Vira "Onde quem foi ficou" na cidade:
+  nome, tipo, link e preço do meio, sem dizer quem nem quando; preço só com 2 pessoas ou mais. A diária também
+  entra em "quanto quem foi pagou por noite".
 - Regra da curadoria: toda pesquisa de hotel, restaurante ou bar registra a faixa de preço
   (`preco_min_centavos`, `preco_max_centavos`, `preco_fonte`) com a fonte. Sem fonte, fica vazio.
 - Dados: 3.502 lugares estavam no município errado e foram corrigidos pelo limite oficial do IBGE (ex.: Recife
