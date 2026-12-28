@@ -1,8 +1,8 @@
 /* Trilha de idiomas: módulos, aulas e progresso. Sem faixas coloridas e sem caixa alta. */
 .idi { padding: calc(16px + env(safe-area-inset-top)) 20px 32px; }
-.idi-h1 { margin: 8px 0 0; font: 600 26px/31px 'Lexend Exa'; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.idi-h2 { margin: 24px 0 8px; font: 600 18px/23px 'Lexend Exa'; letter-spacing: -0.01em; }
-.idi-sobre { margin-top: 10px; font: 600 14px 'Open Sans'; color: var(--azul); }
+.idi-h1 { margin: 8px 0 0; font: 600 26px/31px 'Inter'; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.idi-h2 { margin: 24px 0 8px; font: 600 18px/23px 'Inter'; letter-spacing: -0.01em; }
+.idi-sobre { margin-top: 10px; font: 600 14px 'Inter'; color: var(--azul); }
 .idi-sec { font-size: 14px; color: var(--texto-sec); margin-top: 2px; }
 .idi-contexto { margin: 8px 0 0; font-size: 15px; line-height: 22px; color: var(--texto-sec); }
 .idi-nota { margin: 22px 0 0; font-size: 13px; line-height: 18px; color: var(--texto-sec); }
@@ -12,14 +12,14 @@
 .idi-idiomas button[aria-selected="true"] { background: var(--fundo-escuro); color: #fff; }
 
 .idi-emergencia { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--cartao-2); text-align: left; color: var(--texto); }
-.idi-emergencia b { display: block; font: 600 16px/21px 'Lexend Exa'; color: var(--vermelho); }
+.idi-emergencia b { display: block; font: 600 16px/21px 'Inter'; color: var(--vermelho); }
 .idi-emergencia span { font-size: 14px; line-height: 19px; }
-.idi-sos { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--vermelho); color: #fff; font: 700 13px 'Open Sans'; }
+.idi-sos { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--vermelho); color: #fff; font: 700 13px 'Inter'; }
 .idi-seta { margin-left: auto; font-size: 22px; color: var(--texto-sec); }
 
 .idi-progresso { margin-top: 18px; }
 .idi-resumo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; font-size: 14px; color: var(--texto-sec); }
-.idi-resumo b { font: 600 18px 'Lexend Exa'; color: var(--texto); }
+.idi-resumo b { font: 600 18px 'Inter'; color: var(--texto); }
 .idi-barra { display: block; height: 6px; margin-top: 6px; border-radius: 999px; background: var(--linha); overflow: hidden; }
 .idi-barra > span { display: block; height: 100%; border-radius: 999px; background: var(--amarelo); transition: width 300ms ease; }
 .idi-semconta { margin: 8px 0 0; font-size: 14px; color: var(--texto-sec); }
@@ -28,7 +28,7 @@
 .idi-modulos { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
 .idi-modulo { display: block; width: 100%; padding: 14px; border-radius: 12px; background: var(--cartao-1); text-align: left; color: var(--texto); }
 .idi-modulo-topo { display: flex; justify-content: space-between; gap: 10px; }
-.idi-modulo-topo b { font: 600 17px/22px 'Lexend Exa'; letter-spacing: -0.01em; }
+.idi-modulo-topo b { font: 600 17px/22px 'Inter'; letter-spacing: -0.01em; }
 .idi-modulo-topo span { flex: none; font-weight: 700; font-size: 14px; color: var(--texto-sec); }
 .idi-modulo-desc { display: block; margin-top: 4px; font-size: 14px; line-height: 19px; color: var(--texto-sec); }
 .idi-modulo-meta { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
@@ -59,7 +59,7 @@
 .idi-frases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .idi-frases li { padding: 12px 14px; border-radius: 8px; background: var(--cartao-1); }
 .idi-frase-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.idi-orig { font: 600 17px/23px 'Open Sans'; overflow-wrap: anywhere; }
+.idi-orig { font: 600 17px/23px 'Inter'; overflow-wrap: anywhere; }
 .idi-pron { display: block; margin-top: 4px; font-size: 13px; color: var(--texto-sec); font-style: italic; }
 .idi-pt { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; }
 .idi-ouvir { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--cartao-2); color: var(--texto); }
@@ -72,7 +72,7 @@
 .idi-orig-p { display: block; font-weight: 600; font-size: 15px; line-height: 21px; overflow-wrap: anywhere; }
 
 .idi-dica { margin-top: 20px; padding: 12px 14px; border-radius: 8px; background: var(--cartao-2); font-size: 15px; line-height: 21px; }
-.idi-dica b { display: block; font: 600 15px 'Lexend Exa'; margin-bottom: 2px; }
+.idi-dica b { display: block; font: 600 15px 'Inter'; margin-bottom: 2px; }
 
 .idi-video { display: flex; gap: 12px; align-items: center; margin-top: 16px; color: var(--texto); text-decoration: none; }
 .idi-video img { width: 120px; height: 68px; flex: none; object-fit: cover; border-radius: 8px; background: var(--fundo-escuro); }

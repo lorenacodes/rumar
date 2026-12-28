@@ -13,20 +13,20 @@ export function Tela5_6() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           voalar
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Seu número.
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "8px" }}>
           Enviamos um código por SMS. A tela seguinte é igual à de confirmar e-mail, com o código de 6 números.
         </div>
         <div style={{ marginTop: "18px" }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)" }}>
             Celular
           </div>
-          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Open Sans'", color: "var(--texto)" }}>
+          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Inter'", color: "var(--texto)" }}>
             (79) 90000-0000
           </div>
         </div>
@@ -35,10 +35,10 @@ export function Tela5_6() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Enviar código
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Entrar com e-mail
         </div>
       </div>
@@ -56,49 +56,49 @@ export function Tela5_19() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Meu perfil
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Onde sua conta está aberta.
         </div>
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "62px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Este aparelho
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Celular Android · Aracaju · agora
               </div>
             </div>
-            <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
               
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "62px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 iPhone
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Último uso há 2 dias
               </div>
             </div>
-            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
               Sair
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "62px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Navegador
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Chrome · último uso há 12 dias
               </div>
             </div>
-            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
               Sair
             </span>
           </div>
@@ -108,7 +108,7 @@ export function Tela5_19() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Sair de todos os outros
         </div>
       </div>
@@ -126,10 +126,10 @@ export function Tela5_20() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Meu perfil
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Duas etapas.
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "6px" }}>
@@ -138,7 +138,7 @@ export function Tela5_20() {
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Pedir código ao entrar
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -151,27 +151,27 @@ export function Tela5_20() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Como receber o código
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 App autenticador
               </div>
             </div>
-            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
               ›
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Códigos de recuperação
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 8 códigos guardados
               </div>
             </div>
-            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
               ›
             </span>
           </div>
@@ -194,28 +194,28 @@ export function Tela5_21() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           voalar
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Digite o código.
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "8px" }}>
           Abra seu app autenticador e digite os 6 números que aparecem.
         </div>
         <div style={{ display: "flex", gap: "8px", marginTop: "20px" }}>
-          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Lexend Exa'" }}>
+          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Inter'" }}>
             5
           </div>
-          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Lexend Exa'" }}>
+          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Inter'" }}>
             2
           </div>
-          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Lexend Exa'" }}>
+          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Inter'" }}>
             9
           </div>
-          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Lexend Exa'" }} />
-          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Lexend Exa'" }} />
-          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Lexend Exa'" }} />
+          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Inter'" }} />
+          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Inter'" }} />
+          <div style={{ width: "46px", height: "56px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Inter'" }} />
         </div>
         <div style={{ marginTop: "10px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "44px" }}>
@@ -230,10 +230,10 @@ export function Tela5_21() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Confirmar 
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Usar um código de recuperação
         </div>
       </div>
@@ -251,38 +251,38 @@ export function Tela5_22() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Duas etapas
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Guarde estes códigos.
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "8px" }}>
           Cada um vale uma vez. Anote em um lugar seguro, fora do celular.
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", marginTop: "14px" }}>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             4F7K-92QD
           </div>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             M8TZ-31LA
           </div>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             Q2VX-77NB
           </div>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             H9CP-04RE
           </div>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             L5WD-68JS
           </div>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             T3YB-15GK
           </div>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             X7NM-90UF
           </div>
-          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Lexend Exa'", letterSpacing: "0.02em" }}>
+          <div style={{ border: "2px solid var(--texto)", boxSizing: "border-box", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'", letterSpacing: "0.02em" }}>
             A6RJ-52CH
           </div>
         </div>
@@ -291,10 +291,10 @@ export function Tela5_22() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Guardei os códigos 
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Gerar códigos novos
         </div>
       </div>

@@ -30,9 +30,9 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
   if (!j.plano) {
     return (
       <div className="cartao-app" style={caixa}>
-        <b style={{ display: 'block', font: "600 17px/23px 'Lexend Exa'" }}>Quanto custa essa viagem?</b>
+        <b style={{ display: 'block', font: "600 17px/23px 'Inter'" }}>Quanto custa essa viagem?</b>
         <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '2px' }}>Anote passagem e hospedagem para ver quando você vai.</div>
-        {pode ? <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ marginTop: '10px', minHeight: '44px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>Anotar custos</button> : null}
+        {pode ? <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ marginTop: '10px', minHeight: '44px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>Anotar custos</button> : null}
       </div>
     );
   }
@@ -48,7 +48,7 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
   };
   return (
     <section aria-label="Dinheiro da viagem" className="cartao-app" style={caixa}>
-      <b style={{ display: 'block', font: "600 17px/23px 'Lexend Exa'" }}>
+      <b style={{ display: 'block', font: "600 17px/23px 'Inter'" }}>
         {j.plano.falta === 0 ? 'Dinheiro da viagem garantido.'
           : lembrar ? 'Guardou algo para a viagem este mês?'
           : !mensal ? `Faltam ${f0(j.plano.falta)}.`
@@ -69,12 +69,12 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
       {pode && j.plano.falta ? (aberto ? (
         <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
           <CampoDinheiro autoFocus rotulo={`Quanto guardou em ${m}`} valor={valor} aoMudar={setValor} moeda={m} style={{ flex: 1 }} />
-          <button type="button" className="r-btn" onClick={() => void guardar()} style={{ flex: 'none', minHeight: '48px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>Salvar</button>
+          <button type="button" className="r-btn" onClick={() => void guardar()} style={{ flex: 'none', minHeight: '48px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>Salvar</button>
         </div>
       ) : (
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
-          <button type="button" className="r-btn" onClick={() => setAberto(true)} style={{ minHeight: '44px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>Guardei dinheiro</button>
-          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ minHeight: '44px', padding: 0, color: 'var(--azul)', font: "600 15px 'Open Sans'" }}>{mensal ? 'Ver detalhes' : 'Quanto guardo por mês?'}</button>
+          <button type="button" className="r-btn" onClick={() => setAberto(true)} style={{ minHeight: '44px', padding: '0 18px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>Guardei dinheiro</button>
+          <button type="button" className="r-btn" onClick={() => irPara('dinheiro')} style={{ minHeight: '44px', padding: 0, color: 'var(--azul)', font: "600 15px 'Inter'" }}>{mensal ? 'Ver detalhes' : 'Quanto guardo por mês?'}</button>
         </div>
       )) : null}
     </section>
@@ -83,7 +83,7 @@ function BolsoDaViagem({ v, j, pode, recarregar, irPara }: { v: ViagemCompleta; 
 
 const TIPO: Record<TipoPrazo, string> = { oficial: 'Regra oficial', viagem: 'Pela data da viagem', sugestao: 'Sugestão', a_confirmar: 'A confirmar' };
 const PRIOR: Record<string, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
-const botao = { minHeight: '40px', padding: '0 12px', border: '1px solid var(--linha)', font: "600 14px 'Open Sans'" } as const;
+const botao = { minHeight: '40px', padding: '0 12px', border: '1px solid var(--linha)', font: "600 14px 'Inter'" } as const;
 
 type Painel = null | 'diagnostico' | 'editar' | 'encerrar';
 
@@ -299,7 +299,7 @@ function Moldura({ titulo, fechar, children }: { titulo: string; fechar: () => v
     <div role="dialog" aria-modal="true" aria-label={titulo} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'flex-end' }} onClick={fechar}>
       <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--fundo)', color: 'var(--texto)', width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: '18px 20px calc(18px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0, font: "600 20px 'Lexend Exa'" }}>{titulo}</h2>
+          <h2 style={{ margin: 0, font: "600 20px 'Inter'" }}>{titulo}</h2>
           <button type="button" className="r-btn" aria-label="Fechar" onClick={fechar} style={{ width: '44px', height: '44px', fontSize: '22px' }}>×</button>
         </div>
         {children}
@@ -418,7 +418,7 @@ function PainelEncerrar({ v, fechar, recarregar, resumo }: { v: ViagemCompleta; 
       <Rotulo>Como foi o planejamento?</Rotulo>
       <div role="radiogroup" aria-label="Nota do planejamento" style={{ display: 'flex', gap: '4px' }}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={nota === n} aria-label={`${n} de 5`} className="r-btn" onClick={() => setNota(n)} style={{ width: '48px', height: '48px', font: "600 18px 'Lexend Exa'", border: '1px solid var(--linha)', background: n <= nota ? 'var(--amarelo)' : 'transparent', color: 'var(--texto)' }}>{n}</button>
+          <button key={n} type="button" role="radio" aria-checked={nota === n} aria-label={`${n} de 5`} className="r-btn" onClick={() => setNota(n)} style={{ width: '48px', height: '48px', font: "600 18px 'Inter'", border: '1px solid var(--linha)', background: n <= nota ? 'var(--amarelo)' : 'transparent', color: 'var(--texto)' }}>{n}</button>
         ))}
       </div>
       <Rotulo><label htmlFor="coment">O que faria diferente? (opcional)</label></Rotulo>

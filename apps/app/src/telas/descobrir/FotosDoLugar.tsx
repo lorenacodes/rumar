@@ -111,7 +111,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
   if (avaliando) return null;
   return (
     <section aria-label="Fotos de quem foi" style={{ marginTop: '20px' }}>
-      <h2 style={{ margin: 0, font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Fotos de quem foi</h2>
+      <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Fotos de quem foi</h2>
       {fotos.length ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', marginTop: '8px' }}>
           {fotos.filter((f) => !denunciadas.includes(f.id)).slice(0, 12).map((f) => (
@@ -136,7 +136,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
 
       {!aberto ? (
         <button type="button" className="r-btn" onClick={() => (sessao ? window.dispatchEvent(new Event('bovair:mandar-foto')) : navegar('/entrar'))}
-          style={{ width: '100%', height: '48px', marginTop: '10px', border: '2px solid var(--texto)', font: "600 15px 'Open Sans'" }}>
+          style={{ width: '100%', height: '48px', marginTop: '10px', border: '2px solid var(--texto)', font: "600 15px 'Inter'" }}>
           {sessao ? 'Mandar foto ou vídeo' : 'Entre para mandar fotos'}
         </button>
       ) : (
@@ -161,7 +161,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
           )}
           <input className="r-input mf-legenda" maxLength={140} value={legenda} onChange={(e) => setLegenda(e.target.value)} placeholder="Legenda (opcional)" aria-label="Legenda" />
           {/* 28/12 (fundadora): em restaurante, bar e café, quanto gastou por pessoa. */}
-          {comida ? <label htmlFor="mf-gasto" style={{ display: 'block', margin: '12px 0 4px', font: "600 14px 'Open Sans'" }}>Gastou por pessoa <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span></label> : null}
+          {comida ? <label htmlFor="mf-gasto" style={{ display: 'block', margin: '12px 0 4px', font: "600 14px 'Inter'" }}>Gastou por pessoa <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span></label> : null}
           {comida ? <CampoDinheiro id="mf-gasto" valor={gasto} aoMudar={setGasto} rotulo="Quanto gastou por pessoa" /> : null}
           <label className="mf-declaro">
             <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} />

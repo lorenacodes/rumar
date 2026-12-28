@@ -175,7 +175,7 @@ export function Tela5_16() {
       <form onSubmit={(e) => (e.preventDefault(), void salvar())}>
         <div style={{ padding: '22px 20px 0' }}>
           <Voltar />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>Meu perfil</div>
+          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Meu perfil</div>
           <Titulo marginTop="6px">Trocar a senha.</Titulo>
           <div style={{ marginTop: '18px' }}>
             <Campo id="atual" rotulo="Senha atual" type="password" autoComplete="current-password" valor={atual} aoMudar={setAtual} rotuloStyle={{ marginTop: 0 }} />

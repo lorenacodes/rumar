@@ -20,7 +20,7 @@ function Opcoes<T extends string>({ rotulo, valor, aoMudar, opcoes }: { rotulo: 
       <div role="radiogroup" aria-label={rotulo} style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
         {opcoes.map(([id, nome]) => (
           <button key={id} type="button" role="radio" aria-checked={valor === id} className="r-btn" onClick={() => aoMudar(valor === id ? null : id)}
-            style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', font: "600 14px 'Open Sans'", ...(valor === id ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--fundo)', border: '1px solid var(--linha)' }) }}>{nome}</button>
+            style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', font: "600 14px 'Inter'", ...(valor === id ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--fundo)', border: '1px solid var(--linha)' }) }}>{nome}</button>
         ))}
       </div>
     </div>
@@ -122,7 +122,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     carregar();
   };
   const r = lista ? resumir(lista) : null;
-  const campo = { display: 'block', width: '100%', boxSizing: 'border-box' as const, marginTop: '6px', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--linha)', font: "500 16px/22px 'Open Sans'", color: 'var(--texto)', background: 'var(--fundo)' };
+  const campo = { display: 'block', width: '100%', boxSizing: 'border-box' as const, marginTop: '6px', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--linha)', font: "500 16px/22px 'Inter'", color: 'var(--texto)', background: 'var(--fundo)' };
   const fatos = r ? [
     r.wifi ? `${r.wifi === 'sim' ? 'Tem Wi-Fi livre' : 'Sem Wi-Fi livre'} (${r.wifiQuantos})` : null,
     r.acessivel ? `${NOME_ACESSIVEL[r.acessivel]} (${r.acessivelQuantos})` : null,
@@ -142,7 +142,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   );
   return (
     <section aria-label="Avaliações" style={{ marginTop: '24px' }}>
-      <h2 style={{ margin: 0, font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Avaliações</h2>
+      <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Avaliações</h2>
       {r ? (
         <div className="av-resumo">
           {/* 28/12 (fundadora): gerar desejo. As fotos de quem foi abrem o resumo. */}
@@ -153,7 +153,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           ) : null}
           {destaque ? <p className="av-destaque">“{destaque}”</p> : null}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <b style={{ font: "600 32px/1 'Lexend Exa'" }}>{String(r.media).replace('.', ',')}</b>
+            <b style={{ font: "600 32px/1 'Inter'" }}>{String(r.media).replace('.', ',')}</b>
             <span><Estrelas nota={r.media} tamanho={18} /><span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{r.quantidade} {r.quantidade === 1 ? 'avaliação' : 'avaliações'}</span></span>
           </div>
           {fatos.length ? (
@@ -169,17 +169,17 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
       {(msg === PUBLICADA || msg === PUBLICADA_COM_VALOR) && !jaTem ? (
         // Sem foto na avaliação: é quando a pessoa mais topa mandar uma (D-069).
         <button type="button" className="r-btn" onClick={() => { abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); }}
-          style={{ marginTop: '8px', minHeight: '44px', padding: '0 16px', borderRadius: '22px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 15px 'Open Sans'" }}>Tem uma foto daqui? Mandar foto</button>
+          style={{ marginTop: '8px', minHeight: '44px', padding: '0 16px', borderRadius: '22px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 15px 'Inter'" }}>Tem uma foto daqui? Mandar foto</button>
       ) : null}
 
       {aberto ? null : minha ? null : (
-        <button type="button" className="r-btn" onClick={abrir} style={{ width: '100%', height: '48px', marginTop: '10px', borderRadius: '999px', background: 'var(--cartao-2)', color: 'var(--texto)', font: "600 15px 'Open Sans'" }}>
+        <button type="button" className="r-btn" onClick={abrir} style={{ width: '100%', height: '48px', marginTop: '10px', borderRadius: '999px', background: 'var(--cartao-2)', color: 'var(--texto)', font: "600 15px 'Inter'" }}>
           {!sessao ? 'Entre para avaliar' : 'Avaliar este lugar'}
         </button>
       )}
       {!aberto ? null : (
         <div id="avaliar" className="av-form">
-          <div style={{ font: "600 16px 'Lexend Exa'" }}>{minha ? 'Sua avaliação' : `Como foi em ${nome}?`}</div>
+          <div style={{ font: "600 16px 'Inter'" }}>{minha ? 'Sua avaliação' : `Como foi em ${nome}?`}</div>
           <div style={{ marginTop: '6px' }}><EscolherEstrelas valor={nota} aoMudar={setNota} /></div>
           <div style={{ marginTop: '14px' }}>
             {/* 28/12 (fundadora gostou da caixa grande): a foto entra aqui, numa caixa só. */}

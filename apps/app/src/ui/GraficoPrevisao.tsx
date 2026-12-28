@@ -35,7 +35,7 @@ export function GraficoPrevisao({ p, meta, moeda, dataViagem }: { p: Previsao; m
         onPointerMove={mover} onPointerDown={mover} onPointerLeave={() => setSel(null)} style={{ display: 'block', touchAction: 'pan-y', overflow: 'visible' }}>
         {/* meta */}
         <line x1={esq} x2={L - dir} y1={y(meta)} y2={y(meta)} stroke="var(--texto-sec)" strokeWidth="1" strokeDasharray="4 4" />
-        <text x={esq} y={y(meta) - 7} fontSize="11" fill="var(--texto-sec)" fontFamily="Open Sans">Meta {f(meta)}</text>
+        <text x={esq} y={y(meta) - 7} fontSize="11" fill="var(--texto-sec)" fontFamily="Inter">Meta {f(meta)}</text>
         {/* base */}
         <line x1={esq} x2={L - dir} y1={y(0)} y2={y(0)} stroke="var(--linha)" strokeWidth="1" />
         {/* guardado */}
@@ -45,14 +45,14 @@ export function GraficoPrevisao({ p, meta, moeda, dataViagem }: { p: Previsao; m
         {viagemX !== null ? (
           <g>
             <line x1={viagemX} x2={viagemX} y1={topo - 4} y2={y(0)} stroke="var(--amarelo)" strokeWidth="2.5" />
-            <text x={viagemX} y={A - 4} fontSize="11" fontWeight="600" fill="var(--texto)" fontFamily="Open Sans" textAnchor={viagemX > L * 0.75 ? 'end' : viagemX < L * 0.25 ? 'start' : 'middle'}>Viagem · {mesAno(dataViagem)}</text>
+            <text x={viagemX} y={A - 4} fontSize="11" fontWeight="600" fill="var(--texto)" fontFamily="Inter" textAnchor={viagemX > L * 0.75 ? 'end' : viagemX < L * 0.25 ? 'start' : 'middle'}>Viagem · {mesAno(dataViagem)}</text>
           </g>
         ) : null}
         {/* quando junta */}
         {p.mesesAteMeta !== null && p.mesesAteMeta > 0 && p.mesesAteMeta <= n ? (
           <circle cx={x(p.mesesAteMeta)} cy={y(meta)} r="5" fill="var(--azul)" stroke="var(--fundo)" strokeWidth="2" />
         ) : null}
-        <text x={esq} y={A - 16} fontSize="10" fill="var(--texto-sec)" fontFamily="Open Sans">Hoje</text>
+        <text x={esq} y={A - 16} fontSize="10" fill="var(--texto-sec)" fontFamily="Inter">Hoje</text>
         {/* toque */}
         {ponto ? (
           <g>
@@ -60,7 +60,7 @@ export function GraficoPrevisao({ p, meta, moeda, dataViagem }: { p: Previsao; m
             <circle cx={x(ponto.mes)} cy={y(ponto.valor)} r="5" fill="var(--azul)" stroke="var(--fundo)" strokeWidth="2" />
             <g transform={`translate(${Math.min(L - 120, Math.max(0, x(ponto.mes) - 60))}, 0)`}>
               <rect width="120" height="22" rx="11" fill="var(--fundo-escuro)" />
-              <text x="60" y="15" fontSize="11" fontWeight="600" fill="#fff" fontFamily="Open Sans" textAnchor="middle">{mesAno(ponto.data)} · {f(ponto.valor)}</text>
+              <text x="60" y="15" fontSize="11" fontWeight="600" fill="#fff" fontFamily="Inter" textAnchor="middle">{mesAno(ponto.data)} · {f(ponto.valor)}</text>
             </g>
           </g>
         ) : null}

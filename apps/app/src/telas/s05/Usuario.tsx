@@ -75,17 +75,17 @@ export function Usuario({ primeiraVez = false }: { primeiraVez?: boolean }) {
     <main className="tela" data-tela="usuario" data-real="usuario">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {!primeiraVez ? <Voltar para="/perfil" /> : null}
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: primeiraVez ? '8px' : 0 }}>{primeiraVez ? 'Sua conta' : 'Perfil'}</div>
-        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{atual ? 'Seu nome de usuário' : 'Escolha seu nome de usuário'}</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: primeiraVez ? '8px' : 0 }}>{primeiraVez ? 'Sua conta' : 'Perfil'}</div>
+        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{atual ? 'Seu nome de usuário' : 'Escolha seu nome de usuário'}</h1>
         <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>É assim que amigos encontram você no Voalar. Cada nome é único.</p>
 
         <label htmlFor="usuario" className="visualmente-oculto">Nome de usuário</label>
         <div style={{ display: 'flex', alignItems: 'center', borderBottom: '2px solid var(--texto)', marginTop: '18px' }}>
-          <span aria-hidden="true" style={{ font: "600 22px 'Lexend Exa'", color: 'var(--texto-sec)', paddingRight: '2px' }}>@</span>
+          <span aria-hidden="true" style={{ font: "600 22px 'Inter'", color: 'var(--texto-sec)', paddingRight: '2px' }}>@</span>
           <input id="usuario" className="r-input" value={valor} disabled={Boolean(bloqueadoAte)} autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={24}
             onChange={(e) => { setErro(null); setValor(normalizarUsuario(e.target.value)); }}
             aria-describedby="usuario-situacao usuario-regras"
-            style={{ flex: 1, minWidth: 0, padding: '10px 0', font: "600 22px 'Lexend Exa'", color: 'var(--texto)', background: 'transparent', border: 0 }} />
+            style={{ flex: 1, minWidth: 0, padding: '10px 0', font: "600 22px 'Inter'", color: 'var(--texto)', background: 'transparent', border: 0 }} />
         </div>
         <div id="usuario-situacao" role="status" aria-live="polite" style={{ minHeight: '22px', fontSize: '14px', marginTop: '6px', fontWeight: 600, color: formato || sit === 'em_uso' || sit === 'reservado' ? 'var(--vermelho)' : sit === 'livre' || sit === 'seu' ? 'var(--verde)' : 'var(--texto-sec)' }}>
           {bloqueadoAte ? `Você poderá trocar a partir de ${bloqueadoAte.toLocaleDateString('pt-BR')} (uma troca a cada 14 dias).`
@@ -94,7 +94,7 @@ export function Usuario({ primeiraVez = false }: { primeiraVez?: boolean }) {
         {sugestoes.length ? (
           <div role="group" aria-label="Sugestões livres" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
             {sugestoes.map((s) => (
-              <button key={s} type="button" className="r-btn" onClick={() => setValor(s)} style={{ minHeight: '44px', padding: '0 12px', border: '1px solid var(--linha)', font: "600 14px 'Open Sans'" }}>@{s}</button>
+              <button key={s} type="button" className="r-btn" onClick={() => setValor(s)} style={{ minHeight: '44px', padding: '0 12px', border: '1px solid var(--linha)', font: "600 14px 'Inter'" }}>@{s}</button>
             ))}
           </div>
         ) : null}

@@ -1,17 +1,17 @@
 /* Grade de cidades do Descobrir (28/12). */
 .grade-cidades { margin-top: 22px; }
 .grade-cidades-cab { display: flex; align-items: center; gap: 8px; }
-.grade-cidades-cab h2 { margin: 0; font: 600 20px 'Lexend Exa'; letter-spacing: -0.02em; }
-.grade-cidades-cab .qtd { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #FBE3D8; color: #B04A33; font: 700 13px/24px 'Open Sans'; text-align: center; }
+.grade-cidades-cab h2 { margin: 0; font: 600 20px 'Inter'; letter-spacing: -0.02em; }
+.grade-cidades-cab .qtd { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #FBE3D8; color: #B04A33; font: 700 13px/24px 'Inter'; text-align: center; }
 .grade-cidades-chips { display: flex; gap: 6px; overflow-x: auto; margin: 10px -20px 0; padding: 0 20px 2px; scrollbar-width: none; }
-html:not(.modo-design) .tela button.r-btn.gc-chip { flex: none; height: 36px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; white-space: nowrap; font: 600 14px 'Open Sans'; color: var(--texto); }
+html:not(.modo-design) .tela button.r-btn.gc-chip { flex: none; height: 36px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; white-space: nowrap; font: 600 14px 'Inter'; color: var(--texto); }
 html:not(.modo-design) .tela button.r-btn.gc-chip.sel { background: #FBE3D8; border-color: #FBE3D8; color: #B04A33; }
 .grade-cidades-lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grade-cidades-lista.carregando span { display: block; aspect-ratio: 4 / 5; border-radius: 18px; background: #F1E6D7; }
 html:not(.modo-design) .tela .grade-cidades-lista button.r-btn { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0 !important; border-radius: 18px !important; overflow: hidden; background: #3a2f27; text-align: left; }
 .grade-cidades-lista img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .grade-cidades-lista .n { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 12px 12px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.78)); color: #fff; }
-.grade-cidades-lista .n b { display: block; font: 600 17px/21px 'Lexend Exa'; letter-spacing: -0.02em; }
-.grade-cidades-lista .n small { display: block; margin-top: 2px; font: 500 13px 'Open Sans'; opacity: .92; }
+.grade-cidades-lista .n b { display: block; font: 600 17px/21px 'Inter'; letter-spacing: -0.02em; }
+.grade-cidades-lista .n small { display: block; margin-top: 2px; font: 500 13px 'Inter'; opacity: .92; }
 .grade-cidades-vazio { margin: 10px 0 0; font-size: 15px; color: var(--texto-sec); }
-html:not(.modo-design) .tela button.r-btn.grade-cidades-mais { display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; color: #B04A33; font: 700 15px 'Open Sans'; }
+html:not(.modo-design) .tela button.r-btn.grade-cidades-mais { display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; color: #B04A33; font: 700 15px 'Inter'; }

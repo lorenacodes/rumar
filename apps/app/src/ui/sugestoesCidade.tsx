@@ -69,8 +69,8 @@ export function SugestoesCidade({ campo }: { campo: ReturnType<typeof useCampoCi
           {campo.sugestoes.map((c) => (
             <li key={`${c.nome}|${c.regiao}|${c.pais}`} role="option" aria-selected={false}>
               <button type="button" className="r-btn" onClick={() => campo.escolher(c)} style={{ width: '100%', minHeight: '56px', padding: '8px 12px', boxSizing: 'border-box', textAlign: 'left', borderBottom: '1px solid var(--linha)', display: 'block' }}>
-                <span style={{ display: 'block', font: "600 16px/22px 'Open Sans'" }}>{c.nome}</span>
-                <span style={{ display: 'block', font: "400 14px/20px 'Open Sans'", color: 'var(--texto-sec)' }}>{detalheCidade(c)}</span>
+                <span style={{ display: 'block', font: "600 16px/22px 'Inter'" }}>{c.nome}</span>
+                <span style={{ display: 'block', font: "400 14px/20px 'Inter'", color: 'var(--texto-sec)' }}>{detalheCidade(c)}</span>
               </button>
             </li>
           ))}

@@ -38,7 +38,7 @@ export function VoltarComTexto({ texto, para }: { texto: string; para?: string }
       type="button"
       className="r-btn"
       onClick={() => (para ? navegar(para) : window.history.state?.idx > 0 ? navegar(-1) : navegar('/inicio'))}
-      style={{ display: 'flex', alignItems: 'center', gap: '8px', height: '48px', font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>
+      style={{ display: 'flex', alignItems: 'center', gap: '8px', height: '48px', font: "600 15px 'Inter'", color: 'var(--azul)' }}>
       <span style={{ fontSize: '22px' }}>←</span>
       {texto}
     </button>
@@ -87,7 +87,7 @@ export function BotaoPrincipal({
         height: '56px',
         background: 'var(--amarelo)',
         color: 'var(--botao-principal-texto)',
-        font: "600 17px 'Open Sans'",
+        font: "600 17px 'Inter'",
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -109,7 +109,7 @@ export function BotaoTexto({ children, onClick, marginTop }: { children: ReactNo
         width: '100%',
         height: '40px',
         marginTop,
-        font: "600 15px 'Open Sans'",
+        font: "600 15px 'Inter'",
         color: 'var(--texto-sec)',
         display: 'flex',
         alignItems: 'center',
@@ -131,7 +131,7 @@ export function BotaoContorno({ children, onClick, style }: { children: ReactNod
         width: '100%',
         height: '52px',
         border: '2px solid var(--texto)',
-        font: "600 16px 'Open Sans'",
+        font: "600 16px 'Inter'",
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -145,13 +145,13 @@ export function BotaoContorno({ children, onClick, style }: { children: ReactNod
 /** Link azul em linha ("Esqueci a senha"). */
 export function LinkAzul({ children, onClick, style }: { children: ReactNode; onClick?: () => void; style?: CSSProperties }) {
   return (
-    <button type="button" className="r-btn alvo-toque" onClick={onClick} style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', ...style }}>
+    <button type="button" className="r-btn alvo-toque" onClick={onClick} style={{ font: "600 15px 'Inter'", color: 'var(--azul)', ...style }}>
       {children}
     </button>
   );
 }
 
-const rotuloStyle: CSSProperties = { display: 'block', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)', marginTop: '14px' };
+const rotuloStyle: CSSProperties = { display: 'block', font: "600 15px 'Inter'", color: 'var(--texto-sec)', marginTop: '14px' };
 
 /**
  * Campo do design: rótulo + linha de 2 px embaixo. A linha fica marinho quando o
@@ -189,7 +189,7 @@ export function Campo({
           display: 'block',
           borderBottom: `2px solid ${erro ? 'var(--vermelho)' : vazio ? 'var(--linha)' : 'var(--texto)'}`,
           padding: '8px 0',
-          font: `${vazio ? 400 : 500} 19px 'Open Sans'`,
+          font: `${vazio ? 400 : 500} 19px 'Inter'`,
           color: 'var(--texto)',
         }}
         {...input}
@@ -213,7 +213,7 @@ export function Caixa({ marcada, aoMudar, children }: { marcada: boolean; aoMuda
           flex: 'none',
           background: marcada ? 'var(--fundo-escuro)' : undefined,
           color: 'var(--sobre-escuro)',
-          font: "600 14px/20px 'Open Sans'",
+          font: "600 14px/20px 'Inter'",
           textAlign: 'center',
         }}>
         {marcada ? <Check /> : ''}

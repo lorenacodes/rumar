@@ -37,7 +37,7 @@ export function Convite() {
     return (
       <main className="tela" data-tela="convite">
         <div style={{ padding: 'calc(28px + env(safe-area-inset-top)) 20px 0' }}>
-          <h1 style={{ margin: 0, font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Esse convite venceu.</h1>
+          <h1 style={{ margin: 0, font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Esse convite venceu.</h1>
           <p style={{ fontSize: '16px', lineHeight: '24px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Peça um link novo para quem chamou você.</p>
           <div style={{ marginTop: '20px' }}><BotaoPrincipal onClick={() => navegar('/inicio')}>Conhecer o Voalar</BotaoPrincipal></div>
         </div>
@@ -52,7 +52,7 @@ export function Convite() {
         <div style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.78))' }} />
         <div style={{ position: 'absolute', left: '20px', right: '20px', bottom: '20px', zIndex: 2, color: '#fff' }}>
           <div style={{ fontSize: '15px', opacity: 0.92 }}>{previa.quem} chamou você</div>
-          <h1 style={{ margin: '4px 0 0', font: "600 30px/35px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{previa.destino}</h1>
+          <h1 style={{ margin: '4px 0 0', font: "600 30px/35px 'Inter'", letterSpacing: '-0.02em' }}>{previa.destino}</h1>
           <div style={{ fontSize: '15px', marginTop: '4px', opacity: 0.92 }}>{quando} · {previa.pessoas} {previa.pessoas === 1 ? 'pessoa' : 'pessoas'} no grupo</div>
         </div>
       </div>

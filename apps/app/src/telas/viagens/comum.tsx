@@ -16,11 +16,11 @@ export const euros = (centavos: number) => (centavos / 100).toLocaleString('pt-B
 export const SELO: Record<string, string> = { cotado: 'Cotado', referencia: 'Referência', estimativa: 'Estimativa', informado: 'Informado por você' };
 
 export function Selo({ tipo }: { tipo: string }) {
-  return <span style={{ font: "600 12px 'Open Sans'", border: '1px solid currentColor', padding: '0 5px', whiteSpace: 'nowrap', color: tipo === 'cotado' ? 'var(--verde)' : 'var(--texto-sec)' }}>{SELO[tipo] ?? tipo}</span>;
+  return <span style={{ font: "600 12px 'Inter'", border: '1px solid currentColor', padding: '0 5px', whiteSpace: 'nowrap', color: tipo === 'cotado' ? 'var(--verde)' : 'var(--texto-sec)' }}>{SELO[tipo] ?? tipo}</span>;
 }
 
 export const Rotulo = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
-  <div className="rotulo-secao" style={{ font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', margin: '18px 0 6px', ...style }}>{children}</div>
+  <div className="rotulo-secao" style={{ font: "700 15px/20px 'Inter'", color: 'var(--texto)', margin: '18px 0 6px', ...style }}>{children}</div>
 );
 
 export function Segmentos<T extends string>({ opcoes, valor, aoMudar, rotulo }: { opcoes: { id: T; nome: string }[]; valor: T; aoMudar: (v: T) => void; rotulo: string }) {
@@ -30,7 +30,7 @@ export function Segmentos<T extends string>({ opcoes, valor, aoMudar, rotulo }: 
         const ativo = o.id === valor;
         return (
           <button key={o.id} type="button" role="tab" aria-selected={ativo} className="r-btn" onClick={() => aoMudar(o.id)}
-            style={{ flex: 'none', height: '44px', padding: '0 14px', boxSizing: 'border-box', whiteSpace: 'nowrap', font: `${ativo ? 600 : 500} 14px 'Open Sans'`, ...(ativo ? { background: 'var(--fundo-escuro)', color: '#fff' } : { border: '1px solid var(--linha)' }) }}>
+            style={{ flex: 'none', height: '44px', padding: '0 14px', boxSizing: 'border-box', whiteSpace: 'nowrap', font: `${ativo ? 600 : 500} 14px 'Inter'`, ...(ativo ? { background: 'var(--fundo-escuro)', color: '#fff' } : { border: '1px solid var(--linha)' }) }}>
             {o.nome}
           </button>
         );
@@ -70,4 +70,4 @@ function IconeAba({ id }: { id: string }) {
 }
 
 export const botaoTexto: CSSProperties = { minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '15px' };
-export const campo: CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 18px 'Open Sans'", color: 'var(--texto)', background: 'transparent' };
+export const campo: CSSProperties = { display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 18px 'Inter'", color: 'var(--texto)', background: 'transparent' };

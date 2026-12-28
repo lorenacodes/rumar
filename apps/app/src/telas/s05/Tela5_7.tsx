@@ -23,20 +23,20 @@ export function Tela5_7() {
   return (
     <main className="tela" data-tela="5.7">
       <div style={{ padding: '22px 20px 0' }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>{demo ? 'Bem-vinda de volta' : 'Que bom ver você de novo'}</div>
-        <h1 style={{ margin: 0, font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>Achamos um plano aqui.</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>{demo ? 'Bem-vinda de volta' : 'Que bom ver você de novo'}</div>
+        <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Achamos um plano aqui.</h1>
         <p style={{ margin: 0, fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', marginTop: '8px' }}>
           {demo ? 'Esta conta ainda não tem viagens. Quer guardar o plano deste aparelho nela?' : 'Esta conta ainda não tem um plano de economia. Quer guardar o plano deste aparelho nela?'}
         </p>
         <div style={{ marginTop: '14px', border: '2px solid var(--texto)', padding: '12px 14px' }}>
           {demo ? (
             <>
-              <div style={{ font: "600 22px 'Lexend Exa'", letterSpacing: '-0.03em' }}>Paris</div>
+              <div style={{ font: "600 22px 'Inter'", letterSpacing: '-0.03em' }}>Paris</div>
               <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>jul de 2027 · cofrinho R$ 2.000 · 26% pronta</div>
             </>
           ) : (
             <>
-              <div style={{ font: "600 22px 'Lexend Exa'", letterSpacing: '-0.03em' }}>Seu plano</div>
+              <div style={{ font: "600 22px 'Inter'", letterSpacing: '-0.03em' }}>Seu plano</div>
               <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>
                 R$ {(plano.mensal / 100).toLocaleString('pt-BR')} por mês · cofrinho R$ {(guardado / 100).toLocaleString('pt-BR')}
               </div>
@@ -47,7 +47,7 @@ export function Tela5_7() {
       </div>
       <Rodape padding="10px 20px 14px">
         <BotaoPrincipal onClick={() => void guardar()}>Guardar na conta</BotaoPrincipal>
-        <button type="button" className="r-btn" onClick={() => (plano.limpar(), navegar('/perfil', { replace: true }))} style={{ width: '100%', height: '48px', border: '2px solid var(--texto)', marginTop: '8px', font: "600 16px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" className="r-btn" onClick={() => (plano.limpar(), navegar('/perfil', { replace: true }))} style={{ width: '100%', height: '48px', border: '2px solid var(--texto)', marginTop: '8px', font: "600 16px 'Inter'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           Começar do zero
         </button>
       </Rodape>

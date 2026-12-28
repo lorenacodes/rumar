@@ -16,7 +16,7 @@ const IDIOMAS_APP: { id: Plano['idiomaApp']; nome: string }[] = [
 ];
 const IDIOMAS_FALADOS = ['Português', 'Inglês', 'Espanhol', 'Francês', 'Italiano', 'Outro'];
 
-const rotulo: CSSProperties = { font: "600 15px 'Open Sans'", color: 'var(--texto-sec)', margin: '16px 0 6px' };
+const rotulo: CSSProperties = { font: "600 15px 'Inter'", color: 'var(--texto-sec)', margin: '16px 0 6px' };
 
 function Chip({ marcado, aoTocar, children }: { marcado: boolean; aoTocar: () => void; children: string }) {
   return (
@@ -28,8 +28,8 @@ function Chip({ marcado, aoTocar, children }: { marcado: boolean; aoTocar: () =>
       onClick={aoTocar}
       style={
         marcado
-          ? { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "600 15px 'Open Sans'", boxSizing: 'border-box', background: 'var(--fundo-escuro)', color: '#fff' }
-          : { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "500 15px 'Open Sans'", boxSizing: 'border-box', border: '1px solid var(--linha)' }
+          ? { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "600 15px 'Inter'", boxSizing: 'border-box', background: 'var(--fundo-escuro)', color: '#fff' }
+          : { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "500 15px 'Inter'", boxSizing: 'border-box', border: '1px solid var(--linha)' }
       }>
       {children}
     </button>
@@ -56,11 +56,11 @@ export function Tela1_3() {
   return (
     <main className="tela" data-tela="1.3">
       <div style={{ height: '130px', background: 'linear-gradient(160deg,var(--amarelo) 0%,#8FB0F5 100%)', padding: '22px 20px 0', boxSizing: 'border-box', color: '#0B1F4B' }}>
-        <div className="tem-marca" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>voalar</div>
-        <div style={{ font: "600 14px 'Open Sans'", marginTop: '22px' }}>Passo 1 de 3</div>
+        <div className="tem-marca" style={{ font: "600 20px 'Inter'", letterSpacing: '-0.04em' }}>voalar</div>
+        <div style={{ font: "600 14px 'Inter'", marginTop: '22px' }}>Passo 1 de 3</div>
       </div>
       <div style={{ padding: '14px 20px 0' }}>
-        <h1 style={{ margin: 0, font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Que bom ter você aqui.</h1>
+        <h1 style={{ margin: 0, font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Que bom ter você aqui.</h1>
         <label htmlFor="cidade" style={{ display: 'block', ...rotulo }}>
           Onde moro
         </label>
@@ -74,7 +74,7 @@ export function Tela1_3() {
             aria-expanded={campo.sugestoes.length > 0}
             onFocus={campo.focar}
             onChange={(e) => campo.digitar(e.target.value)}
-            style={{ flex: '1', font: "600 22px/30px 'Lexend Exa'", letterSpacing: '-0.02em' }}
+            style={{ flex: '1', font: "600 22px/30px 'Inter'", letterSpacing: '-0.02em' }}
           />
           {cidadeOk ? <span style={{ color: 'var(--azul)', fontWeight: '600' }}><Check /></span> : null}
         </label>

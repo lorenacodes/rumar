@@ -21,13 +21,13 @@ export function Moeda() {
     if (!ok) return setErro('Não conseguimos salvar na conta. Confira a internet e tente de novo.');
     navegar('/perfil');
   };
-  const select = { ...campo, font: "500 17px 'Open Sans'" };
+  const select = { ...campo, font: "500 17px 'Inter'" };
   return (
     <main className="tela" data-tela="perfil-moeda" data-real="perfil-moeda">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         <Voltar para="/perfil" />
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Perfil</div>
-        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>País e moeda</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Perfil</div>
+        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>País e moeda</h1>
         <p style={{ fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Os custos das viagens aparecem na moeda do destino e na sua moeda de referência. Nada aqui é deduzido da sua nacionalidade: você escolhe.</p>
         <Rotulo><label htmlFor="pais">País onde você mora</label></Rotulo>
         <select id="pais" value={pais} onChange={(e) => setPais(e.target.value)} style={select}>

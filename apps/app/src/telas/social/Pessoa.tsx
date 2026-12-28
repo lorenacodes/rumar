@@ -467,7 +467,7 @@ function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, nota, onFechar, onS
       <div role="dialog" aria-modal="true" aria-label={cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div>
-            <h2 style={{ margin: 0, font: "600 22px/27px 'Lexend Exa'" }}>{cidade}</h2>
+            <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{cidade}</h2>
             <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[periodo(v.data_ida, v.noites), `${v.noites} ${v.noites === 1 ? 'noite' : 'noites'}`, souEu ? QUEM_VE[v.visibilidade] : null].filter(Boolean).join(' · ')}</span>
           </div>
           <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">
@@ -534,7 +534,7 @@ function EditarVitrine({ inicial, onFim }: { inicial: Vitrine; onFim: (salvou: b
     <section aria-label="Editar bio" style={{ marginTop: '14px' }}>
       <label htmlFor="bio" style={{ display: 'block', fontWeight: 600, fontSize: '15px' }}>Sua bio</label>
       <textarea id="bio" value={bio} maxLength={MAX_BIO} rows={3} onChange={(e) => setBio(e.target.value)} placeholder="Ex.: Viajo pela comida e por praias calmas."
-        style={{ width: '100%', boxSizing: 'border-box', marginTop: '6px', padding: '10px 12px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--fundo)', color: 'var(--texto)', font: "15px/21px 'Open Sans'", resize: 'vertical' }} />
+        style={{ width: '100%', boxSizing: 'border-box', marginTop: '6px', padding: '10px 12px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--fundo)', color: 'var(--texto)', font: "15px/21px 'Inter'", resize: 'vertical' }} />
       <span aria-live="polite" style={{ display: 'block', textAlign: 'right', fontSize: '12px', color: 'var(--texto-sec)' }}>{bio.length}/{MAX_BIO}</span>
       {/* 28/12: os gostos saíram daqui; são perguntados ao criar a conta (Meu jeito de viajar) e mudam nos Ajustes. */}
       <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '10px 0 0' }}>Todos no app veem sua bio.</p>

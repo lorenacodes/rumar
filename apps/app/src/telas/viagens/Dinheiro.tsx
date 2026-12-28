@@ -20,7 +20,7 @@ const FORMA: Record<string, string> = { cartao: 'Cartão', dinheiro: 'Dinheiro v
 const num = (s: string) => centavosDoTexto(s);
 const meio = (a: number, b: number) => Math.round((a + b) / 2);
 const caixa = { padding: '12px', background: 'var(--cartao-2)', marginTop: '10px', fontSize: '14px', lineHeight: '20px' } as const;
-const botao = { minHeight: '44px', padding: '0 14px', border: '1px solid var(--linha)', font: "600 14px 'Open Sans'" } as const;
+const botao = { minHeight: '44px', padding: '0 14px', border: '1px solid var(--linha)', font: "600 14px 'Inter'" } as const;
 
 export function AbaDinheiro({ v, j, orc, resumo, pode, recarregar }: { v: ViagemCompleta; j: Jornada; orc: Orcamento; resumo: ReactNode; pode: boolean; recarregar: () => void }) {
   const emViagem = j.etapa === 'durante' || j.etapa === 'volta';
@@ -59,7 +59,7 @@ function Economia({ v, j, pode, recarregar, semPrecos }: { v: ViagemCompleta; j:
   if (!p) return <Aviso cor="var(--ambar)">{semPrecos ? 'Anote a passagem e a hospedagem em Custos para calcular quanto guardar.' : `Sem a cotação do Banco Central, não dá para calcular a meta em ${m} ainda.`}</Aviso>;
   return (
     <div style={{ marginTop: '12px' }}>
-      <div style={{ font: "600 24px 'Lexend Exa'" }}>{p.falta ? `Faltam ${f(p.falta)}` : 'Meta atingida'}</div>
+      <div style={{ font: "600 24px 'Inter'" }}>{p.falta ? `Faltam ${f(p.falta)}` : 'Meta atingida'}</div>
       <div aria-hidden="true" style={{ height: '8px', background: 'var(--linha)', marginTop: '8px' }}><div style={{ height: '8px', width: `${Math.round(p.progresso * 100)}%`, background: 'var(--verde)' }} /></div>
       <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '4px' }}>{f(j.guardado)} guardados de {f(p.meta)} ({Math.round(p.progresso * 100)}%)</div>
       {p.falta ? <GraficoPrevisao p={preverPoupanca({ hoje: j.ctx.hoje, dataIda: v.viagem.data_ida, meta: p.meta, guardado: j.guardado, mensal: v.viagem.capacidade_mensal_centavos ?? 0 })} meta={p.meta} moeda={m} dataViagem={v.viagem.data_ida} /> : null}
@@ -267,18 +267,18 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
           <div style={{ display: 'grid', gap: '8px' }}>
             <div style={{ display: 'flex', gap: '8px' }}>
               <CampoDinheiro rotulo="Valor do gasto" valor={valor} aoMudar={setValor} moeda={moeda} style={{ flex: 1 }} />
-              <select value={moeda} onChange={(e) => setMoeda(e.target.value)} aria-label="Moeda" style={{ ...campo, width: '96px', font: "500 16px 'Open Sans'" }}>{moedas.map((m) => <option key={m} value={m}>{m}</option>)}</select>
+              <select value={moeda} onChange={(e) => setMoeda(e.target.value)} aria-label="Moeda" style={{ ...campo, width: '96px', font: "500 16px 'Inter'" }}>{moedas.map((m) => <option key={m} value={m}>{m}</option>)}</select>
             </div>
             <input className="r-input" placeholder="O que foi (ex.: almoço)" value={descricao} onChange={(e) => setDescricao(e.target.value.slice(0, 80))} aria-label="Descrição" style={campo} />
-            <select value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label="Categoria" style={{ ...campo, font: "500 16px 'Open Sans'" }}>{Object.entries(CAT).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
-            <select value={forma} onChange={(e) => setForma(e.target.value)} aria-label="Como pagou" style={{ ...campo, font: "500 16px 'Open Sans'" }}>{Object.entries(FORMA).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
+            <select value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label="Categoria" style={{ ...campo, font: "500 16px 'Inter'" }}>{Object.entries(CAT).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
+            <select value={forma} onChange={(e) => setForma(e.target.value)} aria-label="Como pagou" style={{ ...campo, font: "500 16px 'Inter'" }}>{Object.entries(FORMA).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
             <input type="date" className="r-input" value={data} onChange={(e) => setData(e.target.value)} aria-label="Data do gasto" style={campo} />
             {moeda !== ref ? <input inputMode="decimal" className="r-input" placeholder={`Taxa que você pagou: ${ref} por 1 ${moeda} (opcional)`} value={taxaPaga} onChange={(e) => setTaxaPaga(e.target.value.replace(/[^\d,]/g, ''))} aria-label="Taxa paga (opcional)" style={campo} /> : null}
             {moeda !== ref ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Sem taxa, usamos a cotação do Banco Central.</div> : null}
             {grupo ? (
               <>
                 <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quem pagou
-                  <select value={pagador} onChange={(e) => setPagoPor(e.target.value)} style={{ ...campo, font: "500 16px 'Open Sans'" }}>
+                  <select value={pagador} onChange={(e) => setPagoPor(e.target.value)} style={{ ...campo, font: "500 16px 'Inter'" }}>
                     {ativos.map((m) => <option key={m.user_id} value={m.user_id}>{m.user_id === eu ? 'Eu' : m.nome}</option>)}
                   </select>
                 </label>
@@ -290,7 +290,7 @@ function NaViagem({ v, j, orc, pode, recarregar }: { v: ViagemCompleta; j: Jorna
                       return (
                         <button key={m.user_id} type="button" className="r-btn" aria-pressed={dentro}
                           onClick={() => { const atual = divididoEntre; const novo = dentro ? atual.filter((x) => x !== m.user_id) : [...atual, m.user_id]; if (novo.length) setEntre(novo); }}
-                          style={{ minHeight: '40px', padding: '0 12px', borderRadius: '20px', font: "600 14px 'Open Sans'", ...(dentro ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{m.user_id === eu ? 'Eu' : m.nome.split(' ')[0]}</button>
+                          style={{ minHeight: '40px', padding: '0 12px', borderRadius: '20px', font: "600 14px 'Inter'", ...(dentro ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{m.user_id === eu ? 'Eu' : m.nome.split(' ')[0]}</button>
                       );
                     })}
                   </div>
@@ -342,8 +342,8 @@ function LimiteHoje({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcamen
   const passou = l.restanteHoje < 0;
   return (
     <section aria-label="Quanto posso gastar hoje" style={{ marginBottom: '14px', padding: '14px 16px', borderRadius: '16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
-      <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--amarelo)' }}>Hoje · comida, passeios e transporte</div>
-      <div style={{ font: "600 26px/32px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '2px' }}>
+      <div style={{ font: "600 13px/17px 'Inter'", color: 'var(--amarelo)' }}>Hoje · comida, passeios e transporte</div>
+      <div style={{ font: "600 26px/32px 'Inter'", letterSpacing: '-0.02em', marginTop: '2px' }}>
         {passou ? `Passou ${f(-l.restanteHoje)} do limite` : `Pode gastar ${f(l.restanteHoje)}`}
       </div>
       <div style={{ fontSize: '14px', lineHeight: '20px', opacity: 0.9, marginTop: '2px' }}>
@@ -370,7 +370,7 @@ function QuemDeve({ v, refMoeda, eu }: { v: ViagemCompleta; refMoeda: string; eu
   if (!gastos.length) return null;
   return (
     <section aria-label="Quem deve a quem" style={{ marginTop: '14px', padding: '12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
-      <div style={{ font: "600 16px 'Lexend Exa'" }}>Quem deve a quem</div>
+      <div style={{ font: "600 16px 'Inter'" }}>Quem deve a quem</div>
       {t.length ? t.map((x) => (
         <div key={`${x.de}-${x.para}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '15px', padding: '6px 0', borderTop: '1px solid var(--linha)' }}>
           <span><b>{nomeDe(v, x.de, eu).replace(/^você$/, 'Você')}</b> paga para <b>{nomeDe(v, x.para, eu)}</b></span>
@@ -412,7 +412,7 @@ export function PlanejadoReal({ v, j, orc, comCompartilhar }: { v: ViagemComplet
   return (
     <div style={{ marginTop: '6px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
-        <caption style={{ textAlign: 'left', font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', paddingBottom: '6px' }}>Planejado × real ({j.moedaPlano})</caption>
+        <caption style={{ textAlign: 'left', font: "700 15px/20px 'Inter'", color: 'var(--texto)', paddingBottom: '6px' }}>Planejado × real ({j.moedaPlano})</caption>
         <thead><tr style={{ fontSize: '13px', color: 'var(--texto-sec)' }}><th scope="col" style={{ textAlign: 'left' }}>Categoria</th><th scope="col" style={{ textAlign: 'right' }}>Planejado</th><th scope="col" style={{ textAlign: 'right' }}>Real</th></tr></thead>
         <tbody>
           {r.linhas.map((l) => (

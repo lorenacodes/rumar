@@ -37,11 +37,11 @@ export function AvisoAtualizar() {
   if (!nova) return null;
   return (
     <div role="status" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, background: 'var(--fundo-escuro)', color: '#fff', padding: '12px 16px 16px', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 -6px 16px rgba(11,31,75,0.2)' }}>
-      <span style={{ flex: 1, font: "600 15px/20px 'Open Sans'" }}>Nova versão do Voalar disponível.</span>
-      <button type="button" className="r-btn" onClick={() => setNova(null)} style={{ height: '48px', padding: '0 12px', font: "600 15px 'Open Sans'", color: '#fff' }}>
+      <span style={{ flex: 1, font: "600 15px/20px 'Inter'" }}>Nova versão do Voalar disponível.</span>
+      <button type="button" className="r-btn" onClick={() => setNova(null)} style={{ height: '48px', padding: '0 12px', font: "600 15px 'Inter'", color: '#fff' }}>
         Depois
       </button>
-      <button type="button" className="r-btn" onClick={() => (window.location.href = nova.apk)} style={{ height: '48px', padding: '0 16px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>
+      <button type="button" className="r-btn" onClick={() => (window.location.href = nova.apk)} style={{ height: '48px', padding: '0 16px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>
         Atualizar
       </button>
     </div>

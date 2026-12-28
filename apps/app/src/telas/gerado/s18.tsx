@@ -14,15 +14,15 @@ export function Tela18_1() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Antes de viajar · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Passaporte, passo a passo.
         </div>
         <div style={{ marginTop: "10px", background: "var(--cartao-2)", padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <div>
-            <div style={{ font: "600 15px 'Open Sans'" }}>
+            <div style={{ font: "600 15px 'Inter'" }}>
               Taxa e prazo no plano
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -30,17 +30,17 @@ export function Tela18_1() {
             </div>
           </div>
           <div style={{ textAlign: "right" }}>
-            <span style={{ font: "600 14px 'Open Sans'", color: "var(--azul)" }}>
+            <span style={{ font: "600 14px 'Inter'", color: "var(--azul)" }}>
               ▤ Referência
             </span>
           </div>
         </div>
         <div style={{ display: "flex", gap: "12px", padding: "10px 0", borderBottom: "1px solid var(--linha)" }}>
-          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Lexend Exa'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
             1
           </div>
           <div>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Agendar na Polícia Federal
             </div>
             <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -49,11 +49,11 @@ export function Tela18_1() {
           </div>
         </div>
         <div style={{ display: "flex", gap: "12px", padding: "10px 0", borderBottom: "1px solid var(--linha)" }}>
-          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Lexend Exa'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
             2
           </div>
           <div>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Pagar a taxa
             </div>
             <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -62,11 +62,11 @@ export function Tela18_1() {
           </div>
         </div>
         <div style={{ display: "flex", gap: "12px", padding: "10px 0", borderBottom: "1px solid var(--linha)" }}>
-          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Lexend Exa'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
             3
           </div>
           <div>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Ir ao atendimento
             </div>
             <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -75,11 +75,11 @@ export function Tela18_1() {
           </div>
         </div>
         <div style={{ display: "flex", gap: "12px", padding: "10px 0", borderBottom: "1px solid var(--linha)" }}>
-          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Lexend Exa'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: "30px", height: "30px", flex: "none", background: "var(--fundo-escuro)", color: "#fff", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
             4
           </div>
           <div>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Retirar o passaporte
             </div>
             <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -92,10 +92,10 @@ export function Tela18_1() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("https://www.gov.br/pf/pt-br/assuntos/passaporte")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("https://www.gov.br/pf/pt-br/assuntos/passaporte")}>
           Abrir o site da Polícia Federal
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Lembrar de agendar até 12 dez
         </div>
       </div>
@@ -114,68 +114,68 @@ export function Tela18_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Antes de viajar · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           O que pedem na chegada.
         </div>
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Visto
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Hoje não é exigido de brasileiros na França, para estadias curtas
               </div>
             </div>
-            <span style={{ color: "var(--azul)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--azul)", font: "600 14px 'Inter'", textAlign: "right" }}>
               Conferir
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "76px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Autorização eletrônica (ETIAS)
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 A União Europeia vem adiando o início. Veja no site oficial se já vale para 12 jul de 2027
               </div>
             </div>
-            <span style={{ color: "var(--azul)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--azul)", font: "600 14px 'Inter'", textAlign: "right" }}>
               Conferir
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "76px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Comprovantes na fronteira
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Passagem de volta, reserva do hotel e dinheiro para a estadia. Já ficam na Carteira
               </div>
             </div>
-            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
               ›
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Vacinas
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Para a França não há exigência geral. Confira a lista do Ministério da Saúde
               </div>
             </div>
-            <span style={{ color: "var(--azul)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--azul)", font: "600 14px 'Inter'", textAlign: "right" }}>
               Conferir
             </span>
           </div>
         </div>
         <div style={{ marginTop: "10px" }}>
-          <span style={{ font: "600 14px 'Open Sans'", color: "var(--azul)" }}>
+          <span style={{ font: "600 14px 'Inter'", color: "var(--azul)" }}>
             ▤ Referência · conferido em 04/11/2026
           </span>
         </div>
@@ -184,7 +184,7 @@ export function Tela18_2() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Abrir sites oficiais
         </div>
       </div>
@@ -203,15 +203,15 @@ export function Tela18_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Antes de viajar · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Seguro: o que conferir.
         </div>
         <div style={{ marginTop: "10px", background: "var(--cartao-2)", padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <div>
-            <div style={{ font: "600 15px 'Open Sans'" }}>
+            <div style={{ font: "600 15px 'Inter'" }}>
               Já no seu plano
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -219,68 +219,68 @@ export function Tela18_3() {
             </div>
           </div>
           <div style={{ textAlign: "right" }}>
-            <b style={{ font: "600 18px 'Lexend Exa'" }}>
+            <b style={{ font: "600 18px 'Inter'" }}>
               R$ 200
             </b>
             <div>
-              <span style={{ font: "600 14px 'Open Sans'", color: "var(--azul)" }}>
+              <span style={{ font: "600 14px 'Inter'", color: "var(--azul)" }}>
                 ≈ Estimativa
               </span>
             </div>
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Uma boa apólice tem
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Despesas médicas
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Consultas, internação e remédios no exterior
             </div>
           </div>
-          <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
             
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Bagagem
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Extravio, atraso e danos
             </div>
           </div>
-          <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
             
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Cancelamento
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Se você precisar desistir antes
             </div>
           </div>
-          <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
             
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Assistência em português
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Atendimento 24 horas
             </div>
           </div>
-          <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
             
           </span>
         </div>
@@ -289,7 +289,7 @@ export function Tela18_3() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("17.2")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("17.2")}>
           Guardar minha apólice
         </div>
       </div>
@@ -308,18 +308,18 @@ export function Tela18_4() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Antes de viajar · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Dinheiro e internet.
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
           Como levar dinheiro
         </div>
         <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Cartão de crédito internacional
             </div>
             <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -332,7 +332,7 @@ export function Tela18_4() {
         </div>
         <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Dinheiro em espécie
             </div>
             <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -345,7 +345,7 @@ export function Tela18_4() {
         </div>
         <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Conta ou cartão em moeda estrangeira
             </div>
             <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -357,49 +357,49 @@ export function Tela18_4() {
           </span>
         </div>
         <div style={{ marginTop: "10px" }}>
-          <span style={{ font: "600 14px 'Open Sans'", color: "var(--azul)" }}>
+          <span style={{ font: "600 14px 'Inter'", color: "var(--azul)" }}>
             ▤ IOF e câmbio · Banco Central e Receita, 04/11/2026
           </span>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
           Como ficar online
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Roaming da operadora
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Usa seu número, o custo vem na fatura
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               eSIM de viagem
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Instala antes de embarcar, sem trocar o chip
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Chip local
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Compra no destino e troca o número
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>

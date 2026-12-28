@@ -28,6 +28,6 @@
 }
 /* Bolinha de avisos não lidos (28/12). */
 .aba-indicador { position: relative; }
-.aba-bolinha { position: absolute; top: -2px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 11px/17px 'Open Sans'; text-align: center; box-shadow: 0 0 0 2px var(--fundo); }
+.aba-bolinha { position: absolute; top: -2px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 11px/17px 'Inter'; text-align: center; box-shadow: 0 0 0 2px var(--fundo); }
 .aba-foto { display: inline-flex; border-radius: 50%; }
 .aba-foto.ativa { box-shadow: 0 0 0 2px #C8553D; }

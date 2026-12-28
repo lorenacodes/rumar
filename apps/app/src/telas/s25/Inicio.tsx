@@ -72,8 +72,8 @@ function CartaoGrande({ d, favorito, i = 0, total = 0 }: { d: DestinoCartao; fav
       <FotoDestino nome={d.foto ?? d.nome} credito={false} />
       <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 25%, rgba(0,0,0,.82) 100%)' }} />
       <span style={{ position: 'absolute', left: 16, right: 16, bottom: 16, zIndex: 2, color: '#fff' }}>
-        {favorito ? <span style={{ display: 'block', font: "500 13px/17px 'Open Sans'", opacity: 0.9, marginBottom: '2px' }}>Seu favorito</span> : null}
-        <span style={{ display: 'block', font: "600 26px/30px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{d.nome}</span>
+        {favorito ? <span style={{ display: 'block', font: "500 13px/17px 'Inter'", opacity: 0.9, marginBottom: '2px' }}>Seu favorito</span> : null}
+        <span style={{ display: 'block', font: "600 26px/30px 'Inter'", letterSpacing: '-0.02em' }}>{d.nome}</span>
         <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{d.pais} · {chamada(d)}</span>
       </span>
     </button>
@@ -87,7 +87,7 @@ function CartaoPequeno({ d, i = 0, total = 0 }: { d: DestinoCartao; i?: number; 
       style={{ position: 'relative', flex: 'none', width: '58%', maxWidth: '260px', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '16px', scrollSnapAlign: 'start', background: 'var(--cartao-2)' }}>
       <FotoDestino nome={d.foto ?? d.nome} credito={false} />
       <span style={sombraTexto}>
-        <b style={{ display: 'block', font: "600 19px/23px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{d.nome}</b>
+        <b style={{ display: 'block', font: "600 19px/23px 'Inter'", letterSpacing: '-0.02em' }}>{d.nome}</b>
         <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{chamada(d)}</span>
       </span>
     </button>
@@ -115,7 +115,7 @@ export function AmigosEstiveram() {
                     <Avatar userId={c.user_id} nome={c.nome} tamanho={24} />
                     <b style={{ fontSize: '13px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.nome.split(' ')[0]}</b>
                   </span>
-                  <b style={{ display: 'block', font: "600 18px/22px 'Lexend Exa'", marginTop: '6px' }}>{c.titulo}</b>
+                  <b style={{ display: 'block', font: "600 18px/22px 'Inter'", marginTop: '6px' }}>{c.titulo}</b>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginTop: '2px' }}>
                     {c.nota ? <Estrelas nota={c.nota} tamanho={12} /> : null}
                     <span>{c.tipo === 'viagem' ? `${c.fotos} ${c.fotos === 1 ? 'foto' : 'fotos'}` : c.cidade ?? ''}</span>
@@ -155,7 +155,7 @@ export function ViagensDaGalera() {
                     <Avatar userId={c.user_id} nome={c.nome} tamanho={24} />
                     <b style={{ fontSize: '13px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.nome.split(' ')[0]}</b>
                   </span>
-                  <b style={{ display: 'block', font: "600 18px/22px 'Lexend Exa'", marginTop: '6px' }}>{c.destino}</b>
+                  <b style={{ display: 'block', font: "600 18px/22px 'Inter'", marginTop: '6px' }}>{c.destino}</b>
                   <span style={{ display: 'block', fontSize: '13px', marginTop: '2px' }}>{textoMotivo(c) ?? (c.fotos ? `${c.fotos} ${c.fotos === 1 ? 'foto' : 'fotos'}` : `${c.lugares} lugares`)}</span>
                 </span>
               </span>
@@ -195,7 +195,7 @@ export function Curiosos() {
               style={{ position: 'relative', flex: 'none', width: '58%', maxWidth: '260px', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '16px', scrollSnapAlign: 'start', background: 'var(--cartao-2)' }}>
               <img src={c.foto} alt={`Foto de ${c.nome}`} loading="lazy" onError={() => setItens((l) => l.filter((x) => x.id !== c.id))} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.1) contrast(1.05)' }} />
               <span style={sombraTexto}>
-                <b style={{ font: "600 17px/22px 'Lexend Exa'", overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{c.nome}</b>
+                <b style={{ font: "600 17px/22px 'Inter'", overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{c.nome}</b>
                 <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{c.onde}</span>
               </span>
             </button>
@@ -206,7 +206,7 @@ export function Curiosos() {
   );
 }
 
-const Rot = ({ t }: { t: string }) => <h2 style={{ font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em', margin: '22px 0 8px' }}>{t}</h2>;
+const Rot = ({ t }: { t: string }) => <h2 style={{ font: "600 18px 'Inter'", letterSpacing: '-0.02em', margin: '22px 0 8px' }}>{t}</h2>;
 // Fotos grandes com a ponta da próxima à vista (D-081): dá para ver que há mais sem rolar a tela inteira.
 const fileira = { display: 'flex', alignItems: 'flex-start', gap: '12px', overflowX: 'auto', margin: '0 -20px', padding: '0 20px 4px', scrollPaddingLeft: '20px', scrollbarWidth: 'none', scrollSnapType: 'x mandatory' } as const;
 const sombraTexto = { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '40px 14px 14px', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.82))', color: '#fff', textAlign: 'left' } as const;
@@ -243,7 +243,7 @@ function Pendencias({ convites, pedidos }: { convites: number; pedidos: number }
   return (
     <ul aria-label="Avisos" style={{ listStyle: 'none', margin: '10px 0 0', padding: 0 }}>
       <li>
-        <button type="button" className="r-btn" onClick={() => navegar(x.ir)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', width: '100%', minHeight: '44px', padding: 0, textAlign: 'left', font: "500 15px/20px 'Open Sans'", color: 'var(--texto)' }}>
+        <button type="button" className="r-btn" onClick={() => navegar(x.ir)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', width: '100%', minHeight: '44px', padding: 0, textAlign: 'left', font: "500 15px/20px 'Inter'", color: 'var(--texto)' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {x.destaque ? <span aria-hidden="true" style={{ flex: 'none', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--azul)' }} /> : null}
             {x.texto}
@@ -294,7 +294,7 @@ export function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: b
       <button type="button" className="r-btn" aria-label={`Meus favoritos${quantos ? ` (${quantos})` : ''}`} aria-expanded={aberto} onClick={() => setAberto(!aberto)}
         style={{ position: 'relative', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: 'var(--cartao-2)' }}>
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={quantos ? 'var(--vermelho)' : 'none'} stroke={quantos ? 'var(--vermelho)' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
-        {quantos ? <span style={{ position: 'absolute', top: '2px', right: '2px', minWidth: '16px', height: '16px', padding: '0 4px', boxSizing: 'border-box', borderRadius: '8px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 10px/16px 'Open Sans'", textAlign: 'center' }}>{quantos}</span> : null}
+        {quantos ? <span style={{ position: 'absolute', top: '2px', right: '2px', minWidth: '16px', height: '16px', padding: '0 4px', boxSizing: 'border-box', borderRadius: '8px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 10px/16px 'Inter'", textAlign: 'center' }}>{quantos}</span> : null}
       </button>
       {aberto ? createPortal(<PainelFavoritos sessao={sessao} aoFechar={() => setAberto(false)} />, document.querySelector('.tela') ?? document.body) : null}
     </span>
@@ -438,7 +438,7 @@ export function Inicio() {
         ) : null}
 
         {!useDemoInicio && (!sessao || viagem === null) ? <OQueFaz /> : null}
-        <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
+        <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
           {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao ? 'Para onde agora?' : 'Para onde você quer ir?'}
         </h1>
 
@@ -452,19 +452,19 @@ export function Inicio() {
             <FotosQuePassam destinoId={viagem.destino_id ?? null} nome={viagem.destino} />
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,.05) 15%, rgba(0,0,0,.78) 100%)' }} />
             <span style={{ position: 'absolute', left: 20, right: 20, bottom: 18, zIndex: 2 }}>
-              <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>Dia {Math.min(hoje.dia, hoje.total)} de {hoje.total}{hoje.clima ? ` · ${hoje.clima}` : ''}</span>
-              <span style={{ display: 'block', font: "700 32px/36px 'Lexend Exa'", letterSpacing: '-0.03em', marginTop: '2px' }}>Hoje em {viagem.destino}</span>
+              <span style={{ display: 'block', font: "500 14px/18px 'Inter'", opacity: 0.92 }}>Dia {Math.min(hoje.dia, hoje.total)} de {hoje.total}{hoje.clima ? ` · ${hoje.clima}` : ''}</span>
+              <span style={{ display: 'block', font: "700 32px/36px 'Inter'", letterSpacing: '-0.03em', marginTop: '2px' }}>Hoje em {viagem.destino}</span>
               {hoje.paradas.length ? (
-                <span style={{ display: 'block', marginTop: '6px', font: "500 15px/21px 'Open Sans'" }}>{hoje.paradas.slice(0, 3).map((n, i) => <span key={n} style={{ display: 'block' }}>{i + 1}. {n}</span>)}</span>
-              ) : <span style={{ display: 'block', marginTop: '6px', font: "500 15px/21px 'Open Sans'" }}>Dia livre. Escolha um passeio.</span>}
-              <span style={{ display: 'block', font: "600 14px 'Open Sans'", marginTop: '8px' }}>Abrir o dia ›</span>
+                <span style={{ display: 'block', marginTop: '6px', font: "500 15px/21px 'Inter'" }}>{hoje.paradas.slice(0, 3).map((n, i) => <span key={n} style={{ display: 'block' }}>{i + 1}. {n}</span>)}</span>
+              ) : <span style={{ display: 'block', marginTop: '6px', font: "500 15px/21px 'Inter'" }}>Dia livre. Escolha um passeio.</span>}
+              <span style={{ display: 'block', font: "600 14px 'Inter'", marginTop: '8px' }}>Abrir o dia ›</span>
             </span>
           </button>
         ) : sessao && viagem ? (
           // 27/12 (fundadora: "algo que se destaque"): a próxima viagem vira um cartão de embarque.
           <CartaoEmbarque destino={viagem.destino} destinoId={viagem.destino_id ?? null} origem={origem?.nome} dataIda={viagem.data_ida} noites={viagem.noites}
             topo="Sua próxima viagem" selo={dias === 0 ? 'É hoje' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}
-            aviso={avisoPassagem ? <span style={{ display: 'inline-block', marginTop: '6px', padding: '3px 8px', borderRadius: '8px', background: 'var(--amarelo)', color: '#14171f', font: "700 13px 'Open Sans'" }}>Passagem {abaixo(avisoPassagem)}</span> : null}
+            aviso={avisoPassagem ? <span style={{ display: 'inline-block', marginTop: '6px', padding: '3px 8px', borderRadius: '8px', background: 'var(--amarelo)', color: '#14171f', font: "700 13px 'Inter'" }}>Passagem {abaixo(avisoPassagem)}</span> : null}
             lembrete={lembrarGuardar ? 'Guardou algo este mês?' : null} aoTocar={() => navegar(`/viagem/${viagem.id}`)} rotulo={`Próxima viagem: ${viagem.destino}`}
             story={{ id: viagem.id, numero: dias === 0 ? 'Hoje' : String(dias), legenda: dias === 0 ? 'é dia de embarcar' : dias === 1 ? 'dia para embarcar' : 'dias para embarcar' }} />
         ) : null}
@@ -476,10 +476,10 @@ export function Inicio() {
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 25%, rgba(0,0,0,.82) 100%)' }} />
             <span style={{ position: 'absolute', left: 20, right: 20, bottom: 18, zIndex: 2, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', color: '#fff' }}>
               <span>
-                <b style={{ display: 'block', font: "700 24px/28px 'Lexend Exa'", letterSpacing: '-0.03em' }}>Como foi {voltou.destino}?</b>
+                <b style={{ display: 'block', font: "700 24px/28px 'Inter'", letterSpacing: '-0.03em' }}>Como foi {voltou.destino}?</b>
                 <span style={{ display: 'block', fontSize: '14px', marginTop: '2px', opacity: 0.92 }}>Avalie e poste suas fotos</span>
               </span>
-              <span style={{ flex: 'none', padding: '9px 16px', borderRadius: '999px', background: '#fff', color: '#14171f', font: "600 14px 'Open Sans'" }}>Avaliar</span>
+              <span style={{ flex: 'none', padding: '9px 16px', borderRadius: '999px', background: '#fff', color: '#14171f', font: "600 14px 'Inter'" }}>Avaliar</span>
             </span>
           </button>
         ) : null}

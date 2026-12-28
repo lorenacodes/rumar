@@ -78,7 +78,7 @@ export function FotoDestino({ nome, credito = true }: { nome: string; credito?: 
       {credito ? (
       <span
         title={`${foto.autor} · ${foto.licenca}`}
-        style={{ position: 'absolute', left: 6, bottom: 4, right: 6, zIndex: 1, font: "400 10px/13px 'Open Sans'", color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        style={{ position: 'absolute', left: 6, bottom: 4, right: 6, zIndex: 1, font: "400 10px/13px 'Inter'", color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         Foto: {foto.autor} · {foto.licenca}
       </span>
       ) : null}
@@ -115,11 +115,11 @@ export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto =
       ) : (
         compacto ? (
           // Miniatura: só a inicial, sem texto espremido.
-          <span aria-label="Sem foto conferida" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', font: "600 22px 'Lexend Exa'", color: 'var(--texto-sec)' }}>
+          <span aria-label="Sem foto conferida" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', font: "600 22px 'Inter'", color: 'var(--texto-sec)' }}>
             {(base?.nome ?? id).replace(/[^\p{L}]/gu, '')[0]?.toUpperCase() ?? '·'}
           </span>
         ) : (
-          <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 13px 'Open Sans'", color: 'var(--texto-sec)', textAlign: 'center', padding: '8px' }}>
+          <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 13px 'Inter'", color: 'var(--texto-sec)', textAlign: 'center', padding: '8px' }}>
             Sem foto conferida deste lugar
           </span>
         )
@@ -138,7 +138,7 @@ function FotoIlustrativa({ foto, proporcao, compacto }: { foto: FotoTipo & { cha
     <div className="foto-ilustrativa" data-chave={foto.chave} style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: 'var(--cartao-2)' }}>
       {!falhou ? <img src={`${import.meta.env.BASE_URL}${foto.arquivo}`} alt="Foto ilustrativa do tipo de comida" loading="lazy" onError={() => setFalhou(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.1)' }} /> : null}
       {!compacto && !falhou ? (
-        <a href={foto.pagina} target="_blank" rel="noreferrer" title={`${foto.autor} · ${foto.licenca}`} style={{ position: 'absolute', left: 8, bottom: 8, padding: '3px 8px', borderRadius: '10px', background: 'rgba(0,0,0,.6)', color: '#fff', font: "600 12px 'Open Sans'" }}>Foto ilustrativa</a>
+        <a href={foto.pagina} target="_blank" rel="noreferrer" title={`${foto.autor} · ${foto.licenca}`} style={{ position: 'absolute', left: 8, bottom: 8, padding: '3px 8px', borderRadius: '10px', background: 'rgba(0,0,0,.6)', color: '#fff', font: "600 12px 'Inter'" }}>Foto ilustrativa</a>
       ) : null}
     </div>
   );

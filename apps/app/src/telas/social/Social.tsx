@@ -40,7 +40,7 @@ export function Social() {
       <main className="tela" data-tela="social" data-real="social">
         <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
           <Voltar para="/perfil" />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Perfil · Amigos</div>
+          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Perfil · Amigos</div>
           <h1 style={titulo}>Viaje com amigos.</h1>
           <p style={{ fontSize: '16px', lineHeight: '24px' }}>Adicione amigos, veja os roteiros que eles compartilham e planejem a mesma viagem juntos.</p>
         </div>
@@ -61,7 +61,7 @@ export function Social() {
     <main className="tela" data-tela="social" data-real="social">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         <Voltar para="/perfil" />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Perfil · Amigos</div>
+          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Perfil · Amigos</div>
         <h1 style={titulo}>Amigos e viagens.</h1>
         {meu ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '4px' }}>Você é <b style={{ color: 'var(--texto)' }}>@{meu}</b>: passe esse nome para seus amigos te acharem.</div> : null}
         {meu === null ? (
@@ -130,7 +130,7 @@ export function Social() {
   );
 }
 
-const titulo = { margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' } as const;
+const titulo = { margin: '6px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' } as const;
 const linha = { display: 'flex', alignItems: 'center', gap: '10px', minHeight: '60px', borderBottom: '1px solid var(--linha)' } as const;
 const sub = { display: 'block', fontSize: '13px', color: 'var(--texto-sec)' } as const;
-const acao = { minHeight: '40px', padding: '0 12px', border: '1px solid var(--linha)', font: "600 14px 'Open Sans'" } as const;
+const acao = { minHeight: '40px', padding: '0 12px', border: '1px solid var(--linha)', font: "600 14px 'Inter'" } as const;

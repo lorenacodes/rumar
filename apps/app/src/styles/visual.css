@@ -87,9 +87,8 @@ html:not(.modo-design) .tela button.r-btn[style*="height: 46px"][style*="backgro
   text-align: center;
 }
 
-/* Espaço entre palavras (D-050): a Lexend Exa é uma fonte larga e o espaço dela fica grande.
+/* Espaço entre palavras (D-050; desde 28/12 tudo é Inter, por isso não vale mais para todo texto): a Lexend Exa era uma fonte larga e o espaço dela fica grande.
    Mantém a fonte e aproxima as palavras. Só no visual novo (fora do modo de comparação com o design). */
-html:not(.modo-design) [style*="Lexend Exa"],
 html:not(.modo-design) .tela h1,
 html:not(.modo-design) .titulo-tela,
 html:not(.modo-design) .postal-legenda b,
@@ -111,7 +110,7 @@ html:not(.modo-design) .voltar {
   border-radius: 12px;
   background: var(--cartao-2);
   color: var(--texto);
-  font: 600 15px 'Open Sans' !important;
+  font: 600 15px 'Inter' !important;
 }
 html:not(.modo-design) .voltar .voltar-seta { display: none; }
 html:not(.modo-design) .voltar .voltar-icone { display: block; flex: none; }
@@ -381,18 +380,18 @@ html:not(.modo-design) .tela .chave-novidades { border-radius: 0 !important; }
 .quem-foi > a { flex: none; min-height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--superficie); color: var(--azul); font-weight: 600; font-size: 14px; text-decoration: none; }
 /* Passagens vistas (D-107) */
 .voos { margin-top: 8px; padding: 12px 14px; border-radius: 8px; background: var(--cartao-1); display: flex; flex-direction: column; gap: 8px; }
-.voos-titulo { margin: 0; font: 600 14px/20px 'Open Sans'; color: var(--texto-sec); }
-.voos-barato { margin: 0; font: 600 15px/21px 'Open Sans'; color: var(--verde); }
+.voos-titulo { margin: 0; font: 600 14px/20px 'Inter'; color: var(--texto-sec); }
+.voos-barato { margin: 0; font: 600 15px/21px 'Inter'; color: var(--verde); }
 .voo { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: start; padding: 12px; border-radius: 8px; background: var(--superficie); }
 .voo-destaque { box-shadow: inset 0 0 0 2px var(--azul); }
-.voo-texto { min-width: 0; display: flex; flex-direction: column; font: 400 15px/21px 'Open Sans'; }
+.voo-texto { min-width: 0; display: flex; flex-direction: column; font: 400 15px/21px 'Inter'; }
 .voo-texto small { font-size: 13px; color: var(--texto-sec); }
-.voo > b { font: 700 16px 'Open Sans'; white-space: nowrap; }
+.voo > b { font: 700 16px 'Inter'; white-space: nowrap; }
 .voo-acoes { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
-.voo-acoes > * { min-height: 40px; min-width: 72px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border-radius: 8px; font: 600 14px 'Open Sans'; text-decoration: none; }
+.voo-acoes > * { min-height: 40px; min-width: 72px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border-radius: 8px; font: 600 14px 'Inter'; text-decoration: none; }
 .voo-usar { background: var(--acao); color: #fff; }
 .voo-acoes > a { background: var(--cartao-1); color: var(--azul); }
-.voos-mais { align-self: flex-start; min-height: 36px; color: var(--azul); font: 600 14px 'Open Sans'; }
+.voos-mais { align-self: flex-start; min-height: 36px; color: var(--azul); font: 600 14px 'Inter'; }
 
 
 /* Cantos (25/12, pedido da fundadora): só dois tamanhos, nada de pílula. 8px em botões, campos e cartões
@@ -404,12 +403,12 @@ html:not(.modo-design) [style*="border-radius: 16px"], html:not(.modo-design) [s
 html:not(.modo-design) [style*="border-radius: 20px"], html:not(.modo-design) [style*="border-radius: 22px"],
 html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [style*="border-radius: 26px"] { border-radius: 12px !important; }
 .voo-preco { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-.voo-preco b { font: 700 16px 'Open Sans'; white-space: nowrap; }
+.voo-preco b { font: 700 16px 'Inter'; white-space: nowrap; }
 .voo-preco small { font-size: 13px; line-height: 18px; color: var(--texto-sec); }
-.voo-na-conta { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; font: 600 14px 'Open Sans'; color: var(--verde); }
+.voo-na-conta { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; font: 600 14px 'Inter'; color: var(--verde); }
 /* Quando dá para ir (D-112) */
 .quando-ir { margin-top: 12px; padding: 14px; border-radius: 8px; background: var(--cartao-1); display: flex; flex-direction: column; gap: 6px; }
-.quando-ir-titulo { font: 600 18px/24px 'Lexend Exa'; letter-spacing: -0.01em; }
+.quando-ir-titulo { font: 600 18px/24px 'Inter'; letter-spacing: -0.01em; }
 .quando-ir-sub { font-size: 15px; line-height: 21px; color: var(--texto-sec); }
 .quando-ir-sobra { font-size: 15px; line-height: 21px; color: var(--texto); }
 .quando-ir-sobra b { font-weight: 700; }
@@ -424,37 +423,37 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .quando-ir-mes small { display: block; font-size: 13px; color: var(--texto-sec); }
 .quando-ir-mes small.folga { color: var(--verde); font-weight: 700; }
 .quando-ir-mes small.falta { color: var(--vermelho); }
-.quando-ir-botao { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--acao); color: #fff; font: 600 15px 'Open Sans'; margin-top: 4px; }
+.quando-ir-botao { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--acao); color: #fff; font: 600 15px 'Inter'; margin-top: 4px; }
 .quando-ir-meses { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
 .quando-ir-mes { flex: none; min-width: 76px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 10px; border-radius: 8px; background: var(--superficie); color: var(--texto); font-size: 13px; }
-.quando-ir-mes b { font: 700 14px 'Open Sans'; white-space: nowrap; }
+.quando-ir-mes b { font: 700 14px 'Inter'; white-space: nowrap; }
 .quando-ir-mes.escolhido { box-shadow: inset 0 0 0 2px var(--azul); }
 /* Para onde dá (D-113) */
 .pod-ajustes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-.pod-contador > span { display: block; font: 700 15px/20px 'Open Sans'; margin-bottom: 6px; }
+.pod-contador > span { display: block; font: 700 15px/20px 'Inter'; margin-bottom: 6px; }
 .pod-contador > div { display: flex; align-items: center; gap: 10px; }
-.pod-contador button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 8px; background: var(--cartao-1); font: 600 20px 'Open Sans'; }
-.pod-contador output { min-width: 24px; text-align: center; font: 600 20px 'Lexend Exa'; }
+.pod-contador button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 8px; background: var(--cartao-1); font: 600 20px 'Inter'; }
+.pod-contador output { min-width: 24px; text-align: center; font: 600 20px 'Inter'; }
 .pod-saida { margin: 12px 0 0; font-size: 15px; color: var(--texto-sec); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pod-saida button { min-height: 44px; color: var(--azul); font-weight: 600; }
 .pod-status { margin: 18px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 21px; color: var(--texto-sec); }
-.pod-status b { font: 600 18px/24px 'Lexend Exa'; color: var(--texto); }
-.pod-titulo { margin: 20px 0 10px; font: 600 20px/26px 'Lexend Exa'; letter-spacing: -0.01em; }
+.pod-status b { font: 600 18px/24px 'Inter'; color: var(--texto); }
+.pod-titulo { margin: 20px 0 10px; font: 600 20px/26px 'Inter'; letter-spacing: -0.01em; }
 .pod-lista { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 900px) { .pod-lista { grid-template-columns: repeat(3, 1fr); } }
 .pod-cartao { position: relative; display: block; width: 100%; height: 220px; border-radius: 12px; overflow: hidden; text-align: left; background: var(--fundo-escuro); color: #fff; }
 .pod-cartao-sombra { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.8) 100%); }
 .pod-cartao-texto { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 19px; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
-.pod-cartao-texto b { font: 700 24px/28px 'Lexend Exa'; letter-spacing: -0.02em; }
+.pod-cartao-texto b { font: 700 24px/28px 'Inter'; letter-spacing: -0.02em; }
 .pod-sobra { font-weight: 700; color: #b9f6ca; }
-.pod-mais { margin-top: 12px; min-height: 44px; color: var(--azul); font: 600 15px 'Open Sans'; }
+.pod-mais { margin-top: 12px; min-height: 44px; color: var(--azul); font: 600 15px 'Inter'; }
 .pergunta-valor { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .pergunta-valor .r-input { width: 100%; height: 52px; padding: 0 16px; border-radius: 8px; font-size: 18px; box-sizing: border-box; }
 .pergunta-valor .oquefaz-limpo-botao { margin-top: 0 !important; }
-.pergunta-valor-outro { display: block; min-height: 44px; margin-top: 4px; color: var(--azul); font: 600 15px 'Open Sans'; }
+.pergunta-valor-outro { display: block; min-height: 44px; margin-top: 4px; color: var(--azul); font: 600 15px 'Inter'; }
 .pod-outra { margin-top: 16px; padding: 14px; border-radius: 8px; background: var(--cartao-1); display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 21px; color: var(--texto-sec); }
-.pod-outra b { font: 600 17px/23px 'Lexend Exa'; color: var(--texto); }
-.pod-outra button { align-self: flex-start; margin-top: 6px; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--acao); color: #fff; font: 600 15px 'Open Sans'; }
+.pod-outra b { font: 600 17px/23px 'Inter'; color: var(--texto); }
+.pod-outra button { align-self: flex-start; margin-top: 6px; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--acao); color: #fff; font: 600 15px 'Inter'; }
 .pod-cartao.sem-foto { height: auto; background: var(--cartao-1); color: var(--texto); }
 .pod-cartao.sem-foto .pod-cartao-texto { position: static; padding: 14px 16px; text-shadow: none; }
 .pod-cartao.sem-foto .pod-cartao-texto b { font-size: 20px; line-height: 24px; }
@@ -462,31 +461,31 @@ html:not(.modo-design) [style*="border-radius: 24px"], html:not(.modo-design) [s
 .atalho-para-onde { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: 12px; padding: 14px 16px; border-radius: 8px; background: var(--cartao-1); text-align: left; }
 .atalho-para-onde { position: relative; padding-right: 40px !important; }
 .atalho-para-onde::after { content: ''; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; border-top: 2px solid var(--azul); border-right: 2px solid var(--azul); transform: translateY(-50%) rotate(45deg); }
-.atalho-para-onde b { font: 600 17px/23px 'Lexend Exa'; color: var(--azul); }
+.atalho-para-onde b { font: 600 17px/23px 'Inter'; color: var(--azul); }
 .atalho-para-onde span { font-size: 14px; line-height: 20px; color: var(--texto-sec); }
-.voo-companhia { font: 700 16px/22px 'Open Sans'; color: var(--texto); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.voo-companhia { font: 700 16px/22px 'Inter'; color: var(--texto); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .logo-cia { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 8px; background: #fff; }
 .logo-cia img { display: block; width: auto; height: 20px; }
 .nv-saida { display: flex; align-items: center; gap: 4px; margin: 14px 0 0; font-size: 15px; color: var(--texto-sec); }
-.nv-saida button { min-height: 44px; padding: 0 8px; color: var(--azul); font: 600 15px 'Open Sans'; }
+.nv-saida button { min-height: 44px; padding: 0 8px; color: var(--azul); font: 600 15px 'Inter'; }
 .nv-passos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 14px; }
 .nv-passos span { height: 4px; border-radius: 2px; background: var(--linha); }
 .nv-passos span.feito { background: var(--acao); }
 .nv-resumo { margin-top: 16px; padding: 4px 16px; border-radius: 12px; background: var(--cartao-1); }
 .nv-resumo-topo { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
-.nv-resumo-topo b { font: 600 18px/24px 'Lexend Exa'; }
+.nv-resumo-topo b { font: 600 18px/24px 'Inter'; }
 .nv-resumo-topo span { font-size: 14px; color: var(--texto-sec); }
 .nv-resumo-linha { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--linha); font-size: 15px; }
 .nv-resumo-linha:last-child { border-bottom: 0; }
-.nv-resumo-linha b { font: 700 16px 'Open Sans'; }
+.nv-resumo-linha b { font: 700 16px 'Inter'; }
 /* 27/12: o que falta no resumo não é alerta (dá para anotar depois): texto neutro. */
 .nv-resumo-linha b.falta { font-weight: 500; color: var(--texto-sec); }
-.nv-resumo-linha button { min-height: 44px; padding: 0 4px; color: var(--azul); font: 600 14px 'Open Sans'; }
-.nv-sub { margin: 24px 0 0; font: 600 20px 'Lexend Exa'; letter-spacing: -0.02em; }
+.nv-resumo-linha button { min-height: 44px; padding: 0 4px; color: var(--azul); font: 600 14px 'Inter'; }
+.nv-sub { margin: 24px 0 0; font: 600 20px 'Inter'; letter-spacing: -0.02em; }
 .quando-ir.so-meses { background: transparent; padding: 0; margin-top: 14px; }
 .quando-ir.so-meses .quando-ir-mes { background: var(--cartao-1); }
 .clima-data { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: var(--destaque-claro); font-size: 15px; line-height: 21px; color: var(--texto-sec); }
-.clima-data b { font: 600 16px/22px 'Open Sans'; color: var(--texto); }
+.clima-data b { font: 600 16px/22px 'Inter'; color: var(--texto); }
 .clima-data .clima-levar { color: var(--texto); font-weight: 600; }
 
 /* Superfícies (D-117): branco no tema claro; no escuro, um cinza-azulado um pouco acima do fundo. */
@@ -561,7 +560,7 @@ html:not(.modo-design) .botao-principal:not(:disabled) { background: var(--acao)
 .convite-foto { flex: none; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; display: block; }
 .convite-foto img, .convite-foto > * { width: 100%; height: 100%; object-fit: cover; }
 .convite-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 14px; line-height: 19px; color: var(--texto-sec); }
-.convite-texto b { font: 600 17px/22px 'Lexend Exa'; letter-spacing: -0.02em; color: var(--texto); }
+.convite-texto b { font: 600 17px/22px 'Inter'; letter-spacing: -0.02em; color: var(--texto); }
 .convite-data { font-size: 13px; }
 .convite-acoes { display: flex; gap: 8px; margin-top: 10px; }
 .convite-entrar { min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--azul); color: #fff; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
@@ -578,7 +577,7 @@ html:not(.modo-design) .voltar {
   width: 40px !important; padding: 0 !important; justify-content: center;
 }
 html:not(.modo-design) .voltar .voltar-texto { display: none; }
-html:not(.modo-design) .rotulo-secao { font: 700 18px/24px 'Open Sans' !important; letter-spacing: -0.01em; margin: 26px 0 10px !important; }
+html:not(.modo-design) .rotulo-secao { font: 700 18px/24px 'Inter' !important; letter-spacing: -0.01em; margin: 26px 0 10px !important; }
 html[data-tema="claro"]:not(.modo-design) :is(.quando-ir, .voos, .convite) {
   background: #fff !important; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 20px rgba(16, 24, 40, 0.07); border: 0 !important;
 }
@@ -592,14 +591,14 @@ html:not(.modo-design) .rodape {
    Partes da viagem: abas de texto com traço azul embaixo. Dias: tira de calendário compacta. */
 html .tela .abas-texto { display: flex; gap: 20px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; border-bottom: 1px solid var(--linha); }
 html .tela .abas-texto::-webkit-scrollbar { display: none; }
-html .tela .abas-texto > button { flex: none; height: 44px; padding: 0; background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; margin-bottom: -1px; white-space: nowrap; font: 500 15px 'Open Sans', sans-serif; color: var(--texto-sec); }
+html .tela .abas-texto > button { flex: none; height: 44px; padding: 0; background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; margin-bottom: -1px; white-space: nowrap; font: 500 15px 'Inter', sans-serif; color: var(--texto-sec); }
 html .tela .abas-texto > button[aria-selected='true'] { color: var(--texto); font-weight: 600; border-bottom-color: var(--azul) !important; }
 html .tela .dias-tira { display: flex; gap: 4px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 2px; scrollbar-width: none; }
 html .tela .dias-tira::-webkit-scrollbar { display: none; }
 html .tela .dias-tira > button { flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: none !important; border: 0 !important; border-radius: 8px !important; color: var(--texto); }
 html .tela .dias-tira > button[aria-selected='true'] { background: var(--azul) !important; color: #fff; }
 html .tela .dias-tira-semana { font-size: 12px; line-height: 14px; color: inherit; opacity: 0.75; }
-html .tela .dias-tira-num { font: 600 17px/20px 'Lexend Exa', sans-serif; letter-spacing: -0.02em; }
+html .tela .dias-tira-num { font: 600 17px/20px 'Inter', sans-serif; letter-spacing: -0.02em; }
 
 /* 27/12 (fundadora: "algo que se destaque"): próxima viagem como cartão de embarque.
    Foto em cima, picote, canhoto com rota, data e contagem no amarelo da marca. */
@@ -611,12 +610,12 @@ html .tela .dias-tira-num { font: 600 17px/20px 'Lexend Exa', sans-serif; letter
 .tela .embarque-canhoto::before { content: ''; position: absolute; left: 18px; right: 18px; top: 0; border-top: 2px dashed var(--linha); }
 .tela .embarque-rota { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tela .embarque-rota > span { display: block; min-width: 0; }
-.tela .embarque small { display: block; font: 600 12px/15px 'Open Sans', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-sec); }
-.tela .embarque-rota b { display: block; font: 700 22px/27px 'Lexend Exa', sans-serif; letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tela .embarque small { display: block; font: 600 12px/15px 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-sec); }
+.tela .embarque-rota b { display: block; font: 700 22px/27px 'Inter', sans-serif; letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tela .embarque-aviao { flex: none; color: var(--azul); }
 .tela .embarque-rodape { display: flex; align-items: flex-end; gap: 22px; margin-top: 12px; }
-.tela .embarque-rodape b { display: block; font: 600 15px/20px 'Open Sans', sans-serif; }
-.tela .embarque-faltam { margin-left: auto; padding: 7px 12px; border-radius: 8px; background: var(--amarelo); color: #14171f; font: 700 14px/18px 'Open Sans', sans-serif; white-space: nowrap; }
+.tela .embarque-rodape b { display: block; font: 600 15px/20px 'Inter', sans-serif; }
+.tela .embarque-faltam { margin-left: auto; padding: 7px 12px; border-radius: 8px; background: var(--amarelo); color: #14171f; font: 700 14px/18px 'Inter', sans-serif; white-space: nowrap; }
 .tela .embarque-lembrete { display: block; margin-top: 10px; font-size: 13px; color: var(--texto-sec); }
 
 /* 27/12 (D-139): escala única de títulos no app (antes: título de tela 16 a 30 px, seção 15 a 22 px, pesos misturados).
@@ -638,20 +637,20 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .story-previa img, .story-previa span { display: block; height: min(52vh, 460px); aspect-ratio: 9 / 16; border-radius: 12px; background: var(--fundo-escuro); object-fit: cover; box-shadow: 0 10px 30px rgba(11, 31, 75, .25); }
 .story-previa span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; }
 .story-dica { margin: 12px 0 0; text-align: center; font-size: 13px; color: var(--texto-sec); }
-.story-principal { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 12px !important; background: var(--azul) !important; color: #fff; font: 600 16px 'Open Sans', sans-serif; }
+.story-principal { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 12px !important; background: var(--azul) !important; color: #fff; font: 600 16px 'Inter', sans-serif; }
 .story-acoes { display: flex; gap: 8px; margin-top: 8px; }
-.story-acoes > button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px !important; background: var(--cartao-2) !important; color: var(--texto); font: 600 15px 'Open Sans', sans-serif; }
+.story-acoes > button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px !important; background: var(--cartao-2) !important; color: var(--texto); font: 600 15px 'Inter', sans-serif; }
 
 /* D-145: roteiro por link. */
 .roteiro-publico-acoes { display: flex; gap: 8px; margin-top: 14px; }
-.roteiro-publico-acoes > button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px !important; font: 600 15px 'Open Sans', sans-serif; }
+.roteiro-publico-acoes > button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px !important; font: 600 15px 'Inter', sans-serif; }
 .roteiro-salvar { background: var(--azul) !important; color: #fff; }
 .roteiro-salvar[aria-pressed='true'] { background: var(--cartao-2) !important; color: var(--texto); }
 .roteiro-usar { background: var(--cartao-2) !important; color: var(--texto); }
 .roteiro-publico-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .roteiro-publico-lista button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; text-align: left; background: none; color: var(--texto); }
 .roteiro-publico-lista img, .roteiro-publico-semfoto { flex: none; display: block; width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: var(--cartao-2); }
-.roteiro-publico-lista b { display: block; font: 600 16px/21px 'Open Sans', sans-serif; }
+.roteiro-publico-lista b { display: block; font: 600 16px/21px 'Inter', sans-serif; }
 .roteiro-publico-lista small { display: block; margin-top: 2px; font-size: 13px; color: var(--texto-sec); }
 
 .story-acoes > button { padding: 0 6px; font-size: 14px; }
@@ -661,20 +660,20 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
 .perto-fileira::-webkit-scrollbar { display: none; }
 .perto-cartao { flex: none; width: 156px; padding: 0; text-align: left; background: none; color: var(--texto); scroll-snap-align: start; }
 .perto-cartao .perto-foto { display: block; width: 156px; height: 156px; border-radius: 12px; object-fit: cover; background: var(--cartao-2); }
-.perto-cartao b { display: block; margin-top: 8px; font: 600 15px/20px 'Open Sans', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.perto-cartao b { display: block; margin-top: 8px; font: 600 15px/20px 'Inter', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .perto-cartao small { display: block; font-size: 13px; color: var(--texto-sec); }
 
 /* Mapa do Google embutido (27/12). */
 .mapa-google { position: relative; overflow: hidden; border-radius: 12px; background: var(--cartao-2); }
 .mapa-google iframe { display: block; width: 100%; height: 100%; border: 0; }
-.botao-ir { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-top: 10px; border-radius: 12px; background: var(--azul); color: #fff !important; font: 600 16px 'Open Sans', sans-serif; text-decoration: none; }
+.botao-ir { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-top: 10px; border-radius: 12px; background: var(--azul); color: #fff !important; font: 600 16px 'Inter', sans-serif; text-decoration: none; }
 .botao-ir.contorno { background: #f1f2f4; color: var(--texto) !important; }
 /* Selo da curadoria (D-151): prêmio com fonte. Sem foto, o cartão mostra o prêmio em destaque, nunca foto inventada. */
 /* 28/12 (fundadora: sem blocos pretos): prêmio sem foto vira capa terracota clara, igual à dos cartões de arrastar. */
-.selo-cartao { display: flex !important; align-items: flex-end; padding: 14px; box-sizing: border-box; background: linear-gradient(160deg, #F3C9A8 0%, #D9765A 60%, #A8432E 100%) !important; color: #fff; font: 600 17px/22px 'Lexend Exa', sans-serif; letter-spacing: -0.01em; text-shadow: 0 1px 6px rgba(120,40,20,.25); }
+.selo-cartao { display: flex !important; align-items: flex-end; padding: 14px; box-sizing: border-box; background: linear-gradient(160deg, #F3C9A8 0%, #D9765A 60%, #A8432E 100%) !important; color: #fff; font: 600 17px/22px 'Inter', sans-serif; letter-spacing: -0.01em; text-shadow: 0 1px 6px rgba(120,40,20,.25); }
 .perto-cartao small.selo-linha { color: var(--texto); font-weight: 600; }
 .selo-curadoria { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.selo-curadoria > .selo-texto { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--amarelo, #ffd84d); color: var(--texto); font: 700 13px/18px 'Open Sans', sans-serif; }
+.selo-curadoria > .selo-texto { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--amarelo, #ffd84d); color: var(--texto); font: 700 13px/18px 'Inter', sans-serif; }
 
 /* 27/12 (pedido da fundadora): entrada do site no celular com a foto da cidade inteira no topo, o cabeçalho por cima
    dela e o texto num cartão que sobe sobre a foto. O cartão "Sua próxima viagem" mostra a cidade da foto e os

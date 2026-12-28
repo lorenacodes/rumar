@@ -15,18 +15,18 @@ export function Tela8_1() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Voo · AJU → CDG
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Este preço é bom?
         </div>
         <div style={{ background: "var(--fundo-escuro)", borderTop: "6px solid var(--amarelo)", color: "#fff", marginTop: "12px", padding: "12px 16px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <b style={{ font: "600 30px 'Lexend Exa'", letterSpacing: "-0.03em" }}>
+            <b style={{ font: "600 30px 'Inter'", letterSpacing: "-0.03em" }}>
               R$ 3.100
             </b>
-            <span style={{ font: "600 14px 'Open Sans'", border: "1px solid #AEBBE0", padding: "1px 6px" }}>
+            <span style={{ font: "600 14px 'Inter'", border: "1px solid #AEBBE0", padding: "1px 6px" }}>
               ◉ Cotado agora
             </span>
           </div>
@@ -34,30 +34,30 @@ export function Tela8_1() {
             Atualizado há 2 h · Companhia Simulada · 1 conexão
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           Julho de 2027 · preço médio por semana
         </div>
         <div style={{ display: "flex", alignItems: "flex-end", gap: "8px", height: "110px", marginTop: "10px" }}>
           <div style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
-            <div style={{ font: "600 13px 'Lexend Exa'", marginBottom: "3px" }}>
+            <div style={{ font: "600 13px 'Inter'", marginBottom: "3px" }}>
               3320
             </div>
             <div style={{ width: "100%", height: "58px", background: "var(--cartao-1)" }} />
           </div>
           <div style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
-            <div style={{ font: "600 13px 'Lexend Exa'", marginBottom: "3px" }}>
+            <div style={{ font: "600 13px 'Inter'", marginBottom: "3px" }}>
               3240
             </div>
             <div style={{ width: "100%", height: "57px", background: "var(--cartao-1)" }} />
           </div>
           <div style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
-            <div style={{ font: "600 13px 'Lexend Exa'", marginBottom: "3px" }}>
+            <div style={{ font: "600 13px 'Inter'", marginBottom: "3px" }}>
               3100
             </div>
             <div style={{ width: "100%", height: "54px", background: "var(--amarelo)", border: "2px solid var(--texto)", boxSizing: "border-box" }} />
           </div>
           <div style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
-            <div style={{ font: "600 13px 'Lexend Exa'", marginBottom: "3px" }}>
+            <div style={{ font: "600 13px 'Inter'", marginBottom: "3px" }}>
               3180
             </div>
             <div style={{ width: "100%", height: "56px", background: "var(--cartao-1)" }} />
@@ -81,7 +81,7 @@ export function Tela8_1() {
           Está abaixo da média da semana de 8 a 14 (R$ 3.240). Nos últimos 30 dias, o preço variou entre R$ 2.980 e R$ 3.560.
         </div>
         <div style={{ marginTop: "10px" }}>
-          <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
+          <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
             △ Simulado
           </span>
         </div>
@@ -90,7 +90,7 @@ export function Tela8_1() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("9.1")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("9.1")}>
           Ligar o aviso de preço
         </div>
       </div>
@@ -108,15 +108,15 @@ export function Tela8_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Ajuda
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           De onde vem cada valor.
         </div>
         <div style={{ padding: "12px 0", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
+            <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
               ◉ Cotado agora
             </span>
             <span style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -129,7 +129,7 @@ export function Tela8_2() {
         </div>
         <div style={{ padding: "12px 0", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
+            <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
               ≈ Estimativa
             </span>
             <span style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -142,7 +142,7 @@ export function Tela8_2() {
         </div>
         <div style={{ padding: "12px 0", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
+            <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
               ▤ Referência
             </span>
             <span style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -155,7 +155,7 @@ export function Tela8_2() {
         </div>
         <div style={{ padding: "12px 0", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
+            <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px" }}>
               △ Simulado
             </span>
             <span style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -186,15 +186,15 @@ export function Tela8_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Passagem · AJU → CDG
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Esse valor está diferente?
         </div>
         <div style={{ marginTop: "10px", background: "var(--cartao-2)", padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <div>
-            <div style={{ font: "600 15px 'Open Sans'" }}>
+            <div style={{ font: "600 15px 'Inter'" }}>
               Nossa estimativa
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -202,37 +202,37 @@ export function Tela8_3() {
             </div>
           </div>
           <div style={{ textAlign: "right" }}>
-            <b style={{ font: "600 20px 'Lexend Exa'" }}>
+            <b style={{ font: "600 20px 'Inter'" }}>
               R$ 3.100
             </b>
             <div>
-              <span style={{ font: "600 14px 'Open Sans'", color: "var(--azul)" }}>
+              <span style={{ font: "600 14px 'Inter'", color: "var(--azul)" }}>
                 ≈ Estimativa
               </span>
             </div>
           </div>
         </div>
         <div style={{ marginTop: "14px" }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)" }}>
             Valor que você viu
           </div>
-          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Open Sans'", color: "var(--texto)" }}>
+          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Inter'", color: "var(--texto)" }}>
             R$ 3.250
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Onde viu
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <Chip grupo="8.3:g1" valor="Site da companhia" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="8.3:g1" valor="Agência" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="8.3:g1" valor="Outro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="8.3:g1" valor="Site da companhia" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="8.3:g1" valor="Agência" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="8.3:g1" valor="Outro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ marginTop: "14px" }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)" }}>
             Dia em que viu
           </div>
-          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Open Sans'", color: "var(--texto)" }}>
+          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Inter'", color: "var(--texto)" }}>
             Hoje, 4 de novembro
           </div>
         </div>
@@ -241,10 +241,10 @@ export function Tela8_3() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
           Enviar valor
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Cancelar
         </div>
       </div>

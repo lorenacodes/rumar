@@ -74,7 +74,7 @@ export function Abas({ ativa, logoAbaixoDoRodape }: { ativa: Aba; logoAbaixoDoRo
         gridTemplateColumns: `repeat(${ABAS.length},1fr)`,
         // 14 px no tamanho do design (390 px); diminui um pouco em telas estreitas para
         // "Minha viagem" caber numa linha só.
-        font: "500 clamp(12px, 3.6vw, 14px) 'Open Sans'",
+        font: "500 clamp(12px, 3.6vw, 14px) 'Inter'",
         color: 'var(--texto-sec)',
       }}>
       {ABAS.map((a) => {

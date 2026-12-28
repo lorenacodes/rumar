@@ -16,7 +16,7 @@ export function Avatar({ userId, nome, tamanho = 40 }: { userId: string; nome: s
   const caixa = { width: `${tamanho}px`, height: `${tamanho}px`, flex: 'none', borderRadius: '50%', overflow: 'hidden' } as const;
   if (url && !falhou) return <img src={url} alt="" onError={() => setFalhou(true)} style={{ ...caixa, objectFit: 'cover', display: 'block' }} />;
   return (
-    <span aria-hidden="true" style={{ ...caixa, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--fundo-escuro)', color: '#fff', font: `600 ${Math.round(tamanho * 0.42)}px 'Lexend Exa'` }}>
+    <span aria-hidden="true" style={{ ...caixa, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--fundo-escuro)', color: '#fff', font: `600 ${Math.round(tamanho * 0.42)}px 'Inter'` }}>
       {(nome.trim()[0] ?? '?').toUpperCase()}
     </span>
   );

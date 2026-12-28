@@ -39,12 +39,12 @@ export function OndeFui({ v, recarregar }: { v: ViagemCompleta; recarregar: () =
 
   return (
     <section aria-label="Onde você foi" style={{ marginBottom: '14px', padding: '14px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
-      <h2 style={{ margin: 0, font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Onde você foi?</h2>
+      <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Onde você foi?</h2>
       <p style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: '2px 0 0' }}>Restaurante, passeio, bairro ou hotel. Ache e avalie.</p>
       <label style={{ display: 'block', marginTop: '8px' }}>
         <span className="visualmente-oculto">Nome do lugar</span>
         <input className="r-input" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder={`Ex.: um restaurante de ${v.viagem.destino}`}
-          style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '46px', padding: '0 12px', borderRadius: '10px', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'var(--fundo)', border: 0 }} />
+          style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '46px', padding: '0 12px', borderRadius: '10px', font: "500 16px 'Inter'", color: 'var(--texto)', background: 'var(--fundo)', border: 0 }} />
       </label>
       {achados.map((b) => (
         <div key={b.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minHeight: '52px', borderTop: '1px solid var(--linha)' }}>
@@ -53,7 +53,7 @@ export function OndeFui({ v, recarregar }: { v: ViagemCompleta; recarregar: () =
             <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{[nomeTipo(b.tipo), b.bairro].filter(Boolean).join(' · ')}</span>
           </span>
           <button type="button" className="r-btn" disabled={salvando === b.id} onClick={() => void fuiAqui(b)}
-            style={{ flex: 'none', minHeight: '40px', padding: '0 12px', borderRadius: '20px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 14px 'Open Sans'" }}>{salvando === b.id ? 'Salvando…' : 'Fui aqui'}</button>
+            style={{ flex: 'none', minHeight: '40px', padding: '0 12px', borderRadius: '20px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 14px 'Inter'" }}>{salvando === b.id ? 'Salvando…' : 'Fui aqui'}</button>
         </div>
       ))}
       {termo.trim().length >= 3 ? (

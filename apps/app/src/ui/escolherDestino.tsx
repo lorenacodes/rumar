@@ -17,7 +17,7 @@ export function EscolherDestino({ aoEscolher, rotulo = 'Buscar cidade', autoFoco
     <div>
       <label htmlFor="busca-destino-geral" className="visualmente-oculto">{rotulo}</label>
       <input id="busca-destino-geral" type="search" className="r-input" autoFocus={autoFoco} value={termo} placeholder={placeholder} onChange={(e) => setTermo(e.target.value)} autoComplete="off"
-        style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '10px 0', font: "500 17px 'Open Sans'", color: 'var(--texto)', background: 'transparent' }} />
+        style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '10px 0', font: "500 17px 'Inter'", color: 'var(--texto)', background: 'transparent' }} />
       {termo.trim().length >= 2 ? (
         <ul aria-label="Cidades encontradas" style={{ listStyle: 'none', padding: 0, margin: '2px 0 0' }}>
           {lista.map((d) => (

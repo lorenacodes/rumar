@@ -15,11 +15,11 @@ export function EventosNaViagem({ destinoId, ida, volta }: { destinoId: string |
   if (!eventos.length) return null;
   return (
     <section aria-label="Na cidade nessas datas" data-eventos-viagem style={{ marginTop: '14px', padding: '14px 16px', borderRadius: '12px', background: 'var(--cartao-1)' }}>
-      <b style={{ display: 'block', font: "600 17px/22px 'Lexend Exa'" }}>Na cidade nessas datas</b>
+      <b style={{ display: 'block', font: "600 17px/22px 'Inter'" }}>Na cidade nessas datas</b>
       <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
         {eventos.map((e) => (
           <li key={e.id}>
-            <span style={{ display: 'block', font: "600 15px/20px 'Open Sans'" }}>{e.nome}</span>
+            <span style={{ display: 'block', font: "600 15px/20px 'Inter'" }}>{e.nome}</span>
             <span style={{ display: 'block', fontSize: '14px', lineHeight: '19px' }}>{e.resumo}</span>
             <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)', marginTop: '2px' }}>{quando(e)}</span>
           </li>

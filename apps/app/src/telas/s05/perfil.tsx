@@ -63,10 +63,10 @@ function Linha({ titulo, detalhe, onClick, minHeight = '42px', fixo = false }: {
   return (
     <button type="button" className="r-btn alvo-toque linha-lista" onClick={onClick} style={{ width: '100%', boxSizing: 'content-box', display: 'flex', alignItems: 'center', gap: '12px', minHeight, borderBottom: '1px solid var(--linha)' }}>
       <div style={{ flex: '1' }}>
-        <div style={{ font: "600 16px 'Open Sans'" }}>{titulo}</div>
+        <div style={{ font: "600 16px 'Inter'" }}>{titulo}</div>
         {detalhe ? <div className={fixo ? 'linha-detalhe-fixo' : undefined} style={{ fontSize: '14px', lineHeight: '19px', color: 'var(--texto-sec)' }}>{detalhe}</div> : null}
       </div>
-      <span className="linha-seta" style={{ color: 'var(--texto-sec)', font: "600 14px 'Open Sans'", textAlign: 'right' }} aria-hidden>
+      <span className="linha-seta" style={{ color: 'var(--texto-sec)', font: "600 14px 'Inter'", textAlign: 'right' }} aria-hidden>
         ›
       </span>
     </button>
@@ -79,7 +79,7 @@ function Cabecalho({ children }: { children?: ReactNode }) {
     <>
       {/* No app, as configurações abrem a partir do perfil (feed): voltar leva a ele. */}
       <Voltar para={demo ? '/inicio' : '/pessoa/eu'} rotulo={demo ? undefined : 'Meu perfil'} />
-      <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>Perfil</div>
+      <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Perfil</div>
       <Titulo marginTop="4px">{demo ? 'Seu perfil.' : 'Ajustes.'}</Titulo>
       {children}
     </>
@@ -171,7 +171,7 @@ function PerfilSemConta() {
         <div style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: '12px', overflow: 'hidden', background: 'var(--cartao-2)' }}>
           <FotoDestino nome="Fernando de Noronha" credito={false} />
         </div>
-        <h1 style={{ margin: '18px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Seu perfil de viajante.</h1>
+        <h1 style={{ margin: '18px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>Seu perfil de viajante.</h1>
         <p style={{ fontSize: '16px', lineHeight: '24px', margin: '6px 0 0', color: 'var(--texto-sec)' }}>Guarde viagens, fotos e lugares que quer ir.</p>
         <div style={{ marginTop: '20px' }}><BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta grátis</BotaoPrincipal></div>
         <div style={{ marginTop: '8px' }}><BotaoContorno onClick={() => navegar('/entrar')}>Já tenho conta · Entrar</BotaoContorno></div>
@@ -196,9 +196,9 @@ export function Tela5_13() {
         <Cabecalho />
         {demo ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px' }}>
-            <Avatar nome={p.display_name} foto={p.foto} lado="60px" fonte="600 22px 'Lexend Exa'" />
+            <Avatar nome={p.display_name} foto={p.foto} lado="60px" fonte="600 22px 'Inter'" />
             <div>
-              <div style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{p.display_name}</div>
+              <div style={{ font: "600 20px 'Inter'", letterSpacing: '-0.02em' }}>{p.display_name}</div>
               <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{p.email}</div>
             </div>
           </div>
@@ -206,9 +206,9 @@ export function Tela5_13() {
           // No app: o topo abre o meu perfil como os outros veem (bio, fotos e viagens).
           <button type="button" className="r-btn" onClick={() => navegar('/pessoa/eu')} aria-label="Ver meu perfil"
             style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px', width: '100%', textAlign: 'left', padding: 0 }}>
-            <Avatar nome={p.display_name} foto={p.foto} lado="60px" fonte="600 22px 'Lexend Exa'" />
+            <Avatar nome={p.display_name} foto={p.foto} lado="60px" fonte="600 22px 'Inter'" />
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', font: "600 20px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{p.display_name}</span>
+              <span style={{ display: 'block', font: "600 20px 'Inter'", letterSpacing: '-0.02em' }}>{p.display_name}</span>
               <span style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--azul)' }}>Ver meu perfil ›</span>
             </span>
           </button>
@@ -245,7 +245,7 @@ export function Tela5_13() {
           <Linha titulo="Ajuda e contato" onClick={demo ? emBreve('29.1') : () => navegar('/perfil/ajuda')} />
           <Linha minHeight="44px" titulo="Sobre o Voalar" detalhe="Termos, privacidade e versão" onClick={demo ? emBreve('30.12') : () => navegar('/perfil/sobre')} />
         </div> : null}
-        <button type="button" className="r-btn" onClick={() => navegar('/perfil/sair')} style={{ width: '100%', height: '48px', marginTop: '0px', font: "600 15px 'Open Sans'", color: 'var(--vermelho)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" className="r-btn" onClick={() => navegar('/perfil/sair')} style={{ width: '100%', height: '48px', marginTop: '0px', font: "600 15px 'Inter'", color: 'var(--vermelho)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           Sair da conta
         </button>
       </div>
@@ -302,7 +302,7 @@ export function Tela5_14() {
           <div className="ed-barra"><Voltar /><h1 className="ed-titulo">Editar perfil</h1><span aria-hidden="true" /></div>
           <div className="ed-foto-centro">
             <button type="button" className="r-btn ed-foto-botao" disabled={enviando} onClick={() => seletor.current?.click()} aria-label={foto ? 'Trocar foto' : 'Pôr foto'}>
-              <Avatar nome={nome || 'R'} foto={foto} lado="104px" fonte="600 34px 'Lexend Exa'" />
+              <Avatar nome={nome || 'R'} foto={foto} lado="104px" fonte="600 34px 'Inter'" />
               <span className="ed-foto-camera" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
               </span>
@@ -365,7 +365,7 @@ export function Tela5_15() {
       <form onSubmit={(e) => (e.preventDefault(), void enviar())}>
         <div style={{ padding: '22px 20px 0' }}>
           <Voltar />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>Meu perfil</div>
+          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Meu perfil</div>
           <Titulo marginTop="6px">Trocar o e-mail.</Titulo>
           <div style={{ marginTop: '18px' }}>
             <Campo id="atual" rotulo="E-mail atual" valor={perfil?.email ?? ''} aoMudar={() => undefined} readOnly rotuloStyle={{ marginTop: 0 }} />
@@ -393,8 +393,8 @@ export function Tela5_17() {
   const [manterDocs, setManterDocs] = useState(true);
   const opcao = (marcado: boolean) =>
     marcado
-      ? { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "600 15px 'Open Sans'", boxSizing: 'border-box' as const, background: 'var(--fundo-escuro)', color: '#fff', width: '100%' }
-      : { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "500 15px 'Open Sans'", boxSizing: 'border-box' as const, border: '1px solid var(--linha)', width: '100%' };
+      ? { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "600 15px 'Inter'", boxSizing: 'border-box' as const, background: 'var(--fundo-escuro)', color: '#fff', width: '100%' }
+      : { height: '48px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', font: "500 15px 'Inter'", boxSizing: 'border-box' as const, border: '1px solid var(--linha)', width: '100%' };
   const confirmar = async () => {
     // A carteira de documentos (seção 17) ainda não existe: a escolha fica registrada para ela.
     localStorage.setItem('bovair.docs.manter', String(manterDocs));
@@ -406,16 +406,16 @@ export function Tela5_17() {
     <main className="tela" data-tela="5.17">
       <div style={{ padding: '22px 20px 0', opacity: '.35' }} aria-hidden>
         <div style={{ width: '48px', height: '48px', display: 'flex', alignItems: 'center', fontSize: '24px', marginLeft: '-4px' }}>←</div>
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>Perfil</div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '4px' }}>Seu perfil.</div>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Perfil</div>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '4px' }}>Seu perfil.</div>
       </div>
       <div style={{ position: 'absolute', inset: '0', background: 'rgba(11,31,75,.55)' }} onClick={() => navegar(-1)} />
       <div role="dialog" aria-modal="true" aria-labelledby="sair-titulo" style={{ position: 'absolute', left: '20px', right: '20px', top: 'clamp(16px, calc(100% - 524px), 190px)', maxHeight: 'calc(100% - 32px)', overflowY: 'auto', background: 'var(--fundo)', padding: '20px', borderTop: '6px solid var(--faixa-design)' }}>
-        <h2 id="sair-titulo" style={{ margin: 0, font: "600 22px/27px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
+        <h2 id="sair-titulo" style={{ margin: 0, font: "600 22px/27px 'Inter'", letterSpacing: '-0.02em' }}>
           Sair do Voalar?
         </h2>
         <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Seu plano e seu cofrinho ficam guardados na conta. É só entrar de novo.</p>
-        <div style={{ marginTop: '12px', font: "600 14px 'Open Sans'", color: 'var(--texto-sec)' }} id="docs">
+        <div style={{ marginTop: '12px', font: "600 14px 'Inter'", color: 'var(--texto-sec)' }} id="docs">
           Documentos da carteira
         </div>
         <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }} role="radiogroup" aria-labelledby="docs">
@@ -428,10 +428,10 @@ export function Tela5_17() {
         </div>
         <div style={{ marginTop: '12px', background: 'var(--cartao-1)', padding: '10px 12px', fontSize: '14px', lineHeight: '20px' }}>Viajando? Sem internet você não consegue entrar de novo. Vale ficar até voltar.</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '16px' }}>
-          <button type="button" className="r-btn" autoFocus onClick={() => navegar(-1)} style={{ height: '52px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 16px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button type="button" className="r-btn" autoFocus onClick={() => navegar(-1)} style={{ height: '52px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 16px 'Inter'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             Ficar
           </button>
-          <button type="button" className="r-btn" onClick={() => void confirmar()} style={{ height: '52px', border: '2px solid var(--texto)', font: "600 16px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button type="button" className="r-btn" onClick={() => void confirmar()} style={{ height: '52px', border: '2px solid var(--texto)', font: "600 16px 'Inter'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             Sair da conta
           </button>
         </div>
@@ -453,7 +453,7 @@ export function Tela5_18() {
       </div>
       <Rodape padding="10px 20px 14px">
         <BotaoPrincipal onClick={() => navegar('/entrar', { replace: true })}>Entrar de novo</BotaoPrincipal>
-        <button type="button" className="r-btn" onClick={() => navegar('/inicio', { replace: true })} style={{ width: '100%', height: '48px', border: '2px solid var(--texto)', marginTop: '8px', font: "600 16px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" className="r-btn" onClick={() => navegar('/inicio', { replace: true })} style={{ width: '100%', height: '48px', border: '2px solid var(--texto)', marginTop: '8px', font: "600 16px 'Inter'", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           Ver o que cabe hoje
         </button>
       </Rodape>

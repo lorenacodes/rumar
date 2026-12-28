@@ -10,10 +10,10 @@ export function Tela28_1() {
     <main className="tela" data-tela="28.1">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Saindo de Aracaju · 1 pessoa
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Procurando as melhores datas.
         </div>
         <p style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
@@ -43,25 +43,25 @@ export function Tela28_2() {
   return (
     <main className="tela" data-tela="28.2">
       <AvisoExemplo />
-      <div style={{ background: "var(--amarelo)", padding: "10px 20px", font: "600 14px/20px 'Open Sans'" }}>
+      <div style={{ background: "var(--amarelo)", padding: "10px 20px", font: "600 14px/20px 'Inter'" }}>
         Você está sem internet. O que já foi salvo continua disponível.
       </div>
       <div style={{ padding: "18px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Minha viagem
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Tudo o que você precisa está aqui.
         </div>
         <div style={{ background: "var(--fundo-escuro)", borderTop: "8px solid var(--amarelo)", color: "#fff", marginTop: "14px", padding: "12px 18px 14px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <b style={{ font: "600 40px/42px 'Lexend Exa'" }}>
+            <b style={{ font: "600 40px/42px 'Inter'" }}>
               AJU
             </b>
             <span style={{ color: "var(--amarelo)" }}>
               →
             </span>
-            <b style={{ font: "600 40px/42px 'Lexend Exa'" }}>
+            <b style={{ font: "600 40px/42px 'Inter'" }}>
               CDG
             </b>
           </div>
@@ -69,7 +69,7 @@ export function Tela28_2() {
             Salvo neste aparelho · atualizado hoje às 09:12
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           Disponível sem internet
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "16px" }}>
@@ -99,27 +99,27 @@ export function Tela28_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Paris · jul de 2027
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Quanto custa e quanto sobra.
         </div>
         <div style={{ background: "var(--cartao-2)", marginTop: "12px", padding: "6px 14px 12px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", padding: "9px 0", borderBottom: "1px dashed var(--linha)" }}>
-            <span style={{ font: "600 15px 'Open Sans'" }}>
+            <span style={{ font: "600 15px 'Inter'" }}>
               Hospedagem
             </span>
-            <b style={{ font: "600 15px 'Lexend Exa'" }}>
+            <b style={{ font: "600 15px 'Inter'" }}>
               R$ 1.380
             </b>
           </div>
           <div style={{ padding: "9px 0", borderBottom: "1px dashed var(--linha)" }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ font: "600 15px 'Open Sans'" }}>
+              <span style={{ font: "600 15px 'Inter'" }}>
                 Passagem
               </span>
-              <b style={{ font: "600 15px 'Lexend Exa'", color: "var(--ambar)" }}>
+              <b style={{ font: "600 15px 'Inter'", color: "var(--ambar)" }}>
                 R$ 3.100*
               </b>
             </div>
@@ -128,28 +128,28 @@ export function Tela28_3() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", padding: "9px 0" }}>
-            <span style={{ font: "600 15px 'Open Sans'" }}>
+            <span style={{ font: "600 15px 'Inter'" }}>
               Total aproximado
             </span>
-            <b style={{ font: "600 20px 'Lexend Exa'" }}>
+            <b style={{ font: "600 20px 'Inter'" }}>
               R$ 6.980
             </b>
           </div>
         </div>
         <div style={{ marginTop: "12px", border: "2px solid var(--texto)", padding: "12px 14px" }}>
-          <div style={{ font: "600 16px 'Open Sans'" }}>
+          <div style={{ font: "600 16px 'Inter'" }}>
             A folga pode mudar.
           </div>
           <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "4px" }}>
             Se a passagem subir 10% (R$ 310), a folga de R$ 220 acaba e faltam R$ 90. Vale conferir de novo antes de reservar.
           </div>
         </div>
-        <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", marginTop: "10px" }}>
+        <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", marginTop: "10px" }}>
           Tentar de novo
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
           Continuar com este valor
         </div>
       </div>
@@ -164,10 +164,10 @@ export function Tela28_4() {
     <main className="tela" data-tela="28.4">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Voo · AJU → CDG
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           A reserva não foi concluída.
         </div>
         <p style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
@@ -179,12 +179,12 @@ export function Tela28_4() {
           </b>
           {' '}o último assento deste voo foi vendido enquanto você reservava.
         </div>
-        <div style={{ font: "600 16px 'Open Sans'", margin: "18px 0 6px" }}>
+        <div style={{ font: "600 16px 'Inter'", margin: "18px 0 6px" }}>
           Opções parecidas
         </div>
         <div style={{ border: "2px solid var(--texto)", padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <div style={{ font: "600 15px 'Open Sans'" }}>
+            <div style={{ font: "600 15px 'Inter'" }}>
               Mesmo trajeto, 1 dia depois
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -192,7 +192,7 @@ export function Tela28_4() {
             </div>
           </div>
           <div style={{ textAlign: "right" }}>
-            <b style={{ font: "600 17px 'Lexend Exa'" }}>
+            <b style={{ font: "600 17px 'Inter'" }}>
               R$ 3.180
             </b>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -202,25 +202,25 @@ export function Tela28_4() {
         </div>
         <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", marginTop: "8px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <div style={{ font: "600 15px 'Open Sans'" }}>
+            <div style={{ font: "600 15px 'Inter'" }}>
               Mesmo dia, outro horário
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               12 jul · 14:30 → 06:10 (+1 dia)
             </div>
           </div>
-          <b style={{ font: "600 17px 'Lexend Exa'" }}>
+          <b style={{ font: "600 17px 'Inter'" }}>
             R$ 3.340
           </b>
         </div>
         <div style={{ marginTop: "10px" }}>
-          <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
+          <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
             △ Simulado
           </span>
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("11.1")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("11.1")}>
           Reservar 13 de julho
         </div>
       </div>
@@ -235,17 +235,17 @@ export function Tela28_5() {
     <main className="tela" data-tela="28.5">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Minha viagem
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Sua viagem começa aqui.
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", marginTop: "10px" }}>
           Quando você escolher um destino, o roteiro, o cofrinho e os documentos aparecem neste lugar.
         </div>
         <div style={{ marginTop: "20px", border: "2px dashed var(--texto)", padding: "20px 16px", textAlign: "center" }}>
-          <div style={{ font: "600 20px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+          <div style={{ font: "600 20px 'Inter'", letterSpacing: "-0.02em" }}>
             Nenhuma viagem ainda
           </div>
           <div style={{ fontSize: "14px", color: "var(--texto-sec)", marginTop: "4px" }}>
@@ -254,7 +254,7 @@ export function Tela28_5() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/montar")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/montar")}>
           Ver o que cabe hoje
         </div>
       </div>
@@ -270,10 +270,10 @@ export function Tela28_6() {
     <main className="tela" data-tela="28.6">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Avisos
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Tudo em dia.
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", marginTop: "10px" }}>
@@ -284,7 +284,7 @@ export function Tela28_6() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("30.1")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("30.1")}>
           Ajustar avisos
         </div>
       </div>
@@ -299,28 +299,28 @@ export function Tela28_7() {
     <main className="tela" data-tela="28.7">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           voalar
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Entre de novo para continuar.
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", marginTop: "10px" }}>
           Por segurança, saímos da sua conta depois de um tempo sem uso. Seu plano continua salvo.
         </div>
         <div style={{ marginTop: "18px" }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)" }}>
             E-mail
           </div>
-          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Open Sans'", color: "var(--texto)" }}>
+          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Inter'", color: "var(--texto)" }}>
             ana@exemplo.com
           </div>
         </div>
         <div style={{ marginTop: "12px" }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)" }}>
             Senha
           </div>
-          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Open Sans'", color: "var(--texto)" }}>
+          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Inter'", color: "var(--texto)" }}>
             ••••••••
           </div>
         </div>
@@ -329,10 +329,10 @@ export function Tela28_7() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Entrar
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Esqueci a senha
         </div>
       </div>
@@ -347,7 +347,7 @@ export function Tela28_8() {
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
         <div style={{ marginTop: "150px", background: "var(--fundo)", padding: "20px", borderTop: "6px solid var(--amarelo)", boxShadow: "0 0 0 1px var(--linha)" }}>
-          <div style={{ font: "600 22px/27px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+          <div style={{ font: "600 22px/27px 'Inter'", letterSpacing: "-0.02em" }}>
             Uma versão nova está pronta.
           </div>
           <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "8px" }}>
@@ -356,10 +356,10 @@ export function Tela28_8() {
           <div style={{ marginTop: "12px", background: "var(--cartao-1)", padding: "10px 14px", fontSize: "14px", lineHeight: "20px" }}>
             Em manutenção, esta tela diz a hora em que voltamos e leva ao que funciona sem internet.
           </div>
-          <div style={{ height: "52px", background: "var(--amarelo)", marginTop: "16px", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ height: "52px", background: "var(--amarelo)", marginTop: "16px", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
             Atualizar agora
           </div>
-          <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
             Ver o que funciona offline
           </div>
         </div>
@@ -374,10 +374,10 @@ export function Tela28_9() {
     <main className="tela" data-tela="28.9">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Do nosso lado
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "40px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "40px" }}>
           Algo não funcionou.
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", marginTop: "10px" }}>
@@ -387,16 +387,16 @@ export function Tela28_9() {
           <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
             Código para a equipe
           </div>
-          <div style={{ font: "600 20px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "2px" }}>
+          <div style={{ font: "600 20px 'Inter'", letterSpacing: "-0.02em", marginTop: "2px" }}>
             R-4821
           </div>
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Tentar de novo
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Falar com a gente
         </div>
       </div>
@@ -411,10 +411,10 @@ export function Tela28_10() {
     <main className="tela" data-tela="28.10">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Roteiro compartilhado
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "60px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "60px" }}>
           Esse roteiro não está mais aqui.
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", marginTop: "10px" }}>
@@ -422,10 +422,10 @@ export function Tela28_10() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("7.1")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("7.1")}>
           Ver roteiros de quem foi
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Conhecer o Voalar
         </div>
       </div>
@@ -440,10 +440,10 @@ export function Tela28_11() {
     <main className="tela" data-tela="28.11">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           voalar
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "40px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "40px" }}>
           Atualizamos os Termos.
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", marginTop: "10px" }}>
@@ -454,13 +454,13 @@ export function Tela28_11() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
           Li e concordo
         </div>
-        <div style={{ height: "48px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("30.12")}>
+        <div style={{ height: "48px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("30.12")}>
           Ler o que mudou
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Agora não
         </div>
       </div>
@@ -478,10 +478,10 @@ export function Tela28_12() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Contar experiência
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           O app não vê suas fotos.
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "8px" }}>
@@ -492,10 +492,10 @@ export function Tela28_12() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           Abrir Ajustes do aparelho
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Continuar sem foto
         </div>
       </div>
@@ -513,26 +513,26 @@ export function Tela28_13() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Contar experiência
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "4px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "4px" }}>
           Seu relato.
         </div>
       </div>
       <div style={{ position: "absolute", inset: "0", background: "rgba(11,31,75,.55)" }} />
       <div style={{ position: "absolute", left: "20px", right: "20px", top: "250px", background: "var(--fundo)", padding: "20px", borderTop: "6px solid var(--amarelo)" }}>
-        <div style={{ font: "600 22px/27px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+        <div style={{ font: "600 22px/27px 'Inter'", letterSpacing: "-0.02em" }}>
           Sair sem guardar?
         </div>
         <p style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
           O que você escreveu aqui será perdido. A mesma pergunta aparece ao voltar de relato, roteiro, perfil, valores do cofrinho e documentos.
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "16px" }}>
-          <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
+          <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
             Continuar editando
           </div>
-          <div style={{ height: "48px", font: "600 15px 'Open Sans'", color: "var(--vermelho)", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
+          <div style={{ height: "48px", font: "600 15px 'Inter'", color: "var(--vermelho)", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
             Descartar
           </div>
         </div>
@@ -548,16 +548,16 @@ export function Tela28_14() {
     <main className="tela" data-tela="28.14">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Modelo do aviso · só se acontecer
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "4px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "4px" }}>
           Houve um incidente com dados do Voalar.
         </div>
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 O que aconteceu
               </div>
               <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -570,7 +570,7 @@ export function Tela28_14() {
           </div>
           <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Quais dados
               </div>
               <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -583,7 +583,7 @@ export function Tela28_14() {
           </div>
           <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 O que já fizemos
               </div>
               <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -596,7 +596,7 @@ export function Tela28_14() {
           </div>
           <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 O que você pode fazer
               </div>
               <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -609,7 +609,7 @@ export function Tela28_14() {
           </div>
           <div style={{ display: "flex", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--linha)", marginTop: "0px" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Quem responde
               </div>
               <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "2px" }}>
@@ -626,10 +626,10 @@ export function Tela28_14() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/perfil/senha")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/perfil/senha")}>
           Trocar minha senha
         </div>
-        <div style={{ height: "40px", font: "600 15px 'Open Sans'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "40px", font: "600 15px 'Inter'", color: "var(--texto-sec)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Falar com o encarregado
         </div>
       </div>

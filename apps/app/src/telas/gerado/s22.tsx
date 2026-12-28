@@ -16,24 +16,24 @@ export function Tela22_1() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Paris · idioma
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Frases para o dia a dia.
         </div>
         <div style={{ display: "flex", gap: "6px", marginTop: "12px", flexWrap: "wrap" }}>
-          <Chip grupo="22.1:g1" valor="Comer" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="22.1:g1" valor="Caminho" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="22.1:g1" valor="Compras" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="22.1:g1" valor="Ajuda" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="22.1:g1" valor="Comer" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="22.1:g1" valor="Caminho" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="22.1:g1" valor="Compras" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="22.1:g1" valor="Ajuda" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", whiteSpace: "nowrap", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ padding: "10px 0", borderBottom: "1px solid var(--linha)", display: "flex", gap: "12px", alignItems: "center" }}>
           <div style={{ flex: "1" }}>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Uma mesa para dois, por favor
             </div>
-            <div style={{ font: "600 20px/26px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+            <div style={{ font: "600 20px/26px 'Inter'", letterSpacing: "-0.02em" }}>
               Une table pour deux, s’il vous plaît
             </div>
             <div style={{ fontSize: "14px", color: "var(--azul)" }}>
@@ -49,7 +49,7 @@ export function Tela22_1() {
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               A conta, por favor
             </div>
-            <div style={{ font: "600 20px/26px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+            <div style={{ font: "600 20px/26px 'Inter'", letterSpacing: "-0.02em" }}>
               L’addition, s’il vous plaît
             </div>
             <div style={{ fontSize: "14px", color: "var(--azul)" }}>
@@ -65,7 +65,7 @@ export function Tela22_1() {
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Sou vegetariana
             </div>
-            <div style={{ font: "600 20px/26px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+            <div style={{ font: "600 20px/26px 'Inter'", letterSpacing: "-0.02em" }}>
               Je suis végétarienne
             </div>
             <div style={{ fontSize: "14px", color: "var(--azul)" }}>
@@ -81,7 +81,7 @@ export function Tela22_1() {
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Onde fica o metrô?
             </div>
-            <div style={{ font: "600 20px/26px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+            <div style={{ font: "600 20px/26px 'Inter'", letterSpacing: "-0.02em" }}>
               Où est le métro ?
             </div>
             <div style={{ fontSize: "14px", color: "var(--azul)" }}>
@@ -111,66 +111,66 @@ export function Tela22_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Viajar junto · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Quem pagou o quê.
         </div>
         <div style={{ display: "flex", gap: "12px", alignItems: "center", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Jantar no Marais
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Pago por Você · dividido em 3
             </div>
           </div>
-          <b style={{ font: "600 16px 'Lexend Exa'" }}>
+          <b style={{ font: "600 16px 'Inter'" }}>
             R$ 270
           </b>
         </div>
         <div style={{ display: "flex", gap: "12px", alignItems: "center", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Metrô: 3 bilhetes
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Pago por Bia · dividido em 3
             </div>
           </div>
-          <b style={{ font: "600 16px 'Lexend Exa'" }}>
+          <b style={{ font: "600 16px 'Inter'" }}>
             R$ 45
           </b>
         </div>
         <div style={{ display: "flex", gap: "12px", alignItems: "center", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Museu: entradas
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Pago por Caio · dividido em 3
             </div>
           </div>
-          <b style={{ font: "600 16px 'Lexend Exa'" }}>
+          <b style={{ font: "600 16px 'Inter'" }}>
             R$ 180
           </b>
         </div>
         <div style={{ display: "flex", gap: "12px", alignItems: "center", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Café da manhã
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Pago por Bia · dividido em 3
             </div>
           </div>
-          <b style={{ font: "600 16px 'Lexend Exa'" }}>
+          <b style={{ font: "600 16px 'Inter'" }}>
             R$ 60
           </b>
         </div>
         <div style={{ border: "2px solid var(--texto)", padding: "14px", marginTop: "14px" }}>
-          <div style={{ font: "600 16px 'Open Sans'" }}>
+          <div style={{ font: "600 16px 'Inter'" }}>
             Para acertar
           </div>
           <div style={{ fontSize: "16px", lineHeight: "26px", marginTop: "6px" }}>
@@ -198,7 +198,7 @@ export function Tela22_2() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 10px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
           + Adicionar gasto
         </div>
       </div>
@@ -217,28 +217,28 @@ export function Tela22_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Paris · funciona sem internet
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Se precisar de ajuda.
         </div>
         <div style={{ height: "72px", background: "var(--fundo-escuro)", color: "#fff", marginTop: "14px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 18px", borderTop: "6px solid var(--amarelo)" }}>
           <div>
-            <div style={{ font: "600 14px 'Open Sans'", color: "var(--amarelo)" }}>
+            <div style={{ font: "600 14px 'Inter'", color: "var(--amarelo)" }}>
               Emergência na Europa
             </div>
-            <b style={{ font: "600 30px 'Lexend Exa'" }}>
+            <b style={{ font: "600 30px 'Inter'" }}>
               112
             </b>
           </div>
-          <span style={{ font: "600 16px 'Open Sans'" }}>
+          <span style={{ font: "600 16px 'Inter'" }}>
             Ligar
           </span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px", marginTop: "8px" }}>
           <div style={{ border: "2px solid var(--texto)", padding: "8px", textAlign: "center" }}>
-            <b style={{ font: "600 24px 'Lexend Exa'" }}>
+            <b style={{ font: "600 24px 'Inter'" }}>
               15
             </b>
             <div style={{ fontSize: "14px" }}>
@@ -246,7 +246,7 @@ export function Tela22_3() {
             </div>
           </div>
           <div style={{ border: "2px solid var(--texto)", padding: "8px", textAlign: "center" }}>
-            <b style={{ font: "600 24px 'Lexend Exa'" }}>
+            <b style={{ font: "600 24px 'Inter'" }}>
               17
             </b>
             <div style={{ fontSize: "14px" }}>
@@ -254,7 +254,7 @@ export function Tela22_3() {
             </div>
           </div>
           <div style={{ border: "2px solid var(--texto)", padding: "8px", textAlign: "center" }}>
-            <b style={{ font: "600 24px 'Lexend Exa'" }}>
+            <b style={{ font: "600 24px 'Inter'" }}>
               18
             </b>
             <div style={{ fontSize: "14px" }}>
@@ -262,7 +262,7 @@ export function Tela22_3() {
             </div>
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           Seus contatos e documentos
         </div>
         <div style={{ border: "1px solid var(--linha)", padding: "10px 14px", display: "flex", justifyContent: "space-between" }}>
@@ -289,7 +289,7 @@ export function Tela22_3() {
             Ligar ›
           </b>
         </div>
-        <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "10px", font: "600 15px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "10px", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Enviar minha localização
         </div>
         <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "10px" }}>

@@ -11,7 +11,7 @@ export function Tela27_1() {
     <main className="tela" data-tela="27.1">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0", opacity: ".35" }}>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Montmartre
         </div>
         <div style={{ marginTop: "14px", fontSize: "15px", lineHeight: "22px" }}>
@@ -20,7 +20,7 @@ export function Tela27_1() {
       </div>
       <div style={{ position: "absolute", inset: "0", background: "rgba(11,31,75,.55)" }} />
       <div className="rodape" style={{ background: "var(--fundo)", padding: "20px", borderTop: "6px solid var(--amarelo)" }}>
-        <div style={{ font: "600 22px/27px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+        <div style={{ font: "600 22px/27px 'Inter'", letterSpacing: "-0.02em" }}>
           O que está acontecendo?
         </div>
         <p style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", margin: "6px 0 10px" }}>
@@ -50,10 +50,10 @@ export function Tela27_1() {
           <div style={{ width: "22px", height: "22px", border: "2px solid var(--texto)", borderRadius: "50%", boxSizing: "border-box", flex: "none" }} />
           Outro
         </div>
-        <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", marginTop: "14px" }}>
+        <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", marginTop: "14px" }}>
           Enviar denúncia
         </div>
-        <div style={{ height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <div style={{ height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Também bloquear Lucas P.
         </div>
       </div>
@@ -71,10 +71,10 @@ export function Tela27_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Contar experiência
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Tem gente na foto?
         </div>
         <div style={{ position: "relative", marginTop: "12px" }}>
@@ -94,13 +94,13 @@ export function Tela27_2() {
           Detectamos 1 rosto que pode não ser seu. Para respeitar a privacidade, sugerimos borrar.
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "12px" }}>
-          <div style={{ border: "2px solid var(--texto)", padding: "12px 14px", font: "600 15px 'Open Sans'" }}>
+          <div style={{ border: "2px solid var(--texto)", padding: "12px 14px", font: "600 15px 'Inter'" }}>
             Borrar o rosto (recomendado)
           </div>
-          <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", font: "500 15px 'Open Sans'" }}>
+          <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", font: "500 15px 'Inter'" }}>
             Essa pessoa é amiga e deixou eu postar
           </div>
-          <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", font: "500 15px 'Open Sans'" }}>
+          <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", font: "500 15px 'Inter'" }}>
             Escolher outra foto
           </div>
         </div>
@@ -109,7 +109,7 @@ export function Tela27_2() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("26.2")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("26.2")}>
           Continuar
         </div>
       </div>
@@ -127,24 +127,24 @@ export function Tela27_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Montmartre · Relatos
         </div>
         <div style={{ marginTop: "10px", display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <span style={{ font: "600 14px 'Open Sans'", background: "var(--amarelo)", padding: "3px 8px" }}>
+          <span style={{ font: "600 14px 'Inter'", background: "var(--amarelo)", padding: "3px 8px" }}>
             Reservou pelo Voalar
           </span>
-          <span style={{ font: "600 14px 'Open Sans'", background: "var(--cartao-1)", padding: "3px 8px" }}>
+          <span style={{ font: "600 14px 'Inter'", background: "var(--cartao-1)", padding: "3px 8px" }}>
             Foi em jun/2026
           </span>
         </div>
         <div style={{ padding: "12px 0", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-            <div style={{ width: "36px", height: "36px", background: "var(--amarelo)", display: "flex", alignItems: "center", justifyContent: "center", font: "600 13px 'Lexend Exa'" }}>
+            <div style={{ width: "36px", height: "36px", background: "var(--amarelo)", display: "flex", alignItems: "center", justifyContent: "center", font: "600 13px 'Inter'" }}>
               MR
             </div>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 15px 'Open Sans'" }}>
+              <div style={{ font: "600 15px 'Inter'" }}>
                 Marina R.{' '}
                 <span style={{ fontWeight: "400", color: "var(--texto-sec)" }}>
                   · Aracaju
@@ -164,11 +164,11 @@ export function Tela27_3() {
         </div>
         <div style={{ padding: "12px 0", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-            <div style={{ width: "36px", height: "36px", background: "#8FB0F5", display: "flex", alignItems: "center", justifyContent: "center", font: "600 13px 'Lexend Exa'" }}>
+            <div style={{ width: "36px", height: "36px", background: "#8FB0F5", display: "flex", alignItems: "center", justifyContent: "center", font: "600 13px 'Inter'" }}>
               LP
             </div>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 15px 'Open Sans'" }}>
+              <div style={{ font: "600 15px 'Inter'" }}>
                 Lucas P.{' '}
                 <span style={{ fontWeight: "400", color: "var(--texto-sec)" }}>
                   · Estância
@@ -205,10 +205,10 @@ export function Tela27_4() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Aviso · sobre seu relato
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Tiramos um relato do ar.
         </div>
         <p style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
@@ -228,7 +228,7 @@ export function Tela27_4() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 10px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("26.2")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("26.2")}>
           Publicar de novo
         </div>
       </div>

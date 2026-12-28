@@ -82,7 +82,7 @@ export function ParaOndeDa() {
     <main className="tela" data-tela="para-onde-da" data-real="para-onde-da">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         <Voltar para="/inicio" />
-        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Para onde dá?</h1>
+        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Para onde dá?</h1>
         <Rotulo><label htmlFor="valor">Quanto você tem para a viagem</label></Rotulo>
         <CampoDinheiro id="valor" placeholder="2.000,00" valor={valor} autoFocus={!valor} aoMudar={setValor} />
         <div className="pod-ajustes">

@@ -11,16 +11,16 @@ const NOME_DIETA: Record<Dieta, string> = { vegetariano: 'Vegetariano', vegano: 
 function Chip({ ativo, aoTocar, children }: { ativo: boolean; aoTocar: () => void; children: string }) {
   return (
     <button type="button" className="r-btn" aria-pressed={ativo} onClick={aoTocar}
-      style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', font: "600 14px 'Open Sans'", ...(ativo ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--fundo)' }) }}>{children}</button>
+      style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', font: "600 14px 'Inter'", ...(ativo ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--fundo)' }) }}>{children}</button>
   );
 }
-const Titulo = ({ t }: { t: string }) => <div style={{ font: "600 14px 'Open Sans'", marginTop: '14px' }}>{t}</div>;
+const Titulo = ({ t }: { t: string }) => <div style={{ font: "600 14px 'Inter'", marginTop: '14px' }}>{t}</div>;
 const linha = { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' } as const;
 
 /** Painel de filtros do Descobrir (D-084): faixa, cozinha, dieta, nota e preço. */
 export function PainelFiltros({ f, mudar, comida, moeda, aoFechar, total, temPreco = false }: { f: EstadoFiltros; mudar: (f: EstadoFiltros) => void; comida: boolean; moeda: string; aoFechar: () => void; total: number | null; temPreco?: boolean }) {
   const alterna = <T,>(lista: T[], x: T) => (lista.includes(x) ? lista.filter((y) => y !== x) : [...lista, x]);
-  const campo = { display: 'block', width: '100%', boxSizing: 'border-box' as const, marginTop: '4px', font: "500 16px 'Open Sans'" };
+  const campo = { display: 'block', width: '100%', boxSizing: 'border-box' as const, marginTop: '4px', font: "500 16px 'Inter'" };
   return (
     // Folha que sobe de baixo (não empurra as recomendações); toque fora ou Esc fecha.
     <div onClick={aoFechar} onKeyDown={(e) => { if (e.key === 'Escape') aoFechar(); }} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -52,8 +52,8 @@ export function PainelFiltros({ f, mudar, comida, moeda, aoFechar, total, temPre
       </>) : null}
       <p style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Especial: reconhecido ou com nota alta. Em conta: simples e barato.</p>
       <div style={{ display: 'flex', gap: '8px', marginTop: '12px', position: 'sticky', bottom: '-16px', paddingBottom: '4px', background: 'var(--cartao-2)' }}>
-        <button type="button" className="r-btn" onClick={() => mudar(FILTROS_VAZIOS)} style={{ flex: 1, minHeight: '48px', borderRadius: '24px', background: 'var(--fundo)', font: "600 15px 'Open Sans'" }}>Limpar</button>
-        <button type="button" className="r-btn" onClick={aoFechar} style={{ flex: 2, minHeight: '48px', borderRadius: '24px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>{total === null ? 'Ver resultados' : `Ver ${total} ${total === 1 ? 'resultado' : 'resultados'}`}</button>
+        <button type="button" className="r-btn" onClick={() => mudar(FILTROS_VAZIOS)} style={{ flex: 1, minHeight: '48px', borderRadius: '24px', background: 'var(--fundo)', font: "600 15px 'Inter'" }}>Limpar</button>
+        <button type="button" className="r-btn" onClick={aoFechar} style={{ flex: 2, minHeight: '48px', borderRadius: '24px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>{total === null ? 'Ver resultados' : `Ver ${total} ${total === 1 ? 'resultado' : 'resultados'}`}</button>
       </div>
     </section>
     </div>

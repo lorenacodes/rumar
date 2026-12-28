@@ -21,7 +21,7 @@
 }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa { background: #3a2f27 !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { color: #fff !important; bottom: 40px !important; }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto h1 { font: 600 34px/1.05 'Lexend Exa' !important; letter-spacing: -0.05em !important; color: #fff !important; text-shadow: 0 2px 16px rgba(0, 0, 0, .35) !important; font-size: 40px !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto h1 { font: 600 34px/1.05 'Inter' !important; letter-spacing: -0.05em !important; color: #fff !important; text-shadow: 0 2px 16px rgba(0, 0, 0, .35) !important; font-size: 40px !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-periodo { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255, 252, 246, .92); color: #B04A33 !important; font-weight: 700 !important; margin-bottom: 8px; }
 /* O creme sobe por cima da foto com cantos redondos, como uma folha. */
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa + * { position: relative; z-index: 3; margin-top: -24px !important; padding-top: 8px; border-radius: 26px 26px 0 0; background: #FBF4E9; }
@@ -30,7 +30,7 @@
 .abas-icones { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px 6px; scrollbar-width: none; border: 0 !important; }
 .abas-icones::-webkit-scrollbar { display: none; }
 html .tela .abas-icones .aba-texto { flex: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 15px 0 12px; border-radius: 999px !important; border: 0 !important;
-  background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto) !important; font: 600 14px 'Open Sans' !important; white-space: nowrap; transition: transform .15s, background .2s; }
+  background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto) !important; font: 600 14px 'Inter' !important; white-space: nowrap; transition: transform .15s, background .2s; }
 html .tela .abas-icones .aba-texto:active { transform: scale(.96); }
 html .tela .abas-icones .aba-texto[aria-selected='true'] { background: #FBE3D8 !important; color: #B04A33 !important; box-shadow: inset 0 0 0 1.5px #E9A592; }
 html .tela .abas-icones .aba-texto::after { display: none !important; }
@@ -47,7 +47,7 @@ html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.volta
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] [role='tab'][aria-selected='true']:not(.aba-texto):not(.dias-tira > *) { background: #FBE3D8 !important; color: #B04A33 !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { font-weight: 500; }
 .abas-icones .aba-icone { width: 19px; height: 19px; }
-.viagem-capa-clima { margin-top: 4px; font: 600 14px 'Open Sans'; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
+.viagem-capa-clima { margin-top: 4px; font: 600 14px 'Inter'; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
 [data-tema='escuro'] .viagem-capa-clima { color: rgba(255, 255, 255, .85); }
 
 /* Rosca dos gastos (D-160) */
@@ -55,8 +55,8 @@ html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.volta
 .rosca svg { flex: none; }
 .rosca-fatia { animation: rosca-entra .7s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes rosca-entra { from { stroke-dasharray: 0 400; } }
-.rosca-rot { font: 700 8px 'Open Sans'; letter-spacing: .1em; text-transform: uppercase; fill: var(--texto-sec); }
-.rosca-total { font: 700 13px 'Open Sans'; fill: var(--texto); }
+.rosca-rot { font: 700 8px 'Inter'; letter-spacing: .1em; text-transform: uppercase; fill: var(--texto-sec); }
+.rosca-total { font: 700 13px 'Inter'; fill: var(--texto); }
 .rosca ul { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .rosca li { display: flex; align-items: center; gap: 7px; font-size: 13px; }
 .rosca li i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
@@ -73,10 +73,10 @@ html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.volta
 .viagem-preparar { margin-top: 14px; background: #fff; border-radius: 20px; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); overflow: hidden; }
 html:not(.modo-design) .tela .viagem-preparar button.r-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 10px 18px; border-radius: 0 !important; background: transparent; text-align: left; color: var(--texto); }
 .viagem-preparar button + button { border-top: 1px solid #F1E8DD; }
-.viagem-preparar b { display: block; font: 700 16px/20px 'Open Sans'; }
-.viagem-preparar small { display: block; font: 400 13px/17px 'Open Sans'; color: var(--texto-sec); }
+.viagem-preparar b { display: block; font: 700 16px/20px 'Inter'; }
+.viagem-preparar small { display: block; font: 400 13px/17px 'Inter'; color: var(--texto-sec); }
 .viagem-preparar button > span:last-child { font-size: 22px; color: #C8553D; }
-html:not(.modo-design) .tela button.r-btn.viagem-subvoltar { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0; background: none; color: #B04A33; font: 700 16px 'Open Sans'; }
+html:not(.modo-design) .tela button.r-btn.viagem-subvoltar { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0; background: none; color: #B04A33; font: 700 16px 'Inter'; }
 /* 4 abas que cabem na tela, sem ícone, divididas por igual (28/12). */
 html:not(.modo-design) .tela[data-tela='viagem'] .abas-icones { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible !important; }
 html:not(.modo-design) .tela[data-tela='viagem'] .abas-icones .aba-icone { display: none !important; }

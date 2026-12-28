@@ -64,7 +64,7 @@ function Opcao({ marcada, aoTocar, titulo, texto }: { marcada: boolean; aoTocar:
         {marcada ? <i style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--fundo-escuro)' }} /> : null}
       </span>
       <span>
-        <span style={{ display: 'block', font: "600 16px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{titulo}</span>
+        <span style={{ display: 'block', font: "600 16px 'Inter'", letterSpacing: '-0.02em' }}>{titulo}</span>
         {texto ? <span style={{ display: 'block', fontSize: '14px', lineHeight: '19px', color: 'var(--texto-sec)' }}>{texto}</span> : null}
       </span>
     </button>
@@ -75,7 +75,7 @@ function Opcao({ marcada, aoTocar, titulo, texto }: { marcada: boolean; aoTocar:
 function Marcar({ marcada, aoTocar, children, unico }: { marcada: boolean; aoTocar: () => void; children: string; unico?: boolean }) {
   return (
     <button type="button" role={unico ? 'radio' : 'checkbox'} aria-checked={marcada} className="r-btn" onClick={aoTocar}
-      style={{ minHeight: '48px', padding: '0 14px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', font: `${marcada ? 600 : 500} 15px 'Open Sans'`, ...(marcada ? { background: 'var(--fundo-escuro)', color: '#fff' } : { border: '1px solid var(--linha)' }) }}>
+      style={{ minHeight: '48px', padding: '0 14px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', font: `${marcada ? 600 : 500} 15px 'Inter'`, ...(marcada ? { background: 'var(--fundo-escuro)', color: '#fff' } : { border: '1px solid var(--linha)' }) }}>
       {marcada ? <><Check />{children}</> : children}
     </button>
   );
@@ -85,7 +85,7 @@ const Grupo = ({ children, rotulo }: { children: ReactNode; rotulo: string }) =>
   <div role="group" aria-label={rotulo} style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>{children}</div>
 );
 const Subtitulo = ({ children }: { children: ReactNode }) => (
-  <div style={{ font: "600 15px 'Open Sans'", color: 'var(--texto-sec)', margin: '18px 0 0' }}>{children}</div>
+  <div style={{ font: "600 15px 'Inter'", color: 'var(--texto-sec)', margin: '18px 0 0' }}>{children}</div>
 );
 
 /**
@@ -125,8 +125,8 @@ export function Montar({ soPerfil = false, primeiraVez = false }: { soPerfil?: b
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {primeiraVez ? null : <Voltar />}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '2px' }}>
-          <span style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>{primeiraVez ? 'Seu jeito de viajar' : soPerfil ? 'Meu jeito de viajar' : 'Montar minha viagem'}</span>
-          <span style={{ font: "600 14px 'Open Sans'", color: 'var(--texto-sec)' }}>Passo {i + 1} de {etapas.length}</span>
+          <span style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>{primeiraVez ? 'Seu jeito de viajar' : soPerfil ? 'Meu jeito de viajar' : 'Montar minha viagem'}</span>
+          <span style={{ font: "600 14px 'Inter'", color: 'var(--texto-sec)' }}>Passo {i + 1} de {etapas.length}</span>
         </div>
         <div aria-hidden style={{ height: '4px', background: 'var(--linha)', marginTop: '8px' }}>
           <div style={{ width: `${((i + 1) / etapas.length) * 100}%`, height: '4px', background: 'var(--amarelo)', transition: 'width 150ms' }} />
@@ -136,18 +136,18 @@ export function Montar({ soPerfil = false, primeiraVez = false }: { soPerfil?: b
           <>
             <h1 style={titulo}>Para onde e quando?</h1>
             <Subtitulo>Destino</Subtitulo>
-            <div style={{ font: "600 22px 'Lexend Exa'", marginTop: '6px' }}>{CIDADE}</div>
+            <div style={{ font: "600 22px 'Inter'", marginTop: '6px' }}>{CIDADE}</div>
             <div style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>Primeira cidade com roteiro pronto. Outras chegam em breve.</div>
             <Subtitulo>
               <label htmlFor="data-ida">Data de ida</label>
             </Subtitulo>
             <input id="data-ida" type="date" className="r-input" value={dataIda} min={hojeMais(0)} onChange={(e) => setDataIda(e.target.value)}
-              style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 19px 'Open Sans'", color: 'var(--texto)', background: 'transparent' }} />
+              style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 19px 'Inter'", color: 'var(--texto)', background: 'transparent' }} />
             {!dataOk ? <div role="alert" style={{ color: 'var(--vermelho)', fontSize: '14px', marginTop: '6px' }}>Escolha uma data a partir de hoje.</div> : null}
             <Subtitulo>Quantas noites</Subtitulo>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '8px' }}>
               <button type="button" className="r-btn" aria-label="Menos uma noite" onClick={() => setNoites((n) => Math.max(1, n - 1))} style={passo}>−</button>
-              <output aria-live="polite" style={{ font: "600 26px 'Lexend Exa'", minWidth: '40px', textAlign: 'center' }}>{noites}</output>
+              <output aria-live="polite" style={{ font: "600 26px 'Inter'", minWidth: '40px', textAlign: 'center' }}>{noites}</output>
               <button type="button" className="r-btn" aria-label="Mais uma noite" onClick={() => setNoites((n) => Math.min(14, n + 1))} style={passo}>+</button>
               <span style={{ color: 'var(--texto-sec)', fontSize: '15px' }}>{noites === 1 ? 'noite' : 'noites'} · {noites + 1} dias</span>
             </div>
@@ -274,12 +274,12 @@ export function Montar({ soPerfil = false, primeiraVez = false }: { soPerfil?: b
           {i < etapas.length - 1 ? 'Continuar' : soPerfil ? 'Salvar' : salvando ? 'Montando…' : 'Montar meu roteiro'}
         </BotaoPrincipal>
         {primeiraVez && i === 0 ? (
-          <button type="button" className="r-btn" onClick={() => navegar('/bem-vindo', { replace: true })} style={{ width: '100%', height: '44px', marginTop: '4px', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)' }}>
+          <button type="button" className="r-btn" onClick={() => navegar('/bem-vindo', { replace: true })} style={{ width: '100%', height: '44px', marginTop: '4px', font: "600 15px 'Inter'", color: 'var(--texto-sec)' }}>
             Agora não
           </button>
         ) : null}
         {i > 0 ? (
-          <button type="button" className="r-btn" onClick={() => setI(i - 1)} style={{ width: '100%', height: '44px', marginTop: '4px', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)' }}>
+          <button type="button" className="r-btn" onClick={() => setI(i - 1)} style={{ width: '100%', height: '44px', marginTop: '4px', font: "600 15px 'Inter'", color: 'var(--texto-sec)' }}>
             Voltar uma etapa
           </button>
         ) : null}
@@ -288,5 +288,5 @@ export function Montar({ soPerfil = false, primeiraVez = false }: { soPerfil?: b
   );
 }
 
-const titulo = { margin: '18px 0 0', font: "600 24px/30px 'Lexend Exa'", letterSpacing: '-0.02em' } as const;
-const passo = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
+const titulo = { margin: '18px 0 0', font: "600 24px/30px 'Inter'", letterSpacing: '-0.02em' } as const;
+const passo = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Inter'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;

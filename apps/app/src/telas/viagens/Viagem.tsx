@@ -211,8 +211,8 @@ export function Viagem() {
               carimbo: textoCarimbo(v.viagem.data_ida) }} />
         ) : null}
         <div className="viagem-capa-texto" style={{ position: 'absolute', left: '20px', right: '20px', bottom: '16px', zIndex: 2, color: '#fff' }}>
-          <div className="viagem-capa-periodo" style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
-          <h1 className="titulo-capa" style={{ margin: '2px 0 0', font: "600 30px/35px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.viagem.destino}</h1>
+          <div className="viagem-capa-periodo" style={{ font: "600 14px 'Inter'", color: 'var(--amarelo)' }}>{textoPeriodo(v.viagem.data_ida, v.viagem.noites)} · {v.viagem.viajantes} {v.viagem.viajantes === 1 ? 'pessoa' : 'pessoas'}</div>
+          <h1 className="titulo-capa" style={{ margin: '2px 0 0', font: "600 30px/35px 'Inter'", letterSpacing: '-0.02em' }}>{v.viagem.destino}</h1>
           {textoMotivo(v.viagem) ? <div style={{ marginTop: '2px', fontSize: '14px', fontWeight: 600, opacity: 0.9 }}>{textoMotivo(v.viagem)}</div> : null}
           {/* D-159: clima logo abaixo do nome (primeiro dia da viagem). */}
           {clima?.dias[0] ? <div className="viagem-capa-clima">{clima.fonte === 'previsao' ? 'Previsão' : clima.fonte === 'tipico' ? 'Clima típico' : 'Fez'}: {textoDoDia(clima.dias[0], clima.fonte)}</div> : null}
@@ -240,7 +240,7 @@ export function Viagem() {
           <button type="button" className="r-btn cartao-app" onClick={() => irPara('dinheiro')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', minHeight: '64px', marginTop: '12px', padding: '0 16px', boxSizing: 'border-box', borderRadius: '18px', color: 'var(--texto)', textAlign: 'left' }}>
             <span>
               <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{parcial ? 'Custo provável até agora' : 'Custo provável'}{orc.o.semCambio ? ' (falta o câmbio)' : ''}</span>
-              <b style={{ font: "700 18px 'Lexend Exa'" }}>{orc.o.provavelBRL > 0 ? reais(orc.o.provavelBRL) : 'Nada somado ainda'}</b>
+              <b style={{ font: "700 18px 'Inter'" }}>{orc.o.provavelBRL > 0 ? reais(orc.o.provavelBRL) : 'Nada somado ainda'}</b>
             </span>
             <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{orc.o.provavelBRL > 0 ? `${reais(orc.o.porPessoaBRL)} por pessoa` : 'Anotar custos'} ›</span>
           </button>
@@ -312,7 +312,7 @@ function SairDaViagem({ id }: { id: string }) {
   };
   return (
     <div style={{ marginTop: '28px', textAlign: 'center' }}>
-      <button type="button" className="r-btn" onClick={() => void sair()} style={{ minHeight: '44px', color: 'var(--vermelho)', font: "600 15px 'Open Sans'" }}>Sair da viagem</button>
+      <button type="button" className="r-btn" onClick={() => void sair()} style={{ minHeight: '44px', color: 'var(--vermelho)', font: "600 15px 'Inter'" }}>Sair da viagem</button>
     </div>
   );
 }
@@ -327,7 +327,7 @@ function ApagarViagem({ id }: { id: string }) {
   };
   return (
     <div style={{ marginTop: '28px', textAlign: 'center' }}>
-      <button type="button" className="r-btn" onClick={() => void apagar()} style={{ minHeight: '44px', color: 'var(--vermelho)', font: "600 15px 'Open Sans'" }}>Apagar viagem</button>
+      <button type="button" className="r-btn" onClick={() => void apagar()} style={{ minHeight: '44px', color: 'var(--vermelho)', font: "600 15px 'Inter'" }}>Apagar viagem</button>
       {erro ? <p role="alert" style={{ fontSize: '14px', color: 'var(--vermelho)', margin: '4px 0 0' }}>Não deu para apagar. Tente de novo.</p> : null}
     </div>
   );
@@ -360,7 +360,7 @@ function NivelDoRoteiro({ v, pode, recarregar }: { v: ViagemCompleta; pode: bool
   return (
     <div data-nivel={nivel} style={{ background: '#fff', borderRadius: '18px', padding: '12px 16px', marginBottom: '14px', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <div style={{ font: "600 15px 'Open Sans'" }}>Roteiro nível {NOME_NIVEL[nivel]}</div>
+        <div style={{ font: "600 15px 'Inter'" }}>Roteiro nível {NOME_NIVEL[nivel]}</div>
         {pode ? <button type="button" className="r-btn" aria-expanded={aberto} onClick={() => setAberto(!aberto)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Mudar {aberto ? '▴' : '▾'}</button> : null}
       </div>
       <div style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)' }}>{origem}</div>
@@ -411,7 +411,7 @@ function ComoFoi({ v, itens }: { v: ViagemCompleta; itens: { it: Item; l: Lugar 
   const faltam = notas ? todos.filter((x) => !notas.has(x.id)).length : null;
   return (
     <section aria-label="Como foi" style={{ marginBottom: '14px', padding: '14px', borderRadius: '16px', background: 'var(--cartao-2)' }}>
-      <h2 style={{ margin: 0, font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Como foi?</h2>
+      <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Como foi?</h2>
       <p style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: '2px 0 0' }}>{faltam === 0 ? 'Você avaliou todos. Obrigado!' : 'Sua nota ajuda quem vai depois.'}</p>
       <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0 }}>
         {lista.map((x) => {
@@ -423,7 +423,7 @@ function ComoFoi({ v, itens }: { v: ViagemCompleta; itens: { it: Item; l: Lugar 
                 {nota ? <Estrelas nota={nota} tamanho={13} /> : x.sub ? <span style={{ fontSize: '13px', color: x.sub === 'Você foi' ? 'var(--verde)' : 'var(--texto-sec)' }}>{x.sub}</span> : null}
               </span>
               <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${x.id}?viagem=${v.viagem.id}#avaliar=1`)}
-                style={{ flex: 'none', minHeight: '44px', padding: '0 4px', font: "600 14px 'Open Sans'", color: 'var(--azul)' }}>{nota ? 'Editar' : 'Avaliar'}</button>
+                style={{ flex: 'none', minHeight: '44px', padding: '0 4px', font: "600 14px 'Inter'", color: 'var(--azul)' }}>{nota ? 'Editar' : 'Avaliar'}</button>
             </li>
           );
         })}
@@ -476,7 +476,7 @@ function BotaoCompartilharRoteiro({ v, itens, recarregar }: { v: ViagemCompleta;
   return (
     <span>
       <button type="button" className="r-btn" onClick={() => v.papel === 'dono' ? void compartilharLink() : void compartilharTexto(`Roteiro: ${v.viagem.destino}`, texto()).then((r) => { if (r === 'copiado') { setAviso('Roteiro copiado'); setTimeout(() => setAviso(null), 2500); } })}
-        style={{ minHeight: '40px', padding: '0 2px', color: 'var(--azul)', font: "600 14px 'Open Sans'" }}>Compartilhar</button>
+        style={{ minHeight: '40px', padding: '0 2px', color: 'var(--azul)', font: "600 14px 'Inter'" }}>Compartilhar</button>
       {aviso ? <span role="status" style={{ display: 'block', fontSize: '13px', color: 'var(--verde)', textAlign: 'right' }}>{aviso}</span> : null}
       {story ? <JanelaStory dados={story} destinoId={v.viagem.destino_id ?? null} link={linkDoRoteiro(v.viagem.id)} aoFechar={() => setStory(null)} /> : null}
     </span>
@@ -596,7 +596,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   return (
     <section style={{ marginTop: '14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <h2 style={{ margin: 0, font: "600 20px/26px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Dia {dia}</h2>
+        <h2 style={{ margin: 0, font: "600 20px/26px 'Inter'", letterSpacing: '-0.02em' }}>Dia {dia}</h2>
         {itens.length ? <BotaoCompartilharRoteiro v={v} itens={itens} recarregar={recarregar} /> : null}
       </div>
       <div style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>{dataLonga}{doDia.length ? ` · ${doDia.length} ${doDia.length === 1 ? 'parada' : 'paradas'}` : ''}</div>
@@ -629,7 +629,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
             <li key={it.id} style={{ display: 'grid', gridTemplateColumns: '56px 1fr', columnGap: '10px' }}>
               {/* Horário e linha do tempo */}
               <div style={{ position: 'relative' }}>
-                <div style={{ font: "700 14px/20px 'Open Sans'" }}>{hora}</div>
+                <div style={{ font: "700 14px/20px 'Inter'" }}>{hora}</div>
                 <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{rotuloDoHorario(it, l)}</div>
                 <span aria-hidden="true" style={{ position: 'absolute', right: '-6px', top: '6px', width: '10px', height: '10px', borderRadius: '50%', background: it.feito ? 'var(--verde)' : 'var(--amarelo)', boxShadow: '0 0 0 3px var(--fundo)' }} />
                 {!ultimo ? <span aria-hidden="true" style={{ position: 'absolute', right: '-2px', top: '20px', bottom: '-6px', width: '2px', background: 'var(--linha)' }} /> : null}
@@ -647,7 +647,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-label={`${l.nome}: detalhes`}
                     style={{ display: 'flex', gap: '10px', alignItems: 'center', flex: 1, minWidth: 0, textAlign: 'left' }}>
                     <span style={{ minWidth: 0 }}>
-                      <span style={{ display: 'block', font: "600 16px/21px 'Lexend Exa'", letterSpacing: '-0.02em', textDecoration: it.feito ? 'line-through' : 'none' }}>{l.nome}</span>
+                      <span style={{ display: 'block', font: "600 16px/21px 'Inter'", letterSpacing: '-0.02em', textDecoration: it.feito ? 'line-through' : 'none' }}>{l.nome}</span>
                       <span style={{ display: 'block', fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)' }}>{[NOME_CATEGORIA[l.categoria], l.area || enderecoCurto(l.endereco)].filter(Boolean).join(' · ')}</span>
                       {precoReal ? <span style={{ display: 'block', fontSize: '13px', fontWeight: 600 }}>{preco.texto}{preco.reserva ? <span style={{ color: 'var(--ambar)' }}> · compre antes</span> : null}</span> : null}
                     </span>
@@ -661,7 +661,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   ) : null}
                   </div>
                   {semOutra === it.id ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem outra opção dessa categoria por perto.</div> : null}
-                  {it.situacao === 'sugerido' ? <div style={{ font: "600 13px 'Open Sans'", color: 'var(--ambar)', marginTop: '6px' }}>Sugestão de um participante</div> : null}
+                  {it.situacao === 'sugerido' ? <div style={{ font: "600 13px 'Inter'", color: 'var(--ambar)', marginTop: '6px' }}>Sugestão de um participante</div> : null}
                   {/* Uma linha só: para quem é, ou o motivo principal (ex.: "opção vegetariana"). */}
                   {quem || motivos.length ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? motivos[0]}</div> : null}
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
@@ -678,13 +678,13 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                       {pode ? <button type="button" className="r-btn" aria-pressed={Boolean(it.feito)} onClick={() => void executar(marcarFeito(it, !it.feito))} style={{ ...acao, color: it.feito ? 'var(--verde)' : 'var(--texto)' }}>{it.feito ? <><Check />Feito</> : 'Feito'}</button> : null}
                       {temCoord(l) ? <a href={`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`} target="_blank" rel="noreferrer" style={{ ...acao, display: 'inline-flex', alignItems: 'center', color: 'var(--azul)', textDecoration: 'none' }}>Como chegar</a> : null}
                       <label style={{ ...acao, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Horário
-                        <input type="time" defaultValue={it.hora?.slice(0, 5) ?? ''} onBlur={(e) => { const h = e.target.value; if (h !== (it.hora?.slice(0, 5) ?? '')) void executar(mudarHora(it, h || null)); }} style={{ border: 0, background: 'transparent', font: "600 13px 'Open Sans'", color: 'var(--texto)', width: '84px' }} />
+                        <input type="time" defaultValue={it.hora?.slice(0, 5) ?? ''} onBlur={(e) => { const h = e.target.value; if (h !== (it.hora?.slice(0, 5) ?? '')) void executar(mudarHora(it, h || null)); }} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)', width: '84px' }} />
                       </label>
                       <button type="button" className="r-btn" disabled={i === 0} aria-label="Subir" onClick={() => void executar(Promise.all([moverItem(it, dia, doDia[i - 1]!.it.ordem), moverItem(doDia[i - 1]!.it, dia, it.ordem)]))} style={acao}>Subir</button>
                       <button type="button" className="r-btn" disabled={ultimo} aria-label="Descer" onClick={() => void executar(Promise.all([moverItem(it, dia, doDia[i + 1]!.it.ordem), moverItem(doDia[i + 1]!.it, dia, it.ordem)]))} style={acao}>Descer</button>
                       <label style={{ ...acao, display: 'inline-flex', alignItems: 'center' }}>
                         <span className="visualmente-oculto">Mudar de dia</span>
-                        <select value={dia} onChange={(e) => void executar(moverItem(it, Number(e.target.value), 99))} style={{ border: 0, background: 'transparent', font: "600 13px 'Open Sans'", color: 'var(--texto)' }}>
+                        <select value={dia} onChange={(e) => void executar(moverItem(it, Number(e.target.value), 99))} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)' }}>
                           {Array.from({ length: v.viagem.noites + 1 }, (_, n) => <option key={n} value={n + 1}>Dia {n + 1}</option>)}
                         </select>
                       </label>
@@ -729,7 +729,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
     </section>
   );
 }
-const acao = { minHeight: '36px', padding: '0 10px', border: '1px solid var(--linha)', font: "600 13px 'Open Sans'" } as const;
+const acao = { minHeight: '36px', padding: '0 10px', border: '1px solid var(--linha)', font: "600 13px 'Inter'" } as const;
 
 /** Entrada do "Escolher arrastando" (28/12): três fotos reais da cidade empilhadas. Some se não houver fotos. */
 function EntradaBaralho({ v, usados }: { v: ViagemCompleta; usados: Set<string> }) {
@@ -770,7 +770,7 @@ function MapaOndeEstive({ v, itens }: { v: ViagemCompleta; itens: { it: Item; l:
       {escolhido ? (
         <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${escolhido.id}`)} style={{ display: 'flex', gap: '10px', width: '100%', textAlign: 'left', marginTop: '10px', padding: '10px', border: '1px solid var(--linha)' }}>
           <span style={{ width: '64px', flex: 'none' }}><FotoLugar id={escolhido.id} proporcao="1 / 1" credito={false} /></span>
-          <span style={{ flex: 1 }}><b style={{ font: "600 16px 'Lexend Exa'" }}>{escolhido.nome}</b><span style={{ display: 'block', fontSize: '14px', color: 'var(--azul)', fontWeight: 600 }}>Ver o lugar</span></span>
+          <span style={{ flex: 1 }}><b style={{ font: "600 16px 'Inter'" }}>{escolhido.nome}</b><span style={{ display: 'block', fontSize: '14px', color: 'var(--azul)', fontWeight: 600 }}>Ver o lugar</span></span>
         </button>
       ) : sel === 'hotel' && v.hospedagem ? <p style={{ fontSize: '14px' }}><b>{v.hospedagem.nome}</b> · onde você ficou</p> : null}
     </section>
@@ -817,8 +817,8 @@ function AbaMapa({ v, dia, itens }: { v: ViagemCompleta; dia: number; itens: { i
         <div style={{ display: 'flex', gap: '10px', marginTop: '10px', padding: '10px', border: '1px solid var(--linha)' }}>
           <span style={{ width: '64px', flex: 'none' }}><FotoLugar id={escolhido.id} proporcao="1 / 1" credito={false} /></span>
           <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>{NOME_CATEGORIA[escolhido.categoria]}</span>
-            <b style={{ font: "600 16px 'Lexend Exa'" }}>{escolhido.nome}</b>
+            <span style={{ display: 'block', font: "600 13px/17px 'Inter'", color: 'var(--azul)' }}>{NOME_CATEGORIA[escolhido.categoria]}</span>
+            <b style={{ font: "600 16px 'Inter'" }}>{escolhido.nome}</b>
             <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{precoTexto(escolhido).texto}{naViagem ? ' · já está na viagem' : ''}</span>
             <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${escolhido.id}?viagem=${v.viagem.id}&dia=${dia}`)} style={botaoTexto}>{naViagem ? 'Ver detalhes' : 'Ver e adicionar à viagem'}</button>
           </span>
@@ -847,7 +847,7 @@ function PertoDoRoteiro({ v, centro, doRoteiro, pode, recarregar }: { v: ViagemC
   };
   return (
     <section aria-label="Hospedagens perto" className="perto-roteiro" style={{ marginTop: '18px' }}>
-      <h3 style={{ margin: 0, font: "600 18px/23px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Fique perto {doRoteiro ? 'do seu roteiro' : 'do centro'}</h3>
+      <h3 style={{ margin: 0, font: "600 18px/23px 'Inter'", letterSpacing: '-0.02em' }}>Fique perto {doRoteiro ? 'do seu roteiro' : 'do centro'}</h3>
       <Info rotulo="Como escolhemos">Distância em linha reta até o meio {doRoteiro ? 'dos lugares do seu roteiro' : 'da cidade'}. Dados: OpenStreetMap (© colaboradores, ODbL). Preço e vaga, só na reserva.</Info>
       <ul className="perto-lista" style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
         {lista.map((h) => (
@@ -880,7 +880,7 @@ function QuemFoiFicou({ destinoId }: { destinoId: string }) {
   if (!lista.length) return null;
   return (
     <section aria-label="Onde quem foi ficou" style={{ marginTop: '18px' }}>
-      <h3 style={{ margin: 0, font: "600 18px/23px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Onde quem foi ficou</h3>
+      <h3 style={{ margin: 0, font: "600 18px/23px 'Inter'", letterSpacing: '-0.02em' }}>Onde quem foi ficou</h3>
       <Info rotulo="De onde vem">Informado por quem usa o Voalar, sem dizer quem nem quando. Preço do meio só com 2 pessoas ou mais.</Info>
       <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: '10px' }}>
         {lista.map((h) => (
@@ -945,8 +945,8 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
     <section style={{ marginTop: '14px' }}>
       {v.hospedagem ? (
         <div style={{ border: '2px solid var(--texto)', padding: '10px 12px' }}>
-          <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--verde)' }}>Hospedagem escolhida</div>
-          <b style={{ font: "600 17px 'Lexend Exa'" }}>{v.hospedagem.nome}</b>
+          <div style={{ font: "600 13px/17px 'Inter'", color: 'var(--verde)' }}>Hospedagem escolhida</div>
+          <b style={{ font: "600 17px 'Inter'" }}>{v.hospedagem.nome}</b>
           {v.hospedagem.fonte === 'informado por você'
             ? <div style={{ fontSize: '14px' }}>{v.hospedagem.endereco ?? ''}</div>
             : <>
@@ -955,7 +955,7 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
             </>}
           {v.hospedagem.hotel_id?.startsWith('lugar:') ? (
             // Avaliar o hotel com estrelas, comentário e foto (25/12): leva à página do lugar já com a avaliação aberta.
-            <a href={`#/lugar/${v.hospedagem.hotel_id.slice(6)}?avaliar=1`} className="r-btn" style={{ display: 'inline-flex', alignItems: 'center', minHeight: '40px', marginTop: '8px', padding: '0 14px', borderRadius: '20px', background: 'var(--cartao-2)', color: 'var(--texto)', font: "600 14px 'Open Sans'", textDecoration: 'none' }}>Avaliar e mandar foto do hotel</a>
+            <a href={`#/lugar/${v.hospedagem.hotel_id.slice(6)}?avaliar=1`} className="r-btn" style={{ display: 'inline-flex', alignItems: 'center', minHeight: '40px', marginTop: '8px', padding: '0 14px', borderRadius: '20px', background: 'var(--cartao-2)', color: 'var(--texto)', font: "600 14px 'Inter'", textDecoration: 'none' }}>Avaliar e mandar foto do hotel</a>
           ) : null}
           {pode ? (
             <div role="radiogroup" aria-label="Café da manhã incluso" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '8px', fontSize: '14px' }}>
@@ -1016,12 +1016,12 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
                 {h.foto ? <img src={h.foto} alt={`Foto do ${h.nome}`} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }} /> : null}
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginTop: '6px' }}>
                   <div style={{ minWidth: 0 }}>
-                    <b style={{ font: "600 16px/21px 'Lexend Exa'" }}>{h.nome}</b>
+                    <b style={{ font: "600 16px/21px 'Inter'" }}>{h.nome}</b>
                     <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{h.estrelas ? `${Math.round(h.estrelas)} estrelas · ` : ''}{h.nota ? `nota ${h.nota} (${h.avaliacoes} avaliações)` : 'sem nota'}</div>
                     <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{textoDistancia(km)} do centro do roteiro</div>
                   </div>
                   <div style={{ textAlign: 'right', flex: 'none' }}>
-                    <b style={{ font: "600 17px 'Lexend Exa'" }}>{euros(h.porNoite)}</b>
+                    <b style={{ font: "600 17px 'Inter'" }}>{euros(h.porNoite)}</b>
                     <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>por noite</div>
                     <div style={{ fontSize: '13px' }}>{euros(h.total)} total</div>
                   </div>
@@ -1041,7 +1041,7 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
     </section>
   );
 }
-const th = { textAlign: 'left' as const, padding: '6px', borderBottom: '2px solid var(--texto)', font: "600 13px 'Open Sans'", minWidth: '110px' };
+const th = { textAlign: 'left' as const, padding: '6px', borderBottom: '2px solid var(--texto)', font: "600 13px 'Inter'", minWidth: '110px' };
 const td = { padding: '6px', borderBottom: '1px solid var(--linha)', verticalAlign: 'top' as const };
 
 // ---------------------------------------------------------------- Orçamento
@@ -1191,7 +1191,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
               <div key={m.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', borderTop: i ? '1px solid var(--linha)' : 0 }}>
                 <span aria-hidden="true" className="avatar-app">{(m.nome ?? '?').trim().charAt(0).toUpperCase()}</span>
                 <span style={{ flex: 1, fontSize: '15px' }}>{m.nome}</span>
-                <b style={{ font: "600 15px 'Lexend Exa'" }}>{reais(Math.round(total / v.viagem.viajantes))}</b>
+                <b style={{ font: "600 15px 'Inter'" }}>{reais(Math.round(total / v.viagem.viajantes))}</b>
               </div>
             ))}
           </div>

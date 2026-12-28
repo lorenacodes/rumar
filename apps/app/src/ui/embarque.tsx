@@ -23,7 +23,7 @@ export function CartaoEmbarque({ destino, destinoId, origem, dataIda, noites, se
         <FotosQuePassam destinoId={destinoId} nome={destino} />
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%)' }} />
         <span style={{ position: 'absolute', left: 20, bottom: 16, right: 20, zIndex: 2 }}>
-          {topo ? <span style={{ display: 'block', font: "500 14px/18px 'Open Sans'", opacity: 0.92 }}>{topo}</span> : null}
+          {topo ? <span style={{ display: 'block', font: "500 14px/18px 'Inter'", opacity: 0.92 }}>{topo}</span> : null}
           {aviso}
         </span>
       </span>

@@ -15,88 +15,88 @@ export function Tela29_1() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Passaporte
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Como podemos ajudar?
         </div>
-        <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "10px", padding: "0 14px", display: "flex", alignItems: "center", gap: "10px", font: "500 16px 'Open Sans'", color: "var(--texto-sec)" }}>
+        <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "10px", padding: "0 14px", display: "flex", alignItems: "center", gap: "10px", font: "500 16px 'Inter'", color: "var(--texto-sec)" }}>
           <span>
             
           </span>
           Buscar na ajuda
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Mais procurados
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <Chip grupo="29.1:g1" valor="Preço diferente do site" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.1:g1" valor="Mudar a data" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.1:g1" valor="Meu cofrinho" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.1:g1" valor="Apagar conta" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.1:g1" valor="Preço diferente do site" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.1:g1" valor="Mudar a data" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.1:g1" valor="Meu cofrinho" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.1:g1" valor="Apagar conta" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Assuntos
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "50px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Preços e estimativas
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               7 artigos
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "50px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Cofrinho e metas
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               6 artigos
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "50px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Reservas e documentos
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               8 artigos
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "50px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Conta e privacidade
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               6 artigos
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
-        <div style={{ marginTop: "10px", background: "var(--amarelo)", padding: "10px 14px", font: "600 14px/20px 'Open Sans'" }}>
+        <div style={{ marginTop: "10px", background: "var(--amarelo)", padding: "10px 14px", font: "600 14px/20px 'Inter'" }}>
           Está em viagem e algo deu errado? Veja o guia “Se algo der errado”.
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("29.3")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("29.3")}>
           Falar com a gente
         </div>
       </div>
@@ -115,10 +115,10 @@ export function Tela29_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Preços e estimativas
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Por que o preço do site é diferente?
         </div>
         <div style={{ fontSize: "16px", lineHeight: "24px", color: "var(--texto)", marginTop: "12px" }}>
@@ -130,43 +130,43 @@ export function Tela29_2() {
         <div style={{ marginTop: "14px", background: "var(--cartao-1)", padding: "10px 14px", fontSize: "14px", lineHeight: "20px" }}>
           Cada valor mostra o selo da origem e a data. Veja o que cada selo significa na tela 8.2.
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "22px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "22px 0 6px" }}>
           Isso ajudou?
         </div>
         <div style={{ display: "flex", gap: "8px" }}>
-          <div style={{ flex: "1", height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Open Sans'" }}>
+          <div style={{ flex: "1", height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'" }}>
             Sim
           </div>
-          <div style={{ flex: "1", height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Open Sans'" }}>
+          <div style={{ flex: "1", height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 16px 'Inter'" }}>
             Não
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "18px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "18px 0 6px" }}>
           Veja também
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "48px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Corrigir um valor
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "48px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Como funciona o cofrinho
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("8.3")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("8.3")}>
           Corrigir este valor
         </div>
       </div>
@@ -186,38 +186,38 @@ export function Tela29_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Ajuda
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Conte o que aconteceu.
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Assunto
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <Chip grupo="29.3:g1" valor="Preço errado" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.3:g1" valor="Problema no app" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.3:g1" valor="Dúvida" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.3:g1" valor="Privacidade" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.3:g1" valor="Elogio" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.3:g1" valor="Preço errado" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.3:g1" valor="Problema no app" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.3:g1" valor="Dúvida" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.3:g1" valor="Privacidade" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.3:g1" valor="Elogio" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ marginTop: "12px" }}>
-          <div style={{ font: "600 14px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ font: "600 14px 'Inter'", color: "var(--texto-sec)" }}>
             Mensagem
           </div>
-          <div style={{ height: "110px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "4px", padding: "10px 14px", font: "500 16px/22px 'Open Sans'" }}>
+          <div style={{ height: "110px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "4px", padding: "10px 14px", font: "500 16px/22px 'Inter'" }}>
             A passagem para Paris está R$ 150 mais cara no site da companhia.
           </div>
         </div>
         <div style={{ marginTop: "10px", display: "flex", gap: "8px" }}>
-          <div style={{ border: "1px solid var(--linha)", padding: "10px 12px", font: "600 14px 'Open Sans'" }}>
+          <div style={{ border: "1px solid var(--linha)", padding: "10px 12px", font: "600 14px 'Inter'" }}>
             + Captura de tela
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Incluir versão do app e aparelho
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -233,7 +233,7 @@ export function Tela29_3() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("29.4")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("29.4")}>
           Enviar mensagem
         </div>
       </div>
@@ -252,10 +252,10 @@ export function Tela29_4() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Ajuda
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Seus pedidos.
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "6px" }}>
@@ -263,40 +263,40 @@ export function Tela29_4() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Preço do voo diferente do site
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Enviado há 1 dia
             </div>
           </div>
-          <span style={{ font: "600 14px 'Open Sans'", color: "var(--verde)" }}>
+          <span style={{ font: "600 14px 'Inter'", color: "var(--verde)" }}>
             Respondido
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Pedido de revisão do relato
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Bar Oberkampf · enviado hoje
             </div>
           </div>
-          <span style={{ font: "600 14px 'Open Sans'", color: "var(--ambar)" }}>
+          <span style={{ font: "600 14px 'Inter'", color: "var(--ambar)" }}>
             Em análise
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Dúvida sobre apagar a conta
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Enviado há 12 dias
             </div>
           </div>
-          <span style={{ font: "600 14px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <span style={{ font: "600 14px 'Inter'", color: "var(--texto-sec)" }}>
             Resolvido
           </span>
         </div>
@@ -305,7 +305,7 @@ export function Tela29_4() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("29.3")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("29.3")}>
           Nova mensagem
         </div>
       </div>
@@ -321,16 +321,16 @@ export function Tela29_5() {
     <main className="tela" data-tela="29.5">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0", opacity: ".35" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Início
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "4px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "4px" }}>
           Que bom ver você.
         </div>
       </div>
       <div style={{ position: "absolute", inset: "0", background: "rgba(11,31,75,.55)" }} />
       <div style={{ position: "absolute", left: "20px", right: "20px", top: "230px", background: "var(--fundo)", padding: "20px", borderTop: "6px solid var(--amarelo)" }}>
-        <div style={{ font: "600 22px/27px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+        <div style={{ font: "600 22px/27px 'Inter'", letterSpacing: "-0.02em" }}>
           Está gostando do Voalar?
         </div>
         <p style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
@@ -340,13 +340,13 @@ export function Tela29_5() {
           Perguntamos no máximo uma vez a cada 90 dias, nunca durante a viagem nem depois de um erro. “Sim” leva à loja; “mais ou menos” leva a “Sugerir uma melhoria”.
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "16px" }}>
-          <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
+          <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
             Sim, estou gostando
           </div>
-          <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("29.6")}>
+          <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("29.6")}>
             Mais ou menos
           </div>
-          <div style={{ height: "48px", font: "600 15px 'Open Sans'", color: "var(--vermelho)", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
+          <div style={{ height: "48px", font: "600 15px 'Inter'", color: "var(--vermelho)", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque('voltar')}>
             Agora não
           </div>
         </div>
@@ -366,25 +366,25 @@ export function Tela29_6() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Ajuda
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Conte o que melhorar.
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
           Sobre o quê
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <Chip grupo="29.6:g1" valor="Ideia" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.6:g1" valor="Erro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="29.6:g1" valor="Destino ou preço" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.6:g1" valor="Ideia" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.6:g1" valor="Erro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="29.6:g1" valor="Destino ou preço" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ marginTop: "16px" }}>
-          <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)" }}>
             Sua mensagem
           </div>
-          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ borderBottom: "2px solid var(--texto)", padding: "8px 0", font: "500 19px 'Inter'", color: "var(--texto-sec)" }}>
             Escreva aqui…
           </div>
         </div>
@@ -401,7 +401,7 @@ export function Tela29_6() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque('voltar')}>
           Enviar
         </div>
       </div>

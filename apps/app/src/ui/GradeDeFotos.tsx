@@ -25,7 +25,7 @@ export function GradeDeFotos({ userId, vazio, max, minhas = false }: { userId: s
           </div>
         ))}
       </div>
-      {max && fotos.length > max ? <button type="button" className="r-btn" onClick={() => setTodas(!todas)} style={{ minHeight: '44px', marginTop: '4px', color: 'var(--azul)', font: "600 15px 'Open Sans'" }}>{todas ? 'Ver menos' : `Ver todas (${fotos.length})`}</button> : null}
+      {max && fotos.length > max ? <button type="button" className="r-btn" onClick={() => setTodas(!todas)} style={{ minHeight: '44px', marginTop: '4px', color: 'var(--azul)', font: "600 15px 'Inter'" }}>{todas ? 'Ver menos' : `Ver todas (${fotos.length})`}</button> : null}
       {vendo ? (
         <div role="dialog" aria-label="Foto" onClick={() => setVendo(null)} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,.92)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           {vendo.tipo === 'video'

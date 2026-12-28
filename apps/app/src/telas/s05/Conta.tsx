@@ -15,8 +15,8 @@ function Pagina({ titulo, sobre, voltar = '/perfil', children }: { titulo: strin
     <main className="tela" data-real="conta">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 32px' }}>
         <Voltar para={voltar === '-1' ? undefined : voltar} />
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>{sobre}</div>
-        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{titulo}</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>{sobre}</div>
+        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{titulo}</h1>
         {children}
       </div>
     </main>
@@ -73,7 +73,7 @@ export function Privacidade() {
         <>
           <p style={p}>Apaga sua conta e as viagens que você criou, para todos. Você tem {PRAZO_EXCLUSAO_DIAS} dias para desistir.</p>
           {!abrir ? (
-            <button type="button" className="r-btn" onClick={() => setAbrir(true)} style={{ marginTop: '10px', minHeight: '48px', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--vermelho)', color: 'var(--vermelho)', font: "600 15px 'Open Sans'" }}>Excluir minha conta</button>
+            <button type="button" className="r-btn" onClick={() => setAbrir(true)} style={{ marginTop: '10px', minHeight: '48px', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--vermelho)', color: 'var(--vermelho)', font: "600 15px 'Inter'" }}>Excluir minha conta</button>
           ) : (
             <div style={{ marginTop: '10px', padding: '12px', border: '2px solid var(--vermelho)' }}>
               <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '15px', lineHeight: '21px' }}>

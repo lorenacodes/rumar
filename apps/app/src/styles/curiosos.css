@@ -73,12 +73,12 @@
 .ficha-numero {
   display: flex;
   justify-content: space-between;
-  font: 600 13px/17px 'Open Sans';
+  font: 600 13px/17px 'Inter';
   color: var(--carimbo);
 }
 .ficha-nome {
   margin: 4px 0 0;
-  font: 600 22px/27px 'Lexend Exa';
+  font: 600 22px/27px 'Inter';
   letter-spacing: -0.03em;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -93,11 +93,11 @@
 }
 .ficha-porque {
   margin: 8px 0 0;
-  font: 600 16px/22px 'Open Sans';
+  font: 600 16px/22px 'Inter';
 }
 .ficha-porque span {
   display: block;
-  font: 600 13px/17px 'Open Sans';
+  font: 600 13px/17px 'Inter';
   color: var(--carimbo);
 }
 .ficha-sabia {
@@ -117,7 +117,7 @@
 .ficha-acao {
   min-height: 46px;
   padding: 0 8px;
-  font: 600 14px 'Open Sans';
+  font: 600 14px 'Inter';
   color: var(--texto);
   text-decoration: none;
   display: inline-flex;
@@ -130,7 +130,7 @@
   right: 0;
   bottom: 4px;
   text-align: center;
-  font: 600 13px 'Open Sans';
+  font: 600 13px 'Inter';
   color: var(--texto-sec);
   pointer-events: none;
 }

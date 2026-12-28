@@ -14,10 +14,10 @@ export function Tela11_1() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Minha viagem
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Hora de reservar.
         </div>
         <div style={{ background: "var(--cartao-1)", padding: "12px 14px", marginTop: "12px", fontSize: "15px", lineHeight: "22px" }}>
@@ -26,7 +26,7 @@ export function Tela11_1() {
         <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", marginTop: "8px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: "10px" }}>
             <div>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Voo
               </div>
               <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -34,25 +34,25 @@ export function Tela11_1() {
               </div>
             </div>
             <div style={{ textAlign: "right" }}>
-              <b style={{ font: "600 17px 'Lexend Exa'" }}>
+              <b style={{ font: "600 17px 'Inter'" }}>
                 R$ 3.100
               </b>
-              <div style={{ font: "600 14px 'Open Sans'", color: "var(--texto-sec)" }}>
+              <div style={{ font: "600 14px 'Inter'", color: "var(--texto-sec)" }}>
                 ≈ Estimativa
               </div>
             </div>
           </div>
         </div>
-        <div style={{ height: "48px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 15px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "48px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Ver no site da companhia
         </div>
-        <div style={{ height: "48px", font: "600 15px 'Open Sans'", color: "var(--azul)", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("11.2")}>
+        <div style={{ height: "48px", font: "600 15px 'Inter'", color: "var(--azul)", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("11.2")}>
           Já reservei
         </div>
         <div style={{ border: "1px solid var(--linha)", padding: "12px 14px", marginTop: "8px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: "10px" }}>
             <div>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Hotel
               </div>
               <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -60,16 +60,16 @@ export function Tela11_1() {
               </div>
             </div>
             <div style={{ textAlign: "right" }}>
-              <b style={{ font: "600 17px 'Lexend Exa'" }}>
+              <b style={{ font: "600 17px 'Inter'" }}>
                 R$ 1.380
               </b>
-              <div style={{ font: "600 14px 'Open Sans'", color: "var(--texto-sec)" }}>
+              <div style={{ font: "600 14px 'Inter'", color: "var(--texto-sec)" }}>
                 ≈ Estimativa
               </div>
             </div>
           </div>
         </div>
-        <div style={{ height: "48px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 15px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ height: "48px", border: "2px solid var(--texto)", boxSizing: "border-box", marginTop: "8px", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
           Ver no site do hotel
         </div>
         <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "12px" }}>
@@ -91,34 +91,34 @@ export function Tela11_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Voo · AJU → CDG
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Reserva feita. Parabéns!
         </div>
         <p style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
           Conte o que você pagou. Assim o plano usa o valor real, não a estimativa.
         </p>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", marginTop: "12px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", marginTop: "12px" }}>
           Valor pago
         </div>
-        <div style={{ borderBottom: "2px solid var(--texto)", padding: "6px 0", font: "500 18px 'Open Sans'" }}>
+        <div style={{ borderBottom: "2px solid var(--texto)", padding: "6px 0", font: "500 18px 'Inter'" }}>
           R$ 3.240
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", marginTop: "12px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", marginTop: "12px" }}>
           Datas
         </div>
-        <div style={{ borderBottom: "2px solid var(--texto)", padding: "6px 0", font: "500 18px 'Open Sans'" }}>
+        <div style={{ borderBottom: "2px solid var(--texto)", padding: "6px 0", font: "500 18px 'Inter'" }}>
           12 a 18 de julho de 2027
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", marginTop: "12px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", marginTop: "12px" }}>
           Código da reserva (opcional)
         </div>
-        <div style={{ borderBottom: "2px solid var(--texto)", padding: "6px 0", font: "500 18px 'Open Sans'" }}>
+        <div style={{ borderBottom: "2px solid var(--texto)", padding: "6px 0", font: "500 18px 'Inter'" }}>
           ABC123
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           Comprovante (opcional)
         </div>
         <div style={{ height: "64px", border: "2px dashed var(--linha)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "15px", color: "var(--texto-sec)" }}>
@@ -132,7 +132,7 @@ export function Tela11_2() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/minha-viagem")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/minha-viagem")}>
           Salvar no meu plano 
         </div>
       </div>
@@ -150,29 +150,29 @@ export function Tela11_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Perfil · Sobre
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Como o Voalar se mantém.
         </div>
         <p style={{ fontSize: "16px", lineHeight: "24px", margin: "10px 0 0" }}>
           Hoje, o Voalar é gratuito e não recebe nada por reservas.
         </p>
         <div style={{ border: "2px solid var(--texto)", padding: "14px", marginTop: "14px" }}>
-          <div style={{ font: "600 16px 'Open Sans'" }}>
+          <div style={{ font: "600 16px 'Inter'" }}>
             No futuro, pode mudar
           </div>
           <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "6px" }}>
             Se o Voalar passar a receber comissão de sites de reserva, isso aparecerá claramente antes do link, com o selo abaixo. O preço para você não aumenta.
           </div>
           <div style={{ marginTop: "10px" }}>
-            <span style={{ font: "600 14px 'Open Sans'", background: "var(--amarelo)", padding: "3px 8px" }}>
+            <span style={{ font: "600 14px 'Inter'", background: "var(--amarelo)", padding: "3px 8px" }}>
               Link com comissão para o Voalar
             </span>
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           O que nunca fazemos
         </div>
         <div style={{ fontSize: "15px", lineHeight: "26px" }}>
@@ -195,23 +195,23 @@ export function Tela11_4() {
   return (
     <main className="tela" data-tela="11.4">
       <AvisoExemplo />
-      <div style={{ background: "var(--amarelo)", padding: "10px 20px", font: "600 14px/20px 'Open Sans'" }}>
+      <div style={{ background: "var(--amarelo)", padding: "10px 20px", font: "600 14px/20px 'Inter'" }}>
         Versão inicial · os preços são estimativas.
       </div>
       <div style={{ padding: "18px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Saindo de Aracaju
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           2 viagens cabem no seu plano.
         </div>
         <div style={{ marginTop: "14px", border: "2px solid var(--texto)", padding: "14px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <b style={{ font: "600 24px 'Lexend Exa'" }}>
+            <b style={{ font: "600 24px 'Inter'" }}>
               Paris
             </b>
             <span>
-              <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
+              <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
                 ≈ Estimativa
               </span>
             </span>
@@ -219,7 +219,7 @@ export function Tela11_4() {
           <div style={{ fontSize: "15px", color: "var(--texto-sec)", marginTop: "4px" }}>
             jul de 2027 · R$ 6.980
           </div>
-          <div style={{ font: "600 15px 'Open Sans'", color: "var(--ambar)", marginTop: "6px" }}>
+          <div style={{ font: "600 15px 'Inter'", color: "var(--ambar)", marginTop: "6px" }}>
             Justo, com pouca folga
           </div>
           <div style={{ fontSize: "14px", lineHeight: "20px", color: "var(--texto-sec)", marginTop: "8px" }}>

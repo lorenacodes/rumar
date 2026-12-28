@@ -17,61 +17,61 @@ export function Tela6_1() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           O que te leva até lá?
         </div>
         <div style={{ marginTop: "12px" }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-            <Chip grupo="6.1:motivo" valor="Lazer" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-            <Chip grupo="6.1:motivo" valor="Networking e trabalho" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-            <Chip grupo="6.1:motivo" valor="Estudo" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-            <Chip grupo="6.1:motivo" valor="Evento" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-            <Chip grupo="6.1:motivo" valor="Família" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-            <Chip grupo="6.1:motivo" valor="Celebrar" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:motivo" valor="Lazer" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:motivo" valor="Networking e trabalho" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:motivo" valor="Estudo" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:motivo" valor="Evento" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:motivo" valor="Família" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:motivo" valor="Celebrar" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           O que você quer viver
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          <Chip grupo="6.1:viver" valor="Comida" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.1:viver" valor="Museus" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.1:viver" valor="Vida noturna" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.1:viver" valor="Conhecer gente" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.1:viver" valor="Natureza" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.1:viver" valor="Compras" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:viver" valor="Comida" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:viver" valor="Museus" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:viver" valor="Vida noturna" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:viver" valor="Conhecer gente" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:viver" valor="Natureza" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:viver" valor="Compras" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           Ritmo
         </div>
         <div style={{ display: "flex", gap: "6px" }}>
           <div style={{ flex: "1" }}>
-            <Chip grupo="6.1:ritmo" valor="Tranquilo" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:ritmo" valor="Tranquilo" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <Chip grupo="6.1:ritmo" valor="Equilibrado" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:ritmo" valor="Equilibrado" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <Chip grupo="6.1:ritmo" valor="Intenso" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+            <Chip grupo="6.1:ritmo" valor="Intenso" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "16px 0 6px" }}>
           Alguma necessidade?
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          <Chip grupo="6.1:necessidades" valor="Acesso sem degraus" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.1:necessidades" valor="Pouca caminhada" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.1:necessidades" valor="Lugares calmos" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:necessidades" valor="Acesso sem degraus" modo="varios" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:necessidades" valor="Pouca caminhada" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.1:necessidades" valor="Lugares calmos" modo="varios" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ fontSize: "14px", color: "var(--texto-sec)", marginTop: "10px" }}>
           Tudo opcional. O roteiro se ajusta ao que você marcar.
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 22px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("6.3")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("6.3")}>
           Montar meu roteiro
         </div>
       </div>
@@ -89,16 +89,16 @@ export function Tela6_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "4px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "4px" }}>
           O que te leva até lá?
         </div>
       </div>
       <div style={{ position: "absolute", inset: "0", background: "rgba(11,31,75,.55)" }} />
       <div style={{ position: "absolute", left: "20px", right: "20px", top: "190px", background: "var(--fundo)", padding: "20px", borderTop: "6px solid var(--amarelo)" }}>
-        <div style={{ font: "600 22px/27px 'Lexend Exa'", letterSpacing: "-0.02em" }}>
+        <div style={{ font: "600 22px/27px 'Inter'", letterSpacing: "-0.02em" }}>
           Usar suas necessidades no roteiro?
         </div>
         <p style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", margin: "8px 0 0" }}>
@@ -108,10 +108,10 @@ export function Tela6_2() {
           Sem aceitar, o roteiro continua normal, só sem esses filtros.
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "16px" }}>
-          <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("acao:consentirNecessidades>/roteiro")}>
+          <div style={{ height: "52px", background: "var(--amarelo)", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("acao:consentirNecessidades>/roteiro")}>
             Permitir e ajustar
           </div>
-          <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 16px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("acao:recusarNecessidades>/roteiro")}>
+          <div style={{ height: "52px", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 16px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("acao:recusarNecessidades>/roteiro")}>
             Agora não
           </div>
         </div>
@@ -130,17 +130,17 @@ export function Tela6_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Roteiro · dia 3 · quarta
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Feito do seu jeito.
         </div>
         <div style={{ fontSize: "14px", color: "var(--texto-sec)", margin: "6px 0 4px" }}>
           Networking, comida e vida noturna · ritmo equilibrado
         </div>
         <div style={{ display: "flex", gap: "10px", padding: "8px 0", borderBottom: "1px dashed var(--linha)" }}>
-          <div style={{ width: "30px", font: "500 14px 'Lexend Exa'", color: "var(--texto-sec)", paddingTop: "2px" }}>
+          <div style={{ width: "30px", font: "500 14px 'Inter'", color: "var(--texto-sec)", paddingTop: "2px" }}>
             9h
           </div>
           <div style={{ width: "60px", flex: "none", height: "60px", position: "relative", overflow: "hidden" }}>
@@ -150,19 +150,19 @@ export function Tela6_3() {
             <div style={{ position: "absolute", inset: "0", background: "linear-gradient(155deg,#1F4FD8,var(--amarelo))", opacity: ".3", mixBlendMode: "multiply" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 15px/20px 'Open Sans'" }}>
+            <div style={{ font: "600 15px/20px 'Inter'" }}>
               Coworking Le Marais
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Qua, 8h às 19h
             </div>
-            <div style={{ font: "600 14px 'Open Sans'", color: "var(--verde)" }}>
+            <div style={{ font: "600 14px 'Inter'", color: "var(--verde)" }}>
               ● Aberto até 19h
             </div>
           </div>
         </div>
         <div style={{ display: "flex", gap: "10px", padding: "8px 0", borderBottom: "1px dashed var(--linha)" }}>
-          <div style={{ width: "30px", font: "500 14px 'Lexend Exa'", color: "var(--texto-sec)", paddingTop: "2px" }}>
+          <div style={{ width: "30px", font: "500 14px 'Inter'", color: "var(--texto-sec)", paddingTop: "2px" }}>
             13h
           </div>
           <div style={{ width: "60px", flex: "none", height: "60px", position: "relative", overflow: "hidden" }}>
@@ -172,19 +172,19 @@ export function Tela6_3() {
             <div style={{ position: "absolute", inset: "0", background: "linear-gradient(155deg,#1F4FD8,var(--amarelo))", opacity: ".3", mixBlendMode: "multiply" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 15px/20px 'Open Sans'" }}>
+            <div style={{ font: "600 15px/20px 'Inter'" }}>
               Bistrô Marais
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Combina com comida
             </div>
-            <div style={{ font: "600 14px 'Open Sans'", color: "var(--verde)" }}>
+            <div style={{ font: "600 14px 'Inter'", color: "var(--verde)" }}>
               ● Aberto até 22h
             </div>
           </div>
         </div>
         <div style={{ display: "flex", gap: "10px", padding: "8px 0", borderBottom: "1px dashed var(--linha)" }}>
-          <div style={{ width: "30px", font: "500 14px 'Lexend Exa'", color: "var(--texto-sec)", paddingTop: "2px" }}>
+          <div style={{ width: "30px", font: "500 14px 'Inter'", color: "var(--texto-sec)", paddingTop: "2px" }}>
             16h
           </div>
           <div style={{ width: "60px", flex: "none", height: "60px", position: "relative", overflow: "hidden" }}>
@@ -194,19 +194,19 @@ export function Tela6_3() {
             <div style={{ position: "absolute", inset: "0", background: "linear-gradient(155deg,#1F4FD8,var(--amarelo))", opacity: ".3", mixBlendMode: "multiply" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 15px/20px 'Open Sans'" }}>
+            <div style={{ font: "600 15px/20px 'Inter'" }}>
               Museu de Montmartre
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Ter a dom, 10h às 17h
             </div>
-            <div style={{ font: "600 14px 'Open Sans'", color: "var(--ambar)" }}>
+            <div style={{ font: "600 14px 'Inter'", color: "var(--ambar)" }}>
               Última entrada às 16h30. Vá antes das 16h.
             </div>
           </div>
         </div>
         <div style={{ display: "flex", gap: "10px", padding: "8px 0", borderBottom: "1px dashed var(--linha)" }}>
-          <div style={{ width: "30px", font: "500 14px 'Lexend Exa'", color: "var(--texto-sec)", paddingTop: "2px" }}>
+          <div style={{ width: "30px", font: "500 14px 'Inter'", color: "var(--texto-sec)", paddingTop: "2px" }}>
             20h
           </div>
           <div style={{ width: "60px", flex: "none", height: "60px", position: "relative", overflow: "hidden" }}>
@@ -216,13 +216,13 @@ export function Tela6_3() {
             <div style={{ position: "absolute", inset: "0", background: "linear-gradient(155deg,#1F4FD8,var(--amarelo))", opacity: ".3", mixBlendMode: "multiply" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 15px/20px 'Open Sans'" }}>
+            <div style={{ font: "600 15px/20px 'Inter'" }}>
               Bar Oberkampf
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               Conhecer gente
             </div>
-            <div style={{ font: "600 14px 'Open Sans'", color: "var(--verde)" }}>
+            <div style={{ font: "600 14px 'Inter'", color: "var(--verde)" }}>
               ● Abre às 18h
             </div>
           </div>
@@ -231,13 +231,13 @@ export function Tela6_3() {
           <span style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
             Horários conferidos em 04/11/2026
           </span>
-          <span style={{ font: "600 14px 'Open Sans'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
+          <span style={{ font: "600 14px 'Inter'", border: "1px solid var(--texto)", padding: "1px 6px", whiteSpace: "nowrap" }}>
             ▤ Referência
           </span>
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 10px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("11.1")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("11.1")}>
           Reservar a viagem
         </div>
       </div>
@@ -256,16 +256,16 @@ export function Tela6_4() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Quem vai com você?
         </div>
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Adultos
               </div>
               <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -276,7 +276,7 @@ export function Tela6_4() {
               <div style={{ width: "44px", height: "44px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px" }}>
                 −
               </div>
-              <b style={{ width: "22px", textAlign: "center", font: "600 18px 'Lexend Exa'" }}>
+              <b style={{ width: "22px", textAlign: "center", font: "600 18px 'Inter'" }}>
                 1
               </b>
               <div style={{ width: "44px", height: "44px", background: "var(--amarelo)", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px" }}>
@@ -286,7 +286,7 @@ export function Tela6_4() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Crianças
               </div>
               <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -297,7 +297,7 @@ export function Tela6_4() {
               <div style={{ width: "44px", height: "44px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px" }}>
                 −
               </div>
-              <b style={{ width: "22px", textAlign: "center", font: "600 18px 'Lexend Exa'" }}>
+              <b style={{ width: "22px", textAlign: "center", font: "600 18px 'Inter'" }}>
                 0
               </b>
               <div style={{ width: "44px", height: "44px", background: "var(--amarelo)", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px" }}>
@@ -307,7 +307,7 @@ export function Tela6_4() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Bebês
               </div>
               <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -318,7 +318,7 @@ export function Tela6_4() {
               <div style={{ width: "44px", height: "44px", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px" }}>
                 −
               </div>
-              <b style={{ width: "22px", textAlign: "center", font: "600 18px 'Lexend Exa'" }}>
+              <b style={{ width: "22px", textAlign: "center", font: "600 18px 'Inter'" }}>
                 0
               </b>
               <div style={{ width: "44px", height: "44px", background: "var(--amarelo)", border: "2px solid var(--texto)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px" }}>
@@ -329,7 +329,7 @@ export function Tela6_4() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Alguém com 60 anos ou mais
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -342,7 +342,7 @@ export function Tela6_4() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Alguém precisa de acesso sem degraus
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -358,7 +358,7 @@ export function Tela6_4() {
         </div>
       </div>
       <div className="rodape" style={{ padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("10.1")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("10.1")}>
           Recalcular o plano
         </div>
       </div>
@@ -377,90 +377,90 @@ export function Tela6_5() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Roteiro · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Seus 6 dias.
         </div>
         <div style={{ display: "flex", gap: "6px", marginTop: "10px" }}>
-          <Chip grupo="6.5:g1" valor="Lista" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.5:g1" valor="Mapa" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.5:g1" valor="Lista" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.5:g1" valor="Mapa" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ display: "flex", gap: "6px", marginTop: "10px" }}>
-          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Open Sans'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
+          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Inter'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
             D1
           </div>
-          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Open Sans'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
+          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Inter'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
             D2
           </div>
-          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Open Sans'", boxSizing: "border-box", background: "var(--fundo-escuro)", color: "#fff" }}>
+          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Inter'", boxSizing: "border-box", background: "var(--fundo-escuro)", color: "#fff" }}>
             D3
           </div>
-          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Open Sans'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
+          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Inter'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
             D4
           </div>
-          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Open Sans'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
+          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Inter'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
             D5
           </div>
-          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Open Sans'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
+          <div style={{ flex: "1", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Inter'", boxSizing: "border-box", border: "1px solid var(--linha)" }}>
             D6
           </div>
         </div>
         <div style={{ height: "150px", marginTop: "10px", background: "var(--cartao-1)", position: "relative", overflow: "hidden" }}>
           <div style={{ position: "absolute", inset: "0", background: "repeating-linear-gradient(0deg,transparent 0 29px,#fff 29px 31px),repeating-linear-gradient(90deg,transparent 0 39px,#fff 39px 41px)", opacity: ".7" }} />
-          <div style={{ position: "absolute", left: "86px", top: "52px", width: "28px", height: "28px", background: "var(--fundo-escuro)", color: "#fff", border: "2px solid var(--amarelo)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Lexend Exa'" }}>
+          <div style={{ position: "absolute", left: "86px", top: "52px", width: "28px", height: "28px", background: "var(--fundo-escuro)", color: "#fff", border: "2px solid var(--amarelo)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Inter'" }}>
             1
           </div>
-          <div style={{ position: "absolute", left: "150px", top: "88px", width: "28px", height: "28px", background: "var(--fundo-escuro)", color: "#fff", border: "2px solid var(--amarelo)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Lexend Exa'" }}>
+          <div style={{ position: "absolute", left: "150px", top: "88px", width: "28px", height: "28px", background: "var(--fundo-escuro)", color: "#fff", border: "2px solid var(--amarelo)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Inter'" }}>
             2
           </div>
-          <div style={{ position: "absolute", left: "214px", top: "34px", width: "28px", height: "28px", background: "var(--fundo-escuro)", color: "#fff", border: "2px solid var(--amarelo)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Lexend Exa'" }}>
+          <div style={{ position: "absolute", left: "214px", top: "34px", width: "28px", height: "28px", background: "var(--fundo-escuro)", color: "#fff", border: "2px solid var(--amarelo)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", font: "600 14px 'Inter'" }}>
             3
           </div>
-          <div style={{ position: "absolute", left: "8px", bottom: "6px", font: "600 13px 'Open Sans'", color: "var(--texto-sec)" }}>
+          <div style={{ position: "absolute", left: "8px", bottom: "6px", font: "600 13px 'Inter'", color: "var(--texto-sec)" }}>
             Mapa simplificado · offline
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "12px 0 2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "12px 0 2px" }}>
           Dia 3 · qua 14 jul
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "52px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               1 · Coworking Le Marais
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               9h · aberto até 19h
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ▤
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "52px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               2 · Bistrô Marais
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               13h · aberto até 22h
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ▤
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "52px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               3 · Museu de Montmartre
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               16h · última entrada 16h30
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ▤
           </span>
         </div>
@@ -469,7 +469,7 @@ export function Tela6_5() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("2.4")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("2.4")}>
           Adicionar um lugar
         </div>
       </div>
@@ -489,18 +489,18 @@ export function Tela6_6() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Minha viagem · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Colocar no seu calendário.
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "12px 0 6px" }}>
           O que levar
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Voo e hotel
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -513,7 +513,7 @@ export function Tela6_6() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Roteiro por dia
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -526,7 +526,7 @@ export function Tela6_6() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Prazos do plano
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -537,20 +537,20 @@ export function Tela6_6() {
             <i style={{ position: "absolute", top: "2px", right: "2px", width: "22px", height: "22px", background: "var(--fundo-escuro)" }} />
           </div>
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Para onde
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <Chip grupo="6.6:g1" valor="Google" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.6:g1" valor="Apple" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="6.6:g1" valor="Arquivo .ics" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.6:g1" valor="Google" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.6:g1" valor="Apple" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="6.6:g1" valor="Arquivo .ics" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
         <div style={{ marginTop: "14px", background: "var(--cartao-1)", padding: "10px 14px", fontSize: "14px", lineHeight: "20px" }}>
           Só enviamos o que você marcar. O Voalar não lê os eventos que já estão no seu calendário.
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/minha-viagem")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("/minha-viagem")}>
           Adicionar ao calendário
         </div>
       </div>

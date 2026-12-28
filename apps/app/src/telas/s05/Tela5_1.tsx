@@ -15,7 +15,7 @@ import { BotaoGoogle } from '../../ui/botaoGoogle';
 export function MarcaQuadrada() {
   return (
     <div className="marca-quadrada" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-      <div className="marca-quadrada-b" style={{ width: '30px', height: '30px', background: 'var(--fundo-escuro)', borderTop: '5px solid var(--faixa-design)', boxSizing: 'border-box', color: '#fff', font: "600 17px/22px 'Lexend Exa'", textAlign: 'center' }} aria-hidden>
+      <div className="marca-quadrada-b" style={{ width: '30px', height: '30px', background: 'var(--fundo-escuro)', borderTop: '5px solid var(--faixa-design)', boxSizing: 'border-box', color: '#fff', font: "600 17px/22px 'Inter'", textAlign: 'center' }} aria-hidden>
         b
       </div>
       <Logo altura={28} />
@@ -76,13 +76,13 @@ export function Tela5_1() {
         <div style={{ padding: '24px 20px 0' }}>
         <Voltar />
         <MarcaQuadrada />
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '36px' }}>Que bom ver você de volta</div>
-        <h1 style={{ margin: 0, font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>Entrar.</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '36px' }}>Que bom ver você de volta</div>
+        <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Entrar.</h1>
         <Campo id="email" rotulo="E-mail" type="email" autoComplete="email" inputMode="email" placeholder="nome@exemplo.com" valor={email} aoMudar={(v) => (setErro(null), setEmail(v))} erro={erro === 'email'} />
         <Campo id="senha" rotulo="Senha" type="password" autoComplete="current-password" placeholder="••••••••" valor={senha} aoMudar={setSenha} />
         {erro === 'email' ? <Aviso>Confira o e-mail digitado.</Aviso> : null}
         {erro === 'rede' ? <Aviso>Não conseguimos entrar agora. Confira a internet e tente de novo.</Aviso> : null}
-        <button type="button" className="r-btn" onClick={() => (setFluxo({ email }), navegar('/conta/esqueci'))} style={{ minHeight: '48px', display: 'flex', alignItems: 'center', font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>
+        <button type="button" className="r-btn" onClick={() => (setFluxo({ email }), navegar('/conta/esqueci'))} style={{ minHeight: '48px', display: 'flex', alignItems: 'center', font: "600 15px 'Inter'", color: 'var(--azul)' }}>
           Esqueci a senha
         </button>
         <BotaoPrincipal type="submit" disabled={enviando || !email || !senha}>
@@ -113,7 +113,7 @@ export function Tela5_1() {
       </form>
       <div style={{ position: 'sticky', bottom: '0', marginTop: 'auto', zIndex: 1, padding: '10px 20px 22px', borderTop: '1px solid var(--linha)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--fundo)' }}>
         <span style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>Ainda não tem conta?</span>
-        <button type="button" className="r-btn" onClick={() => navegar('/conta/criar')} style={{ font: "600 16px 'Open Sans'", color: 'var(--azul)', minHeight: '44px' }}>
+        <button type="button" className="r-btn" onClick={() => navegar('/conta/criar')} style={{ font: "600 16px 'Inter'", color: 'var(--azul)', minHeight: '44px' }}>
           Criar conta
         </button>
       </div>
@@ -141,14 +141,14 @@ export function Tela5_2(props: {
         }}>
         <div style={{ padding: '22px 20px 0' }}>
           <Voltar />
-          <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>voalar</div>
-          <h1 style={{ margin: 0, font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>Entrar.</h1>
+          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>voalar</div>
+          <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Entrar.</h1>
           <div style={{ marginTop: '18px' }}>
             <Campo id="email" rotulo="E-mail" type="email" autoComplete="email" valor={props.email} aoMudar={props.setEmail} rotuloStyle={{ marginTop: 0 }} />
           </div>
           <div style={{ marginTop: '14px' }}>
             <Campo id="senha" rotulo="Senha" type="password" autoComplete="current-password" valor={props.senha} aoMudar={props.setSenha} erro rotuloStyle={{ marginTop: 0 }} />
-            <div role="alert" style={{ font: "600 14px 'Open Sans'", color: 'var(--vermelho)', marginTop: '6px' }}>
+            <div role="alert" style={{ font: "600 14px 'Inter'", color: 'var(--vermelho)', marginTop: '6px' }}>
               {props.erro === 'pausa' ? 'Muitas tentativas. Espere 15 minutos e tente de novo.' : 'Senha incorreta. Confira e tente de novo.'}
             </div>
           </div>
@@ -160,7 +160,7 @@ export function Tela5_2(props: {
           <BotaoPrincipal type="submit" disabled={props.enviando || props.erro === 'pausa'}>
             Entrar
           </BotaoPrincipal>
-          <button type="button" className="r-btn alvo-toque" onClick={() => navegar('/conta/esqueci')} style={{ width: '100%', height: '40px', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button type="button" className="r-btn alvo-toque" onClick={() => navegar('/conta/esqueci')} style={{ width: '100%', height: '40px', font: "600 15px 'Inter'", color: 'var(--texto-sec)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             Esqueci a senha
           </button>
         </div>

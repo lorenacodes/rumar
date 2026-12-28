@@ -151,7 +151,7 @@ export function Viagens() {
       <span style={{ position: 'relative', display: 'block', borderRadius: '20px', overflow: 'hidden' }}>
         <Foto v={v} proporcao="16 / 7" />
         <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '32px 16px 12px', background: 'linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 100%)', color: '#fff' }}>
-          <span style={{ display: 'block', font: "700 20px/24px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{v.destino}</span>
+          <span style={{ display: 'block', font: "700 20px/24px 'Inter'", letterSpacing: '-0.02em' }}>{v.destino}</span>
           <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>{periodo(v.data_ida, v.noites)} · {extra ?? situacao(v).texto}</span>
         </span>
       </span>
@@ -267,7 +267,7 @@ export function Viagens() {
                       <span style={{ position: 'relative', display: 'block', height: '150px', borderRadius: '20px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
                         <FotosQuePassam destinoId={r.destino_id} nome={r.destino} />
                         <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '32px 16px 12px', background: 'linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 100%)', color: '#fff', pointerEvents: 'none' }}>
-                          <span style={{ display: 'block', font: "700 20px/24px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{r.noites + 1} dias em {r.destino}</span>
+                          <span style={{ display: 'block', font: "700 20px/24px 'Inter'", letterSpacing: '-0.02em' }}>{r.noites + 1} dias em {r.destino}</span>
                           <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>Roteiro de {r.usuario ? `@${r.usuario}` : r.autor}</span>
                         </span>
                       </span>
@@ -316,7 +316,7 @@ function Andamento({ a, feita }: { a?: { paradas: number; hosp: boolean; pct: nu
   );
 }
 
-const titulo = { margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' } as const;
+const titulo = { margin: '6px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' } as const;
 
 /**
  * Sem conta: em vez de só pedir cadastro, mostra destinos com foto real que abrem a Nova viagem.
@@ -334,7 +334,7 @@ function ViagensSemConta() {
   return (
     <main className="tela" data-tela="viagens" data-real="viagens">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Viagens</div>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Viagens</div>
         <h1 style={titulo}>Para onde vai a próxima viagem?</h1>
         <p style={{ fontSize: '16px', lineHeight: '24px', margin: '6px 0 0' }}>Escolha um destino e monte tudo. A conta fica para o fim.</p>
         <div role="list" aria-label="Destinos para começar" className="viagens-destinos">
@@ -344,7 +344,7 @@ function ViagensSemConta() {
                 style={{ position: 'relative', width: '100%', aspectRatio: '4 / 5', overflow: 'hidden', borderRadius: '16px', background: 'var(--cartao-2)' }}>
                 <FotoDestino nome={d.foto ?? d.nome} credito={false} />
                 <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '36px 12px 12px', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.82))', color: '#fff', textAlign: 'left' }}>
-                  <b style={{ display: 'block', font: "600 18px/22px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{d.nome}</b>
+                  <b style={{ display: 'block', font: "600 18px/22px 'Inter'", letterSpacing: '-0.02em' }}>{d.nome}</b>
                   <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>{d.pais}</span>
                 </span>
               </button>

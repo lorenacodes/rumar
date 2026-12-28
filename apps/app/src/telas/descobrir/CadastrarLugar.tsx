@@ -90,17 +90,17 @@ export function CadastrarLugar() {
     navegar(params.get('postar') ? `/lugar/${r.id}?postar=1` : `/lugar/${r.id}#avaliar=1`, { replace: true });
   };
 
-  const rotulo = { display: 'block', margin: '18px 0 6px', font: "600 15px 'Open Sans'" } as const;
-  const campo = { width: '100%', boxSizing: 'border-box', minHeight: '48px', padding: '0 14px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--cartao-1)', color: 'var(--texto)', font: "400 16px 'Open Sans'" } as const;
+  const rotulo = { display: 'block', margin: '18px 0 6px', font: "600 15px 'Inter'" } as const;
+  const campo = { width: '100%', boxSizing: 'border-box', minHeight: '48px', padding: '0 14px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--cartao-1)', color: 'var(--texto)', font: "400 16px 'Inter'" } as const;
   return (
     <main className="tela" data-tela="cadastrar-lugar">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
         <Voltar />
-        <h1 style={{ margin: '10px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Cadastre o lugar.</h1>
+        <h1 style={{ margin: '10px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>Cadastre o lugar.</h1>
         {/* 28/12 (fundadora: "nem pergunta de qual cidade é"): a cidade fica à vista e dá para trocar. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', padding: '10px 14px', borderRadius: '12px', background: 'var(--cartao-1)', border: '1px solid var(--linha)' }}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#C9553B" strokeWidth="2" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" fill="#C9553B" /></svg>
-          <span style={{ flex: 1, font: "600 16px 'Open Sans'" }}>Em {destino.nome}{destino.regiao ? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}> · {destino.regiao}</span> : null}</span>
+          <span style={{ flex: 1, font: "600 16px 'Inter'" }}>Em {destino.nome}{destino.regiao ? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}> · {destino.regiao}</span> : null}</span>
           <button type="button" className="r-btn" onClick={() => { const q = new URLSearchParams(params); q.delete('d'); q.set('nome', nome); navegar(`/cadastrar-lugar?${q}`, { replace: true }); }} style={{ color: '#B04A33', fontWeight: 700, minHeight: '36px' }}>Trocar</button>
         </div>
 
@@ -150,12 +150,12 @@ function EscolherCidadeDoLugar({ aoEscolher }: { aoEscolher: (destinoId: string)
     <main className="tela" data-tela="cadastrar-lugar">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
         <Voltar />
-        <h1 style={{ margin: '10px 0 0', font: "600 24px/30px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Em qual cidade fica?</h1>
+        <h1 style={{ margin: '10px 0 0', font: "600 24px/30px 'Inter'", letterSpacing: '-0.02em' }}>Em qual cidade fica?</h1>
         <input className="r-input" autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Nome da cidade" aria-label="Cidade do lugar" autoComplete="off"
           style={{ width: '100%', minHeight: '48px', marginTop: '14px', fontSize: '16px', boxSizing: 'border-box' }} />
         <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0 }}>
           {achadas.map((d) => (
-            <li key={d.id}><button type="button" className="r-btn" onClick={() => aoEscolher(d.id)} style={{ width: '100%', minHeight: '52px', textAlign: 'left', borderBottom: '1px solid var(--linha)', font: "600 16px 'Open Sans'" }}>{d.nome}{d.regiao ? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}> · {d.regiao}</span> : null}</button></li>
+            <li key={d.id}><button type="button" className="r-btn" onClick={() => aoEscolher(d.id)} style={{ width: '100%', minHeight: '52px', textAlign: 'left', borderBottom: '1px solid var(--linha)', font: "600 16px 'Inter'" }}>{d.nome}{d.regiao ? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}> · {d.regiao}</span> : null}</button></li>
           ))}
         </ul>
       </div>

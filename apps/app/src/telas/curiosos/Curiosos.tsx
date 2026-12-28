@@ -55,7 +55,7 @@ function OQueFazerLa({ c }: { c: Curiosidade }) {
   if (!lista?.length && !c.destino_id) return null;
   return (
     <div className="ficha-fazer" style={{ marginTop: '8px' }}>
-      <b style={{ display: 'block', font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>O que fazer lá</b>
+      <b style={{ display: 'block', font: "600 13px/17px 'Inter'", color: 'var(--azul)' }}>O que fazer lá</b>
       {lista?.length ? (
         <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, fontSize: '14px', lineHeight: '20px' }}>
           {lista.slice(0, 3).map((e) => <li key={e.id}>{e.titulo}{e.bateVolta ? ` (${e.bateVolta})` : ''}</li>)}
@@ -110,7 +110,7 @@ export function Curiosos() {
     <main className="tela" data-tela="curiosos" data-real="curiosos" style={{ background: 'var(--fundo-escuro)' }}>
       <div className="gabinete-topo">
         <Voltar sobreFoto />
-        <b style={{ font: "600 16px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Curiosidades do mundo</b>
+        <b style={{ font: "600 16px 'Inter'", letterSpacing: '-0.02em' }}>Curiosidades do mundo</b>
       </div>
       <div className="gabinete" ref={rolagem} aria-busy={carregando}>
         {(tocada ? [tocada, ...itens.filter((x) => x.id !== tocada.id)] : itens).map((c, i) => <Ficha key={c.id} c={c} n={i + 1} primeira={i === 0} />)}

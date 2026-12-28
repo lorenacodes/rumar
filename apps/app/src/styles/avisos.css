@@ -1,11 +1,11 @@
 /* Avisos (28/12): um fundo só, um cartão branco com a lista, uma marca por tipo. */
 .tela.avisos { background: #FBF4E9; }
 .avisos-corpo { padding: calc(22px + env(safe-area-inset-top)) 20px 24px; }
-.avisos-corpo h1 { margin: 0; font: 600 28px/33px 'Lexend Exa'; letter-spacing: -0.02em; color: var(--texto); }
+.avisos-corpo h1 { margin: 0; font: 600 28px/33px 'Inter'; letter-spacing: -0.02em; color: var(--texto); }
 .avisos-filtros { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-html:not(.modo-design) .tela.avisos button.r-btn.avisos-chip { min-height: 36px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; font: 600 14px 'Open Sans'; color: var(--texto); }
+html:not(.modo-design) .tela.avisos button.r-btn.avisos-chip { min-height: 36px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; font: 600 14px 'Inter'; color: var(--texto); }
 html:not(.modo-design) .tela.avisos button.r-btn.avisos-chip.sel { background: #FBE3D8; border-color: #FBE3D8; color: #B04A33; }
-html:not(.modo-design) .tela.avisos button.r-btn.avisos-ler { margin-left: auto; min-height: 36px; padding: 0; color: #B04A33; font: 600 14px 'Open Sans'; }
+html:not(.modo-design) .tela.avisos button.r-btn.avisos-ler { margin-left: auto; min-height: 36px; padding: 0; color: #B04A33; font: 600 14px 'Inter'; }
 .avisos-cartao { list-style: none; margin: 14px 0 0; padding: 0; background: #fff; border-radius: 22px; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); overflow: hidden; }
 .avisos-cartao.carregando { height: 160px; }
 .avisos-cartao li + li { border-top: 1px solid #F1E6D7; }
@@ -14,9 +14,9 @@ html:not(.modo-design) .tela.avisos .avisos-cartao button.r-btn { display: flex;
 .avisos-marca.amigo, .avisos-marca.conta { background: #E3F0E8; color: #2F7D5B; }
 .avisos-marca.volta { background: #FFF1C9; color: #9a6410; }
 .avisos-cartao .t { flex: 1; min-width: 0; }
-.avisos-cartao .t b { display: block; font: 600 16px/21px 'Open Sans'; }
-.avisos-cartao .t small { display: block; margin-top: 2px; font: 400 14px/19px 'Open Sans'; color: var(--texto-sec); }
+.avisos-cartao .t b { display: block; font: 600 16px/21px 'Inter'; }
+.avisos-cartao .t small { display: block; margin-top: 2px; font: 400 14px/19px 'Inter'; color: var(--texto-sec); }
 .avisos-cartao .ponto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #C8553D; }
 .avisos-vazio { margin-top: 18px; padding: 28px 20px; background: #fff; border-radius: 22px; text-align: center; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); }
-.avisos-vazio b { display: block; font: 600 17px 'Lexend Exa'; }
+.avisos-vazio b { display: block; font: 600 17px 'Inter'; }
 .avisos-vazio span { display: block; margin-top: 6px; font-size: 14px; color: var(--texto-sec); }

@@ -29,21 +29,21 @@ export function ExplorarCidades({ aoEscolher }: { aoEscolher: (d: Destino) => vo
     const t = setTimeout(() => void explorarCidades({ uf: uf ?? ufDoTermo ?? null, tipo, termo: ufDoTermo ? '' : termo }).then(setLista), 250);
     return () => clearTimeout(t);
   }, [termo, uf, tipo, ufDoTermo, ativo]);
-  const chip = (on: boolean) => ({ flex: 'none', height: '36px', padding: '0 14px', borderRadius: '18px', whiteSpace: 'nowrap', font: `${on ? 600 : 500} 14px 'Open Sans'`, ...(on ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }) as const;
+  const chip = (on: boolean) => ({ flex: 'none', height: '36px', padding: '0 14px', borderRadius: '18px', whiteSpace: 'nowrap', font: `${on ? 600 : 500} 14px 'Inter'`, ...(on ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }) as const;
   const mostrar = lista ? (todas ? lista.slice(0, 24) : lista.slice(0, 5)) : [];
   return (
     <section aria-label="Explorar cidades" style={{ marginTop: '16px' }}>
-      <h2 style={{ margin: 0, font: "600 17px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Explorar cidades</h2>
+      <h2 style={{ margin: 0, font: "600 17px 'Inter'", letterSpacing: '-0.02em' }}>Explorar cidades</h2>
       <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
         <span style={{ position: 'relative', flex: 1, minWidth: 0 }}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--texto-sec)' }}><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <label htmlFor="busca-cidade" className="visualmente-oculto">Buscar cidade ou estado</label>
           <input id="busca-cidade" className="r-input busca-com-icone" type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Cidade ou estado"
-            style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '46px', padding: '0 14px 0 40px', borderRadius: '23px', font: "500 16px 'Open Sans'", background: 'var(--cartao-2)', border: 0 }} />
+            style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '46px', padding: '0 14px 0 40px', borderRadius: '23px', font: "500 16px 'Inter'", background: 'var(--cartao-2)', border: 0 }} />
         </span>
         <label htmlFor="estado-cidade" className="visualmente-oculto">Estado</label>
         <select id="estado-cidade" value={uf ?? ''} onChange={(e) => setUf(e.target.value || null)}
-          style={{ flex: 'none', minHeight: '46px', maxWidth: '112px', padding: '0 12px', borderRadius: '23px', border: 0, font: `${uf ? 600 : 500} 15px 'Open Sans'`, ...(uf ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)', color: 'var(--texto)' }) }}>
+          style={{ flex: 'none', minHeight: '46px', maxWidth: '112px', padding: '0 12px', borderRadius: '23px', border: 0, font: `${uf ? 600 : 500} 15px 'Inter'`, ...(uf ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)', color: 'var(--texto)' }) }}>
           <option value="">Estado</option>
           {UFS.map((u) => <option key={u} value={u}>{NOME_UF[u]}</option>)}
         </select>
@@ -58,7 +58,7 @@ export function ExplorarCidades({ aoEscolher }: { aoEscolher: (d: Destino) => vo
               <li key={d.id}>
                 <button type="button" className="r-btn" onClick={() => aoEscolher(d)} style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '52px', textAlign: 'left', borderBottom: '1px solid var(--linha)' }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <b style={{ display: 'block', font: "600 15px 'Lexend Exa'" }}>{d.nome} <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>· {d.regiao}</span></b>
+                    <b style={{ display: 'block', font: "600 15px 'Inter'" }}>{d.nome} <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>· {d.regiao}</span></b>
                     {d.tipos?.length ? <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{d.tipos.map((t) => TIPOS_CIDADE[t] ?? t).join(' · ')}</span> : null}
                   </span>
                   <span aria-hidden="true" style={{ color: 'var(--texto-sec)' }}>›</span>

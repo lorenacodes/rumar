@@ -48,7 +48,7 @@ export function useToque() {
 export function AvisoExemplo() {
   if (useDemo()) return null;
   return (
-    <div role="note" style={{ background: 'var(--cartao-2)', color: 'var(--texto-sec)', font: "600 13px/18px 'Open Sans'", padding: '8px 20px', paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
+    <div role="note" style={{ background: 'var(--cartao-2)', color: 'var(--texto-sec)', font: "600 13px/18px 'Inter'", padding: '8px 20px', paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
       △ Exemplo · números da Ana S. Os seus entram nesta tela em breve.
     </div>
   );

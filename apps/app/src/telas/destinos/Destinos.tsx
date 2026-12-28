@@ -38,8 +38,8 @@ export function Destinos({ primeiraVez = false }: { primeiraVez?: boolean }) {
     <main className="tela" data-tela="destinos" data-real="destinos">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {!primeiraVez ? <Voltar /> : null}
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: primeiraVez ? '8px' : 0 }}>Destinos dos sonhos</div>
-        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Que lugares você quer conhecer?</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: primeiraVez ? '8px' : 0 }}>Destinos dos sonhos</div>
+        <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Que lugares você quer conhecer?</h1>
         <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Toque nos que você sonha. Usamos para sugerir viagens.</p>
         <div style={{ marginTop: '12px' }}>
           <EscolherDestino rotulo="Buscar cidade para favoritar" placeholder="Busque uma cidade" aoEscolher={(d) => {
@@ -52,7 +52,7 @@ export function Destinos({ primeiraVez = false }: { primeiraVez?: boolean }) {
             <Rotulo>Outros que você marcou</Rotulo>
             <div role="group" aria-label="Seus favoritos" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
               {deFora.map((f) => (
-                <button key={f.chave} type="button" className="r-btn" aria-label={`Tirar ${f.nome} dos favoritos`} onClick={() => void alternar(f)} style={{ minHeight: '44px', padding: '0 12px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 14px 'Open Sans'" }}>
+                <button key={f.chave} type="button" className="r-btn" aria-label={`Tirar ${f.nome} dos favoritos`} onClick={() => void alternar(f)} style={{ minHeight: '44px', padding: '0 12px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 14px 'Inter'" }}>
                   {f.destino_id ? rotuloDestino({ nome: f.nome, regiao: f.regiao, pais: f.destino_id.slice(0, 2).toUpperCase() }) : f.nome} ×
                 </button>
               ))}
@@ -70,7 +70,7 @@ export function Destinos({ primeiraVez = false }: { primeiraVez?: boolean }) {
                   color: '#fff', isolation: 'isolate', outline: sim ? '3px solid var(--azul)' : 'none', outlineOffset: '-3px' }}>
                 <FotoDestino nome={d.foto!} credito={false} />
                 <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '36px 12px 12px', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.82))', color: '#fff', textAlign: 'left' }}>
-                  <b style={{ display: 'block', font: "600 17px/21px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{d.nome}</b>
+                  <b style={{ display: 'block', font: "600 17px/21px 'Inter'", letterSpacing: '-0.02em' }}>{d.nome}</b>
                   <span style={{ display: 'block', fontSize: '13px', opacity: 0.92 }}>{d.pais}</span>
                 </span>
                 <span aria-hidden="true" style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 3, width: '28px', height: '28px', borderRadius: '50%', display: 'grid', placeItems: 'center',

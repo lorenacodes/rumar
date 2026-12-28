@@ -12,7 +12,7 @@ export function Bloqueados() {
     <main className="tela" data-tela="bloqueados">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 32px' }}>
         <Voltar />
-        <h1 style={{ margin: '10px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Bloqueados</h1>
+        <h1 style={{ margin: '10px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Bloqueados</h1>
         <p style={{ margin: '6px 0 0', fontSize: '15px', color: 'var(--texto-sec)' }}>Não veem seu perfil nem pedem amizade.</p>
         {lista === null ? <p aria-busy="true">Carregando…</p> : lista.length ? (
           <ul style={{ listStyle: 'none', margin: '16px 0 0', padding: 0 }}>

@@ -58,8 +58,8 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
   return (
     <section aria-label="Fotos da viagem" style={{ marginTop: '14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <h2 style={{ margin: 0, font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Fotos da viagem{fotos?.length ? ` (${fotos.length})` : ''}</h2>
-        {pode && participa && !aberto ? <button type="button" className="r-btn" onClick={() => { setAberto(true); setMsg(null); }} style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 14px 'Open Sans'" }}>Postar fotos</button> : null}
+        <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Fotos da viagem{fotos?.length ? ` (${fotos.length})` : ''}</h2>
+        {pode && participa && !aberto ? <button type="button" className="r-btn" onClick={() => { setAberto(true); setMsg(null); }} style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 14px 'Inter'" }}>Postar fotos</button> : null}
       </div>
       {v.papel === 'dono' && v.viagem.visibilidade === 'privada' && fotos.length ? (
         <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>Seus amigos não veem esta viagem.{' '}
@@ -71,13 +71,13 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
       {aberto ? (
         <div style={{ marginTop: '10px', padding: '12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
           <input ref={campo} type="file" multiple accept="image/*,video/mp4,video/quicktime,video/webm" onChange={(e) => setArquivos([...(e.target.files ?? [])].slice(0, 20))} style={{ display: 'none' }} aria-label="Escolher fotos e vídeos" />
-          <button type="button" className="r-btn" onClick={() => campo.current?.click()} style={{ width: '100%', height: '46px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Open Sans'" }}>
+          <button type="button" className="r-btn" onClick={() => campo.current?.click()} style={{ width: '100%', height: '46px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Inter'" }}>
             {arquivos.length ? `${arquivos.length} ${arquivos.length === 1 ? 'arquivo escolhido' : 'arquivos escolhidos'} · trocar` : 'Escolher fotos e vídeos'}
           </button>
           {/* 28/12 (fundadora): toda foto diz o lugar. */}
           <OndeFoiNaViagem destinoId={v.viagem.destino_id ?? null} sugestoes={opcoesLugar} valor={lugar} nomeValor={nomeLugar} aoEscolher={(id, n) => { setLugar(id); setNomeLugar(n); }} tripId={v.viagem.id} />
           <label style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)', marginTop: '10px' }}>Legenda (opcional)
-            <input className="r-input" maxLength={200} value={legenda} onChange={(e) => setLegenda(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'transparent' }} />
+            <input className="r-input" maxLength={200} value={legenda} onChange={(e) => setLegenda(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Inter'", color: 'var(--texto)', background: 'transparent' }} />
           </label>
           {lugar ? (
             <>
@@ -95,9 +95,9 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
           ) : null}
           <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>No álbum, só o grupo e os amigos que veem a viagem.</p>
           <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-            <button type="button" className="r-btn" onClick={() => { setAberto(false); setArquivos([]); }} style={{ flex: 1, height: '48px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Open Sans'" }}>Cancelar</button>
+            <button type="button" className="r-btn" onClick={() => { setAberto(false); setArquivos([]); }} style={{ flex: 1, height: '48px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Inter'" }}>Cancelar</button>
             <button type="button" className="r-btn" disabled={!arquivos.length || !lugar || Boolean(progresso) || (noLugar && !declaro)} onClick={() => void postar()}
-              style={{ flex: 2, height: '48px', borderRadius: '10px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'", opacity: !arquivos.length || !lugar || (noLugar && !declaro) ? 0.5 : 1 }}>{progresso ?? (lugar ? 'Postar' : 'Diga onde foi')}</button>
+              style={{ flex: 2, height: '48px', borderRadius: '10px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'", opacity: !arquivos.length || !lugar || (noLugar && !declaro) ? 0.5 : 1 }}>{progresso ?? (lugar ? 'Postar' : 'Diga onde foi')}</button>
           </div>
         </div>
       ) : null}
@@ -150,7 +150,7 @@ function OndeFoiNaViagem({ destinoId, sugestoes, valor, nomeValor, aoEscolher, t
     }, 250);
     return () => window.clearTimeout(pronto);
   }, [texto, destinoId]);
-  const chip = (ativo: boolean) => ({ minHeight: '38px', padding: '0 12px', borderRadius: '999px', border: ativo ? '2px solid #C9553B' : '1px solid var(--linha)', background: ativo ? '#FBE9E3' : 'var(--fundo)', font: "600 14px 'Open Sans'", color: 'var(--texto)' }) as const;
+  const chip = (ativo: boolean) => ({ minHeight: '38px', padding: '0 12px', borderRadius: '999px', border: ativo ? '2px solid #C9553B' : '1px solid var(--linha)', background: ativo ? '#FBE9E3' : 'var(--fundo)', font: "600 14px 'Inter'", color: 'var(--texto)' }) as const;
   if (valor) return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
       <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Onde foi:</span>
@@ -163,8 +163,8 @@ function OndeFoiNaViagem({ destinoId, sugestoes, valor, nomeValor, aoEscolher, t
       <div style={{ fontSize: '14px', fontWeight: 600 }}>Onde foi?</div>
       {sugestoes.length ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>{sugestoes.slice(0, 6).map((l) => <button key={l.id} type="button" className="r-btn" onClick={() => aoEscolher(l.id, l.nome)} style={chip(false)}>{l.nome}</button>)}</div> : null}
       <input className="r-input" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Procure o lugar" aria-label="Procure o lugar da foto" autoComplete="off"
-        style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '44px', marginTop: '8px', padding: '0 12px', borderRadius: '10px', background: 'var(--fundo)', font: "500 16px 'Open Sans'" }} />
-      {achados.length ? <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0 }}>{achados.map((l) => <li key={l.id}><button type="button" className="r-btn" onClick={() => aoEscolher(l.id, l.nome)} style={{ width: '100%', minHeight: '44px', textAlign: 'left', borderBottom: '1px solid var(--linha)', font: "500 15px 'Open Sans'" }}>{l.nome}</button></li>)}</ul> : null}
+        style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '44px', marginTop: '8px', padding: '0 12px', borderRadius: '10px', background: 'var(--fundo)', font: "500 16px 'Inter'" }} />
+      {achados.length ? <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0 }}>{achados.map((l) => <li key={l.id}><button type="button" className="r-btn" onClick={() => aoEscolher(l.id, l.nome)} style={{ width: '100%', minHeight: '44px', textAlign: 'left', borderBottom: '1px solid var(--linha)', font: "500 15px 'Inter'" }}>{l.nome}</button></li>)}</ul> : null}
       {texto.trim().length >= 2 ? (
         <p style={{ margin: '8px 0 0', fontSize: '14px' }}>Não está na lista?{' '}
           <a href={`#/cadastrar-lugar?${new URLSearchParams({ nome: texto.trim(), postar: '1', volta: tripId, ...(destinoId ? { d: destinoId } : {}) })}`} style={{ color: '#B04A33', fontWeight: 700 }}>Cadastre o lugar</a>

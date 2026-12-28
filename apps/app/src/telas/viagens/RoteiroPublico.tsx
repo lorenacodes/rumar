@@ -41,7 +41,7 @@ export function RoteiroPublico() {
         <div style={{ padding: 'calc(28px + env(safe-area-inset-top)) 20px 0' }}>
           <h1 style={{ margin: 0 }}>Este roteiro não está aberto.</h1>
           <p style={{ color: 'var(--texto-sec)' }}>Quem fez pode ter fechado o link.</p>
-          <button type="button" className="r-btn botao-largo" onClick={() => navegar(sessao ? '/inicio' : '/site')} style={{ width: '100%', minHeight: '52px', borderRadius: '12px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Conhecer o voalar</button>
+          <button type="button" className="r-btn botao-largo" onClick={() => navegar(sessao ? '/inicio' : '/site')} style={{ width: '100%', minHeight: '52px', borderRadius: '12px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Inter'" }}>Conhecer o voalar</button>
         </div>
       </main>
     );
@@ -68,7 +68,7 @@ export function RoteiroPublico() {
           <IconeCompartilhar />
         </button>
         <div style={{ position: 'absolute', left: '20px', right: '20px', bottom: '18px', zIndex: 2, color: '#fff' }}>
-          <div style={{ font: "600 14px 'Open Sans'", color: 'var(--amarelo)' }}>Roteiro de {r.usuario ? `@${r.usuario}` : r.autor}</div>
+          <div style={{ font: "600 14px 'Inter'", color: 'var(--amarelo)' }}>Roteiro de {r.usuario ? `@${r.usuario}` : r.autor}</div>
           <h1 className="titulo-capa" style={{ margin: '2px 0 0' }}>{titulo}</h1>
           <div style={{ marginTop: '4px', fontSize: '14px', opacity: 0.92 }}>{paradas.length} lugares{r.salvos ? ` · salvo por ${r.salvos} ${r.salvos === 1 ? 'pessoa' : 'pessoas'}` : ''}</div>
         </div>

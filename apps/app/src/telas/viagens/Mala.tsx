@@ -21,14 +21,14 @@ export function Mala({ tripId, noites, internacional, praia, clima, trabalho }: 
     <section aria-label="Mala" className="cartao-app" style={{ marginTop: '14px', padding: '16px' }}>
       <button type="button" className="r-btn" aria-expanded={aberta} onClick={() => setAberta(!aberta)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', minHeight: '44px', textAlign: 'left' }}>
         <span>
-          <b style={{ display: 'block', font: "600 17px 'Lexend Exa'" }}>Mala</b>
+          <b style={{ display: 'block', font: "600 17px 'Inter'" }}>Mala</b>
           <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{prontos === itens.length ? 'Tudo pronto.' : `${prontos} de ${itens.length} na mala`}{clima ? ' · pelo clima da viagem' : ''}</span>
         </span>
         <span aria-hidden="true" style={{ fontSize: '22px', color: 'var(--texto-sec)' }}>{aberta ? '−' : '+'}</span>
       </button>
       {aberta ? ORDEM_GRUPOS.filter((g) => itens.some((i) => i.grupo === g)).map((g) => (
         <div key={g} style={{ marginTop: '10px' }}>
-          <div style={{ font: "700 15px/20px 'Open Sans'", color: 'var(--texto)' }}>{g}</div>
+          <div style={{ font: "700 15px/20px 'Inter'", color: 'var(--texto)' }}>{g}</div>
           {itens.filter((i) => i.grupo === g).map((i) => {
             const ok = feitos.includes(i.id);
             return (

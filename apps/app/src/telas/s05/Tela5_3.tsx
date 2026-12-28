@@ -15,7 +15,7 @@ function CartaoPlano({ mensal, guardado }: { mensal: number; guardado: number })
   return (
     <div style={{ background: 'var(--fundo-escuro)', borderTop: '6px solid var(--faixa-design)', color: '#fff', marginTop: '14px', padding: '12px 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <b style={{ font: "600 26px/34px 'Lexend Exa'" }}>{reais(mensal)}</b>
+        <b style={{ font: "600 26px/34px 'Inter'" }}>{reais(mensal)}</b>
         <span style={{ fontSize: '14px', color: '#AEBBE0' }}>por mês</span>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '14px', color: '#AEBBE0' }}>
@@ -31,9 +31,9 @@ function CartaoViagem() {
   return (
     <div style={{ background: 'var(--fundo-escuro)', borderTop: '6px solid var(--faixa-design)', color: '#fff', marginTop: '14px', padding: '12px 16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <b style={{ font: "600 32px/34px 'Lexend Exa'" }}>AJU</b>
+        <b style={{ font: "600 32px/34px 'Inter'" }}>AJU</b>
         <span style={{ color: 'var(--amarelo)' }}>→</span>
-        <b style={{ font: "600 32px/34px 'Lexend Exa'" }}>CDG</b>
+        <b style={{ font: "600 32px/34px 'Inter'" }}>CDG</b>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '14px', color: '#AEBBE0' }}>
         <span>jul de 2027</span>
@@ -121,8 +121,8 @@ export function Tela5_3() {
         }}>
         <div style={{ padding: '20px 20px 0' }}>
           <Voltar />
-          {demo ? <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>Seu plano está pronto</div> : null}
-          <h1 style={{ margin: 0, font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>{demo ? 'Guarde seu plano.' : 'Crie sua conta.'}</h1>
+          {demo ? <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Seu plano está pronto</div> : null}
+          <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>{demo ? 'Guarde seu plano.' : 'Crie sua conta.'}</h1>
           {/* O destino entra com a Fase 1 (Descobrir); até lá o cartão só aparece no modo demonstração. */}
           {demo ? <CartaoViagem /> : mensal > 0 ? <CartaoPlano mensal={mensal} guardado={guardadoPlano} /> : null}
           <Campo id="nome" rotulo="Seu nome" autoComplete="name" valor={nome} aoMudar={setNome} {...(demo ? {} : { placeholder: 'Seu nome', rotuloStyle: ROTULO_OCULTO })} />

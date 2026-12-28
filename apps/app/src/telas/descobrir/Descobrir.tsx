@@ -59,8 +59,8 @@ function LinhaItem({ it, aoAbrir, gasto }: { it: Item; aoAbrir: () => void; gast
       <button type="button" className="r-btn" onClick={aoAbrir} style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, minWidth: 0, textAlign: 'left' }}>
         <span style={{ width: '72px', flex: 'none' }}><FotoLugar id={it.id} proporcao="1 / 1" credito={false} compacto /></span>
         <span style={{ minWidth: 0 }}>
-          <span style={{ display: 'block', font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>{it.rotulo}</span>
-          <span style={{ display: 'block', font: "600 16px/21px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{it.nome}</span>
+          <span style={{ display: 'block', font: "600 13px/17px 'Inter'", color: 'var(--azul)' }}>{it.rotulo}</span>
+          <span style={{ display: 'block', font: "600 16px/21px 'Inter'", letterSpacing: '-0.02em' }}>{it.nome}</span>
           {it.detalhe ? <span style={{ display: 'block', fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)' }}>{it.detalhe}</span> : null}
           {gasto ? <span style={{ display: 'block', fontSize: '13px', lineHeight: '18px', fontWeight: 600 }}>Cerca de {dinheiro(gasto.mediana_centavos, gasto.moeda)} por pessoa ({gasto.quantidade} {gasto.quantidade === 1 ? 'pessoa informou' : 'informaram'})</span> : null}
         </span>
@@ -87,7 +87,7 @@ function ConviteRoteiro({ destinoId, cidade }: { destinoId: string; cidade: stri
     // D-140: o que a cidade tem fica sobre a foto; aqui só a ação da tela.
     <div className="convite-roteiro" style={{ marginTop: '14px' }}>
       <button type="button" className="r-btn botao-largo" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '52px', marginTop: 0, borderRadius: '25px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Open Sans'" }}>Montar meu roteiro para {cidade}</button>
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '52px', marginTop: 0, borderRadius: '25px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Inter'" }}>Montar meu roteiro para {cidade}</button>
     </div>
   );
 }
@@ -249,12 +249,12 @@ export function Descobrir() {
           <div style={{ position: 'relative', height: '260px', marginTop: '8px', borderRadius: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
             <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.88) 0%, rgba(5,12,30,.55) 45%, rgba(5,12,30,.1) 80%)' }} />
-            <h1 className="titulo-capa" style={{ position: 'absolute', left: '16px', right: '16px', bottom: dadosCidade ? '52px' : '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
+            <h1 className="titulo-capa" style={{ position: 'absolute', left: '16px', right: '16px', bottom: dadosCidade ? '52px' : '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
             <Link to={`/cidade/${destino.id}`} className="cidade-link-capa">Ver a cidade</Link>
-            {dadosCidade ? <span style={{ position: 'absolute', left: '16px', right: '16px', bottom: '24px', zIndex: 2, color: 'rgba(255,255,255,.92)', font: "600 14px/18px 'Open Sans'", textShadow: '0 1px 8px rgba(0,0,0,.5)' }}>{dadosCidade}</span> : null}
+            {dadosCidade ? <span style={{ position: 'absolute', left: '16px', right: '16px', bottom: '24px', zIndex: 2, color: 'rgba(255,255,255,.92)', font: "600 14px/18px 'Inter'", textShadow: '0 1px 8px rgba(0,0,0,.5)' }}>{dadosCidade}</span> : null}
           </div>
         ) : (
-          <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
+          <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
         )}
         {destino && !trocando && !viagem && emViagem?.destino_id === destino.id ? <RevistaDaViagem tripId={emViagem.id} destinoId={destino.id} /> : null}
         {destino && !trocando && !viagem && emViagem?.destino_id !== destino.id ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} /> : null}
@@ -272,7 +272,7 @@ export function Descobrir() {
           <>
             {/* D-100: uma busca só, com cara de busca. Nada de fileiras de botões antes das fotos. */}
             <button type="button" className="r-btn" onClick={() => setTrocando(true)} aria-label="Escolher cidade"
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', marginTop: '14px', padding: '0 18px', borderRadius: '27px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06)', color: 'var(--texto-sec)', font: "500 16px 'Open Sans'", textAlign: 'left' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', marginTop: '14px', padding: '0 18px', borderRadius: '27px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06)', color: 'var(--texto-sec)', font: "500 16px 'Inter'", textAlign: 'left' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
               Para onde você vai?
             </button>
@@ -295,10 +295,10 @@ export function Descobrir() {
               <span style={{ position: 'relative', flex: 1 }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--texto-sec)' }}><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                 <input id="busca-lugar" className="r-input busca-com-icone" type="search" value={termo} placeholder="Buscar lugar" onChange={(e) => setTermo(e.target.value)}
-                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '52px', padding: '0 14px 0 44px', borderRadius: '26px', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'var(--cartao-2)', border: 0 }} />
+                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '52px', padding: '0 14px 0 44px', borderRadius: '26px', font: "500 16px 'Inter'", color: 'var(--texto)', background: 'var(--cartao-2)', border: 0 }} />
               </span>
               <button type="button" className="r-btn" aria-expanded={verFiltros} aria-label={`Filtros${nFiltros ? ` (${nFiltros})` : ''}`} onClick={() => setVerFiltros(!verFiltros)}
-                style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '52px', minWidth: '52px', justifyContent: 'center', padding: nFiltros ? '0 14px' : 0, borderRadius: '26px', font: "600 15px 'Open Sans'", ...(nFiltros ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-1)' }) }}>
+                style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '52px', minWidth: '52px', justifyContent: 'center', padding: nFiltros ? '0 14px' : 0, borderRadius: '26px', font: "600 15px 'Inter'", ...(nFiltros ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-1)' }) }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
                 {nFiltros ? <span aria-hidden="true">{nFiltros}</span> : null}
               </button>
@@ -315,7 +315,7 @@ export function Descobrir() {
                 const ativo = filtro === c.id;
                 return (
                   <button key={c.id} type="button" role="tab" aria-selected={ativo} className="r-btn" onClick={() => mudarFiltro(c.id)}
-                    style={{ flex: 'none', height: '40px', padding: '0 14px', boxSizing: 'border-box', whiteSpace: 'nowrap', borderRadius: '20px', font: `${ativo ? 600 : 500} 14px 'Open Sans'`, ...(ativo ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{c.nome}</button>
+                    style={{ flex: 'none', height: '40px', padding: '0 14px', boxSizing: 'border-box', whiteSpace: 'nowrap', borderRadius: '20px', font: `${ativo ? 600 : 500} 14px 'Inter'`, ...(ativo ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{c.nome}</button>
                 );
               })}
             </div>
@@ -330,7 +330,7 @@ export function Descobrir() {
               <div style={{ marginTop: '14px', padding: '14px', background: 'var(--cartao-2)' }}>
                 <b>Ainda não coletamos os lugares de {destino.nome}.</b>
                 <p style={{ fontSize: '14px', lineHeight: '20px', margin: '6px 0 0' }}>A coleta é feita aos poucos, cidade por cidade, para não sobrecarregar as fontes. Peça esta cidade: ela entra na fila, e a coleta roda a cada 3 horas.</p>
-                <button type="button" className="r-btn" disabled={pedido} onClick={() => void pedirCidade(destino.id).then((ok) => setPedido(ok))} style={{ marginTop: '8px', height: '48px', padding: '0 16px', background: 'var(--amarelo)', font: "600 15px 'Open Sans'" }}>{pedido ? 'Pedido registrado' : `Pedir ${destino.nome}`}</button>
+                <button type="button" className="r-btn" disabled={pedido} onClick={() => void pedirCidade(destino.id).then((ok) => setPedido(ok))} style={{ marginTop: '8px', height: '48px', padding: '0 16px', background: 'var(--amarelo)', font: "600 15px 'Inter'" }}>{pedido ? 'Pedido registrado' : `Pedir ${destino.nome}`}</button>
               </div>
             ) : null}
 
@@ -392,13 +392,13 @@ export function Descobrir() {
             </ul>
             {carregando && !feed ? <p style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Carregando…</p> : null}
             {!carregando && !mapa && itens.length < total && filtro !== 'para-voce' && filtro !== 'salvos' ? (
-              <button type="button" className="r-btn" onClick={() => setPagina(pagina + 1)} style={{ width: '100%', height: '48px', marginTop: '8px', border: '2px solid var(--texto)', font: "600 15px 'Open Sans'" }}>Ver mais ({total - itens.length} restantes)</button>
+              <button type="button" className="r-btn" onClick={() => setPagina(pagina + 1)} style={{ width: '100%', height: '48px', marginTop: '8px', border: '2px solid var(--texto)', font: "600 15px 'Inter'" }}>Ver mais ({total - itens.length} restantes)</button>
             ) : null}
             {!feed && !carregando && !itens.length && !semColeta ? (
               <div>
                 <p style={{ fontSize: '15px', color: 'var(--texto-sec)', margin: '12px 0 0' }}>{filtro === 'salvos' ? 'Toque em "+ Quero ir" num lugar para guardar aqui.' : nFiltros ? 'Nada com esses filtros.' : termo ? 'Nada com esse nome nesta categoria.' : 'Nada nesta categoria nos lugares já coletados.'}</p>
                 {filtro !== 'salvos' && (nFiltros || (termo && filtro !== 'todos' && filtro !== 'para-voce')) ? (
-                  <button type="button" className="r-btn" onClick={() => { setFil(FILTROS_VAZIOS); mudarFiltro('todos'); }} style={{ minHeight: '44px', color: 'var(--azul)', font: "600 15px 'Open Sans'" }}>{nFiltros ? 'Limpar filtros' : 'Buscar em tudo'}</button>
+                  <button type="button" className="r-btn" onClick={() => { setFil(FILTROS_VAZIOS); mudarFiltro('todos'); }} style={{ minHeight: '44px', color: 'var(--azul)', font: "600 15px 'Inter'" }}>{nFiltros ? 'Limpar filtros' : 'Buscar em tudo'}</button>
                 ) : null}
               </div>
             ) : null}
@@ -418,4 +418,4 @@ export function Descobrir() {
   );
 }
 
-const campoPeq = { display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '6px 0', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'transparent' } as const;
+const campoPeq = { display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '6px 0', font: "500 16px 'Inter'", color: 'var(--texto)', background: 'transparent' } as const;

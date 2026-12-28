@@ -48,7 +48,7 @@ export function Tela5_5() {
       <main className="tela" data-tela="5.5">
         <div style={{ padding: '22px 20px 0' }}>
           <Voltar />
-          <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Digite o código.</h1>
+          <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>Digite o código.</h1>
           <p style={{ fontSize: '16px', lineHeight: '24px' }}>Não encontramos um cadastro em andamento neste aparelho.</p>
         </div>
         <Rodape>
@@ -95,8 +95,8 @@ export function Tela5_5() {
     <main className="tela" data-tela="5.5">
       <div style={{ padding: '22px 20px 0' }}>
         <Voltar />
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>{tipoCodigo === 'signup' ? 'Guardar o plano' : 'Trocar o e-mail'}</div>
-        <h1 style={{ margin: 0, font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>Digite o código.</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>{tipoCodigo === 'signup' ? 'Guardar o plano' : 'Trocar o e-mail'}</div>
+        <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Digite o código.</h1>
         <p style={{ margin: 0, fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', marginTop: '8px' }}>
           Enviamos {digitos} números para {email}.
         </p>
@@ -108,7 +108,7 @@ export function Tela5_5() {
             <div
               key={i}
               aria-hidden
-              style={{ width: demo ? '46px' : larguraCaixa, maxWidth: '46px', height: '56px', border: `2px solid ${erro ? 'var(--vermelho)' : 'var(--texto)'}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `600 ${digitos > 6 ? 22 : 24}px 'Lexend Exa'` }}>
+              style={{ width: demo ? '46px' : larguraCaixa, maxWidth: '46px', height: '56px', border: `2px solid ${erro ? 'var(--vermelho)' : 'var(--texto)'}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `600 ${digitos > 6 ? 22 : 24}px 'Inter'` }}>
               {codigo[i] ?? ''}
             </div>
           ))}

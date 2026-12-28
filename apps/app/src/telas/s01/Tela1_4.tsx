@@ -28,15 +28,15 @@ export function Tela1_4() {
   return (
     <main className="tela" data-tela="1.4">
       <div style={{ height: '130px', background: 'linear-gradient(160deg,var(--amarelo) 0%,#8FB0F5 100%)', padding: '22px 20px 0', boxSizing: 'border-box', color: '#0B1F4B' }}>
-        <div className="tem-marca" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>voalar</div>
-        <div style={{ font: "600 14px 'Open Sans'", marginTop: '22px' }}>Passo 2 de 3</div>
+        <div className="tem-marca" style={{ font: "600 20px 'Inter'", letterSpacing: '-0.04em' }}>voalar</div>
+        <div style={{ font: "600 14px 'Inter'", marginTop: '22px' }}>Passo 2 de 3</div>
       </div>
       <div style={{ padding: '14px 20px 0' }}>
-        <h1 style={{ margin: 0, font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
+        <h1 style={{ margin: 0, font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>
           <label htmlFor="mensal">Quanto você consegue guardar por mês?</label>
         </h1>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '2px solid var(--texto)', padding: '10px 0 4px' }}>
-          <span style={{ font: "600 20px 'Lexend Exa'", color: 'var(--texto-sec)' }}>R$</span>
+          <span style={{ font: "600 20px 'Inter'", color: 'var(--texto-sec)' }}>R$</span>
           <input
             id="mensal"
             className="r-input"
@@ -44,7 +44,7 @@ export function Tela1_4() {
             placeholder="0"
             value={fmt(mensal)}
             onChange={(e) => setMensal(ler(e.target.value))}
-            style={{ font: "600 44px/52px 'Lexend Exa'", letterSpacing: '-0.03em' }}
+            style={{ font: "600 44px/52px 'Inter'", letterSpacing: '-0.03em' }}
           />
         </div>
         <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }} role="group" aria-label="Sugestões de valor">
@@ -59,19 +59,19 @@ export function Tela1_4() {
                 onClick={() => setMensal(v)}
                 style={
                   marcado
-                    ? { flex: '1', boxSizing: 'content-box', height: '48px', background: 'var(--fundo-escuro)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 15px 'Open Sans'" }
-                    : { flex: '1', boxSizing: 'content-box', height: '48px', border: '1px solid var(--linha)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 15px 'Open Sans'" }
+                    ? { flex: '1', boxSizing: 'content-box', height: '48px', background: 'var(--fundo-escuro)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 15px 'Inter'" }
+                    : { flex: '1', boxSizing: 'content-box', height: '48px', border: '1px solid var(--linha)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 15px 'Inter'" }
                 }>
                 R$ {(v / 100).toLocaleString('pt-BR')}
               </button>
             );
           })}
         </div>
-        <label htmlFor="guardado" style={{ display: 'block', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)', margin: '16px 0 6px' }}>
+        <label htmlFor="guardado" style={{ display: 'block', font: "600 15px 'Inter'", color: 'var(--texto-sec)', margin: '16px 0 6px' }}>
           Já tenho guardado (opcional)
         </label>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '2px solid var(--linha)', padding: '4px 0' }}>
-          <span style={{ font: "600 18px 'Lexend Exa'", color: 'var(--texto-sec)' }}>R$</span>
+          <span style={{ font: "600 18px 'Inter'", color: 'var(--texto-sec)' }}>R$</span>
           <input
             id="guardado"
             className="r-input"
@@ -79,7 +79,7 @@ export function Tela1_4() {
             placeholder="0"
             value={fmt(guardado)}
             onChange={(e) => setGuardado(ler(e.target.value))}
-            style={{ font: "600 30px/38px 'Lexend Exa'", letterSpacing: '-0.03em' }}
+            style={{ font: "600 30px/38px 'Inter'", letterSpacing: '-0.03em' }}
           />
         </div>
         <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '14px 0 0' }}>

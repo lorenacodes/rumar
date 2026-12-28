@@ -39,13 +39,13 @@ export function JaFiz() {
     if (id) navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
     else setErro('Não deu para salvar. Tente de novo.');
   };
-  const seletor = { ...campo, font: "500 17px 'Open Sans'", appearance: 'none' as const };
+  const seletor = { ...campo, font: "500 17px 'Inter'", appearance: 'none' as const };
 
   return (
     <main className="tela" data-tela="ja-fiz" data-real="ja-fiz">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
         <Voltar para="/viagens" />
-        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Viagem que já fiz</h1>
+        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Viagem que já fiz</h1>
         <p style={{ fontSize: '15px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>Guarde as fotos e mostre para os amigos.</p>
 
         <div style={{ marginTop: '18px' }}>
@@ -76,7 +76,7 @@ export function JaFiz() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
             {(Object.entries(NOME_MOTIVO) as [NonNullable<Viagem['motivo']>, string][]).map(([id, nome]) => (
               <button key={id} type="button" role="radio" aria-checked={motivo === id} className="r-btn" onClick={() => setMotivo(id)}
-                style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', font: "600 14px 'Open Sans'", ...(motivo === id ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{nome}</button>
+                style={{ minHeight: '40px', padding: '0 14px', borderRadius: '20px', font: "600 14px 'Inter'", ...(motivo === id ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{nome}</button>
             ))}
           </div>
           {motivo === 'evento' ? (
@@ -90,7 +90,7 @@ export function JaFiz() {
           <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
             {([['amigos', 'Amigos'], ['publica', 'Todos'], ['privada', 'Só eu']] as const).map(([id, nome]) => (
               <button key={id} type="button" role="radio" aria-checked={quemVe === id} className="r-btn" onClick={() => setQuemVe(id)}
-                style={{ flex: 1, minHeight: '44px', borderRadius: '22px', textAlign: 'center', font: "600 15px 'Open Sans'", ...(quemVe === id ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{nome}</button>
+                style={{ flex: 1, minHeight: '44px', borderRadius: '22px', textAlign: 'center', font: "600 15px 'Inter'", ...(quemVe === id ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{nome}</button>
             ))}
           </div>
           {quemVe === 'publica' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Quem tem conta vê o roteiro e as fotos. Hotel e gastos, não.</p> : null}

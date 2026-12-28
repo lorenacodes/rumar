@@ -1652,3 +1652,8 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Decisão da fundadora. Troca de "voalá" para "voalar" no app, no título, no Android e no site. Instagram: @voalar.app.
 - Logo: a da marca nova sem o acento, com um "r" desenhado no mesmo traço; o "o" (janela com sol) e o ícone não mudam.
 - Ainda falta a versão oficial do "r" pela pessoa que desenhou a marca (a atual é adaptação nossa).
+
+## D-173 — Fonte Inter em todo o app; paleta continua a nossa (28/12/2026)
+- Decisão da fundadora sobre o kit da marca voalar: trocar a fonte (Open Sans e Lexend Exa saíram; tudo em Inter),
+  mas manter a paleta atual do app (terracota #C8553D, terracota escuro #B04A33, creme #FBF4E9, tinta #2A211B).
+- O kit (docs/marca/GUIA_VOALAR.md) traz outra paleta (#B85C45...). Vale a nossa; o kit será refeito com ela pelo designer.

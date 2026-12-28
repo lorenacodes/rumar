@@ -12,73 +12,73 @@ export function Tela17_1() {
     <main className="tela" data-tela="17.1">
       <AvisoExemplo />
       <div style={{ padding: "22px 20px 0" }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Minha viagem · Paris
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Seus documentos.
         </div>
         <div style={{ fontSize: "15px", lineHeight: "22px", color: "var(--texto-sec)", marginTop: "6px" }}>
           Reservas, seguro e cópias, guardados no aparelho.
         </div>
-        <div style={{ font: "600 14px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 2px", letterSpacing: ".02em" }}>
+        <div style={{ font: "600 14px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 2px", letterSpacing: ".02em" }}>
           Reservas
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "58px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Voo AJU → CDG
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               12 a 18 jul · código ABC123
             </div>
           </div>
-          <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
             Salvo
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "58px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Hôtel Rue Lepic
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               12 a 18 jul · 6 noites
             </div>
           </div>
-          <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
             Salvo
           </span>
         </div>
-        <div style={{ font: "600 14px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 2px", letterSpacing: ".02em" }}>
+        <div style={{ font: "600 14px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 2px", letterSpacing: ".02em" }}>
           Seguro
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "58px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Seguro viagem
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Ainda não adicionado
             </div>
           </div>
-          <span style={{ color: "var(--azul)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--azul)", font: "600 14px 'Inter'", textAlign: "right" }}>
             Adicionar
           </span>
         </div>
-        <div style={{ font: "600 14px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 2px", letterSpacing: ".02em" }}>
+        <div style={{ font: "600 14px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 2px", letterSpacing: ".02em" }}>
           Pessoais
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "58px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Cópia do passaporte
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Só neste aparelho
             </div>
           </div>
-          <span style={{ color: "var(--verde)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--verde)", font: "600 14px 'Inter'", textAlign: "right" }}>
             Salvo
           </span>
         </div>
@@ -87,7 +87,7 @@ export function Tela17_1() {
         </div>
       </div>
       <div style={{ position: "absolute", left: "0", right: "0", bottom: "64px", padding: "10px 20px 14px", borderTop: "1px solid var(--linha)", background: "var(--fundo)" }}>
-        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("17.2")}>
+        <div style={{ height: "56px", background: "var(--amarelo)", color: "var(--botao-principal-texto)", font: "600 17px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }} {...toque("17.2")}>
           Adicionar documento
         </div>
       </div>
@@ -107,67 +107,67 @@ export function Tela17_2() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Carteira
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           O que você quer guardar?
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Tipo
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <Chip grupo="17.2:g1" valor="Voo" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="17.2:g1" valor="Hotel" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="17.2:g1" valor="Seguro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="17.2:g1" valor="Passaporte" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
-          <Chip grupo="17.2:g1" valor="Outro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Open Sans'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Open Sans'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="17.2:g1" valor="Voo" modo="um" marcadoNoDesign={true} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="17.2:g1" valor="Hotel" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="17.2:g1" valor="Seguro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="17.2:g1" valor="Passaporte" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
+          <Chip grupo="17.2:g1" valor="Outro" modo="um" marcadoNoDesign={false} comCheck={true} estiloMarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "600 15px 'Inter'", background: "var(--fundo-escuro)", color: "#fff" }} estiloDesmarcado={{ height: "48px", padding: "0 14px", display: "flex", alignItems: "center", gap: "6px", boxSizing: "border-box", font: "500 15px 'Inter'", border: "1px solid var(--linha)" }} />
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--texto-sec)", margin: "14px 0 6px" }}>
           Como adicionar
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Tirar foto
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Documento ou tela da reserva
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Escolher PDF ou imagem
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Do aparelho
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "56px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Digitar o código
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
               Para lembrar, sem arquivo
             </div>
           </div>
-          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+          <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
             ›
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 16px 'Open Sans'" }}>
+            <div style={{ font: "600 16px 'Inter'" }}>
               Pedir bloqueio do aparelho
             </div>
             <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -197,15 +197,15 @@ export function Tela17_3() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Voo · AJU → CDG
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Pronto para mostrar.
         </div>
         <div style={{ marginTop: "12px", border: "2px solid var(--texto)" }}>
           <div style={{ padding: "12px 14px", background: "var(--fundo-escuro)", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ font: "600 22px 'Lexend Exa'" }}>
+            <span style={{ font: "600 22px 'Inter'" }}>
               AJU → CDG
             </span>
             <span style={{ fontSize: "14px", color: "var(--amarelo)" }}>
@@ -246,16 +246,16 @@ export function Tela17_4() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Carteira
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Proteja seus documentos.
         </div>
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Pedir o desbloqueio do aparelho
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -268,20 +268,20 @@ export function Tela17_4() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Quando pedir
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
                 Ao abrir a carteira
               </div>
             </div>
-            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Open Sans'", textAlign: "right" }}>
+            <span style={{ color: "var(--texto-sec)", font: "600 14px 'Inter'", textAlign: "right" }}>
               ›
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Abrir o cartão de embarque sem desbloquear
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>
@@ -312,16 +312,16 @@ export function Tela17_5() {
         <div style={{ width: "48px", height: "48px", display: "flex", alignItems: "center", fontSize: "24px", marginLeft: "-4px" }} {...toque('voltar')}>
           ←
         </div>
-        <div style={{ font: "600 15px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+        <div style={{ font: "600 15px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
           Carteira
         </div>
-        <div style={{ font: "600 28px/33px 'Lexend Exa'", letterSpacing: "-0.02em", marginTop: "6px" }}>
+        <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: "-0.02em", marginTop: "6px" }}>
           Backup na nuvem.
         </div>
         <div style={{ marginTop: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid var(--linha)" }}>
             <div style={{ flex: "1" }}>
-              <div style={{ font: "600 16px 'Open Sans'" }}>
+              <div style={{ font: "600 16px 'Inter'" }}>
                 Guardar uma cópia criptografada
               </div>
               <div style={{ fontSize: "14px", lineHeight: "19px", color: "var(--texto-sec)" }}>

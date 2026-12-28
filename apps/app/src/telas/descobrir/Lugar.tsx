@@ -51,12 +51,12 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
   }, [params, sessao, destinoId]);
   const caixa = { marginTop: '16px' } as const;
   // D-138 (27/12, revê a D-100): na ficha, a ação principal é ir (planejar/pôr na viagem). Avaliar fica nas avaliações.
-  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Open Sans'", background: 'var(--azul)', color: '#fff' } as const;
+  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Inter'", background: 'var(--azul)', color: '#fff' } as const;
   if (sessao === undefined) return null;
   if (!sessao) {
     return (
       <div style={caixa}>
-        <b style={{ font: "600 16px 'Lexend Exa'" }}>Montar uma viagem com este lugar</b>
+        <b style={{ font: "600 16px 'Inter'" }}>Montar uma viagem com este lugar</b>
         <p style={{ fontSize: '14px', lineHeight: '20px', margin: '6px 0 0' }}>Crie sua conta grátis para montar o roteiro.</p>
         <button type="button" className="r-btn" onClick={() => navegar('/conta/criar')} style={botao}>Criar conta</button>
         <button type="button" className="r-btn alvo-toque" onClick={() => navegar('/entrar')} style={{ display: 'block', margin: '6px auto 0', color: 'var(--azul)', fontWeight: 600 }}>Já tenho conta · Entrar</button>
@@ -78,10 +78,10 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
   }
   const v = viagens.find((x) => x.id === viagem);
   const NOMES: Record<string, string> = { morning: 'Manhã', afternoon: 'Tarde', evening: 'Fim de tarde', night: 'Noite' };
-  const sel = { ...{ display: 'block', width: '100%', boxSizing: 'border-box' as const, borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Open Sans'", background: 'transparent', color: 'var(--texto)' } };
+  const sel = { ...{ display: 'block', width: '100%', boxSizing: 'border-box' as const, borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Inter'", background: 'transparent', color: 'var(--texto)' } };
   return (
     <div style={caixa}>
-      <b style={{ font: "600 16px 'Lexend Exa'" }}>Adicionar à viagem</b>
+      <b style={{ font: "600 16px 'Inter'" }}>Adicionar à viagem</b>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '6px' }}>
         <label style={{ gridColumn: '1 / -1', fontSize: '13px', color: 'var(--texto-sec)' }}>Viagem
           <select value={viagem} onChange={(e) => setViagem(e.target.value)} style={sel}>{viagens.map((x) => <option key={x.id} value={x.id}>{x.destino} · {x.data_ida.split('-').reverse().join('/')}</option>)}</select>
@@ -94,7 +94,7 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
         </label>
       </div>
       <button type="button" className="r-btn" onClick={() => void adicionarItem(viagem, placeId, dia, periodo).then((ok) => setMsg(ok ? 'Adicionado. O orçamento e o mapa já consideram este lugar.' : 'Não deu para adicionar. Confira se você pode editar esta viagem.'))}
-        style={{ width: '100%', height: '48px', marginTop: '10px', background: 'var(--amarelo)', font: "600 15px 'Open Sans'" }}>Adicionar no dia {dia}</button>
+        style={{ width: '100%', height: '48px', marginTop: '10px', background: 'var(--amarelo)', font: "600 15px 'Inter'" }}>Adicionar no dia {dia}</button>
       {msg ? <div role="status" style={{ fontSize: '14px', marginTop: '6px', color: msg.startsWith('Adicionado') ? 'var(--verde)' : 'var(--vermelho)' }}>{msg} {msg.startsWith('Adicionado') ? <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${viagem}`)} style={{ color: 'var(--azul)', fontWeight: 600 }}>Ver a viagem</button> : null}</div> : null}
     </div>
   );
@@ -117,7 +117,7 @@ function GastoDeQuemFoi({ placeId, comida }: { placeId: string; comida: boolean 
   return (
     <div style={{ marginTop: '12px', padding: '12px 14px', borderRadius: '14px', background: 'var(--cartao-2)' }}>
       <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Gasto de quem foi</div>
-      <div style={{ font: "600 20px/26px 'Lexend Exa'", letterSpacing: '-0.01em' }}>cerca de {dinheiro(g.mediana_centavos, g.moeda)} <span style={{ font: "400 14px 'Open Sans'", color: 'var(--texto-sec)' }}>por pessoa</span></div>
+      <div style={{ font: "600 20px/26px 'Inter'", letterSpacing: '-0.01em' }}>cerca de {dinheiro(g.mediana_centavos, g.moeda)} <span style={{ font: "400 14px 'Inter'", color: 'var(--texto-sec)' }}>por pessoa</span></div>
       <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '2px' }}>
         {g.quantidade} {g.quantidade === 1 ? 'pessoa informou' : 'pessoas informaram'}{' '}
         <Info rotulo="Como calculamos">É o valor do meio entre os gastos por pessoa que quem foi informou ao avaliar (mediana). Uma conta muito alta ou muito baixa não distorce. Não vem de cardápio nem de outro site.</Info>
@@ -158,8 +158,8 @@ export function Lugar() {
         </div>
       </div>
       <div style={{ padding: '14px 20px 24px' }}>
-        <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>{CATEGORIAS[l.categoria]}</div>
-        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{l.nome}</h1>
+        <div style={{ font: "600 13px/17px 'Inter'", color: 'var(--azul)' }}>{CATEGORIAS[l.categoria]}</div>
+        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{l.nome}</h1>
         <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '24px' }}>{l.descricao}</p>
         {motivos.length ? <p style={{ margin: '8px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--verde)', fontWeight: 600 }}>Combina com você: {motivos.join(', ')}.</p> : null}
         <dl style={{ margin: '14px 0 0', display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: '12px', rowGap: '8px', fontSize: '15px', lineHeight: '21px' }}>
@@ -171,8 +171,8 @@ export function Lugar() {
           <dd style={{ margin: 0 }}>{preco ? (preco.min === 0 ? 'Grátis' : `${(preco.min / 100).toLocaleString('pt-BR')}${preco.max !== preco.min ? ` a ${(preco.max / 100).toLocaleString('pt-BR')}` : ''} € por pessoa`) : l.custo === 0 ? 'Grátis' : 'Não confirmado'}{preco ? <span style={{ display: 'block', fontSize: '12px', color: 'var(--texto-sec)' }}>{preco.selo === 'referencia' ? '▤ Referência' : '≈ Estimativa'} · <a href={preco.url} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{preco.fonte}</a>{preco.reserva ? ' · compre o ingresso antes' : ''}</span> : null}</dd>
         </dl>
         <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-          <a href={mapa} target="_blank" rel="noreferrer" style={{ flex: 1, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--texto)', font: "600 15px 'Open Sans'", color: 'var(--texto)', textDecoration: 'none' }}>Como chegar</a>
-          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(l.id)} style={{ flex: 1, height: '48px', background: salvo ? 'var(--fundo-escuro)' : 'var(--amarelo)', color: salvo ? '#fff' : 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>
+          <a href={mapa} target="_blank" rel="noreferrer" style={{ flex: 1, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--texto)', font: "600 15px 'Inter'", color: 'var(--texto)', textDecoration: 'none' }}>Como chegar</a>
+          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(l.id)} style={{ flex: 1, height: '48px', background: salvo ? 'var(--fundo-escuro)' : 'var(--amarelo)', color: salvo ? '#fff' : 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>
             {salvo ? <><Check />Quero ir</> : '+ Quero ir'}
           </button>
         </div>
@@ -218,10 +218,10 @@ function LugarDaBase() {
         </div>
       ) : <><div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}><Voltar /></div><CapaAlternativa placeId={id} nome={b.nome} /></>}
       <div style={{ padding: '14px 20px 24px' }}>
-        <div style={{ font: "500 14px/18px 'Open Sans'", color: 'var(--texto-sec)' }}>{nomeTipo(b.tipo)}{cidade ? ` · ${cidade}` : ''}</div>
-        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
+        <div style={{ font: "500 14px/18px 'Inter'", color: 'var(--texto-sec)' }}>{nomeTipo(b.tipo)}{cidade ? ` · ${cidade}` : ''}</div>
+        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
         {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? (
-          <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 10px', borderRadius: '999px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 12px 'Open Sans'", letterSpacing: '0.02em' }}>{SELO_POPULARIDADE[b.popularidade]}</span>
+          <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 10px', borderRadius: '999px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 12px 'Inter'", letterSpacing: '0.02em' }}>{SELO_POPULARIDADE[b.popularidade]}</span>
         ) : null}
         {b.selo ? (
           <p className="selo-curadoria" style={{ margin: '10px 0 0' }}>
@@ -249,7 +249,7 @@ function LugarDaBase() {
         {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
         {/* D-138: a ação principal (planejar / pôr na viagem) vem antes; Quero ir e Como chegar são secundárias. */}
         <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Open Sans'" }}>{salvo ? <><Check />Quero ir</> : '+ Quero ir'}</button>
+          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Inter'" }}>{salvo ? <><Check />Quero ir</> : '+ Quero ir'}</button>
         </div>
         </>}
         {/* 27/12: mapa do Google dentro do app; o botão abre o Google Maps já navegando (voz só existe lá). */}

@@ -21,12 +21,12 @@ export function Moderar() {
     <main className="tela" data-tela="moderar" data-real="moderar">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
         <Voltar para="/perfil" />
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Perfil · Moderação</div>
-        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Moderação</h1>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Perfil · Moderação</div>
+        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Moderação</h1>
         <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>Fotos aparecem na hora. Aqui chegam as denunciadas. Na dúvida, recuse.</p>
         {denunciadas.length ? (
           <section aria-label="Avaliações denunciadas" style={{ marginTop: '12px' }}>
-            <h2 style={{ font: "600 18px 'Lexend Exa'", margin: 0 }}>Avaliações denunciadas</h2>
+            <h2 style={{ font: "600 18px 'Inter'", margin: 0 }}>Avaliações denunciadas</h2>
             {denunciadas.map((a) => (
               <div key={a.id} style={{ borderTop: '1px solid var(--linha)', padding: '8px 0' }}>
                 <div style={{ fontSize: '14px' }}><b>{a.nota} de 5</b> · {a.denuncias} {a.denuncias === 1 ? 'denúncia' : 'denúncias'}</div>
@@ -41,20 +41,20 @@ export function Moderar() {
         ) : null}
         {album.length ? (
           <section aria-label="Fotos de álbum denunciadas" style={{ marginTop: '12px' }}>
-            <h2 style={{ font: "600 18px 'Lexend Exa'", margin: 0 }}>Fotos de viagem denunciadas</h2>
+            <h2 style={{ font: "600 18px 'Inter'", margin: 0 }}>Fotos de viagem denunciadas</h2>
             {album.map((f) => (
               <article key={f.id} style={{ marginTop: '12px', borderTop: '1px solid var(--linha)', paddingTop: '10px' }}>
                 {f.url ? <img src={f.url} alt="Foto denunciada" style={{ width: '100%', maxHeight: '420px', objectFit: 'contain', background: 'var(--cartao-2)', display: 'block' }} /> : null}
                 <div style={{ fontSize: '14px', marginTop: '6px' }}>{f.denuncias} denúncias{f.legenda ? ` · “${f.legenda}”` : ''}</div>
                 <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-                  <button type="button" className="r-btn" onClick={() => void decidirFotoViagem(f.id, true).then((ok) => ok && setAlbum((l) => l.filter((x) => x.id !== f.id)))} style={{ flex: 1, height: '48px', border: '2px solid var(--vermelho)', color: 'var(--vermelho)', font: "600 15px 'Open Sans'" }}>Apagar</button>
-                  <button type="button" className="r-btn" onClick={() => void decidirFotoViagem(f.id, false).then((ok) => ok && setAlbum((l) => l.filter((x) => x.id !== f.id)))} style={{ flex: 1, height: '48px', background: 'var(--verde)', color: '#fff', font: "600 15px 'Open Sans'" }}>Manter</button>
+                  <button type="button" className="r-btn" onClick={() => void decidirFotoViagem(f.id, true).then((ok) => ok && setAlbum((l) => l.filter((x) => x.id !== f.id)))} style={{ flex: 1, height: '48px', border: '2px solid var(--vermelho)', color: 'var(--vermelho)', font: "600 15px 'Inter'" }}>Apagar</button>
+                  <button type="button" className="r-btn" onClick={() => void decidirFotoViagem(f.id, false).then((ok) => ok && setAlbum((l) => l.filter((x) => x.id !== f.id)))} style={{ flex: 1, height: '48px', background: 'var(--verde)', color: '#fff', font: "600 15px 'Inter'" }}>Manter</button>
                 </div>
               </article>
             ))}
           </section>
         ) : null}
-        <h2 style={{ font: "600 18px 'Lexend Exa'", margin: '16px 0 0' }}>Fotos de lugares denunciadas</h2>
+        <h2 style={{ font: "600 18px 'Inter'", margin: '16px 0 0' }}>Fotos de lugares denunciadas</h2>
         {fila === null ? <p>Carregando…</p> : !fila.length ? <p style={{ fontSize: '15px' }}>Nenhuma foto denunciada.</p> : null}
         {(fila ?? []).map((f) => {
           const b = basePorId(f.place_id);
@@ -69,8 +69,8 @@ export function Moderar() {
                 <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${f.place_id}`)} style={{ color: 'var(--azul)', fontWeight: 600, minHeight: '36px' }}>Ver o lugar ›</button>
               </div>
               <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-                <button type="button" className="r-btn" onClick={() => decidir(f.id, 'recusada')} style={{ flex: 1, height: '48px', border: '2px solid var(--vermelho)', color: 'var(--vermelho)', font: "600 15px 'Open Sans'" }}>Recusar</button>
-                <button type="button" className="r-btn" onClick={() => decidir(f.id, 'aprovada')} style={{ flex: 1, height: '48px', background: 'var(--verde)', color: '#fff', font: "600 15px 'Open Sans'" }}>Aprovar</button>
+                <button type="button" className="r-btn" onClick={() => decidir(f.id, 'recusada')} style={{ flex: 1, height: '48px', border: '2px solid var(--vermelho)', color: 'var(--vermelho)', font: "600 15px 'Inter'" }}>Recusar</button>
+                <button type="button" className="r-btn" onClick={() => decidir(f.id, 'aprovada')} style={{ flex: 1, height: '48px', background: 'var(--verde)', color: '#fff', font: "600 15px 'Inter'" }}>Aprovar</button>
               </div>
             </article>
           );

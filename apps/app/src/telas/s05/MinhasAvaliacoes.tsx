@@ -16,11 +16,11 @@ export function MinhasAvaliacoes() {
     <main className="tela" data-tela="minhas-avaliacoes" data-real="minhas-avaliacoes">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
         <Voltar para="/perfil" />
-        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Minhas avaliações</h1>
+        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Minhas avaliações</h1>
         {lista && !lista.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>Nenhuma ainda. Em uma viagem, use "Onde você foi?".</p> : null}
         {cidades.map((c) => (
           <section key={c} aria-label={c}>
-            <h2 style={{ font: "700 15px/20px 'Open Sans'", color: 'var(--texto)', margin: '18px 0 4px' }}>{c}</h2>
+            <h2 style={{ font: "700 15px/20px 'Inter'", color: 'var(--texto)', margin: '18px 0 4px' }}>{c}</h2>
             {(lista ?? []).filter((a) => (a.cidade ?? 'Outros lugares') === c).map((a) => (
               <button key={a.id} type="button" className="r-btn" onClick={() => navegar(`/lugar/${a.place_id}`)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '10px 0', borderBottom: '1px solid var(--linha)' }}>
                 <b style={{ fontSize: '16px' }}>{a.nome}</b>

@@ -30,10 +30,10 @@ export function Tela3_1() {
     <main className="tela" data-tela="3.1">
       <div style={{ height: '130px', background: 'linear-gradient(160deg,var(--amarelo) 0%,#8FB0F5 100%)', padding: '22px 20px 0', boxSizing: 'border-box', color: '#0B1F4B' }}>
         <Logo altura={26} className="tem-marca" />
-        <div style={{ font: "600 14px 'Open Sans'", marginTop: '22px' }}>Passo 3 de 3</div>
+        <div style={{ font: "600 14px 'Inter'", marginTop: '22px' }}>Passo 3 de 3</div>
       </div>
       <div style={{ padding: '16px 20px 0' }}>
-        <h1 id="sonho-titulo" style={{ margin: 0, font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
+        <h1 id="sonho-titulo" style={{ margin: 0, font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>
           Para onde você sonha em ir?
         </h1>
         <div role="radiogroup" aria-labelledby="sonho-titulo">
@@ -52,7 +52,7 @@ export function Tela3_1() {
                   {marcado ? <i style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--fundo-escuro)' }} /> : null}
                 </span>
                 <span>
-                  <span style={{ display: 'block', font: "600 17px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{o.titulo}</span>
+                  <span style={{ display: 'block', font: "600 17px 'Inter'", letterSpacing: '-0.02em' }}>{o.titulo}</span>
                   <span style={{ display: 'block', fontSize: '14px', color: 'var(--texto-sec)' }}>{o.texto}</span>
                 </span>
               </button>

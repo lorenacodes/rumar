@@ -263,7 +263,7 @@ export function NovaViagem() {
   const Passo = ({ valor, menor, maior, aoMudar, rotulo }: { valor: number; menor: number; maior: number; aoMudar: (n: number) => void; rotulo: string }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px' }}>
       <button type="button" className="r-btn" aria-label={`Menos ${rotulo}`} onClick={() => aoMudar(Math.max(menor, valor - 1))} style={passoBtn}>−</button>
-      <output aria-live="polite" style={{ font: "600 24px 'Lexend Exa'", minWidth: '36px', textAlign: 'center' }}>{valor}</output>
+      <output aria-live="polite" style={{ font: "600 24px 'Inter'", minWidth: '36px', textAlign: 'center' }}>{valor}</output>
       <button type="button" className="r-btn" aria-label={`Mais ${rotulo}`} onClick={() => aoMudar(Math.min(maior, valor + 1))} style={passoBtn}>+</button>
     </div>
   );
@@ -284,7 +284,7 @@ export function NovaViagem() {
         <div className="nv-passos" role="progressbar" aria-label="Passos da viagem" aria-valuemin={1} aria-valuemax={PASSOS.length} aria-valuenow={passo} aria-valuetext={`Passo ${naBarra} de ${VISIVEIS.length}: ${PASSOS[passo - 1]}`}>
           {VISIVEIS.map((n, i) => <span key={n} className={i < naBarra ? 'feito' : ''} />)}
         </div>
-        <h1 style={{ margin: '14px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
+        <h1 style={{ margin: '14px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>
           {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Qual o seu orçamento?' : passo === 3 ? 'Quando e qual passagem?' : passo === 4 ? 'Hotel e dia a dia' : 'Sua viagem'}
         </h1>
         {passo === 1 && params.get('roteiro') ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>Sua viagem já nasce com os mesmos lugares, dia a dia.</p> : null}
@@ -523,7 +523,7 @@ export function NovaViagem() {
         {custo ? (
           <div role="status" style={{ marginTop: '12px', padding: '14px 16px', background: 'var(--fundo-escuro)', color: '#fff' }}>
             <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)' }}>{faltaSomar.length ? 'Somado até agora' : 'Para viajar com tranquilidade'}</div>
-            <div style={{ font: "600 28px 'Lexend Exa'", marginTop: '2px' }}>{f0(faltaSomar.length ? custo : metaPrev)}</div>
+            <div style={{ font: "600 28px 'Inter'", marginTop: '2px' }}>{f0(faltaSomar.length ? custo : metaPrev)}</div>
             <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '4px' }}>
               {faltaSomar.length ? `Falta somar ${faltaSomar.join(' e ')}.` : 'Com 10% para imprevistos'}
             </div>
@@ -534,7 +534,7 @@ export function NovaViagem() {
 
         {prev ? (
           <div style={{ marginTop: '12px', padding: '14px 16px 10px', background: 'var(--cartao-2)' }}>
-            <b style={{ display: 'block', font: "600 17px/23px 'Lexend Exa'" }}>
+            <b style={{ display: 'block', font: "600 17px/23px 'Inter'" }}>
               {prev.mesesAteMeta === 0 ? 'Você já tem o dinheiro da viagem.'
                 : !num(mensal) ? 'Quanto você guarda por mês?'
                 : prev.cabe ? `Você junta tudo em ${mesAno(prev.dataMeta!)}.`
@@ -554,7 +554,7 @@ export function NovaViagem() {
           </div>
         ) : null}
         <details style={{ marginTop: '18px', borderTop: '1px solid var(--linha)', borderBottom: '1px solid var(--linha)' }}>
-          <summary style={{ minHeight: '52px', display: 'flex', alignItems: 'center', cursor: 'pointer', font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>Mais detalhes (opcional): documentos e passagem</summary>
+          <summary style={{ minHeight: '52px', display: 'flex', alignItems: 'center', cursor: 'pointer', font: "600 15px 'Inter'", color: 'var(--azul)' }}>Mais detalhes (opcional): documentos e passagem</summary>
           <div style={{ paddingBottom: '12px' }}>
         {intl ? (
           <>
@@ -599,7 +599,7 @@ const FAIXAS: { id: Nivel; nome: string; texto: string; moedas: string }[] = [
   { id: 'conforto', nome: 'Alto', texto: 'Restaurantes de destaque e passeios pagos.', moedas: '$$$' },
 ];
 const ajuda = { fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '2px 0 0' } as const;
-const linkBtn = { minHeight: '44px', marginTop: '6px', color: 'var(--azul)', font: "600 15px 'Open Sans'" } as const;
+const linkBtn = { minHeight: '44px', marginTop: '6px', color: 'var(--azul)', font: "600 15px 'Inter'" } as const;
 
 /** Uma parte do custo: campo + atalho para pesquisar o preço. */
 function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { id: string; rotulo: string; valor: string; aoMudar: (v: string) => void; link?: string; textoLink?: string; moeda: string; dica?: string }) {
@@ -608,13 +608,13 @@ function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { i
       <Rotulo><label htmlFor={id}>{rotulo}{moeda !== 'BRL' ? ` (${moeda})` : ''}</label></Rotulo>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
         <CampoDinheiro id={id} valor={valor} aoMudar={aoMudar} moeda={moeda} style={{ flex: 1 }} />
-        {link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 14px', borderRadius: '22px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 14px 'Open Sans'", textDecoration: 'none' }}>{textoLink}</a> : null}
+        {link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 14px', borderRadius: '22px', background: 'var(--cartao-1)', color: 'var(--texto)', font: "600 14px 'Inter'", textDecoration: 'none' }}>{textoLink}</a> : null}
       </div>
     </div>
   );
 }
 
-const passoBtn = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
+const passoBtn = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Inter'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
 
 /** 28/12: hotel já definido (resumo com Trocar) ou o formulário de onde vai ficar. */
 function HotelDefinido({ destino, hotel, aoMudar }: { destino: Destino; hotel: HospedagemInformada | null; aoMudar: (h: HospedagemInformada | null) => void }) {

@@ -13,14 +13,14 @@ export function Tela25_1() {
       <AvisoExemplo />
       <div style={{ padding: "20px 20px 10px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div style={{ width: "30px", height: "30px", background: "var(--fundo-escuro)", borderTop: "5px solid var(--amarelo)", boxSizing: "border-box", color: "#fff", font: "600 17px/22px 'Lexend Exa'", textAlign: "center" }}>
+          <div style={{ width: "30px", height: "30px", background: "var(--fundo-escuro)", borderTop: "5px solid var(--amarelo)", boxSizing: "border-box", color: "#fff", font: "600 17px/22px 'Inter'", textAlign: "center" }}>
             r
           </div>
-          <span style={{ font: "600 22px 'Lexend Exa'", letterSpacing: "-0.04em" }}>
+          <span style={{ font: "600 22px 'Inter'", letterSpacing: "-0.04em" }}>
             voalar
           </span>
         </div>
-        <span style={{ font: "600 15px 'Open Sans'", color: "var(--azul)" }}>
+        <span style={{ font: "600 15px 'Inter'", color: "var(--azul)" }}>
           Seguindo
         </span>
       </div>
@@ -32,11 +32,11 @@ export function Tela25_1() {
       </div>
       <div style={{ padding: "0 20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px", paddingBottom: "8px" }}>
-          <div style={{ width: "40px", height: "40px", background: "var(--amarelo)", display: "flex", alignItems: "center", justifyContent: "center", font: "600 15px 'Lexend Exa'" }}>
+          <div style={{ width: "40px", height: "40px", background: "var(--amarelo)", display: "flex", alignItems: "center", justifyContent: "center", font: "600 15px 'Inter'" }}>
             MR
           </div>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 15px 'Open Sans'" }}>
+            <div style={{ font: "600 15px 'Inter'" }}>
               Marina R.{' '}
               <span style={{ fontWeight: "400", color: "var(--texto-sec)" }}>
                 · dia 3 de 6
@@ -54,16 +54,16 @@ export function Tela25_1() {
           <div style={{ position: "absolute", inset: "0", background: "linear-gradient(155deg,#1F4FD8,var(--amarelo))", opacity: ".3", mixBlendMode: "multiply" }} />
         </div>
         <div style={{ background: "var(--fundo-escuro)", borderTop: "5px solid var(--amarelo)", color: "#fff", padding: "8px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <b style={{ font: "600 24px 'Lexend Exa'" }}>
+          <b style={{ font: "600 24px 'Inter'" }}>
             AJU
           </b>
           <span style={{ color: "var(--amarelo)" }}>
             →
           </span>
-          <b style={{ font: "600 24px 'Lexend Exa'" }}>
+          <b style={{ font: "600 24px 'Inter'" }}>
             CDG
           </b>
-          <span style={{ font: "500 14px 'Lexend Exa'", color: "var(--amarelo)" }}>
+          <span style={{ font: "500 14px 'Inter'", color: "var(--amarelo)" }}>
             jun de 2026
           </span>
         </div>
@@ -74,10 +74,10 @@ export function Tela25_1() {
           {' '}Subi ao fim da tarde e a vista valeu a escada.
         </div>
         <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-          <div style={{ height: "48px", flex: "1", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 15px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ height: "48px", flex: "1", border: "2px solid var(--texto)", boxSizing: "border-box", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }}>
             128
           </div>
-          <div style={{ height: "48px", flex: "2.2", background: "var(--amarelo)", font: "600 15px 'Open Sans'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("7.2")}>
+          <div style={{ height: "48px", flex: "2.2", background: "var(--amarelo)", font: "600 15px 'Inter'", display: "flex", alignItems: "center", justifyContent: "center" }} {...toque("7.2")}>
             Quero ir também
           </div>
         </div>
@@ -95,11 +95,11 @@ export function Tela25_2() {
       <AvisoExemplo />
       <div style={{ padding: "24px 20px 0" }}>
         <div style={{ display: "flex", gap: "14px", alignItems: "center" }}>
-          <div style={{ width: "68px", height: "68px", background: "var(--amarelo)", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Lexend Exa'" }} {...toque("/perfil")}>
+          <div style={{ width: "68px", height: "68px", background: "var(--amarelo)", display: "flex", alignItems: "center", justifyContent: "center", font: "600 24px 'Inter'" }} {...toque("/perfil")}>
             AS
           </div>
           <div>
-            <div style={{ font: "600 26px/30px 'Lexend Exa'", letterSpacing: "-0.02em" }} {...toque("/perfil")}>
+            <div style={{ font: "600 26px/30px 'Inter'", letterSpacing: "-0.02em" }} {...toque("/perfil")}>
               Ana S.
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -107,7 +107,7 @@ export function Tela25_2() {
             </div>
           </div>
         </div>
-        <div style={{ font: "600 17px 'Lexend Exa'", letterSpacing: "-0.02em", margin: "18px 0 8px" }}>
+        <div style={{ font: "600 17px 'Inter'", letterSpacing: "-0.02em", margin: "18px 0 8px" }}>
           Minhas viagens
         </div>
         <div style={{ display: "flex", gap: "10px", border: "1px solid var(--linha)", padding: "8px" }} {...toque("/minha-viagem")}>
@@ -118,13 +118,13 @@ export function Tela25_2() {
             <div style={{ position: "absolute", inset: "0", background: "linear-gradient(155deg,#1F4FD8,var(--amarelo))", opacity: ".3", mixBlendMode: "multiply" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 17px 'Lexend Exa'" }}>
+            <div style={{ font: "600 17px 'Inter'" }}>
               Paris
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
               jul de 2027 · 6 noites
             </div>
-            <div style={{ font: "600 14px 'Open Sans'", color: "var(--azul)", marginTop: "2px" }}>
+            <div style={{ font: "600 14px 'Inter'", color: "var(--azul)", marginTop: "2px" }}>
               Compartilhar com a marca Voalar
             </div>
           </div>
@@ -137,7 +137,7 @@ export function Tela25_2() {
             <div style={{ position: "absolute", inset: "0", background: "linear-gradient(155deg,#1F4FD8,var(--amarelo))", opacity: ".3", mixBlendMode: "multiply" }} />
           </div>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 17px 'Lexend Exa'" }}>
+            <div style={{ font: "600 17px 'Inter'" }}>
               Maceió
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -145,12 +145,12 @@ export function Tela25_2() {
             </div>
           </div>
         </div>
-        <div style={{ font: "600 17px 'Lexend Exa'", letterSpacing: "-0.02em", margin: "18px 0 8px" }} {...toque("30.3")}>
+        <div style={{ font: "600 17px 'Inter'", letterSpacing: "-0.02em", margin: "18px 0 8px" }} {...toque("30.3")}>
           Privacidade
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "var(--cartao-1)", padding: "12px 14px" }} {...toque("26.4")}>
           <div style={{ flex: "1" }}>
-            <div style={{ font: "600 15px 'Open Sans'" }}>
+            <div style={{ font: "600 15px 'Inter'" }}>
               Encontros com conterrâneos
             </div>
             <div style={{ fontSize: "14px", color: "var(--texto-sec)" }}>
@@ -162,10 +162,10 @@ export function Tela25_2() {
           </div>
         </div>
         <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
-          <div style={{ flex: "1", height: "48px", border: "1px solid var(--linha)", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Open Sans'" }} {...toque("30.1")}>
+          <div style={{ flex: "1", height: "48px", border: "1px solid var(--linha)", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Inter'" }} {...toque("30.1")}>
             Idioma: Português
           </div>
-          <div style={{ flex: "1", height: "48px", border: "1px solid var(--linha)", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Open Sans'" }} {...toque("20.1")}>
+          <div style={{ flex: "1", height: "48px", border: "1px solid var(--linha)", display: "flex", alignItems: "center", justifyContent: "center", font: "500 14px 'Inter'" }} {...toque("20.1")}>
             Avisos
           </div>
         </div>

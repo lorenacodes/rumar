@@ -54,7 +54,7 @@ export function PertoDeVoce({ destinoId, proxima, tirar }: { destinoId: string; 
       {ponto?.de !== 'voce' && parada ? (
         <p style={{ margin: '2px 0 0', fontSize: '14px', color: 'var(--texto-sec)' }}>
           {ponto?.de === 'parada' ? `Em volta de ${nomeLugar(parada.nome)}.` : 'Perto do centro.'}{' '}
-          {'geolocation' in navigator ? <button type="button" className="r-btn" onClick={() => void usarLocalizacao()} style={{ padding: 0, color: 'var(--azul)', font: "600 14px 'Open Sans'" }}>Usar onde estou</button> : null}
+          {'geolocation' in navigator ? <button type="button" className="r-btn" onClick={() => void usarLocalizacao()} style={{ padding: 0, color: 'var(--azul)', font: "600 14px 'Inter'" }}>Usar onde estou</button> : null}
         </p>
       ) : null}
       <div role="list" className="fileira perto-fileira">

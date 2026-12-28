@@ -43,16 +43,16 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
   const vistas = todas ? lista : lista.slice(0, max);
   return (
     <section aria-label={titulo} style={{ margin: '18px 0' }}>
-      <h2 style={{ margin: 0, font: "600 20px 'Lexend Exa'", letterSpacing: '-0.02em' }}>{titulo}</h2>
+      <h2 style={{ margin: 0, font: "600 20px 'Inter'", letterSpacing: '-0.02em' }}>{titulo}</h2>
 
       <div className="experiencias-grade" style={{ display: 'grid', gap: '10px', marginTop: '10px' }}>
         {vistas.map((e) => (
           <article key={e.id} aria-label={e.titulo} style={{ padding: fotos.get(e.id) ? '0 16px 14px' : '14px 16px', borderRadius: '18px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07)', overflow: 'hidden' }}>
             {fotos.get(e.id) ? <img src={fotos.get(e.id)} alt="" loading="lazy" onError={() => setFotos((m) => { const n = new Map(m); n.delete(e.id); return n; })} style={{ display: 'block', width: 'calc(100% + 32px)', margin: '0 -16px 12px', aspectRatio: '16 / 9', objectFit: 'cover' }} /> : null}
-            <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>
+            <div style={{ font: "600 13px/17px 'Inter'", color: 'var(--azul)' }}>
               {[NOME_TIPO[e.tipo] ?? 'Experiência', e.bateVolta ? `Bate-volta · ${e.bateVolta}, ${e.km} km` : null].filter(Boolean).join(' · ')}
             </div>
-            <b style={{ display: 'block', font: "600 17px/22px 'Lexend Exa'", marginTop: '4px' }}>{e.titulo}</b>
+            <b style={{ display: 'block', font: "600 17px/22px 'Inter'", marginTop: '4px' }}>{e.titulo}</b>
             <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: '21px' }}>{e.resumo}</p>
             {e.dica ? <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>{e.dica}</p> : null}
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
@@ -65,16 +65,16 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
               </Info>
             ) : null}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
-              {e.place_id ? <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${e.place_id}`)} style={{ minHeight: '40px', padding: 0, color: '#B04A33', font: "700 15px 'Open Sans'" }}>Ver o lugar ›</button> : null}
+              {e.place_id ? <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${e.place_id}`)} style={{ minHeight: '40px', padding: 0, color: '#B04A33', font: "700 15px 'Inter'" }}>Ver o lugar ›</button> : null}
               {e.site_oficial ? <a href={e.site_oficial} target="_blank" rel="noopener noreferrer" style={{ ...botao(!e.place_id), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Site oficial</a> : null}
             </div>
           </article>
         ))}
       </div>
-      {lista.length > max ? <button type="button" className="r-btn" onClick={() => setTodas(!todas)} style={{ minHeight: '44px', marginTop: '6px', color: 'var(--azul)', font: "600 15px 'Open Sans'" }}>{todas ? 'Ver menos' : `Ver todas (${lista.length})`}</button> : null}
+      {lista.length > max ? <button type="button" className="r-btn" onClick={() => setTodas(!todas)} style={{ minHeight: '44px', marginTop: '6px', color: 'var(--azul)', font: "600 15px 'Inter'" }}>{todas ? 'Ver menos' : `Ver todas (${lista.length})`}</button> : null}
     </section>
   );
 }
 
-const selo = (cor: string) => ({ padding: '4px 10px', borderRadius: '12px', background: 'var(--fundo)', color: cor, font: "700 13px 'Open Sans'" }) as const;
-const botao = (principal: boolean) => ({ minHeight: '40px', padding: '0 16px', borderRadius: '20px', font: "600 14px 'Open Sans'", color: 'var(--texto)', background: principal ? 'var(--amarelo)' : 'var(--cartao-1)' }) as const;
+const selo = (cor: string) => ({ padding: '4px 10px', borderRadius: '12px', background: 'var(--fundo)', color: cor, font: "700 13px 'Inter'" }) as const;
+const botao = (principal: boolean) => ({ minHeight: '40px', padding: '0 16px', borderRadius: '20px', font: "600 14px 'Inter'", color: 'var(--texto)', background: principal ? 'var(--amarelo)' : 'var(--cartao-1)' }) as const;

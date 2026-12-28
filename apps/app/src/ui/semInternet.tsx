@@ -26,7 +26,7 @@ export function SemInternet() {
   }, []);
   if (demo || (online && !voltou)) return null;
   return (
-    <div role="status" aria-live="polite" style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, padding: 'calc(8px + env(safe-area-inset-top)) 16px 8px', background: online ? 'var(--verde)' : 'var(--fundo-escuro)', color: '#fff', font: "600 14px/19px 'Open Sans'", textAlign: 'center' }}>
+    <div role="status" aria-live="polite" style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, padding: 'calc(8px + env(safe-area-inset-top)) 16px 8px', background: online ? 'var(--verde)' : 'var(--fundo-escuro)', color: '#fff', font: "600 14px/19px 'Inter'", textAlign: 'center' }}>
       {online ? (enviadas ? `Internet de volta. ${enviadas === 1 ? '1 mudança salva' : `${enviadas} mudanças salvas`}.` : 'Internet de volta.')
         : esperando ? `Sem internet. ${esperando === 1 ? '1 mudança guardada' : `${esperando} mudanças guardadas`}; salvamos quando voltar.` : 'Sem internet. Gastos e paradas feitas ficam guardados e salvam quando voltar.'}
     </div>

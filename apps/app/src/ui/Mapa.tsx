@@ -72,7 +72,7 @@ export function Mapa({ pontos, linha = false, altura = '320px', aoEscolher, sele
         Object.assign(el.style, {
           width: '30px', height: '30px', border: '2px solid #fff', boxShadow: '0 1px 4px rgba(0,0,0,.4)', cursor: 'pointer',
           background: ativo ? '#FFC845' : COR[p.tipo ?? 'parada'], color: ativo ? '#0B1F4B' : '#fff',
-          font: "600 13px 'Open Sans', sans-serif", borderRadius: p.tipo === 'hotel' ? '4px' : '50%', padding: '0',
+          font: "600 13px 'Inter', sans-serif", borderRadius: p.tipo === 'hotel' ? '4px' : '50%', padding: '0',
         });
         el.addEventListener('click', (ev) => (ev.stopPropagation(), aoEscolher?.(p.id)));
         return new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(m);

@@ -24,8 +24,8 @@ export function Tela1_5() {
   return (
     <main className="tela" data-tela="1.5">
       <div style={{ padding: '22px 20px 0' }}>
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop: '2px' }}>voalar</div>
-        <h1 style={{ margin: 0, font: "600 34px/40px 'Lexend Exa'", letterSpacing: '-0.02em', marginTop: '6px' }}>
+        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>voalar</div>
+        <h1 style={{ margin: 0, font: "600 34px/40px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>
           Quer receber os avisos do seu plano?
         </h1>
         <div style={{ fontSize: '17px', lineHeight: '25px', color: 'var(--texto-sec)', marginTop: '10px' }}>
@@ -35,7 +35,7 @@ export function Tela1_5() {
           {LINHAS.map((l) => (
             <div key={l.titulo} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '52px', borderBottom: '1px solid var(--linha)' }}>
               <div style={{ flex: '1' }}>
-                <div style={{ font: "600 16px 'Open Sans'" }}>{l.titulo}</div>
+                <div style={{ font: "600 16px 'Inter'" }}>{l.titulo}</div>
                 <div style={{ fontSize: '14px', lineHeight: '19px', color: 'var(--texto-sec)' }}>{l.detalhe}</div>
               </div>
             </div>
