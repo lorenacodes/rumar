@@ -289,3 +289,5 @@ html:not(.modo-design) .tela button.r-btn.instalar-botao, button.r-btn.instalar-
 button.r-btn.instalar-fechar { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #75675B; }
 @keyframes instalar-sobe { from { transform: translateY(16px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .instalar { animation: none; } }
+.instalar--alto { top: calc(env(safe-area-inset-top) + 76px); bottom: auto; animation-name: instalar-desce; }
+@keyframes instalar-desce { from { transform: translateY(-16px); opacity: 0; } }

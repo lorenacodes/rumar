@@ -11,7 +11,9 @@ type PedidoInstalar = Event & { prompt: () => Promise<void>; userChoice: Promise
 const CHAVE = 'voalar.instalar.fechado';
 const QUINZE = 14 * 24 * 3600 * 1000;
 // Telas de entrada (porta, idade, conta): o convite cobriria o botão principal.
-const ENTRADA = /^\/(comecar|idade|menor-de-18|entrar|conta|convite|site)?$/;
+const ENTRADA = /^\/(idade|menor-de-18|entrar|conta|convite|site)$/;
+// Na porta (primeira tela) o convite fica no alto, sobre a foto, para não cobrir o Começar.
+const PORTA = /^\/(comecar)?$/;
 
 function deveMostrar(): boolean {
   const w = window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } };
@@ -49,12 +51,12 @@ export function InstalarApp() {
   };
 
   return (
-    <aside className="instalar" role="dialog" aria-label="Ter o voalar na tela inicial">
+    <aside className={PORTA.test(pathname) ? 'instalar instalar--alto' : 'instalar'} role="dialog" aria-label="Ter o voalar na tela inicial">
       <img src={`${import.meta.env.BASE_URL}icone-192.png`} alt="" width={44} height={44} className="instalar-icone" />
       <div className="instalar-texto">
         <strong>Tenha o voalar na tela inicial.</strong>
         {modo === 'iphone' ? (
-          <span>Toque em <svg aria-label="Compartilhar" role="img" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: '-2px' }}><path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11H5v10h14V11h-1" /></svg> e depois em "Adicionar à Tela de Início".</span>
+          <span>Toque em <svg aria-label="Compartilhar" role="img" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: '-2px' }}><path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11H5v10h14V11h-1" /></svg> ou <svg aria-label="Menu" role="img" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ verticalAlign: '-2px' }}><path d="M5 7h14M5 12h14M5 17h14" /></svg>, depois em "Adicionar à Tela de Início".</span>
         ) : <span>Abre como app, sem ocupar espaço.</span>}
       </div>
       {modo === 'android' ? <button type="button" className="r-btn instalar-botao" onClick={() => void instalar()}>Instalar</button> : null}
