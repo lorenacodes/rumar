@@ -20,6 +20,8 @@ export interface RascunhoViagem {
   diaria: string;
   diaADia: string;
   sabeTotal: boolean;
+  /** 28/12: orçamento em faixa (baixo, médio, alto), sem valor. */
+  faixa?: 'economico' | 'intermediario' | 'conforto' | null;
 }
 
 function ler<T>(chave: string): (T & { em: number }) | null {

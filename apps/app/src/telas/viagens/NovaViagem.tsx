@@ -17,7 +17,7 @@ import type { Cidade } from '../../lib/cidades';
 import { seguirRoteiro } from '../../lib/seguirRoteiro';
 import { colocarNaViagem, tomarPendentes } from '../../lib/mapinha';
 import { textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
-import { nivelDoOrcamento, NOME_NIVEL } from '../../lib/nivel';
+import { nivelDoOrcamento, NOME_NIVEL, type Nivel } from '../../lib/nivel';
 import { mesAno, preverPoupanca } from '../../lib/previsao';
 import { GraficoPrevisao } from '../../ui/GraficoPrevisao';
 import type { Diagnostico } from '../../lib/linhaDoTempo';
@@ -45,6 +45,10 @@ export function NovaViagem() {
   const [noites, setNoites] = useState(5);
   const [viajantes, setViajantes] = useState(1);
   const [orcamento, setOrcamento] = useState('');
+  // 28/12 (fundadora): sem preço real de cada lugar, a pessoa diz só se o orçamento é baixo, médio ou alto.
+  // Isso escolhe os lugares; os valores (voo, hotel, dia a dia) continuam para a conta exata no futuro.
+  const [faixa, setFaixa] = useState<Nivel | null>(null);
+  const [verValores, setVerValores] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
   // Passo a passo (D-115): um assunto por tela.
@@ -90,7 +94,7 @@ export function NovaViagem() {
     const r = lerRascunho();
     if (!r) return;
     setDataIda(r.dataIda >= hoje() ? r.dataIda : hoje(60)); setNoites(r.noites); setViajantes(r.viajantes); setOrcamento(r.orcamento);
-    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal);
+    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal); setFaixa(r.faixa ?? null);
     if (r.destinoId && !params.get('d')) void destinoPorId(r.destinoId).then((d) => d && setDestino(d));
     dataDaPessoa.current = true; setRecuperado(true); setPasso(5); // D-115: volta ao resumo, onde parou
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -220,7 +224,7 @@ export function NovaViagem() {
     if (dataIda < hoje()) return setErro('Escolha uma data a partir de hoje.');
     const fechada = conflitos.find((c) => c.data_definida !== false);
     if (definida === 'sim' && fechada && !window.confirm(`Você já tem ${textoConflito(fechada)} com data fechada nesses dias. Criar mesmo assim?`)) return;
-    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal });
+    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal, faixa });
     // Sem conta: guarda o que foi preenchido e volta aqui depois de criar a conta (antes dava erro de internet e perdia tudo).
     if (!sessao) { rascunho(); guardarDepoisDaConta(`/viagens/nova?d=${destino.id}`); return navegar('/conta/criar'); }
     if (!preferencias) { rascunho(); return navegar('/perfil-viajante'); }
@@ -228,7 +232,7 @@ export function NovaViagem() {
     const valor = custo || num(orcamento);
     const id = await criarViagem({
       destino: destino.nome, destinoId: destino.id, dataIda, noites, viajantes, orcamento: valor || null, dataDefinida: definida === 'sim', moedaDestino: paisDestino?.moeda ?? null,
-      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia,
+      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa,
     }, preferencias);
     setCriando(false);
     if (!id) return setErro('Não conseguimos criar a viagem. Confira a internet e tente de novo.');
@@ -257,7 +261,7 @@ export function NovaViagem() {
     </div>
   );
 
-  const PASSOS = ['Para onde', 'Seu dinheiro', 'Quando', 'Hotel e dia a dia', 'Sua viagem'] as const;
+  const PASSOS = ['Para onde', 'Orçamento', 'Quando', 'Hotel e dia a dia', 'Sua viagem'] as const;
   const continuar = () => {
     if (passo === 1 && !destino) return setErro('Escolha o destino.');
     setErro(null); setPasso(passo + 1); window.scrollTo({ top: 0 });
@@ -271,7 +275,7 @@ export function NovaViagem() {
           {PASSOS.map((n, i) => <span key={n} className={i < passo ? 'feito' : ''} />)}
         </div>
         <h1 style={{ margin: '14px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
-          {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Quanto você tem?' : passo === 3 ? 'Quando e qual passagem?' : passo === 4 ? 'Hotel e dia a dia' : 'Sua viagem'}
+          {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Qual o seu orçamento?' : passo === 3 ? 'Quando e qual passagem?' : passo === 4 ? 'Hotel e dia a dia' : 'Sua viagem'}
         </h1>
         {passo === 1 && params.get('roteiro') ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>Sua viagem já nasce com os mesmos lugares, dia a dia.</p> : null}
         {recuperado ? <p role="status" style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px', color: 'var(--texto-sec)' }}>Guardamos o que você tinha preenchido.</p> : null}
@@ -314,7 +318,21 @@ export function NovaViagem() {
 
         {passo === 2 ? (
           <>
-            <p style={ajuda}>Com isso, mostramos quando dá para ir. Pode pular.</p>
+            <p style={ajuda}>Assim escolhemos os lugares certos para você.</p>
+            <div role="radiogroup" aria-label="Orçamento" className="nv-faixas">
+              {FAIXAS.map((f) => (
+                <button key={f.id} type="button" role="radio" aria-checked={faixa === f.id} className={`r-btn nv-faixa${faixa === f.id ? ' ativo' : ''}`} onClick={() => setFaixa(faixa === f.id ? null : f.id)}>
+                  <span className="nv-faixa-moedas" aria-hidden="true">{f.moedas}</span>
+                  <span className="nv-faixa-t"><b>{f.nome}</b><small>{f.texto}</small></span>
+                  {faixa === f.id ? <span className="nv-faixa-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span> : null}
+                </button>
+              ))}
+            </div>
+            {!verValores && !num(guardado) && !num(mensal) ? (
+              <button type="button" className="r-btn" onClick={() => setVerValores(true)} style={linkBtn}>Quer ver quando dá para ir? Anote quanto tem</button>
+            ) : (
+              <>
+            <p style={{ ...ajuda, marginTop: '16px' }}>Com isso, mostramos quando dá para ir. Pode pular.</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <div>
             <Rotulo><label htmlFor="guardado">Já guardei{moedaReferencia !== 'BRL' ? ` (${moedaReferencia})` : ''}</label></Rotulo>
@@ -325,6 +343,8 @@ export function NovaViagem() {
             <CampoDinheiro id="mensal" valor={mensal} aoMudar={setMensal} moeda={moedaReferencia} />
           </div>
         </div>
+              </>
+            )}
           </>
         ) : null}
 
@@ -418,6 +438,11 @@ export function NovaViagem() {
                   <span>{dataIda.split('-').reverse().slice(0, 2).join('/')} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
                 </div>
                 <div className="nv-resumo-linha">
+                  <span>Orçamento</span>
+                  <b className={faixa ? '' : 'falta'}>{faixa ? FAIXAS.find((f) => f.id === faixa)!.nome : 'Pelo valor'}</b>
+                  <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label="Alterar orçamento">Alterar</button>
+                </div>
+                <div className="nv-resumo-linha">
                   <span>Seu dinheiro</span>
                   <b className={num(guardado) || num(mensal) ? '' : 'falta'}>{num(guardado) || num(mensal) ? [num(guardado) ? f0(num(guardado)) : null, num(mensal) ? `${f0(num(mensal))}/mês` : null].filter(Boolean).join(' + ') : 'Depois'}</b>
                   <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label={num(guardado) || num(mensal) ? 'Alterar seu dinheiro' : 'Anotar seu dinheiro'}>{num(guardado) || num(mensal) ? 'Alterar' : 'Anotar'}</button>
@@ -449,7 +474,7 @@ export function NovaViagem() {
             <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '4px' }}>
               {faltaSomar.length ? `Falta somar ${faltaSomar.join(' e ')}.` : 'Com 10% para imprevistos'}
             </div>
-            {nivelOrc && !faltaSomar.length ? <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '6px' }}>≈ {dinheiro(nivelOrc.porPessoaDia, moedaReferencia, 0)} por pessoa por dia: o roteiro será de nível <b style={{ color: '#fff' }}>{NOME_NIVEL[nivelOrc.nivel]}</b>.</div> : null}
+            {nivelOrc && !faltaSomar.length ? <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '6px' }}>≈ {dinheiro(nivelOrc.porPessoaDia, moedaReferencia, 0)} por pessoa por dia: {faixa ? <>o roteiro segue o orçamento <b style={{ color: '#fff' }}>{FAIXAS.find((f) => f.id === faixa)!.nome.toLowerCase()}</b> que você escolheu.</> : <>o roteiro será de nível <b style={{ color: '#fff' }}>{NOME_NIVEL[nivelOrc.nivel]}</b>.</>}</div> : null}
             {/* O que falta anotar aparece no resumo acima (um aviso por item). */}
           </div>
         ) : null}
@@ -505,7 +530,7 @@ export function NovaViagem() {
       </div>
       <Rodape>
         {passo < PASSOS.length ? (
-          <BotaoPrincipal onClick={continuar}>{passo === 1 ? 'Continuar' : (passo === 4 && !num(diaria) && !num(diaADia)) || (passo === 2 && !num(guardado) && !num(mensal)) ? 'Pular' : 'Continuar'}</BotaoPrincipal>
+          <BotaoPrincipal onClick={continuar}>{passo === 1 ? 'Continuar' : (passo === 4 && !num(diaria) && !num(diaADia)) || (passo === 2 && !faixa && !num(guardado) && !num(mensal)) ? 'Pular' : 'Continuar'}</BotaoPrincipal>
         ) : (
           <BotaoPrincipal onClick={() => void criar()} disabled={criando}>{criando ? 'Montando o roteiro…' : sessao === null ? 'Criar conta grátis e salvar' : preferencias ? 'Criar viagem' : 'Responder meu jeito de viajar'}</BotaoPrincipal>
         )}
@@ -514,6 +539,12 @@ export function NovaViagem() {
   );
 }
 
+/** 28/12: faixas de orçamento em palavras simples (o nível do roteiro: econômico, intermediário, conforto). */
+const FAIXAS: { id: Nivel; nome: string; texto: string; moedas: string }[] = [
+  { id: 'economico', nome: 'Baixo', texto: 'Mais lugares grátis e comida simples.', moedas: '$' },
+  { id: 'intermediario', nome: 'Médio', texto: 'Grátis e alguns pagos que valem a pena.', moedas: '$$' },
+  { id: 'conforto', nome: 'Alto', texto: 'Restaurantes de destaque e passeios pagos.', moedas: '$$$' },
+];
 const ajuda = { fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '2px 0 0' } as const;
 const linkBtn = { minHeight: '44px', marginTop: '6px', color: 'var(--azul)', font: "600 15px 'Open Sans'" } as const;
 
