@@ -21,6 +21,9 @@ import { GradeDeFotos } from '../../ui/GradeDeFotos';
 import { MapaDoViajante } from '../../ui/MapaDoViajante';
 import { BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { periodo } from '../viagens/comum';
+import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
+import { salvarCidadeDeSaida } from '../../conta/servico';
+import { rotuloCidade } from '../../lib/cidades';
 import '../../styles/perfil.css';
 
 type Fase = 'agora' | 'proximas' | 'foi';
@@ -43,6 +46,8 @@ export function Pessoa() {
   const navegar = useNavigate();
   const [id, setId] = useState(param === 'eu' ? '' : param);
   const [p, setP] = useState<Vitrine | null | undefined>(undefined);
+  // 28/12 (fundadora): tocar na cidade abre só a busca de cidade; nome e foto ficam em "Editar perfil".
+  const [trocarCidade, setTrocarCidade] = useState(false);
   const [viagens, setViagens] = useState<ViagemPerfil[] | null>(null);
   const [capas, setCapas] = useState<Map<string, { id: string; url: string }[]>>(new Map());
   const [roteiros, setRoteiros] = useState<Map<string, { nomes: string[]; total: number }>>(new Map());
@@ -179,18 +184,21 @@ export function Pessoa() {
           <div className="perfil-ig-quem">
             <h1 className="perfil-ig-nome">{nome}</h1>
             {p.eu ? (
-              <button type="button" className="r-btn perfil-cidade" onClick={() => navegar('/perfil/nome')} aria-label={p.origin_city ? `Cidade de partida: ${p.origin_city.split(',')[0]}. Mudar` : 'Escolher cidade de partida'}>
+              <button type="button" className="r-btn perfil-cidade" onClick={() => setTrocarCidade(true)} aria-label={p.origin_city ? `Cidade de partida: ${p.origin_city.split(',')[0]}. Mudar` : 'Escolher cidade de partida'}>
                 <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
                 <span>{p.origin_city ? p.origin_city.split(',')[0] : 'De onde você sai?'}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>
               </button>
             ) : <span className="perfil-ig-sub">{p.origin_city ? p.origin_city.split(',')[0] : null}</span>}
+            {p.eu ? <button type="button" className="r-btn perfil-editar" onClick={() => navegar('/perfil/nome')}>Editar perfil</button> : null}
           </div>
         </header>
+        {p.eu && trocarCidade ? <TrocarCidade aoFechar={() => setTrocarCidade(false)} aoSalvar={(rotulo) => { setP((x) => (x ? { ...x, origin_city: rotulo } : x)); setTrocarCidade(false); }} /> : null}
         <dl aria-label="Números" className="perfil-ig-numeros">
             {/* 27/12: número zero desanima e não diz nada; só aparece o que já existe (amigos fica: leva à lista). */}
-            {p.viagens ? <div><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></div> : null}
-            {p.cidades ? <div><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></div> : null}
+            {/* 28/12 (fundadora): os números abrem algo. Viagens: a lista (minha) ou os carimbos; cidades: o mapa. */}
+            {p.viagens ? <div><button type="button" className="r-btn" onClick={() => (p.eu ? navegar('/viagens') : document.getElementById('perfil-viagens')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} aria-label={`Ver ${p.viagens === 1 ? 'a viagem' : `as ${p.viagens} viagens`}`}><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></button></div> : null}
+            {p.cidades ? <div><button type="button" className="r-btn" onClick={() => document.getElementById('perfil-mapa')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label={`Ver ${p.cidades === 1 ? 'a cidade' : `as ${p.cidades} cidades`} no mapa`}><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></button></div> : null}
             <div>
               {p.eu ? (
                 <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{nAmigos}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
@@ -224,14 +232,14 @@ export function Pessoa() {
         {agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={p.eu} /> : null}
 
         {pontosMapa.length ? (
-          <MapaDoViajante pontos={pontosMapa} aoEscolher={setCarimbo}
-            resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} />
+          <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante pontos={pontosMapa} aoEscolher={setCarimbo}
+            resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
         ) : null}
 
         {/* 28/12 (fundadora): sem abas. Três blocos, cada um só quando tem algo: carimbos (viagens feitas), lugares que amei e fotos. */}
         {viagens === null ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
         {grade.length ? (
-          <section aria-label="Viagens feitas" className="perfil-bloco">
+          <section id="perfil-viagens" aria-label="Viagens feitas" className="perfil-bloco">
             <div className="perfil-secao-cab"><h2 className="perfil-h2">Carimbos</h2><span className="qtd">{grade.length}</span>{p.eu ? <button type="button" className="r-btn perfil-ver" onClick={() => navegar('/viagens/ja-fiz')}>+ Adicionar</button> : null}</div>
             <ul className="perfil-carimbos" aria-label="Viagens feitas">
               {grade.map((v, i) => {
@@ -481,5 +489,28 @@ function EditarVitrine({ inicial, onFim }: { inicial: Vitrine; onFim: (salvou: b
         <button type="button" className="r-btn" onClick={() => onFim(false)} style={{ minHeight: '48px', padding: '0 14px', fontWeight: 600, fontSize: '15px', color: 'var(--texto-sec)' }}>Cancelar</button>
       </div>
     </section>
+  );
+}
+
+/** Busca de cidade de partida que abre na hora (sem a tela de nome e foto). Salva ao escolher. */
+function TrocarCidade({ aoFechar, aoSalvar }: { aoFechar: () => void; aoSalvar: (rotulo: string) => void }) {
+  const campo = useCampoCidade('', null);
+  const [erro, setErro] = useState(false);
+  useEffect(() => {
+    const c = campo.escolhida;
+    if (!c) return;
+    void salvarCidadeDeSaida(c).then((ok) => (ok ? aoSalvar(rotuloCidade(c)) : setErro(true)));
+  }, [campo.escolhida]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="perfil-trocar-cidade" role="dialog" aria-label="Cidade de onde você sai">
+      <div className="perfil-trocar-topo">
+        <label htmlFor="cidade-saida">De onde você sai?</label>
+        <button type="button" className="r-btn" onClick={aoFechar}>Cancelar</button>
+      </div>
+      <input id="cidade-saida" className="r-input" autoFocus placeholder="Busque sua cidade" value={campo.texto}
+        onChange={(e) => campo.digitar(e.target.value)} onFocus={campo.focar} {...campo.atributos} aria-expanded={campo.sugestoes.length > 0} />
+      <SugestoesCidade campo={campo} />
+      {erro ? <p role="alert" style={{ margin: '8px 0 0', fontSize: '14px', color: '#B04A33' }}>Não deu para salvar. Tente de novo.</p> : null}
+    </div>
   );
 }

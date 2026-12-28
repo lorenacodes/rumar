@@ -206,3 +206,10 @@
 /* 27/12: os três números na mesma altura (o de amigos é botão e ficava mais baixo). */
 .perfil-ig-numeros > div { min-height: 48px; justify-content: center; }
 .perfil-ig-numeros > div > button { min-height: 0; }
+/* 28/12: mapa navegável com Mapa, Satélite e 3D. */
+.mapa-viajante { height: 280px !important; }
+.mapa-viajante-vistas { position: absolute; right: 10px; top: 10px; display: flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+html:not(.modo-design) .tela .mapa-viajante-vistas button.r-btn { min-height: 32px; padding: 0 12px !important; border-radius: 999px !important; background: none; color: var(--texto-sec); font: 600 13px 'Open Sans'; }
+html:not(.modo-design) .tela .mapa-viajante-vistas button.r-btn[aria-checked="true"] { background: #C9553B; color: #fff; }
+.mapa-viajante-credito { left: 8px; right: auto !important; }
+.mapa-viajante .maplibregl-ctrl-bottom-right { bottom: 18px; }

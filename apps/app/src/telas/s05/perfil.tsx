@@ -227,6 +227,8 @@ export function Tela5_14() {
   const [fotoMsg, setFotoMsg] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const seletor = useRef<HTMLInputElement>(null);
+  const [usuario, setUsuario] = useState<string | null>(null);
+  useEffect(() => { void meuUsuario().then((m) => setUsuario(m?.username ?? null)); }, []);
   useEffect(() => {
     if (perfil) {
       setNome(perfil.display_name);
@@ -263,17 +265,28 @@ export function Tela5_14() {
           <Titulo marginTop="6px">Nome e foto.</Titulo>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '16px' }}>
             <Avatar nome={nome || 'R'} foto={foto} lado="72px" fonte="600 24px 'Lexend Exa'" />
+            {/* 28/12 (fundadora): trocar e remover a foto ao lado dela, não soltos no rodapé. */}
+            <div className="ed-foto">
+              <button type="button" className="r-btn ed-foto-trocar" disabled={enviando} onClick={() => seletor.current?.click()}>{enviando ? 'Enviando…' : foto ? 'Trocar foto' : 'Pôr foto'}</button>
+              {foto ? <button type="button" className="r-btn ed-foto-tirar" disabled={enviando} onClick={() => void tirarFoto()}>Remover</button> : null}
+            </div>
           </div>
           <div style={{ marginTop: '18px' }}>
             <Campo id="nome" rotulo="Nome" autoComplete="name" valor={nome} aoMudar={setNome} erro={erro && !nome.trim()} rotuloStyle={{ marginTop: 0 }} />
           </div>
+          {/* 28/12 (fundadora): o nome de usuário (@) também se edita aqui. */}
+          <button type="button" className="r-btn ed-usuario" onClick={() => navegar('/perfil/usuario')} aria-label={usuario ? `Nome de usuário: @${usuario}. Trocar` : 'Escolher nome de usuário'}>
+            <span>Nome de usuário</span>
+            <b>{usuario ? `@${usuario}` : 'Escolher'}</b>
+            <i aria-hidden="true">Trocar</i>
+          </button>
           <div style={{ marginTop: '12px' }}>
             <Campo id="cidade" rotulo="Cidade de onde saio" valor={campo.texto} aoMudar={campo.digitar} onFocus={campo.focar} rotuloStyle={{ marginTop: 0 }} {...campo.atributos} aria-expanded={campo.sugestoes.length > 0} erro={erro && cidadeInvalida} />
             <SugestoesCidade campo={campo} />
           </div>
           {fotoMsg ? <Aviso>{fotoMsg}</Aviso> : null}
           {erro ? <Aviso>Não conseguimos salvar. Confira o nome e tente de novo.</Aviso> : null}
-          <Nota marginTop="14px">Mudar a cidade recalcula as passagens do plano. Mostramos a diferença antes de salvar.</Nota>
+          <Nota marginTop="14px">Mudar a cidade recalcula as passagens do plano.</Nota>
         </div>
         <Rodape padding="10px 20px 14px">
           {/*
@@ -281,14 +294,6 @@ export function Tela5_14() {
            * da tela para perto do polegar. A foto fica em pasta privada (só a pessoa vê).
            */}
           <input ref={seletor} type="file" accept="image/*" className="visualmente-oculto" tabIndex={-1} aria-hidden onChange={(e) => void escolherFoto(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-            <button type="button" className="r-btn" disabled={enviando} onClick={() => seletor.current?.click()} style={{ flex: 1, height: '48px', boxSizing: 'border-box', border: '1px solid var(--linha)', font: "600 15px 'Open Sans'" }}>
-              {enviando ? 'Enviando…' : 'Trocar foto'}
-            </button>
-            <button type="button" className="r-btn" disabled={!foto || enviando} onClick={() => void tirarFoto()} style={{ flex: 1, height: '48px', boxSizing: 'border-box', border: '1px solid var(--linha)', font: "600 15px 'Open Sans'", color: 'var(--texto-sec)', opacity: foto ? 1 : 0.5 }}>
-              Remover foto
-            </button>
-          </div>
           <BotaoPrincipal type="submit">Salvar</BotaoPrincipal>
         </Rodape>
       </form>

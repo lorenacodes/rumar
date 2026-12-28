@@ -59,7 +59,7 @@ export function Usuario({ primeiraVez = false }: { primeiraVez?: boolean }) {
 
   const formato = valor ? problemaNoFormato(valor) : null;
   const podeSalvar = !bloqueadoAte && !formato && (sit === 'livre' || (sit === 'seu' && primeiraVez)) && !salvando;
-  const seguir = () => navegar(primeiraVez ? '/bem-vindo/jeito' : '/perfil', { replace: true });
+  const seguir = () => (primeiraVez ? navegar('/bem-vindo/jeito', { replace: true }) : navegar(-1));
 
   const salvar = async () => {
     if (sit === 'seu') return seguir();
