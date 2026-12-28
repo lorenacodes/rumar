@@ -6,7 +6,12 @@
 import { chromium } from 'playwright';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
-const VIAGEM = '2f3a897b-3106-480d-916d-46f7217faf39'; // Paris da e2e.ana
+// 28/12: a viagem fixa sumiu; usa uma Paris atual da e2e.ana (ou cria uma).
+const SB = 'https://iunrivtuhwaytmwclmui.supabase.co'; const PK = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
+const loginAna = await (await fetch(`${SB}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: PK, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'e2e.ana@bovair.com.br', password: process.env.E2E_SENHA }) })).json();
+const HA = { apikey: PK, Authorization: `Bearer ${loginAna.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+let VIAGEM = (await (await fetch(`${SB}/rest/v1/trips?select=id&user_id=eq.${loginAna.user.id}&destino=eq.Paris&order=created_at.asc&limit=1`, { headers: HA })).json())[0]?.id;
+if (!VIAGEM) VIAGEM = (await (await fetch(`${SB}/rest/v1/trips`, { method: 'POST', headers: HA, body: JSON.stringify({ user_id: loginAna.user.id, destino: 'Paris', destino_id: 'paris', data_ida: '2027-03-06', noites: 6, viajantes: 1 }) })).json())[0]?.id;
 const b = await chromium.launch();
 let falhas = 0;
 const confere = (nome, ok) => { console.log(`   ${ok ? 'ok' : '✗ '} ${nome}`); if (!ok) falhas++; };
@@ -22,6 +27,8 @@ console.log('— Dona gera o link');
 const ana = await nova();
 await ana.goto(URL + '#/entrar'); await entrar(ana, 'e2e.ana');
 await ana.goto(URL + `#/viagem/${VIAGEM}?aba=grupo`); await ana.waitForTimeout(3000);
+// 28/12: o convite mora na sub-aba Pessoas do Grupo.
+{ const pes = ana.getByRole('tab', { name: /^Pessoas/ }); await pes.first().waitFor({ timeout: 15000 }).catch(() => {}); if (await pes.count()) { await pes.first().click(); await ana.waitForTimeout(800); } }
 await ana.getByRole('button', { name: 'Chamar por link' }).click(); await ana.waitForTimeout(2500);
 const texto = await ana.evaluate(() => navigator.clipboard.readText());
 const link = (texto.match(/https?:\S+/) ?? [''])[0];

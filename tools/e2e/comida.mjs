@@ -40,8 +40,11 @@ const idComida = p.url().split('/viagem/')[1]?.split('?')[0];
 console.log('VIAGEM', idComida);
 await p.goto(p.url().split('?')[0] + '?aba=roteiro'); await p.waitForTimeout(3000);
 // O roteiro mostra um dia por vez: junta o texto de todos os dias.
-let texto = await p.locator('main').innerText();
-for (let d = 2; d <= 7; d++) { const b = p.getByRole('button', { name: new RegExp(`^Dia ${d}\\b`) }).first(); if (!(await b.count())) break; await b.click(); await p.waitForTimeout(400); texto += '\n' + await p.locator('main').innerText(); }
+// 28/12: o motivo fica em "Mais" em cada parada; abre todos antes de ler.
+async function lerDia() { const m = p.getByRole('button', { name: /^Mais$/ }); for (let i = 0; i < await m.count(); i++) { await m.nth(i).click().catch(() => {}); await p.waitForTimeout(200); } return p.locator('main').innerText(); }
+let texto = await lerDia();
+// 28/12: os dias viraram abas curtas ("qua 5"); passa por todas.
+{ const dias = p.getByRole('tablist', { name: 'Dias' }).getByRole('tab'); const n = await dias.count(); for (let d = 1; d < n; d++) { await dias.nth(d).click(); await p.waitForTimeout(400); texto += '\n' + await lerDia(); } }
 confere('roteiro mostra motivo de comida (vegetariano ou japonesa)', /vegetarian|japonesa|japonês|sushi/i.test(texto));
 await p.screenshot({ path: `${OUT}/02-roteiro.png` });
 

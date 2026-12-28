@@ -82,6 +82,7 @@ console.log('— 11. A amiga entra e colabora');
 await bia.goto(URL + '#/viagens'); await bia.waitForTimeout(2500); await foto(bia, 'bia-convite');
 while (await bia.getByRole('button', { name: 'Entrar', exact: true }).count()) { await bia.getByRole('button', { name: 'Entrar', exact: true }).first().click(); await bia.waitForTimeout(2000); }
 await bia.goto(URL + `#/viagem/${idViagem}?aba=grupo`); await bia.waitForTimeout(3500);
+{ const pes = bia.getByRole('tab', { name: /^Pessoas/ }).or(bia.getByRole('button', { name: /^Pessoas/ })).or(bia.getByRole('radio', { name: /^Pessoas/ })); if (await pes.count()) { await pes.first().click(); await bia.waitForTimeout(800); } }
 await bia.getByRole('button', { name: /Refazer roteiro para o grupo/ }).click({ trial: true });
 bia.once('dialog', (d) => void d.accept().catch(() => {})); await bia.getByRole('button', { name: /Refazer roteiro para o grupo/ }).click(); await bia.waitForTimeout(6000);
 await bia.goto(URL + `#/viagem/${idViagem}?aba=roteiro`); await bia.waitForTimeout(3500); await foto(bia, 'bia-roteiro-grupo');

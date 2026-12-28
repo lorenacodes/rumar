@@ -34,7 +34,9 @@ const rot = await p.locator('main').innerText();
 confere('roteiro mostra o clima do dia', /(Previsão|Clima típico|Fez): 31° \/ 24°/.test(rot));
 confere('consultou a Open-Meteo', pedidos >= 1);
 if (OUT) await p.screenshot({ path: `${OUT}/clima.png` });
-await p.getByRole('button', { name: /para preparar|Tudo pronto/ }).first().click(); await p.waitForTimeout(2500);
+// 28/12: durante a viagem o atalho "preparar" some; a aba Etapas continua no endereço.
+const abaEtapas = async () => { const rota = p.url().split('#')[1].split('?')[0]; await p.goto(`${URL}#${rota}?aba=etapas`); await p.waitForTimeout(3000); };
+await abaEtapas();
 const mala = p.getByRole('region', { name: 'Mala' });
 confere('Etapas mostra a mala', await mala.isVisible().catch(() => false));
 await mala.getByRole('button', { name: /Mala/ }).click(); await p.waitForTimeout(500);
@@ -45,7 +47,7 @@ await mala.getByRole('checkbox').first().click(); await p.waitForTimeout(300);
 const depois = (await mala.innerText()).match(/(\d+) de (\d+)/);
 confere('marcar um item conta na mala', antes && depois && Number(depois[1]) === Number(antes[1]) + 1);
 await p.reload(); await p.waitForTimeout(5000);
-await p.getByRole('button', { name: /para preparar|Tudo pronto/ }).first().click().catch(() => {}); await p.waitForTimeout(2000);
+await abaEtapas();
 confere('marcação continua depois de reabrir', /1 de \d+ na mala/.test(await p.getByRole('region', { name: 'Mala' }).innerText().catch(() => '')));
 if (OUT) { await mala.getByRole('button', { name: /Mala/ }).click().catch(() => {}); await p.waitForTimeout(400); await p.getByRole('region', { name: 'Mala' }).screenshot({ path: `${OUT}/mala.png` }).catch(() => {}); }
 await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('bovair.mala.')).forEach((k) => localStorage.removeItem(k)));

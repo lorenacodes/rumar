@@ -71,7 +71,9 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   const marcadores = await p.locator('.maplibregl-marker').count();
   confere(`${cidade}: mapa com ${marcadores} marcadores`, marcadores > 0);
   await foto(`${cidade}-mapa`);
-  await p.getByRole('button', { name: 'Fechar mapa', exact: true }).click(); await p.waitForTimeout(800);
+  // 28/12: o mapa do Descobrir é o mapinha (com Voltar).
+  confere(`${cidade}: mapa abre o mapinha`, /mapinha/.test(p.url()));
+  await p.getByRole('button', { name: 'Voltar', exact: true }).click(); await p.waitForTimeout(2500);
   // Abrir e salvar
   await p.locator('main ul li button').first().click(); await p.waitForTimeout(2500);
   if (await p.getByRole('button', { name: 'Fonte', exact: true }).count()) { await p.getByRole('button', { name: 'Fonte', exact: true }).first().click(); await p.waitForTimeout(300); }

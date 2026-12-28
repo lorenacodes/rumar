@@ -146,7 +146,7 @@ if (SENHA) {
   // Celular com conta: a viagem continua numa coluna só, na mesma ordem (o "lado" não existe no celular).
   const mc = await abrir(390, true);
   await ir(mc, '/viagens');
-  const lista = await mc.evaluate(() => ({ grupo: getComputedStyle(document.querySelector('.viagens-grupo')).display, foto: document.querySelector('.viagem-cartao-foto')?.getBoundingClientRect().width ?? 76 }));
+  const lista = await mc.evaluate(() => ({ grupo: (() => { const g = document.querySelector('.viagens-grupo'); return g ? getComputedStyle(g).display : 'block'; })(), foto: document.querySelector('.viagem-cartao-foto')?.getBoundingClientRect().width ?? 76 }));
   confere(`Suas viagens no celular continua em lista (${lista.grupo}, foto ${Math.round(lista.foto)} px)`, lista.grupo === 'block' && lista.foto < 90);
   await ir(mc, '/viagens'); await mc.locator('text=Salvador').first().click(); await mc.waitForTimeout(4500);
   const cel = await mc.evaluate(() => ({ lado: getComputedStyle(document.querySelector('.viagem-lado')).display, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));

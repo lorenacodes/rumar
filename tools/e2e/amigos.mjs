@@ -11,7 +11,7 @@ const H = { apikey: PK, Authorization: `Bearer ${login.access_token}`, 'Content-
 const tripOlinda = (await (await fetch(`${SB}/rest/v1/trips`, { method: 'POST', headers: H, body: JSON.stringify({ user_id: login.user.id, destino: 'Olinda', destino_id: 'br-2609600', data_ida: '2026-10-10', noites: 2, viajantes: 1, visibilidade: 'amigos', diagnostico: { registrada: true }, encerrada_em: new Date().toISOString() }) })).json())[0]?.id;
 const caminhoFoto = `${login.user.id}/${tripOlinda}_${randomUUID()}.jpg`;
 await fetch(`${SB}/storage/v1/object/fotos-viagem/${caminhoFoto}`, { method: 'POST', headers: { apikey: PK, Authorization: H.Authorization, 'Content-Type': 'image/jpeg' }, body: readFileSync('tools/e2e/foto-teste.jpg') });
-await fetch(`${SB}/rest/v1/viagem_fotos`, { method: 'POST', headers: H, body: JSON.stringify({ trip_id: tripOlinda, user_id: login.user.id, caminho: caminhoFoto, tipo: 'foto' }) });
+await fetch(`${SB}/rest/v1/viagem_fotos`, { method: 'POST', headers: H, body: JSON.stringify({ trip_id: tripOlinda, user_id: login.user.id, place_id: 'osm-n11623363969', caminho: caminhoFoto, tipo: 'foto' }) });
 const erros = []; const confere = (r, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${r}`); if (!ok) erros.push(r); };
 const p = await (await b.newContext({ viewport: { width: 390, height: 1400 } })).newPage();
 p.on('pageerror', (e) => erros.push(e.message));

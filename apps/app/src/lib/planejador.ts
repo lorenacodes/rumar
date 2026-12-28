@@ -307,7 +307,8 @@ export function afinidade(l: Lugar, p: Preferencias): { pontos: number; motivos:
     const amo = cz.filter((c) => p.cozinhasAmo?.includes(c));
     if (amo.length) {
       pontos += 5;
-      motivos.push(`você adora comida ${NOME_COZINHA[amo[0]!].split(' ')[0]!.toLowerCase()}`);
+      // O motivo mais específico vem primeiro: é o que aparece no roteiro (não o genérico "comer bem").
+      motivos.unshift(`você adora comida ${NOME_COZINHA[amo[0]!].split(' ')[0]!.toLowerCase()}`);
     }
     const { favorece } = regrasDaDieta(p.dieta);
     if (p.dieta && p.dieta !== 'tudo' && cz.some((c) => favorece.includes(c))) {
