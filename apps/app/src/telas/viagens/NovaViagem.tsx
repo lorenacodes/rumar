@@ -50,6 +50,9 @@ export function NovaViagem() {
   // 28/12 (fundadora): sem preço real de cada lugar, a pessoa diz só se o orçamento é baixo, médio ou alto.
   // Isso escolhe os lugares; os valores (voo, hotel, dia a dia) continuam para a conta exata no futuro.
   const [faixa, setFaixa] = useState<Nivel | null>(null);
+  // 28/12 (fundadora): a que horas chega e sai; o 1º e o último dia do roteiro seguem esses horários.
+  const [horaChegada, setHoraChegada] = useState('');
+  const [horaSaida, setHoraSaida] = useState('');
   const [verValores, setVerValores] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
@@ -96,7 +99,7 @@ export function NovaViagem() {
     const r = lerRascunho();
     if (!r) return;
     setDataIda(r.dataIda >= hoje() ? r.dataIda : hoje(60)); setNoites(r.noites); setViajantes(r.viajantes); setOrcamento(r.orcamento);
-    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal); setFaixa(r.faixa ?? null);
+    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal); setFaixa(r.faixa ?? null); setHoraChegada(r.horaChegada ?? ''); setHoraSaida(r.horaSaida ?? '');
     if (r.destinoId && !params.get('d')) void destinoPorId(r.destinoId).then((d) => d && setDestino(d));
     dataDaPessoa.current = true; setRecuperado(true); setPasso(5); // D-115: volta ao resumo, onde parou
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -226,7 +229,7 @@ export function NovaViagem() {
     if (dataIda < hoje()) return setErro('Escolha uma data a partir de hoje.');
     const fechada = conflitos.find((c) => c.data_definida !== false);
     if (definida === 'sim' && fechada && !window.confirm(`Você já tem ${textoConflito(fechada)} com data fechada nesses dias. Criar mesmo assim?`)) return;
-    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal, faixa });
+    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal, faixa, horaChegada, horaSaida });
     // Sem conta: guarda o que foi preenchido e volta aqui depois de criar a conta (antes dava erro de internet e perdia tudo).
     if (!sessao) { rascunho(); guardarDepoisDaConta(`/viagens/nova?d=${destino.id}`); return navegar('/conta/criar'); }
     if (!preferencias) { rascunho(); return navegar('/perfil-viajante'); }
@@ -234,7 +237,7 @@ export function NovaViagem() {
     const valor = custo || num(orcamento);
     const id = await criarViagem({
       destino: destino.nome, destinoId: destino.id, dataIda, noites, viajantes, orcamento: valor || null, dataDefinida: definida === 'sim', moedaDestino: paisDestino?.moeda ?? null,
-      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa,
+      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa, horaChegada, horaSaida,
     }, preferencias);
     setCriando(false);
     if (!id) return setErro('Não conseguimos criar a viagem. Confira a internet e tente de novo.');
@@ -291,7 +294,7 @@ export function NovaViagem() {
         {destino ? null : <EscolherDestino aoEscolher={setDestino} placeholder="Busque uma cidade" />}
         {/* 28/12 (fundadora): o planeta girando; ao escolher a cidade, ele voa até ela. Tocar numa foto também escolhe. */}
         <Suspense fallback={null}>
-          <Globo baixo foco={destino ? { lat: destino.lat, lon: destino.lon, nome: destino.nome } : null}
+          <Globo baixo foco={destino ? { lat: destino.lat, lon: destino.lon, nome: destino.nome, id: destino.id } : null}
             aoEscolher={(id) => void destinoPorId(id).then((d) => d && setDestino(d))}
             sobre={destino ? (
               <div className="nv-globo-cidade">
@@ -373,6 +376,11 @@ export function NovaViagem() {
           <label htmlFor="ida">Data de ida</label>
           <input id="ida" type="date" className="r-input" value={dataIda} min={hoje()} onChange={(e) => { dataDaPessoa.current = true; setDataIda(e.target.value); setDefinida('sim'); }} />
         </div>
+        <div className="nv-horas">
+          <label>Chega às<input type="time" className="r-input" value={horaChegada} onChange={(e) => setHoraChegada(e.target.value)} aria-label="Hora que chega na cidade" /></label>
+          <label>Vai embora às<input type="time" className="r-input" value={horaSaida} onChange={(e) => setHoraSaida(e.target.value)} aria-label="Hora que sai da cidade" /></label>
+        </div>
+        <p className="nv-horas-ajuda">O primeiro e o último dia seguem esses horários.</p>
         {conflitos.length ? (
           <div role="status" style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
             <b style={{ display: 'block', fontSize: '14px' }}>{(() => { const nomes = [...new Set(conflitos.map(textoConflito))]; return nomes.length > 2 ? `Você já tem ${nomes.length} viagens nesses dias.` : `Você já tem ${nomes.join(' e ')} nesses dias.`; })()}</b>

@@ -2,6 +2,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 import type { Map as MapaLibre } from 'maplibre-gl';
+import { lugaresDoMapinha, fotoPequena } from '../../lib/mapinha';
+import { desenhoDoLugar } from '../../lib/desenhos';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import '../../styles/mapinha.css';
@@ -17,12 +19,13 @@ const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
 const calmo = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const COM_FOTO = Object.entries(FOTOS as Record<string, { arquivo: string }>).filter(([, f]) => f.arquivo.startsWith('fotos/destaque-'));
 
-export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEscolher: (id: string) => void; foco?: { lat: number; lon: number; nome: string } | null; baixo?: boolean; sobre?: ReactNode }) {
+export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEscolher: (id: string) => void; foco?: { lat: number; lon: number; nome: string; id?: string } | null; baixo?: boolean; sobre?: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
   // 28/12 (fundadora): na nova viagem, ao escolher a cidade, o planeta para de girar e voa até ela.
   const focoRef = useRef(foco);
   focoRef.current = foco;
   const mapaRef = useRef<MapaLibre | null>(null);
+  const pinosRef = useRef<{ remove: () => void }[]>([]);
   const alvoRef = useRef<{ remove: () => void } | null>(null);
   const libRef = useRef<typeof import('maplibre-gl') | null>(null);
   const [pronto, setPronto] = useState(false);
@@ -112,8 +115,9 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
     const mapa = mapaRef.current; const lib = libRef.current;
     if (!pronto || !mapa || !lib) return;
     alvoRef.current?.remove(); alvoRef.current = null;
+    pinosRef.current.forEach((x) => x.remove()); pinosRef.current = [];
     const rotulos = (ver: boolean) => { for (const c of mapa.getStyle().layers) if (c.type === 'symbol' && !/poi/.test(c.id)) mapa.setLayoutProperty(c.id, 'visibility', ver ? 'visible' : 'none'); };
-    if (!foco) { try { mapa.setTerrain(null); if (mapa.getLayer('satelite')) mapa.setPaintProperty('satelite', 'raster-opacity', 0); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom: 1.15, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
+    if (!foco) { try { mapa.setTerrain(null); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom: 1.15, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
     // 3D realista (o mesmo do mapinha, grátis): relevo real, sombra dos morros, prédios em volume e nomes dos bairros.
     try {
       if (!mapa.getSource('relevo')) {
@@ -121,10 +125,6 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
         mapa.addSource('relevo', { ...dem, attribution: 'Relevo: Mapzen/AWS Terrain Tiles' });
         mapa.addSource('relevo-sombra', dem);
         const primeiroRotulo = mapa.getStyle().layers.find((c) => c.type === 'symbol')?.id;
-        // 28/12 (fundadora: "vista de satélite", realista): imagem de satélite aberta Sentinel-2 cloudless 2016
-        // (EOX, CC BY 4.0, grátis), abaixo dos nomes; as ruas e os bairros continuam por cima.
-        mapa.addSource('satelite', { type: 'raster', tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize: 256, maxzoom: 15, attribution: 'Satélite: Sentinel-2 cloudless 2016 por EOX (CC BY 4.0), dados Copernicus' });
-        mapa.addLayer({ id: 'satelite', type: 'raster', source: 'satelite', paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 900 }, 'raster-saturation': 0.15, 'raster-contrast': 0.08 } }, primeiroRotulo);
         mapa.addLayer({ id: 'sombra-morros', type: 'hillshade', source: 'relevo-sombra', paint: { 'hillshade-shadow-color': '#5b4a3a', 'hillshade-highlight-color': '#fff6e6', 'hillshade-accent-color': '#7a6a55', 'hillshade-exaggeration': 0.55 } }, primeiroRotulo);
         if (mapa.getLayer('building-3d')) {
           mapa.setLayerZoomRange('building-3d', 13, 24);
@@ -134,7 +134,6 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
         }
       }
       mapa.setTerrain({ source: 'relevo', exaggeration: 1.8 });
-      mapa.setPaintProperty('satelite', 'raster-opacity', 1);
     } catch { /* sem 3D: segue plano */ }
     rotulos(true);
     const el = document.createElement('div');
@@ -142,7 +141,38 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
     el.innerHTML = '<i></i><span></span>';
     el.querySelector('span')!.textContent = foco.nome;
     alvoRef.current = new lib.Marker({ element: el }).setLngLat([foco.lon, foco.lat]).addTo(mapa);
-    mapa.flyTo({ center: [foco.lon, foco.lat], zoom: 12.6, pitch: 62, bearing: -20, duration: calmo() ? 0 : 4200, curve: 1.6, essential: true });
+    mapa.flyTo({ center: [foco.lon, foco.lat], zoom: 13.6, pitch: 62, bearing: -20, duration: calmo() ? 0 : 4200, curve: 1.6, essential: true });
+    // 28/12 (fundadora): os mesmos pinos do mapinha: foto do lugar ou, sem foto, o desenho do monumento.
+    // O mapa gira com dois dedos (ou arrastando com o botão direito) e se inclina.
+    let vivo = true;
+    if (foco.id) void lugaresDoMapinha(foco.id).then((ls) => {
+      if (!vivo || !mapaRef.current) return;
+      pinosRef.current = ls.slice(0, 12).map((l, i) => {
+        const el = document.createElement('div');
+        el.className = 'mapinha-marca';
+        const pin = document.createElement('div');
+        pin.className = `mapinha-pino ${l.tipo}${l.foto ? '' : ' sem'}`;
+        pin.style.setProperty('--r', ['-6deg', '5deg', '-4deg', '6deg'][i % 4]!);
+        pin.style.animationDelay = `${1800 + i * 110}ms, ${2500 + i * 110}ms`;
+        const semFoto = () => { pin.innerHTML = desenhoDoLugar(l.nome, l.categoria, l.categoria); const n = document.createElement('span'); n.textContent = l.nome.split(' ').slice(0, 2).join(' '); pin.appendChild(n); };
+        if (l.foto) {
+          const img = document.createElement('img'); img.src = fotoPequena(l.foto); img.alt = ''; img.loading = 'lazy';
+          img.onerror = () => { img.remove(); pin.classList.add('sem'); semFoto(); };
+          pin.appendChild(img);
+        } else semFoto();
+        el.appendChild(pin);
+        const r = document.createElement('span'); r.className = 'mapinha-rot'; r.textContent = l.nome.length > 22 ? l.nome.slice(0, 21) + '…' : l.nome; el.appendChild(r);
+        return new lib.Marker({ element: el, anchor: 'bottom' }).setLngLat([l.lon, l.lat]).addTo(mapa);
+      });
+      const lista = ls.slice(0, 12);
+      if (lista.length > 1) {
+        const b = new lib.LngLatBounds([lista[0]!.lon, lista[0]!.lat], [lista[0]!.lon, lista[0]!.lat]);
+        lista.forEach((l) => b.extend([l.lon, l.lat]));
+        const enquadrar = () => vivo && mapa.fitBounds(b, { padding: { top: 90, bottom: 30, left: 40, right: 40 }, pitch: 55, bearing: -20, maxZoom: 14.5, duration: calmo() ? 0 : 1800 });
+        if (mapa.isMoving()) mapa.once('moveend', enquadrar); else enquadrar();
+      }
+    });
+    return () => { vivo = false; };
   }, [pronto, foco?.lat, foco?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
