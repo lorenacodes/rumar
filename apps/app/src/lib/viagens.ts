@@ -13,6 +13,20 @@ import { mesclar, type Pessoa } from './grupo';
 import { planejar, REGRAS_ROTEIRO, type Preferencias } from './planejador';
 import type { Diagnostico } from './linhaDoTempo';
 
+export type Companhia = 'sozinho' | 'casal' | 'familia' | 'amigos' | 'trabalho';
+export const NOME_COMPANHIA: Record<Companhia, string> = { sozinho: 'Sozinho', casal: 'Casal', familia: 'Família', amigos: 'Amigos', trabalho: 'Trabalho' };
+
+/** 28/12 (como no Roameo): com quem vai ajusta o jeito de viajar só nesta viagem. */
+export function pelaCompanhia(p: Preferencias, c: Companhia | null | undefined): Preferencias {
+  const com = (gs: Preferencias['gostos']) => [...new Set([...p.gostos, ...gs])];
+  if (c === 'familia') return { ...p, gostos: com(['parques']).filter((g) => g !== 'noite'), evitar: [...new Set([...p.evitar, 'festas' as const])], ritmo: p.ritmo === 'intense' ? 'balanced' : p.ritmo };
+  if (c === 'casal') return { ...p, gostos: com(['comer', 'fotos']) };
+  if (c === 'amigos') return { ...p, gostos: com(['noite', 'comer']), periodo: 'ambos' };
+  if (c === 'trabalho') return { ...p, networking: true, ritmo: 'calm' };
+  if (c === 'sozinho') return { ...p, gostos: com(['gente']) };
+  return p;
+}
+
 export interface Viagem {
   id: string;
   user_id: string;
@@ -43,6 +57,8 @@ export interface Viagem {
   roteiro_tirados?: string[];
   hora_chegada?: string | null;
   hora_saida?: string | null;
+  /** 28/12: com quem vai (muda o roteiro: família sem festa, amigos com noite, casal com mesa boa). */
+  companhia?: Companhia | null;
 }
 export interface TarefaSalva { id: string; chave: string | null; etapa: string; titulo: string | null; descricao: string | null; prazo: string | null; ordem: number; feita: boolean }
 export interface Aporte { id: string; valor_centavos: number; data: string; nota: string | null }
@@ -143,7 +159,7 @@ export async function montarRoteiro(v: Viagem, pessoas: Pessoa[], reserva: Prefe
   const base = mesclar(pessoas) ?? reserva;
   if (!base) return;
   // O orçamento da viagem manda no nível de gasto (D-030); sem orçamento, vale o jeito de viajar.
-  const prefs = { ...base, orcamento: nivelDaViagem(v)?.nivel ?? base.orcamento };
+  const prefs = pelaCompanhia({ ...base, orcamento: nivelDaViagem(v)?.nivel ?? base.orcamento }, v.companhia);
   // Paris tem curadoria; as demais cidades usam os lugares já coletados da base.
   const destinoId = v.destino_id ?? (v.destino === 'Paris' ? DESTINO_CURADORIA : null);
   const candidatos = destinoId === DESTINO_CURADORIA || !destinoId ? LUGARES : await candidatosRoteiro(destinoId, prefs.orcamento, [...(prefs.cozinhasAmo ?? []), ...regrasDaDieta(prefs.dieta).favorece], prefs.diferente === true);
@@ -177,7 +193,7 @@ export async function remontarSeRegrasMudaram(v: Viagem, itens: Item[], pessoas:
   }
   const base = mesclar(pessoas) ?? reserva;
   if (!base) return false;
-  const prefs = { ...base, orcamento: nivelDaViagem(v)?.nivel ?? base.orcamento };
+  const prefs = pelaCompanhia({ ...base, orcamento: nivelDaViagem(v)?.nivel ?? base.orcamento }, v.companhia);
   const destinoId = v.destino_id ?? (v.destino === 'Paris' ? DESTINO_CURADORIA : null);
   const candidatos = destinoId === DESTINO_CURADORIA || !destinoId ? LUGARES : await candidatosRoteiro(destinoId, prefs.orcamento, [...(prefs.cozinhasAmo ?? []), ...regrasDaDieta(prefs.dieta).favorece], prefs.diferente === true);
   if (!candidatos.length) return false;
@@ -210,13 +226,13 @@ export async function remontarSeRegrasMudaram(v: Viagem, itens: Item[], pessoas:
   return true;
 }
 
-export async function criarViagem(dados: { destino: string; destinoId?: string | null; dataIda: string; noites: number; viajantes: number; orcamento: number | null; dataDefinida?: boolean; moedaDestino?: string | null; guardado?: number; capacidadeMensal?: number | null; diagnostico?: Diagnostico; moedaPlanejamento?: string; nivel?: Nivel | null; horaChegada?: string | null; horaSaida?: string | null; hotel?: HospedagemInformada | null }, prefs: Preferencias | null): Promise<string | null> {
+export async function criarViagem(dados: { destino: string; destinoId?: string | null; dataIda: string; noites: number; viajantes: number; orcamento: number | null; dataDefinida?: boolean; moedaDestino?: string | null; guardado?: number; capacidadeMensal?: number | null; diagnostico?: Diagnostico; moedaPlanejamento?: string; nivel?: Nivel | null; horaChegada?: string | null; horaSaida?: string | null; hotel?: HospedagemInformada | null; companhia?: Companhia | null }, prefs: Preferencias | null): Promise<string | null> {
   const uid = await eu();
   if (!uid) return null;
   const { data, error } = await supabase
     .from('trips')
-    .insert({ user_id: uid, destino: dados.destino, destino_id: dados.destinoId ?? null, data_ida: dados.dataIda, noites: dados.noites, viajantes: dados.viajantes, orcamento_centavos: dados.orcamento, data_definida: dados.dataDefinida ?? true, moeda_destino: dados.moedaDestino ?? null, guardado_centavos: dados.guardado ?? 0, capacidade_mensal_centavos: dados.capacidadeMensal ?? null, diagnostico: dados.diagnostico ?? {}, moeda_planejamento: dados.moedaPlanejamento ?? 'BRL', nivel: dados.nivel ?? null, hora_chegada: dados.horaChegada || null, hora_saida: dados.horaSaida || null })
-    .select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento, regras_roteiro, roteiro_tirados, hora_chegada, hora_saida')
+    .insert({ user_id: uid, destino: dados.destino, destino_id: dados.destinoId ?? null, data_ida: dados.dataIda, noites: dados.noites, viajantes: dados.viajantes, orcamento_centavos: dados.orcamento, data_definida: dados.dataDefinida ?? true, moeda_destino: dados.moedaDestino ?? null, guardado_centavos: dados.guardado ?? 0, capacidade_mensal_centavos: dados.capacidadeMensal ?? null, diagnostico: dados.diagnostico ?? {}, moeda_planejamento: dados.moedaPlanejamento ?? 'BRL', nivel: dados.nivel ?? null, hora_chegada: dados.horaChegada || null, hora_saida: dados.horaSaida || null, companhia: dados.companhia ?? null })
+    .select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento, regras_roteiro, roteiro_tirados, hora_chegada, hora_saida, companhia')
     .single();
   if (error || !data) return null;
   await registrar(data.id as string, 'Viagem criada.');
@@ -258,7 +274,7 @@ export async function carregarViagem(id: string): Promise<ViagemCompleta | null>
   };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return copia();
   const [v, itens, membros, hosp, gastos, eventos, tarefas, aportes, reais] = await Promise.all([
-    supabase.from('trips').select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento, regras_roteiro, roteiro_tirados, hora_chegada, hora_saida').eq('id', id).maybeSingle(),
+    supabase.from('trips').select('id, user_id, destino, data_ida, noites, viajantes, orcamento_centavos, visibilidade, data_definida, moeda_destino, guardado_centavos, capacidade_mensal_centavos, reserva_pct, diagnostico, encerrada_em, avaliacao, comentario, moeda_planejamento, destino_id, nivel, motivo, evento, regras_roteiro, roteiro_tirados, hora_chegada, hora_saida, companhia').eq('id', id).maybeSingle(),
     supabase.from('trip_items').select('*').eq('trip_id', id).order('dia').order('ordem'),
     supabase.from('trip_members').select('user_id, papel, status').eq('trip_id', id),
     supabase.from('trip_lodging').select('*').eq('trip_id', id).maybeSingle(),

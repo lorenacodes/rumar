@@ -8,7 +8,7 @@ import { cobertura, destinoPorId, pedirCidade, rotuloDestino, type Destino } fro
 import { paisPorCodigo } from '../../lib/moedas';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
-import { adicionarGasto, criarViagem, listarViagens, type HospedagemInformada } from '../../lib/viagens';
+import { adicionarGasto, criarViagem, listarViagens, NOME_COMPANHIA, type Companhia, type HospedagemInformada } from '../../lib/viagens';
 import { OndeVouFicar } from './OndeVouFicar';
 import { apagarRascunho, guardarDepoisDaConta, guardarRascunho, lerRascunho } from '../../lib/rascunhoViagem';
 import { carregarPerfil, salvarCidadeDeSaida, useSessao } from '../../conta/servico';
@@ -60,6 +60,7 @@ export function NovaViagem() {
   const [criando, setCriando] = useState(false);
   // Passo a passo (D-115): um assunto por tela.
   const [passo, setPasso] = useState(1);
+  const [companhia, setCompanhia] = useState<Companhia | null>(null);
   const dataDaPessoa = useRef(false);
   const mesBaratoPosto = useRef(false);
   // D-118: ao trocar de passo, o conteúdo (tudo abaixo da barra) desliza para o lado em que a pessoa foi.
@@ -100,7 +101,7 @@ export function NovaViagem() {
     const r = lerRascunho();
     if (!r) return;
     setDataIda(r.dataIda >= hoje() ? r.dataIda : hoje(60)); setNoites(r.noites); setViajantes(r.viajantes); setOrcamento(r.orcamento);
-    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal); setFaixa(r.faixa ?? null); setHoraChegada(r.horaChegada ?? ''); setHoraSaida(r.horaSaida ?? '');
+    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal); setFaixa(r.faixa ?? null); setHoraChegada(r.horaChegada ?? ''); setHoraSaida(r.horaSaida ?? ''); setCompanhia(r.companhia ?? null);
     if (r.destinoId && !params.get('d')) void destinoPorId(r.destinoId).then((d) => d && setDestino(d));
     dataDaPessoa.current = true; setRecuperado(true); setPasso(5); // D-115: volta ao resumo, onde parou
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -230,7 +231,7 @@ export function NovaViagem() {
     if (dataIda < hoje()) return setErro('Escolha uma data a partir de hoje.');
     const fechada = conflitos.find((c) => c.data_definida !== false);
     if (definida === 'sim' && fechada && !window.confirm(`Você já tem ${textoConflito(fechada)} com data fechada nesses dias. Criar mesmo assim?`)) return;
-    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal, faixa, horaChegada, horaSaida });
+    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal, faixa, horaChegada, horaSaida, companhia });
     // Sem conta: guarda o que foi preenchido e volta aqui depois de criar a conta (antes dava erro de internet e perdia tudo).
     if (!sessao) { rascunho(); guardarDepoisDaConta(`/viagens/nova?d=${destino.id}`); return navegar('/conta/criar'); }
     if (!preferencias) { rascunho(); return navegar('/perfil-viajante'); }
@@ -238,7 +239,7 @@ export function NovaViagem() {
     const valor = custo || num(orcamento);
     const id = await criarViagem({
       destino: destino.nome, destinoId: destino.id, dataIda, noites, viajantes, orcamento: valor || null, dataDefinida: definida === 'sim', moedaDestino: paisDestino?.moeda ?? null,
-      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa, horaChegada, horaSaida, hotel,
+      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa, horaChegada, horaSaida, hotel, companhia,
     }, preferencias);
     setCriando(false);
     if (!id) return setErro('Não conseguimos criar a viagem. Confira a internet e tente de novo.');
@@ -313,6 +314,18 @@ export function NovaViagem() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <div><Rotulo>Noites</Rotulo><Passo valor={noites} menor={1} maior={14} aoMudar={setNoites} rotulo="uma noite" /></div>
           <div><Rotulo>Pessoas</Rotulo><Passo valor={viajantes} menor={1} maior={10} aoMudar={setViajantes} rotulo="uma pessoa" /></div>
+        </div>
+        {/* 28/12 (como no Roameo): com quem vai muda o roteiro desta viagem. */}
+        <div>
+          <Rotulo>Com quem você vai?</Rotulo>
+          <div className="nv-companhia" role="radiogroup" aria-label="Com quem você vai">
+            {(Object.keys(NOME_COMPANHIA) as Companhia[]).map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={companhia === c} className={`r-btn nv-chip${companhia === c ? ' ativo' : ''}`}
+                onClick={() => { const novo = companhia === c ? null : c; setCompanhia(novo); if (novo === 'sozinho') setViajantes(1); else if (novo === 'casal') setViajantes(2); else if (novo && viajantes < 2 && novo !== 'trabalho') setViajantes(3); }}>
+                {NOME_COMPANHIA[c]}
+              </button>
+            ))}
+          </div>
         </div>
         {destino && ((perguntarSaida && !saida) || trocarSaida) ? (
           <div>

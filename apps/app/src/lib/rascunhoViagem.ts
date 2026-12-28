@@ -24,6 +24,7 @@ export interface RascunhoViagem {
   faixa?: 'economico' | 'intermediario' | 'conforto' | null;
   horaChegada?: string;
   horaSaida?: string;
+  companhia?: import('./viagens').Companhia | null;
 }
 
 function ler<T>(chave: string): (T & { em: number }) | null {
