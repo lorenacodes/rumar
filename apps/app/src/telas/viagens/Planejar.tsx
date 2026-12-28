@@ -25,17 +25,16 @@ export function PlanejarCartao() {
     });
   }, []);
   return (
+    <>
     <div className="vg-planejar">
       <button type="button" className="r-btn vg-planejar-linha" onClick={() => navegar('/viagens/nova')}>
         <span className="vg-planejar-foto" aria-hidden="true">{ideia ? <FotoDestino nome={COM_FOTO.find((d) => d.nome === ideia)?.foto ?? ideia} credito={false} /> : null}</span>
         <span className="vg-planejar-t"><b>Planejar nova viagem</b>{ideia ? <small>Que tal <b>{ideia}</b>?</small> : <small>Escolha o destino</small>}</span>
         <span className="vg-mais" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></span>
       </button>
-      <button type="button" className="r-btn vg-planejar-linha vg-planejar-dinheiro" onClick={() => navegar('/para-onde-da')}>
-        <span className="vg-planejar-t"><b>Para onde dá?</b><small>Veja passagens que cabem no bolso.</small></span>
-        <span aria-hidden="true" className="vg-seta">›</span>
-      </button>
     </div>
+    <button type="button" className="r-btn vg-link-dinheiro" onClick={() => navegar('/para-onde-da')}>Não sabe para onde? Veja o que cabe no bolso ›</button>
+    </>
   );
 }
 

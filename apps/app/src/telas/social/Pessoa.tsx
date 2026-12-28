@@ -14,6 +14,7 @@ import { AvisoExclusao, PlanejarCartao } from '../viagens/Planejar';
 import { BotaoFavoritos } from '../s25/Inicio';
 import { meusFavoritos } from '../../lib/social';
 import { useNaoLidos } from '../avisos/Avisos';
+import { fotosDaPessoa } from '../../lib/fotosPessoa';
 import { Avatar } from '../../ui/avatar';
 import { FotoLugar } from '../../ui/foto';
 import { GradeDeFotos } from '../../ui/GradeDeFotos';
@@ -47,6 +48,8 @@ export function Pessoa() {
   const [roteiros, setRoteiros] = useState<Map<string, { nomes: string[]; total: number }>>(new Map());
   const [aba, setAba] = useState<'viagens' | 'lugares' | 'fotos'>('viagens');
   const naoLidos = useNaoLidos();
+  const [nFotos, setNFotos] = useState(0);
+  useEffect(() => { if (id) void fotosDaPessoa(id).then((f) => setNFotos(f.length)).catch(() => setNFotos(0)); }, [id]);
   const [nFavs, setNFavs] = useState(0);
   useEffect(() => { if (param === 'eu') void meusFavoritos().then((f) => setNFavs(f.length)); }, [param]);
   const [notas, setNotas] = useState<Map<string, NotaCidade>>(new Map());
@@ -218,73 +221,62 @@ export function Pessoa() {
             resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} />
         ) : null}
 
-        <div role="tablist" aria-label="Ver" className="perfil-ig-abas">
-          {(['viagens', 'lugares', 'fotos'] as const).map((a) => (
-            <button key={a} type="button" role="tab" aria-selected={aba === a} className="r-btn" onClick={() => setAba(a)}>
-              {a === 'viagens' ? 'Viagens' : a === 'lugares' ? 'Lugares' : 'Fotos'}
-            </button>
-          ))}
-        </div>
-
-        {aba === 'fotos' ? (
-          <div role="tabpanel" aria-label="Fotos" style={{ marginTop: '2px' }}>
-            <GradeDeFotos userId={id} max={30} vazio={p.eu ? 'Suas fotos de viagem aparecem aqui.' : 'Nenhuma foto que você possa ver.'} />
-          </div>
-        ) : aba === 'lugares' ? (
-          <div role="tabpanel" aria-label={rotuloLugares} style={{ marginTop: '2px' }}>
-            {amados === null ? <p aria-busy="true">Carregando…</p> : amados.length ? (
-              <ul className="perfil-ig-grade" aria-label={rotuloLugares}>
-                {amados.map((l) => (
-                  <li key={l.id}>
-                    <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)} aria-label={`${l.nome}: nota ${l.nota} de 5`}>
-                      {l.foto ? <img src={l.foto} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <FotoLugar id={l.nome} proporcao="1" credito={false} compacto />}
-                      <span className="perfil-ig-rotulo">{l.nome}</span>
+        {/* 28/12 (fundadora): sem abas. Três blocos, cada um só quando tem algo: carimbos (viagens feitas), lugares que amei e fotos. */}
+        {viagens === null ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
+        {grade.length ? (
+          <section aria-label="Viagens feitas" className="perfil-bloco">
+            <div className="perfil-secao-cab"><h2 className="perfil-h2">Carimbos</h2><span className="qtd">{grade.length}</span>{p.eu ? <button type="button" className="r-btn perfil-ver" onClick={() => navegar('/viagens/ja-fiz')}>+ Adicionar</button> : null}</div>
+            <ul className="perfil-carimbos" aria-label="Viagens feitas">
+              {grade.map((v, i) => {
+                const capa = capas.get(v.id)?.[0];
+                const nota = notas.get(v.id)?.nota;
+                return (
+                  <li key={v.id} className={`c${i % 3}`}>
+                    <button type="button" className="r-btn" onClick={() => setCarimbo(v.id)} aria-label={`${v.destino}, ${periodo(v.data_ida, v.noites)}: abrir`}>
+                      <span className="perfil-carimbo-foto">{capa ? <img src={capa.url} alt="" loading="lazy" /> : <FotoLugar id={v.destino} proporcao="1" credito={false} compacto />}</span>
+                      <span className="perfil-carimbo-t">
+                        <b>{v.destino.split(',')[0]}</b>
+                        <small>{new Date(`${v.data_ida}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}</small>
+                        {nota ? <Pontos nota={nota} /> : fase(v, hoje) === 'agora' ? <i>Agora</i> : null}
+                      </span>
                     </button>
                   </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="perfil-ig-vazio">{p.eu ? 'Dê nota aos lugares que visitou. Os que amou aparecem aqui.' : `${primeiro} ainda não deu nota a lugares.`}</p>
-            )}
-          </div>
-        ) : (
-          <div role="tabpanel" aria-label="Viagens" style={{ marginTop: '2px' }}>
-            {viagens === null ? <p aria-busy="true">Carregando…</p> : null}
-            {grade.length ? (
-              <ul className="perfil-ig-grade" aria-label="Viagens feitas">
-                {grade.map((v) => {
-                  const capa = capas.get(v.id)?.[0];
-                  return (
-                    <li key={v.id}>
-                      <button type="button" className="r-btn" onClick={() => setCarimbo(v.id)} aria-label={`${v.destino}, ${periodo(v.data_ida, v.noites)}: abrir`}>
-                        {capa ? <img src={capa.url} alt="" loading="lazy" /> : <FotoLugar id={v.destino} proporcao="1" credito={false} compacto />}
-                        {fase(v, hoje) === 'agora' ? <span className="perfil-ig-agora">Agora</span> : null}
-                        <span className="perfil-ig-rotulo">{v.destino.split(',')[0]}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : viagens && p.eu ? (
-              <ul className="perfil-ig-grade" aria-label="Viagens feitas">
-                {[0, 1, 2].map((k) => (
-                  <li key={k}>
-                    {k === 0 ? (
-                      <button type="button" className="r-btn perfil-ig-mais" onClick={() => navegar('/viagens/ja-fiz')}>
-                        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg>
-                        <span>Mostre por onde você já passou</span>
-                      </button>
-                    ) : <span className="perfil-ig-fantasma" aria-hidden="true" />}
-                  </li>
-                ))}
-              </ul>
-            ) : viagens ? (
-              <p className="perfil-ig-vazio">
-                {p.eu ? 'Mostre por onde você já passou.' : viagens.length ? `${primeiro} ainda não mostrou viagens feitas.` : p.amigos ? `${primeiro} ainda não mostrou viagens.` : 'Viagens para amigos aparecem quando vocês forem amigos.'}
-              </p>
-            ) : null}
-          </div>
-        )}
+                );
+              })}
+            </ul>
+          </section>
+        ) : viagens && p.eu ? (
+          <button type="button" className="r-btn perfil-convite" onClick={() => navegar('/viagens/ja-fiz')}>
+            <span className="perfil-convite-selo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>
+            <span><b>Mostre por onde você já passou</b><small>Cada viagem vira um carimbo no seu passaporte.</small></span>
+          </button>
+        ) : viagens ? (
+          <p className="perfil-ig-vazio">{viagens.length ? `${primeiro} ainda não mostrou viagens feitas.` : p.amigos ? `${primeiro} ainda não mostrou viagens.` : 'Viagens para amigos aparecem quando vocês forem amigos.'}</p>
+        ) : null}
+
+        {amados?.length ? (
+          <section aria-label={rotuloLugares} className="perfil-bloco">
+            <div className="perfil-secao-cab"><h2 className="perfil-h2">{rotuloLugares}</h2><span className="qtd">{amados.length}</span></div>
+            <ul className="perfil-amados" aria-label={rotuloLugares}>
+              {amados.map((l) => (
+                <li key={l.id}>
+                  <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)} aria-label={`${l.nome}: nota ${l.nota} de 5`}>
+                    <span className="perfil-amado-foto">{l.foto ? <img src={l.foto} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <FotoLugar id={l.nome} proporcao="1" credito={false} compacto />}</span>
+                    <b>{l.nome}</b>
+                    <Pontos nota={l.nota} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {nFotos ? (
+          <section aria-label="Fotos" className="perfil-bloco">
+            <div className="perfil-secao-cab"><h2 className="perfil-h2">Fotos</h2><span className="qtd">{nFotos}</span></div>
+            <div className="perfil-fotos"><GradeDeFotos userId={id} max={9} /></div>
+          </section>
+        ) : null}
 
       </div>
       {aberto ? (
@@ -338,7 +330,7 @@ function ProximosDestinos({ planos, hoje, topo, agora, eu: souEu }: { planos: Vi
           {todas.map((v) => (
             <div role="listitem" key={v.id}>
               <button type="button" className="r-btn vg-alto" onClick={() => navegar(`/viagem/${v.id}?aba=roteiro`)} aria-label={`Ver a viagem para ${v.destino}`}>
-                <FotoLugar id={v.destino} proporcao="4 / 5" credito={false} compacto />
+                <FotoLugar id={v.destino} proporcao="4 / 3" credito={false} compacto />
                 <span className="vg-selo">{selo(v)}</span>
                 <span className="vg-alto-pe"><b>{v.destino.split(',')[0]}</b><small>{periodo(v.data_ida, v.noites)}</small></span>
               </button>

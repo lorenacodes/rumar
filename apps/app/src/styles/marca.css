@@ -150,3 +150,40 @@ html:not(.modo-design) .tela.perfil-ig .perfil-ig-grade button.r-btn { border-ra
 html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn { min-height: 40px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent; color: #B8A794; font: 600 19px 'Lexend Exa'; letter-spacing: -0.02em; position: relative; }
 html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn[aria-selected='true'] { background: transparent; color: var(--texto); }
 html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn[aria-selected='true']::after { content: ''; position: absolute; left: 0; bottom: 2px; width: 22px; height: 4px; border-radius: 4px; background: #C8553D; }
+/* 28/12: viagens feitas, lugares e fotos em blocos limpos (sem abas). */
+.perfil-bloco { margin-top: 30px; }
+.perfil-bloco .perfil-secao-cab { margin-bottom: 12px; }
+/* Carimbos: cartão branco com foto redonda e a cidade; levemente torto, como carimbo no passaporte. */
+.perfil-carimbos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+html:not(.modo-design) .tela .perfil-carimbos button.r-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 76px; padding: 10px 12px !important; border-radius: 18px !important; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 16px rgba(80,50,30,.07); }
+.perfil-carimbo-foto { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; outline: 2px dashed #E3B8A4; outline-offset: 3px; background: #F1E6D7; }
+.perfil-carimbo-foto img, .perfil-carimbo-foto > * { width: 100%; height: 100%; object-fit: cover; }
+.perfil-carimbo-t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.perfil-carimbo-t b { font: 600 15px/19px 'Lexend Exa'; letter-spacing: -0.02em; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-carimbo-t small { font: 600 11px 'Open Sans'; letter-spacing: .08em; text-transform: uppercase; color: #B04A33; }
+.perfil-carimbo-t i { font: 700 12px 'Open Sans'; font-style: normal; color: var(--verde); }
+/* Lugares que amei: fileira de fotos com nome e nota. */
+.perfil-amados { list-style: none; margin: 0 -16px; padding: 0 16px 4px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-left: 16px; }
+.perfil-amados li { flex: none; width: 42%; max-width: 170px; scroll-snap-align: start; }
+html:not(.modo-design) .tela .perfil-amados button.r-btn { display: block; width: 100%; padding: 0 !important; text-align: left; background: transparent; border-radius: 0 !important; }
+.perfil-amado-foto { display: block; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #F1E6D7; box-shadow: 0 6px 16px rgba(80,50,30,.10); }
+.perfil-amado-foto img, .perfil-amado-foto > * { width: 100%; height: 100%; object-fit: cover; }
+.perfil-amados b { display: block; margin-top: 8px; font: 600 14px/18px 'Open Sans'; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Fotos: mosaico com cantos arredondados. */
+.perfil-fotos [role='list'] { gap: 6px !important; margin-top: 0 !important; }
+.perfil-fotos [role='list'] img, .perfil-fotos [role='list'] button { border-radius: 12px; overflow: hidden; }
+/* Convite quando ainda não há viagens: um cartão só. */
+html:not(.modo-design) .tela button.r-btn.perfil-convite { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 30px; padding: 18px !important; border-radius: 22px !important; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); }
+.perfil-convite-selo { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: #C8553D; background: #FBE3D8; outline: 2px dashed #E3B8A4; outline-offset: 3px; }
+.perfil-convite b { display: block; font: 600 16px/21px 'Lexend Exa'; letter-spacing: -0.02em; color: var(--texto); }
+.perfil-convite small { display: block; margin-top: 3px; font-size: 14px; color: var(--texto-sec); }
+/* 28/12: Início mais leve. */
+html:not(.modo-design) .tela button.r-btn.vg-link-dinheiro { display: block; min-height: 40px; margin: 6px 0 0 4px; padding: 0 !important; color: #B04A33; font: 600 14px 'Open Sans'; text-align: left; }
+.tela.perfil-ig .vg-carrossel > div { width: 78%; }
+.tela.perfil-ig .vg-alto img, .tela.perfil-ig .vg-alto > span:first-child, .tela.perfil-ig .vg-alto .foto-lugar { aspect-ratio: 4 / 3 !important; }
+.tela.perfil-ig .vg-alto-pe { padding: 40px 16px 14px; }
+.tela.perfil-ig .vg-alto-pe b { font-size: 24px; line-height: 28px; }
+.tela.perfil-ig .vg-selo { top: 12px; right: 12px; font-size: 13px; padding: 6px 10px; }
+.tela.perfil-ig .perfil-ig-botoes { margin-top: 4px; }
+.tela.perfil-ig .vg-carrossel > div:only-child { width: 100%; }
+html:not(.modo-design) .tela .perfil-cartao .perfil-ig-topo > button.r-btn:first-child { border-radius: 50% !important; padding: 0 !important; }
