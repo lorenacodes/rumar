@@ -39,13 +39,32 @@ try {
   confere('roteiro mostra "Escolher arrastando" com fotos', (await p.locator('.baralho-entrada-pilha img').count()) === 3);
   await entrada.evaluate((e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(600); await p.screenshot({ path: `${OUT}/escolher-0-entrada.png` });
   const antes = await p.evaluate(() => document.querySelectorAll('ol[aria-label^="Paradas"] > li').length);
-  await entrada.click(); await p.waitForTimeout(3500);
+  await entrada.click();
+  await p.locator('.baralho-arrastar article').waitFor({ timeout: 20000 }).catch(() => {});
   confere('abre a tela dos cartões', p.url().includes('/escolher'));
+  confere('"Concluir" à vista no topo', await p.getByRole('button', { name: 'Concluir' }).isVisible());
+  confere('cartão grande (ao menos 60% da altura)', ((await p.locator('.baralho-arrastar').boundingBox()).height / 844) >= 0.6);
+  confere('foto do cartão é colorida e clara (medida)', await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('bovair.fotoViva.v1') ?? '{}'); const src = document.querySelector('.baralho-arrastar .baralho-foto img')?.getAttribute('src'); return !src || m[src] !== false; }));
   const nome1 = await p.locator('.baralho-arrastar article').getAttribute('aria-label');
   confere(`cartão com foto real e nome (${nome1})`, Boolean(nome1) && (await p.locator('.baralho-arrastar .baralho-foto img').count()) === 1);
   confere(`cartão diz onde cabe (${await p.locator('.baralho-arrastar .baralho-previsao').innerText().catch(() => '')})`, /^Cabe no dia \d+/.test(await p.locator('.baralho-arrastar .baralho-previsao').innerText().catch(() => '')));
   confere('botões redondos', (await p.locator('.baralho-quero').evaluate((e) => getComputedStyle(e).borderRadius)) === '50%');
+  await p.waitForFunction(() => { const i = document.querySelector('.baralho-arrastar .baralho-foto img'); return !i || (i.complete && i.naturalWidth > 0); }, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
   await p.screenshot({ path: `${OUT}/escolher-1-cartao.png` });
+  // Puxar para cima: detalhes
+  {
+    const c = await p.locator('.baralho-arrastar').boundingBox();
+    await p.mouse.move(c.x + c.width / 2, c.y + c.height * 0.4); await p.mouse.down();
+    for (let i = 1; i <= 8; i++) { await p.mouse.move(c.x + c.width / 2, c.y + c.height * 0.4 - i * 16); await p.waitForTimeout(16); }
+    await p.mouse.up(); await p.waitForTimeout(700);
+    const painel = p.getByRole('dialog', { name: /^Detalhes de / });
+    confere('puxar para cima abre os detalhes', await painel.isVisible());
+    confere(`detalhes com informação (${await painel.locator('dt').count()} linhas)`, (await painel.locator('dt').count()) >= 2);
+    await p.screenshot({ path: `${OUT}/escolher-1b-detalhes.png` });
+    await p.getByRole('button', { name: 'Fechar detalhes' }).click(); await p.waitForTimeout(400);
+    confere('fecha os detalhes', !(await painel.isVisible().catch(() => false)));
+    confere('"Ver detalhes" no cartão', await p.locator('.baralho-arrastar .baralho-detalhes').isVisible());
+  }
   // Arrastar para a direita (com o dedo/mouse)
   const caixa = await p.locator('.baralho-arrastar').boundingBox();
   const y = caixa.y + caixa.height / 2;
@@ -60,16 +79,19 @@ try {
   await p.screenshot({ path: `${OUT}/escolher-3-entrou.png` });
   // Desfazer
   await p.getByRole('button', { name: 'Desfazer o último' }).click(); await p.waitForTimeout(2000);
+  await p.locator('.baralho-arrastar article').waitFor({ timeout: 10000 }).catch(() => {});
   confere('desfazer volta o mesmo cartão', (await p.locator('.baralho-arrastar article').getAttribute('aria-label')) === nome1);
   // Pular com o botão
   await p.getByRole('button', { name: new RegExp(`^Pular `) }).click(); await p.waitForTimeout(1200);
+  await p.locator('.baralho-arrastar article').waitFor({ timeout: 10000 }).catch(() => {});
   const nome2 = await p.locator('.baralho-arrastar article').getAttribute('aria-label');
   confere('pular mostra o próximo', nome2 !== nome1);
   // Quero com o botão
   await p.getByRole('button', { name: /^Pôr .* no roteiro$/ }).click(); await p.waitForTimeout(2500);
   confere('botão também põe no roteiro', /^Entrou no dia/.test(await p.locator('.baralho-aviso').innerText()));
-  // Voltar e conferir no roteiro
-  await p.getByRole('button', { name: 'Voltar para o roteiro' }).click(); await p.waitForTimeout(4000);
+  // Concluir e conferir no roteiro
+  await p.getByRole('button', { name: 'Concluir' }).click(); await p.waitForTimeout(4000);
+  confere('"Concluir" volta para a viagem', !p.url().includes('/escolher'));
   const textoViagem = await p.locator('main').innerText();
   confere(`${nome2} está no roteiro`, await p.evaluate(async ({ id, nome }) => {
     const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token'));
@@ -79,7 +101,8 @@ try {
   }, { id, nome: nome2 }));
   void antes; void textoViagem;
   // O pulado não volta
-  await p.goto(URL + `#/viagem/${id}/escolher`); await p.waitForTimeout(4000);
+  await p.goto(URL + `#/viagem/${id}/escolher`);
+  await p.locator('.baralho-arrastar article').waitFor({ timeout: 20000 }).catch(() => {});
   const primeiro = await p.locator('.baralho-arrastar article').getAttribute('aria-label');
   confere('o pulado e o escolhido não voltam ao baralho', primeiro !== nome1 && primeiro !== nome2);
   // Computador
