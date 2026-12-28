@@ -26,6 +26,7 @@ export async function postarNaViagem(tripId: string, arquivo: File, opcoes: { le
   const { data: s } = await supabase.auth.getSession();
   const uid = s.session?.user.id;
   if (!uid) return { ok: false, mensagem: 'Entre na sua conta para postar.' };
+  if (!opcoes.placeId) return { ok: false, mensagem: 'Diga onde foi a foto.' };
   const video = arquivo.type.startsWith('video/');
   if (!video && !arquivo.type.startsWith('image/')) return { ok: false, mensagem: 'Escolha fotos ou vídeos.' };
   let blob: Blob = arquivo;

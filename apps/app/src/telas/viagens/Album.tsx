@@ -3,6 +3,7 @@ import { hojeLocal } from '../../lib/datas';
 
 import { apagarDaViagem, fotosDaViagem, postarNaViagem, type FotoDaViagem } from '../../lib/album';
 import { atualizarViagem } from '../../lib/viagens';
+import { supabase } from '../../lib/supabase';
 import { denunciar } from '../../lib/avaliacoes';
 import type { Lugar } from '../../lib/planejador';
 import type { ViagemCompleta } from '../../lib/viagens';
@@ -13,6 +14,7 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
   const [aberto, setAberto] = useState(false);
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [lugar, setLugar] = useState('');
+  const [nomeLugar, setNomeLugar] = useState('');
   const [legenda, setLegenda] = useState('');
   const [noLugar, setNoLugar] = useState(false);
   const [declaro, setDeclaro] = useState(false);
@@ -23,6 +25,14 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
   const participa = v.papel !== null;
   const carregar = () => void fotosDaViagem(v.viagem.id).then(setFotos);
   useEffect(carregar, [v.viagem.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Voltou do cadastro de um lugar novo: abre o álbum com ele marcado.
+  useEffect(() => {
+    const k = `album-lugar:${v.viagem.id}`;
+    const g = sessionStorage.getItem(k);
+    if (!g) return;
+    sessionStorage.removeItem(k);
+    try { const l = JSON.parse(g) as { id: string; nome: string }; setLugar(l.id); setNomeLugar(l.nome); setAberto(true); } catch { /* ignora */ }
+  }, [v.viagem.id]);
 
   const hoje = hojeLocal();
   if (v.viagem.data_ida > hoje || !fotos) return null;
@@ -31,7 +41,7 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
   const opcoesLugar = [...new Map(lugares.map((l) => [l.id, l])).values()];
 
   const postar = async () => {
-    if (!arquivos.length || (noLugar && (!lugar || !declaro))) return;
+    if (!arquivos.length || !lugar || (noLugar && !declaro)) return;
     let ok = 0;
     let erro: string | null = null;
     for (let i = 0; i < arquivos.length; i++) {
@@ -41,7 +51,7 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
     }
     setProgresso(null);
     setMsg(erro ? `${ok} de ${arquivos.length} postadas. ${erro}` : ok === 1 ? 'Foto postada.' : `${ok} fotos postadas.`);
-    setArquivos([]); setLegenda(''); setNoLugar(false); setDeclaro(false); setAberto(false);
+    setArquivos([]); setLegenda(''); setLugar(''); setNomeLugar(''); setNoLugar(false); setDeclaro(false); setAberto(false);
     carregar();
   };
 
@@ -64,14 +74,8 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
           <button type="button" className="r-btn" onClick={() => campo.current?.click()} style={{ width: '100%', height: '46px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Open Sans'" }}>
             {arquivos.length ? `${arquivos.length} ${arquivos.length === 1 ? 'arquivo escolhido' : 'arquivos escolhidos'} · trocar` : 'Escolher fotos e vídeos'}
           </button>
-          {opcoesLugar.length ? (
-            <label style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)', marginTop: '10px' }}>Onde foi? (opcional)
-              <select value={lugar} onChange={(e) => setLugar(e.target.value)} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '2px', font: "500 15px 'Open Sans'", color: 'var(--texto)', background: 'var(--fundo)', border: 0, borderRadius: '8px' }}>
-                <option value="">Sem lugar</option>
-                {opcoesLugar.map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}
-              </select>
-            </label>
-          ) : null}
+          {/* 28/12 (fundadora): toda foto diz o lugar. */}
+          <OndeFoiNaViagem destinoId={v.viagem.destino_id ?? null} sugestoes={opcoesLugar} valor={lugar} nomeValor={nomeLugar} aoEscolher={(id, n) => { setLugar(id); setNomeLugar(n); }} tripId={v.viagem.id} />
           <label style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)', marginTop: '10px' }}>Legenda (opcional)
             <input className="r-input" maxLength={200} value={legenda} onChange={(e) => setLegenda(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'transparent' }} />
           </label>
@@ -92,8 +96,8 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
           <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>No álbum, só o grupo e os amigos que veem a viagem.</p>
           <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
             <button type="button" className="r-btn" onClick={() => { setAberto(false); setArquivos([]); }} style={{ flex: 1, height: '48px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Open Sans'" }}>Cancelar</button>
-            <button type="button" className="r-btn" disabled={!arquivos.length || Boolean(progresso) || (noLugar && !declaro)} onClick={() => void postar()}
-              style={{ flex: 2, height: '48px', borderRadius: '10px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'", opacity: !arquivos.length || (noLugar && !declaro) ? 0.5 : 1 }}>{progresso ?? 'Postar'}</button>
+            <button type="button" className="r-btn" disabled={!arquivos.length || !lugar || Boolean(progresso) || (noLugar && !declaro)} onClick={() => void postar()}
+              style={{ flex: 2, height: '48px', borderRadius: '10px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'", opacity: !arquivos.length || !lugar || (noLugar && !declaro) ? 0.5 : 1 }}>{progresso ?? (lugar ? 'Postar' : 'Diga onde foi')}</button>
           </div>
         </div>
       ) : null}
@@ -128,5 +132,44 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Onde foi a foto: os lugares do roteiro primeiro, busca na cidade e cadastro se faltar. */
+function OndeFoiNaViagem({ destinoId, sugestoes, valor, nomeValor, aoEscolher, tripId }: { destinoId: string | null; sugestoes: Lugar[]; valor: string; nomeValor: string; aoEscolher: (id: string, nome: string) => void; tripId: string }) {
+  const [texto, setTexto] = useState('');
+  const [achados, setAchados] = useState<{ id: string; nome: string }[]>([]);
+  useEffect(() => {
+    const t = texto.trim().replace(/[,()%]/g, '');
+    if (t.length < 2) { setAchados([]); return; }
+    const pronto = window.setTimeout(() => {
+      let q = supabase.from('lugares').select('id, nome').limit(8);
+      for (const w of t.split(/\s+/).filter((x) => x.length >= 2)) q = q.or(`nome.ilike.${w}%,nome.ilike.% ${w}%`);
+      if (destinoId) q = q.eq('destino_id', destinoId);
+      void q.then(({ data }) => setAchados((data ?? []) as { id: string; nome: string }[]));
+    }, 250);
+    return () => window.clearTimeout(pronto);
+  }, [texto, destinoId]);
+  const chip = (ativo: boolean) => ({ minHeight: '38px', padding: '0 12px', borderRadius: '999px', border: ativo ? '2px solid #C9553B' : '1px solid var(--linha)', background: ativo ? '#FBE9E3' : 'var(--fundo)', font: "600 14px 'Open Sans'", color: 'var(--texto)' }) as const;
+  if (valor) return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
+      <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Onde foi:</span>
+      <b style={{ flex: 1, fontSize: '15px' }}>{nomeValor}</b>
+      <button type="button" className="r-btn" onClick={() => aoEscolher('', '')} style={{ color: 'var(--azul)', fontWeight: 600, minHeight: '36px' }}>Trocar</button>
+    </div>
+  );
+  return (
+    <div style={{ marginTop: '10px' }}>
+      <div style={{ fontSize: '14px', fontWeight: 600 }}>Onde foi?</div>
+      {sugestoes.length ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>{sugestoes.slice(0, 6).map((l) => <button key={l.id} type="button" className="r-btn" onClick={() => aoEscolher(l.id, l.nome)} style={chip(false)}>{l.nome}</button>)}</div> : null}
+      <input className="r-input" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Procure o lugar" aria-label="Procure o lugar da foto" autoComplete="off"
+        style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '44px', marginTop: '8px', padding: '0 12px', borderRadius: '10px', background: 'var(--fundo)', font: "500 16px 'Open Sans'" }} />
+      {achados.length ? <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0 }}>{achados.map((l) => <li key={l.id}><button type="button" className="r-btn" onClick={() => aoEscolher(l.id, l.nome)} style={{ width: '100%', minHeight: '44px', textAlign: 'left', borderBottom: '1px solid var(--linha)', font: "500 15px 'Open Sans'" }}>{l.nome}</button></li>)}</ul> : null}
+      {texto.trim().length >= 2 ? (
+        <p style={{ margin: '8px 0 0', fontSize: '14px' }}>Não está na lista?{' '}
+          <a href={`#/cadastrar-lugar?${new URLSearchParams({ nome: texto.trim(), postar: '1', volta: tripId, ...(destinoId ? { d: destinoId } : {}) })}`} style={{ color: '#B04A33', fontWeight: 700 }}>Cadastre o lugar</a>
+        </p>
+      ) : null}
+    </div>
   );
 }

@@ -60,6 +60,8 @@ export function CadastrarLugar() {
     const r = await cadastrarLugar({ destino: destino.id, nome, categoria: tipo, lat: ponto.lat, lon: ponto.lon, endereco });
     setEnviando(false);
     if ('erro' in r) { setErro(r.erro); return; }
+    const volta = params.get('volta');
+    if (volta) { sessionStorage.setItem(`album-lugar:${volta}`, JSON.stringify({ id: r.id, nome: nome.trim() })); navegar(`/viagem/${volta}`, { replace: true }); return; }
     navegar(params.get('postar') ? `/lugar/${r.id}?postar=1` : `/lugar/${r.id}#avaliar=1`, { replace: true });
   };
 
