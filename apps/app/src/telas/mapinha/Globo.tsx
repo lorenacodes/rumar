@@ -113,7 +113,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
     if (!pronto || !mapa || !lib) return;
     alvoRef.current?.remove(); alvoRef.current = null;
     const rotulos = (ver: boolean) => { for (const c of mapa.getStyle().layers) if (c.type === 'symbol' && !/poi/.test(c.id)) mapa.setLayoutProperty(c.id, 'visibility', ver ? 'visible' : 'none'); };
-    if (!foco) { try { mapa.setTerrain(null); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom: 1.15, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
+    if (!foco) { try { mapa.setTerrain(null); if (mapa.getLayer('satelite')) mapa.setPaintProperty('satelite', 'raster-opacity', 0); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom: 1.15, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
     // 3D realista (o mesmo do mapinha, grátis): relevo real, sombra dos morros, prédios em volume e nomes dos bairros.
     try {
       if (!mapa.getSource('relevo')) {
@@ -121,6 +121,10 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
         mapa.addSource('relevo', { ...dem, attribution: 'Relevo: Mapzen/AWS Terrain Tiles' });
         mapa.addSource('relevo-sombra', dem);
         const primeiroRotulo = mapa.getStyle().layers.find((c) => c.type === 'symbol')?.id;
+        // 28/12 (fundadora: "vista de satélite", realista): imagem de satélite aberta Sentinel-2 cloudless 2016
+        // (EOX, CC BY 4.0, grátis), abaixo dos nomes; as ruas e os bairros continuam por cima.
+        mapa.addSource('satelite', { type: 'raster', tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize: 256, maxzoom: 15, attribution: 'Satélite: Sentinel-2 cloudless 2016 por EOX (CC BY 4.0), dados Copernicus' });
+        mapa.addLayer({ id: 'satelite', type: 'raster', source: 'satelite', paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 900 }, 'raster-saturation': 0.15, 'raster-contrast': 0.08 } }, primeiroRotulo);
         mapa.addLayer({ id: 'sombra-morros', type: 'hillshade', source: 'relevo-sombra', paint: { 'hillshade-shadow-color': '#5b4a3a', 'hillshade-highlight-color': '#fff6e6', 'hillshade-accent-color': '#7a6a55', 'hillshade-exaggeration': 0.55 } }, primeiroRotulo);
         if (mapa.getLayer('building-3d')) {
           mapa.setLayerZoomRange('building-3d', 13, 24);
@@ -130,6 +134,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
         }
       }
       mapa.setTerrain({ source: 'relevo', exaggeration: 1.8 });
+      mapa.setPaintProperty('satelite', 'raster-opacity', 1);
     } catch { /* sem 3D: segue plano */ }
     rotulos(true);
     const el = document.createElement('div');
@@ -137,7 +142,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
     el.innerHTML = '<i></i><span></span>';
     el.querySelector('span')!.textContent = foco.nome;
     alvoRef.current = new lib.Marker({ element: el }).setLngLat([foco.lon, foco.lat]).addTo(mapa);
-    mapa.flyTo({ center: [foco.lon, foco.lat], zoom: 13.2, pitch: 64, bearing: -20, duration: calmo() ? 0 : 4200, curve: 1.6, essential: true });
+    mapa.flyTo({ center: [foco.lon, foco.lat], zoom: 12.6, pitch: 62, bearing: -20, duration: calmo() ? 0 : 4200, curve: 1.6, essential: true });
   }, [pronto, foco?.lat, foco?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
