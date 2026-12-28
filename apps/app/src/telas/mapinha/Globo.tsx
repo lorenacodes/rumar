@@ -4,6 +4,7 @@ import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { Map as MapaLibre } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
+import '../../styles/mapinha.css';
 import FOTOS from '../../dados/fotos.json';
 import { supabase } from '../../lib/supabase';
 
@@ -16,8 +17,15 @@ const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
 const calmo = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const COM_FOTO = Object.entries(FOTOS as Record<string, { arquivo: string }>).filter(([, f]) => f.arquivo.startsWith('fotos/destaque-'));
 
-export function Globo({ aoEscolher }: { aoEscolher: (id: string) => void }) {
+export function Globo({ aoEscolher, foco = null, baixo = false }: { aoEscolher: (id: string) => void; foco?: { lat: number; lon: number; nome: string } | null; baixo?: boolean }) {
   const caixa = useRef<HTMLDivElement>(null);
+  // 28/12 (fundadora): na nova viagem, ao escolher a cidade, o planeta para de girar e voa até ela.
+  const focoRef = useRef(foco);
+  focoRef.current = foco;
+  const mapaRef = useRef<MapaLibre | null>(null);
+  const alvoRef = useRef<{ remove: () => void } | null>(null);
+  const libRef = useRef<typeof import('maplibre-gl') | null>(null);
+  const [pronto, setPronto] = useState(false);
   const escolher = useRef(aoEscolher);
   escolher.current = aoEscolher;
   const [n, setN] = useState(0);
@@ -28,7 +36,7 @@ export function Globo({ aoEscolher }: { aoEscolher: (id: string) => void }) {
     let m: MapaLibre | null = null;
     void (async () => {
       const nomes = COM_FOTO.map(([nome]) => nome);
-      const { data } = await supabase.from('destinos').select('id, nome, lat, lon').in('nome', nomes).not('lat', 'is', null);
+      const { data } = await supabase.from('destinos').select('id, nome, lat, lon').in('nome', nomes).not('lat', 'is', null).order('peso', { ascending: false }); // homônimos (Barcelona, RN x Espanha): fica o mais visitado
       const vistos = new Set<string>();
       const pontos: Ponto[] = [];
       for (const d of (data ?? []) as { id: string; nome: string; lat: number; lon: number }[]) {
@@ -39,12 +47,14 @@ export function Globo({ aoEscolher }: { aoEscolher: (id: string) => void }) {
       if (!vivo || !caixa.current) return;
       setN(pontos.length);
       const maplibregl = await import('maplibre-gl');
+      libRef.current = maplibregl;
       if (!vivo || !caixa.current) return;
       maplibregl.setWorkerUrl(urlDoWorker);
       try {
         m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [-45, -12], zoom: 1.15, attributionControl: { compact: true }, renderWorldCopies: false });
       } catch { return; }
       const mapa = m;
+      mapaRef.current = m;
       mapa.on('style.load', () => {
         try { mapa.setProjection({ type: 'globe' }); } catch { /* sem globo: mapa plano */ }
         for (const c of mapa.getStyle().layers) {
@@ -80,6 +90,7 @@ export function Globo({ aoEscolher }: { aoEscolher: (id: string) => void }) {
         };
         mapa.on('render', limpa);
         limpa();
+        setPronto(true);
         if (calmo()) return;
         // Gira sozinho; ao tocar, para e a pessoa gira com o dedo. Volta a girar depois de 5 s.
         let mexendo = false; let retoma = 0;
@@ -88,19 +99,32 @@ export function Globo({ aoEscolher }: { aoEscolher: (id: string) => void }) {
         mapa.on('touchstart', pausa); mapa.on('mousedown', pausa); mapa.on('wheel', pausa);
         mapa.on('touchend', solta); mapa.on('mouseup', solta);
         const gira = () => {
-          if (!mexendo && !mapa.isMoving()) { const c = mapa.getCenter(); mapa.setCenter([c.lng + 0.12, c.lat]); }
+          if (!mexendo && !focoRef.current && !mapa.isMoving()) { const c = mapa.getCenter(); mapa.setCenter([c.lng + 0.12, c.lat]); }
           quadro = requestAnimationFrame(gira);
         };
         gira();
       });
     })();
-    return () => { vivo = false; cancelAnimationFrame(quadro); m?.remove(); };
+    return () => { vivo = false; cancelAnimationFrame(quadro); m?.remove(); mapaRef.current = null; };
   }, []);
 
+  useEffect(() => {
+    const mapa = mapaRef.current; const lib = libRef.current;
+    if (!pronto || !mapa || !lib) return;
+    alvoRef.current?.remove(); alvoRef.current = null;
+    if (!foco) { mapa.easeTo({ zoom: 1.15, duration: calmo() ? 0 : 900 }); return; }
+    const el = document.createElement('div');
+    el.className = 'globo-alvo';
+    el.innerHTML = '<i></i><span></span>';
+    el.querySelector('span')!.textContent = foco.nome;
+    alvoRef.current = new lib.Marker({ element: el }).setLngLat([foco.lon, foco.lat]).addTo(mapa);
+    mapa.flyTo({ center: [foco.lon, foco.lat], zoom: 2.6, duration: calmo() ? 0 : 2200, essential: true });
+  }, [pronto, foco?.lat, foco?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <div className="globo">
+    <div className={`globo${baixo ? ' globo--baixo' : ''}${foco ? ' globo--foco' : ''}`}>
       <div ref={caixa} className="globo-mapa" aria-label="Planeta com cidades para escolher" />
-      {n ? <p className="globo-dica">Gire o planeta e toque numa cidade</p> : null}
+      {n && !foco ? <p className="globo-dica">Gire o planeta e toque numa cidade</p> : null}
     </div>
   );
 }

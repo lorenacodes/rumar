@@ -31,6 +31,8 @@ import { ClimaDaData } from './ClimaDaData';
 import { QuadroVoos } from './QuadroVoos';
 import { OnibusQuemFoi } from './OnibusQuemFoi';
 import { Info } from '../../ui/info';
+import { lazy, Suspense } from 'react';
+const Globo = lazy(() => import('../mapinha/Globo').then((m) => ({ default: m.Globo })));
 import { useViajante } from '../../state/viajante';
 import { Aviso, BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
 import { campo, Rotulo, Segmentos } from './comum';
@@ -291,6 +293,11 @@ export function NovaViagem() {
             <button type="button" className="r-btn" onClick={() => setDestino(null)} style={{ position: 'absolute', right: '12px', bottom: '24px', zIndex: 2, minHeight: '40px', padding: '0 14px', borderRadius: '8px', background: 'rgba(11,31,75,.55)', color: '#fff', fontWeight: 600, fontSize: '14px' }}>Trocar</button>
           </div>
         ) : <EscolherDestino aoEscolher={setDestino} placeholder="Busque uma cidade" />}
+        {/* 28/12 (fundadora): o planeta girando; ao escolher a cidade, ele voa até ela. Tocar numa foto também escolhe. */}
+        <Suspense fallback={null}>
+          <Globo baixo foco={destino ? { lat: destino.lat, lon: destino.lon, nome: destino.nome } : null}
+            aoEscolher={(id) => void destinoPorId(id).then((d) => d && setDestino(d))} />
+        </Suspense>
         {destino && lugaresNaBase !== null ? (
           <div style={{ fontSize: '14px', lineHeight: '20px', color: lugaresNaBase ? 'var(--texto-sec)' : 'var(--ambar)', marginTop: '6px' }}>
             {lugaresNaBase ? `${lugaresNaBase.toLocaleString('pt-BR')} lugares para o seu roteiro.` : 'Ainda sem lugares aqui: o roteiro começa vazio e pedimos a coleta.'}

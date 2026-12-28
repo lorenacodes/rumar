@@ -19,7 +19,8 @@ async function pagina(entrar) {
   if (entrar) { await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })())); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000); }
   return p;
 }
-for (const entrar of [false, true]) {
+// 28/12 (D-128): sem conta o app só mostra a porta; a faixa é testada com conta, no Descobrir.
+for (const entrar of [true]) {
   console.log(entrar ? '— Com conta' : '— Sem conta');
   const p = await pagina(entrar);
   // 28/12: com conta, a faixa mora no Descobrir (Início virou Viagens).

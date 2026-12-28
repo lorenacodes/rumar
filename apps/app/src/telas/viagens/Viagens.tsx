@@ -256,7 +256,7 @@ export function Viagens() {
               {dados && aba === 'feitas' ? (
                 <div className="vg-lista">
                   {feitas.length ? <Pilha lista={feitas} rotulo="Viagens feitas" /> : null}
-                  <button type="button" className="r-btn vg-linha" onClick={() => navegar('/viagens/ja-fiz')}>+ Registrar viagem que já fiz</button>
+                  <button type="button" className="r-btn vg-linha" aria-label="Registrar viagem que já fiz" onClick={() => navegar('/viagens/ja-fiz')}>+ Registrar viagem que já fiz</button>
                 </div>
               ) : null}
               {dados && aba === 'salvas' ? (

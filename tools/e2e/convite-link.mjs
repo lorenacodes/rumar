@@ -6,7 +6,7 @@
 import { chromium } from 'playwright';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const SENHA = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
-const VIAGEM = '1f81c398-653a-4195-b2cc-06fad82670b5'; // Paris da e2e.ana
+const VIAGEM = '2f3a897b-3106-480d-916d-46f7217faf39'; // Paris da e2e.ana
 const b = await chromium.launch();
 let falhas = 0;
 const confere = (nome, ok) => { console.log(`   ${ok ? 'ok' : '✗ '} ${nome}`); if (!ok) falhas++; };

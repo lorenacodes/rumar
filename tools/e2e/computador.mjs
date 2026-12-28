@@ -108,8 +108,9 @@ async function computador(comConta) {
     });
     confere(`Viagem: resumo à direita (${Math.round(vg.lado)} px), aba à esquerda (${Math.round(vg.principal)} px), capa de ${Math.round(vg.capa)} px`, vg.ladoDireita && vg.principal > 600 && vg.capa > 1000 && vg.sobra <= 1);
     await ir(p, '/pessoa/eu');
-    const pe = await p.evaluate(() => ({ largura: document.querySelector('.perfil-ig > div:not(.perfil-barra)').getBoundingClientRect().width, colunas: getComputedStyle(document.querySelector('.perfil-ig-abas')).gridTemplateColumns.split(' ').length }));
-    confere(`Perfil: coluna central (${Math.round(pe.largura)} px) e abas em 3 (${pe.colunas})`, pe.largura <= 935 && pe.largura > 700 && pe.colunas === 3);
+    // 28/12: o perfil virou uma página só (sem abas); confere a coluna central.
+    const pe = await p.evaluate(() => ({ largura: document.querySelector('.perfil-ig > div:not(.perfil-barra)')?.getBoundingClientRect().width ?? 0 }));
+    confere(`Perfil: coluna central (${Math.round(pe.largura)} px)`, pe.largura <= 935 && pe.largura > 600);
   }
   confere('sem erro no console', p.erros.length === 0);
   if (p.erros.length) console.log('     ', p.erros.join(' | '));

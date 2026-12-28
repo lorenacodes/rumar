@@ -155,3 +155,11 @@ html:not(.modo-design) .tela button.r-btn.mapinha-add.mapinha-add { display: inl
 html:not(.modo-design) .tela button.r-btn.mapinha-add.mapinha-add.dentro { background: #E4F1EA; color: #2F7D5B; }
 .mapinha-add:active { transform: scale(.95); }
 .mapinha-add svg { width: 16px; height: 16px; }
+
+/* 28/12: planeta na nova viagem (mais baixo) e o alvo da cidade escolhida. */
+.globo--baixo { flex: none; min-height: 0; margin: 12px -20px 0; }
+.globo--baixo .globo-mapa { flex: none; height: 300px; min-height: 0; }
+.globo-alvo { display: grid; justify-items: center; gap: 4px; pointer-events: none; }
+.globo-alvo i { width: 18px; height: 18px; border-radius: 50%; background: #C9553B; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(201, 85, 59, .25), 0 4px 10px rgba(60, 40, 25, .3); }
+.globo-alvo span { padding: 3px 10px; border-radius: 999px; background: #fff; font: 700 13px 'Open Sans'; color: #2A211B; box-shadow: 0 2px 8px rgba(60, 40, 25, .18); white-space: nowrap; }
+.globo--foco .globo-pino { opacity: 0 !important; pointer-events: none !important; transition: opacity .4s; }

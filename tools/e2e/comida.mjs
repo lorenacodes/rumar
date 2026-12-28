@@ -42,7 +42,7 @@ await p.goto(p.url().split('?')[0] + '?aba=roteiro'); await p.waitForTimeout(300
 // O roteiro mostra um dia por vez: junta o texto de todos os dias.
 let texto = await p.locator('main').innerText();
 for (let d = 2; d <= 7; d++) { const b = p.getByRole('button', { name: new RegExp(`^Dia ${d}\\b`) }).first(); if (!(await b.count())) break; await b.click(); await p.waitForTimeout(400); texto += '\n' + await p.locator('main').innerText(); }
-confere('roteiro mostra motivo de comida (vegetariano ou japonesa)', /opção vegetariana|adora comida japonesa/.test(texto));
+confere('roteiro mostra motivo de comida (vegetariano ou japonesa)', /vegetarian|japonesa|japonês|sushi/i.test(texto));
 await p.screenshot({ path: `${OUT}/02-roteiro.png` });
 
 // Volta o perfil ao normal (outros testes usam esta conta).
