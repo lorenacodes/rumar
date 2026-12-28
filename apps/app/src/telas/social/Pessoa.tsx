@@ -10,6 +10,10 @@ import { desfazerAmizade, minhasAmizades, pedirAmizade, type Amizade } from '../
 import { supabase } from '../../lib/supabase';
 import { eu, listarViagens, textoMotivo, viagensDoPerfil, type Viagem } from '../../lib/viagens';
 import { Abas } from '../../ui/abas';
+import { AvisoExclusao, PlanejarCartao } from '../viagens/Planejar';
+import { BotaoFavoritos } from '../s25/Inicio';
+import { meusFavoritos } from '../../lib/social';
+import { useNaoLidos } from '../avisos/Avisos';
 import { Avatar } from '../../ui/avatar';
 import { FotoLugar } from '../../ui/foto';
 import { GradeDeFotos } from '../../ui/GradeDeFotos';
@@ -42,6 +46,9 @@ export function Pessoa() {
   const [capas, setCapas] = useState<Map<string, { id: string; url: string }[]>>(new Map());
   const [roteiros, setRoteiros] = useState<Map<string, { nomes: string[]; total: number }>>(new Map());
   const [aba, setAba] = useState<'viagens' | 'lugares' | 'fotos'>('viagens');
+  const naoLidos = useNaoLidos();
+  const [nFavs, setNFavs] = useState(0);
+  useEffect(() => { if (param === 'eu') void meusFavoritos().then((f) => setNFavs(f.length)); }, [param]);
   const [notas, setNotas] = useState<Map<string, NotaCidade>>(new Map());
   const [amados, setAmados] = useState<LugarAmado[] | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
@@ -134,16 +141,27 @@ export function Pessoa() {
   return (
     <main className="tela perfil-ig" data-tela="pessoa" data-real="pessoa">
       {/* D-119: perfil no jeito de rede social. Topo curto, números numa linha e a grade de fotos das viagens. */}
-      <div className="perfil-barra">
-        {p.eu ? <span /> : <Voltar para="/perfil/amigos" />}
-        {p.eu && p.username ? <b>@{p.username}</b> : <span />}
-        {p.eu ? (
-          <button type="button" className="r-btn perfil-icone claro" onClick={() => navegar('/perfil')} aria-label="Configurações da conta">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
-          </button>
-        ) : <span />}
-      </div>
+      {p.eu ? (
+        // 28/12 (fundadora): o perfil é o Início. Topo com avisos, favoritos e ajustes; o @ vai para o cartão.
+        <div className="inicio-barra">
+          <span className="vg-logo">voalá</span>
+          <span className="vg-pilula">
+            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Avisos (${naoLidos} não lidos)` : 'Avisos'} style={{ borderRadius: '50%', position: 'relative' }}>
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+              {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
+            </button>
+            <BotaoFavoritos quantos={nFavs} sessao />
+            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil')} aria-label="Configurações da conta" style={{ borderRadius: '50%' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
+            </button>
+          </span>
+        </div>
+      ) : (
+        <div className="perfil-barra"><Voltar para="/perfil/amigos" /><span /><span /></div>
+      )}
       <div style={{ padding: '0 16px 28px' }}>
+        {p.eu ? <AvisoExclusao /> : null}
+        <div className="perfil-cartao">
         <header className="perfil-ig-topo">
           {p.eu && semFoto ? (
             <button type="button" className="r-btn perfil-ig-semfoto" onClick={() => navegar('/perfil/nome')} aria-label="Pôr foto de perfil">
@@ -163,7 +181,7 @@ export function Pessoa() {
           </dl>
         </header>
         <h1 className="perfil-ig-nome">{nome}</h1>
-        {p.origin_city ? <span className="perfil-ig-sub">{p.origin_city.split(',')[0]}</span> : null}
+        <span className="perfil-ig-sub">{[p.eu && p.username ? `@${p.username}` : null, p.origin_city ? p.origin_city.split(',')[0] : null].filter(Boolean).join(' · ')}</span>
 
         {editando ? (
           <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP); }} />
@@ -185,6 +203,8 @@ export function Pessoa() {
             </div>
           </section>
         )}
+        </div>
+        {p.eu ? <PlanejarCartao /> : null}
 
         {agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={p.eu} /> : null}
 
@@ -299,6 +319,30 @@ function ProximosDestinos({ planos, hoje, topo, agora, eu: souEu }: { planos: Vi
   const chips = topo ? planos.filter((v) => v !== primeira) : planos;
   const quando = !primeira ? '' : agora ? `Dia ${1 - dias} de ${primeira.noites + 1}${souEu ? ' · ver o roteiro de hoje' : ''}`
     : `${dias <= 0 ? 'Começa hoje' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`} · ${periodo(primeira.data_ida, primeira.noites).split(' →')[0]}`;
+  if (souEu && topo) {
+    // 28/12: no Início, as próximas viagens em fotos altas, com o selo da contagem (desliza para o lado).
+    const todas = [...(agora ? [agora] : []), ...planos.filter((v) => v !== agora)];
+    const selo = (v: Viagem) => {
+      const d = Math.round((Date.parse(`${v.data_ida}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / 864e5);
+      return d <= 0 ? (v === agora ? `Dia ${1 - d} de ${v.noites + 1}` : 'É hoje') : d === 1 ? 'Falta 1 dia' : `Faltam ${d} dias`;
+    };
+    return (
+      <section aria-label="Próximos destinos" style={{ marginTop: '22px' }}>
+        <div className="perfil-secao-cab"><h2 className="perfil-h2">{agora ? 'Viajando agora' : todas.length > 1 ? 'Suas próximas viagens' : 'Sua próxima viagem'}</h2>{todas.length > 1 ? <span className="qtd">{todas.length}</span> : null}<button type="button" className="r-btn perfil-ver" onClick={() => navegar('/viagens')}>Ver todas</button></div>
+        <div className="vg-carrossel" role="list" aria-label="Próximas viagens">
+          {todas.map((v) => (
+            <div role="listitem" key={v.id}>
+              <button type="button" className="r-btn vg-alto" onClick={() => navegar(`/viagem/${v.id}?aba=roteiro`)} aria-label={`Ver a viagem para ${v.destino}`}>
+                <FotoLugar id={v.destino} proporcao="4 / 5" credito={false} compacto />
+                <span className="vg-selo">{selo(v)}</span>
+                <span className="vg-alto-pe"><b>{v.destino.split(',')[0]}</b><small>{periodo(v.data_ida, v.noites)}</small></span>
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
   return (
     <section aria-label="Próximos destinos" style={{ marginTop: topo ? '16px' : 0 }}>
       <h2 className="perfil-h2" style={{ marginBottom: '8px' }}>{agora ? 'Viajando agora' : souEu ? 'Sua próxima viagem' : 'Próxima viagem'}</h2>

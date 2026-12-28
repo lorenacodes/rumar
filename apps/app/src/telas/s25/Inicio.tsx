@@ -394,7 +394,7 @@ export function Inicio() {
   const dias = viagem ? diasAte(viagem.data_ida) : null;
   const [avisoPassagem] = useAvisoDaViagem(viagem && !hoje ? viagem.id : null);
 
-  if (vaiParaViagens) return <Navigate to="/viagens" replace />;
+  if (vaiParaViagens) return <Navigate to="/pessoa/eu" replace />;
   return (
     <main className="tela" data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>

@@ -62,3 +62,56 @@ html:not(.modo-design) .tela button.r-btn.vg-aba.sel { background: #FBE3D8; bord
 html:not(.modo-design) .tela button.r-btn.vg-linha { display: block; width: 100%; min-height: 48px; margin-top: 8px; color: #B04A33; font: 700 15px 'Open Sans'; }
 .vg-exclusao { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: #fff; font-size: 14px; line-height: 20px; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06); }
 html:not(.modo-design) .tela .vg-exclusao button.r-btn { min-height: 36px; padding: 0; color: #B04A33; font-weight: 700; }
+/* Tela inicial com conta (28/12): topo, perfil, planejar, abas e viagens em fotos altas. */
+.vg-topo { display: flex; align-items: center; justify-content: space-between; }
+.vg-logo { font: 600 22px 'Lexend Exa'; letter-spacing: -0.04em; color: var(--texto); }
+.vg-pilula { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.07); }
+.vg-pilula .botao-favoritos button { background: transparent !important; }
+html:not(.modo-design) .tela button.r-btn.vg-busca { display: grid; place-items: center; width: 44px; height: 44px; padding: 0 !important; color: var(--texto); }
+html:not(.modo-design) .tela button.r-btn.vg-perfil { display: block; width: 100%; margin-top: 14px; padding: 0 !important; border-radius: 24px !important; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); position: relative; overflow: visible; }
+.vg-perfil-topo { display: flex; align-items: center; gap: 14px; padding: 18px 18px 16px; }
+.vg-perfil-nome { min-width: 0; }
+.vg-perfil-nome b { display: block; font: 600 21px/26px 'Lexend Exa'; letter-spacing: -0.02em; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vg-perfil-nome small { display: block; margin-top: 2px; font: 500 15px 'Open Sans'; color: var(--texto-sec); }
+.vg-perfil-pe { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 16px; border-top: 2px dashed #EADCC8; font: 700 16px 'Open Sans'; color: #B04A33; }
+/* Picote de bilhete nas laterais, na linha tracejada. */
+.vg-perfil-pe::before, .vg-perfil-pe::after { content: ''; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: #FBF4E9; }
+.vg-perfil-pe::before { left: -8px; } .vg-perfil-pe::after { right: -8px; }
+.vg-perfil-pe span { font-size: 22px; line-height: 1; color: var(--texto-sec); }
+.vg-planejar { margin-top: 12px; border-radius: 22px; background: #fff; overflow: hidden; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); }
+html:not(.modo-design) .tela button.r-btn.vg-planejar-linha { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 12px 14px 12px 14px !important; border-radius: 0 !important; text-align: left; color: var(--texto); }
+html:not(.modo-design) .tela button.r-btn.vg-planejar-dinheiro { min-height: 62px; border-top: 1px solid #F1E6D7; padding-left: 18px !important; }
+.vg-planejar-foto { position: relative; flex: none; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: #F1E6D7; }
+.vg-planejar-foto img { width: 100%; height: 100%; object-fit: cover; }
+.vg-planejar-t { flex: 1; min-width: 0; }
+.vg-planejar-t > b { display: block; font: 600 16px/21px 'Open Sans'; }
+.vg-planejar-t small { display: block; margin-top: 1px; font: 400 14px/19px 'Open Sans'; color: var(--texto-sec); }
+.vg-planejar-t small b { color: #B04A33; font-weight: 700; }
+.vg-mais { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #C8553D; color: #fff; box-shadow: 0 6px 14px rgba(200,85,61,.28); }
+.vg-seta { flex: none; font-size: 22px; color: var(--texto-sec); padding-right: 6px; }
+.vg-abas { margin-top: 22px; }
+.vg-carrossel { display: flex; gap: 12px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 6px; scroll-snap-type: x mandatory; scroll-padding-left: 20px; scrollbar-width: none; }
+.vg-carrossel > div { flex: none; width: 82%; max-width: 340px; scroll-snap-align: start; }
+.vg-carrossel > div:only-child { width: 100%; max-width: none; }
+html:not(.modo-design) .tela button.r-btn.vg-alto { position: relative; display: block; width: 100%; padding: 0 !important; border-radius: 26px !important; overflow: hidden; background: #3a2f27; text-align: left; box-shadow: 0 10px 28px rgba(80,50,30,.16); }
+.vg-alto img, .vg-alto > span:first-child { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+/* Selo de correio: borda picotada, a contagem da viagem. */
+.vg-selo { position: absolute; top: 14px; right: 14px; z-index: 2; padding: 7px 12px; background: #FFFCF6; color: #B04A33; font: 700 14px 'Open Sans'; border-radius: 4px; outline: 2px dashed #E8C9B8; outline-offset: -5px; box-shadow: 0 4px 12px rgba(0,0,0,.18); transform: rotate(2deg); }
+.vg-alto-pe { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 60px 18px 18px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.75)); color: #fff; }
+.vg-alto-pe b { display: block; font: 700 30px/34px 'Lexend Exa'; letter-spacing: -0.03em; }
+.vg-alto-pe small { display: block; margin-top: 4px; font: 500 15px 'Open Sans'; opacity: .92; }
+/* Início = perfil (28/12). */
+.inicio-barra { display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top)) 16px 12px; }
+.inicio-barra .vg-pilula .botao-favoritos button { width: 44px !important; height: 44px !important; }
+.perfil-cartao { position: relative; padding: 18px 18px 16px; border-radius: 26px; background: #fff; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 10px 28px rgba(80,50,30,.08); overflow: hidden; }
+/* Faixa de cor suave no topo do cartão: dá cara de passaporte sem pesar. */
+.perfil-cartao::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 64px; background: linear-gradient(120deg, #FBE3D8 0%, #FFF1C9 60%, #E3F0E8 100%); opacity: .7; }
+.perfil-cartao > * { position: relative; }
+.perfil-cartao .perfil-ig-topo { margin-top: 6px; }
+.perfil-cartao .perfil-ig-botoes button { background: #FBF4E9 !important; box-shadow: none !important; }
+.perfil-secao-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.perfil-secao-cab .perfil-h2 { margin: 0; }
+.perfil-secao-cab .qtd { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #FBE3D8; color: #B04A33; font: 700 13px/24px 'Open Sans'; text-align: center; }
+html:not(.modo-design) .tela button.r-btn.perfil-ver { margin-left: auto; min-height: 40px; padding: 0 !important; color: #B04A33; font: 700 15px 'Open Sans'; }
+.tela.perfil-ig .vg-planejar { margin-top: 14px; }
+.vg-alto .foto-lugar, .vg-alto > span:first-child { aspect-ratio: 4 / 5; }

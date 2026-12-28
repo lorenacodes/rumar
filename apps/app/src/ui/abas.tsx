@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDemo } from '../dev/demo';
 import { useSessao } from '../conta/servico';
 import { useNaoLidos } from '../telas/avisos/Avisos';
+import { Avatar } from './avatar';
 import '../styles/menu.css';
 
 export type Aba = 'inicio' | 'descobrir' | 'viagem' | 'social' | 'passaporte' | 'avisos';
@@ -32,12 +33,11 @@ const ABAS_DESIGN: { id: Aba; nome: string; rota: string }[] = [
  * Navegação do app (D-022, revista na D-032): começar (Início), explorar (Descobrir), planejar e
  * acompanhar (Viagens) e eu (Perfil). Amigos ficam dentro do Perfil (Perfil → Amigos).
  */
-/** Com conta (28/12, fundadora): Início e Viagens viram uma aba só (Viagens) e a vaga é dos Avisos. */
+/** Com conta (28/12, fundadora): Início (o perfil, com avisos e planejar), Descobrir e Viagens. */
 const ABAS_CONTA: { id: Aba; nome: string; rota: string }[] = [
-  { id: 'viagem', nome: 'Viagens', rota: '/viagens' },
+  { id: 'passaporte', nome: 'Início', rota: '/pessoa/eu' },
   { id: 'descobrir', nome: 'Descobrir', rota: '/descobrir' },
-  { id: 'avisos', nome: 'Avisos', rota: '/notificacoes' },
-  { id: 'passaporte', nome: 'Perfil', rota: '/pessoa/eu' },
+  { id: 'viagem', nome: 'Viagens', rota: '/viagens' },
 ];
 const ABAS_APP: { id: Aba; nome: string; rota: string }[] = [
   { id: 'inicio', nome: 'Início', rota: '/inicio' },
@@ -54,7 +54,8 @@ export function Abas({ ativa, logoAbaixoDoRodape }: { ativa: Aba; logoAbaixoDoRo
   const naoLidos = useNaoLidos();
   const ABAS = demo ? ABAS_DESIGN : sessao ? ABAS_CONTA : ABAS_APP;
   // Com conta não há mais aba Início: a tela inicial é Viagens.
-  if (sessao && !demo && ativa === 'inicio') ativa = 'viagem';
+  // Com conta (28/12): o Início é o perfil; Avisos é um botão dentro dele.
+  if (sessao && !demo && (ativa === 'inicio' || ativa === 'avisos')) ativa = 'passaporte';
   return (
     <nav
       aria-label="Abas"
@@ -94,7 +95,7 @@ export function Abas({ ativa, logoAbaixoDoRodape }: { ativa: Aba; logoAbaixoDoRo
             {demo ? a.nome : (
               // App (D-076): ícone sobre o nome, com a pílula de destaque na aba ativa (padrão Material).
               <span className="aba-conteudo">
-                <span className={ativo ? 'aba-indicador ativo' : 'aba-indicador'}><Icone id={a.id} ativo={ativo} />{a.id === 'avisos' && naoLidos ? <span className="aba-bolinha" aria-label={`${naoLidos} não lidos`}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}</span>
+                <span className={ativo ? 'aba-indicador ativo' : 'aba-indicador'}>{sessao && !demo && a.id === 'passaporte' ? <span className={ativo ? 'aba-foto ativa' : 'aba-foto'}><Avatar userId={sessao.user.id} nome={(sessao.user.user_metadata?.nome as string | undefined) ?? 'Eu'} tamanho={28} /></span> : <Icone id={a.id} ativo={ativo} />}{a.id === 'avisos' && naoLidos ? <span className="aba-bolinha" aria-label={`${naoLidos} não lidos`}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}</span>
                 <span>{a.nome}</span>
               </span>
             )}

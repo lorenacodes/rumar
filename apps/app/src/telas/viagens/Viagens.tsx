@@ -19,7 +19,9 @@ import { perfilPublico } from '../../lib/social';
 import { periodo, Rotulo } from './comum';
 import { PertoDeVoce } from '../s25/PertoDeVoce';
 import { BotaoFavoritos } from '../s25/Inicio';
-import { meusFavoritos } from '../../lib/social';
+import { meusFavoritos, type Favorito } from '../../lib/social';
+import { meuUsuario } from '../../lib/usuario';
+import { Avatar } from '../../ui/avatar';
 import { cancelarExclusao, estadoExclusao } from '../../lib/privacidade';
 
 /** Viagens: as minhas (e convites), as que os amigos compartilharam, e criar uma nova. */
@@ -32,11 +34,13 @@ export function Viagens() {
   const [dados, setDados] = useState<Awaited<ReturnType<typeof listarViagens>> | null>(null);
   const carregar = () => void listarViagens().then(setDados);
   // Andamento de cada viagem: paradas no roteiro, hospedagem escolhida e quanto do orçamento já foi guardado.
+  const [falhas, setFalhas] = useState<Set<string>>(new Set());
   const [aba, setAba] = useState<'proximas' | 'feitas' | 'salvas'>('proximas');
   // Vieram do Início (28/12): aviso de exclusão da conta (LGPD) e o coração dos favoritos.
   const [exclusao, setExclusao] = useState<Date | null>(null);
-  const [nFavs, setNFavs] = useState(0);
-  useEffect(() => { if (!sessao) return; void estadoExclusao().then((e) => setExclusao(e?.apagaEm ?? null)); void meusFavoritos().then((f) => setNFavs(f.length)); }, [sessao]);
+  const [favs, setFavs] = useState<Favorito[]>([]);
+  const [eu, setEu] = useState<{ username: string | null; nome: string } | null>(null);
+  useEffect(() => { if (!sessao) return; void estadoExclusao().then((e) => setExclusao(e?.apagaEm ?? null)); void meusFavoritos().then(setFavs); void meuUsuario().then(setEu); }, [sessao]);
   const [andamento, setAndamento] = useState<Map<string, { paradas: number; hosp: boolean; pct: number | null }>>(new Map());
   // O que dá vontade: os lugares mais conhecidos do roteiro e quantas experiências únicas a cidade tem.
   const [desejo, setDesejo] = useState<Map<string, { lugares: string[]; total: number; experiencias: number }>>(new Map());
@@ -117,10 +121,10 @@ export function Viagens() {
       setQuemChamou(new Map(nomes.filter(([, n]) => n)));
     })();
   }, [dados]);
-  /** Foto do cartão: a escolhida acima; sem ela, a da cidade. */
+  /** Foto do cartão: a escolhida acima; sem ela (ou se não carregar), a da cidade. */
   const Foto = ({ v, proporcao }: { v: Viagem; proporcao: string }) => {
     const f = fotos.get(v.id);
-    return f ? <img src={f.foto} alt="" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: proporcao, objectFit: 'cover' }} />
+    return f && !falhas.has(v.id) ? <img src={f.foto} alt="" loading="lazy" onError={() => setFalhas((x) => new Set(x).add(v.id))} style={{ display: 'block', width: '100%', aspectRatio: proporcao, objectFit: 'cover' }} />
       : <FotoLugar id={v.destino} proporcao={proporcao} credito={false} compacto />;
   };
 
@@ -173,25 +177,26 @@ export function Viagens() {
       topo={papel ?? null} selo={rotuloFoto(v)} aoTocar={() => navegar(`/viagem/${v.id}`)} rotulo={`${v.destino}: ${situacao(v).texto}`} story={storyDe(v)} />
   );
 
+  /** Viagem em foto alta (28/12): selo com a contagem no canto e o destino grande embaixo. */
+  const CartaoAlto = ({ v, extra }: { v: Viagem; extra?: string }) => (
+    <button type="button" className="r-btn vg-alto" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${extra ?? situacao(v).texto}`}>
+      <Foto v={v} proporcao="4 / 5" />
+      <span className="vg-selo">{rotuloFoto(v)}</span>
+      <span className="vg-alto-pe"><b>{v.destino}</b><small>{periodo(v.data_ida, v.noites)}{extra ? ` · ${extra}` : ''}</small></span>
+    </button>
+  );
+
   return (
     <main className="tela" data-tela="viagens" data-real="viagens">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {/* 28/12 (fundadora: "nada organizado"): título com +, três abas e só os cartões. Ideias de destino ficam no Descobrir. */}
+        {/* 28/12: Viagens é a terceira aba (perfil, avisos e "planejar" ficam no Início). Título, +, abas e as viagens em fotos. */}
         <div className="vg-cab">
           <h1 style={{ ...titulo, margin: 0 }}>Minhas viagens</h1>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <BotaoFavoritos quantos={nFavs} sessao />
           <button type="button" className="r-btn vg-nova" aria-label="Nova viagem" onClick={() => navegar('/viagens/nova')} style={{ borderRadius: '50%' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
           </button>
-          </span>
         </div>
-        {exclusao ? (
-          <div role="status" className="vg-exclusao">
-            Sua conta será apagada em <b>{exclusao.toLocaleDateString('pt-BR')}</b>.{' '}
-            <button type="button" className="r-btn" onClick={() => void cancelarExclusao().then(() => setExclusao(null))}>Desistir da exclusão</button>
-          </div>
-        ) : null}
         {convites.length ? (
           <div className="viagens-grupo viagens-convites">
             <Rotulo>Convites</Rotulo>
@@ -225,9 +230,8 @@ export function Viagens() {
               </div>
               {!dados ? <p className="vg-vazio">Carregando…</p> : null}
               {dados && aba === 'proximas' ? (prox.length ? (
-                <div className="vg-lista">
-                  <CartaoDestaque v={prox[0]!} papel={papel(prox[0]!)} />
-                  {prox.slice(1).map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />)}
+                <div className="vg-carrossel" role="list" aria-label="Próximas viagens">
+                  {prox.map((v) => <div role="listitem" key={v.id}><CartaoAlto v={v} extra={papel(v)} /></div>)}
                 </div>
               ) : (
                 <div className="vg-vazio-cartao">
@@ -238,7 +242,7 @@ export function Viagens() {
               )) : null}
               {dados && aba === 'feitas' ? (
                 <div className="vg-lista">
-                  {feitas.map((v) => <Cartao key={v.id} v={v} extra={papel(v)} />)}
+                  {feitas.length ? <div className="vg-carrossel" role="list" aria-label="Viagens feitas">{feitas.map((v) => <div role="listitem" key={v.id}><CartaoAlto v={v} extra={papel(v)} /></div>)}</div> : null}
                   <button type="button" className="r-btn vg-linha" onClick={() => navegar('/viagens/ja-fiz')}>+ Registrar viagem que já fiz</button>
                 </div>
               ) : null}
@@ -264,11 +268,6 @@ export function Viagens() {
           );
         })()}
         {(() => { const agora = ativas.find((v) => grupo(v) === 'agora'); return aba === 'proximas' && agora?.destino_id ? <PertoDeVoce destinoId={agora.destino_id} proxima={null} tirar={[]} /> : null; })()}
-        {aba === 'proximas' ? (
-          <button type="button" className="r-btn atalho-para-onde" onClick={() => navegar('/para-onde-da')}>
-            <b>Para onde dá?</b><span>Diga quanto tem e veja passagens que cabem.</span>
-          </button>
-        ) : null}
         <div style={{ height: '24px' }} />
       </div>
       <Abas ativa="viagem" />
