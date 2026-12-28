@@ -35,7 +35,6 @@ export function Porta() {
   const maior18 = usePlano((p) => p.maior18);
   const [i, setI] = useState(0);
   const [google, setGoogle] = useState(false);
-  const [numeros, setNumeros] = useState<{ cidades: number; gratis: number; escondidos: number } | null>(null);
   const [saindo, setSaindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   // Entrar aqui mesmo, no cartão (fundadora, 28/12): sem ir para outra tela.
@@ -58,7 +57,6 @@ export function Porta() {
 
   useEffect(() => {
     void googleDisponivel().then(setGoogle);
-    void supabase.rpc('numeros_da_porta').then(({ data }) => { const n = (data as typeof numeros[] | null)?.[0]; if (n) setNumeros(n); });
     if (calmo()) return;
     const t = window.setInterval(() => setI((x) => (x + 1) % CIDADES.length), TEMPO);
     return () => window.clearInterval(t);
@@ -137,12 +135,7 @@ export function Porta() {
             <>
           <h1>Viaje como<br /><em>quem mora lá</em></h1>
           <p className="porta-sub">O famoso, o escondido e o grátis.</p>
-          {numeros ? (
-            <p className="porta-numeros">
-              <span><b>{numeros.gratis.toLocaleString('pt-BR')}</b> grátis · <b>{numeros.escondidos.toLocaleString('pt-BR')}</b> pouco conhecidos<br /><b>{numeros.cidades.toLocaleString('pt-BR')}</b> cidades no Brasil e no mundo</span>
-              <Info rotulo="Fonte">Contagem ao vivo da nossa base: lugares com foto do OpenStreetMap e da Wikimedia, e experiências da curadoria Voalá com fonte.</Info>
-            </p>
-          ) : <p className="porta-numeros vazio" aria-hidden="true" />}
+          {/* 28/12 (fundadora): sem a caixa de números (204 cidades soava pouco). */}
 
           <div className="porta-botoes">
             {google ? (
