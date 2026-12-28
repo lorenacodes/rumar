@@ -320,3 +320,5 @@ html:not(.modo-design) .tela button.r-btn.ajustes-chave { display: flex; align-i
 .perfil-privado span { display: flex; flex-direction: column; color: var(--texto); }
 .perfil-privado small { font-size: 14px; color: var(--texto-sec); }
 html:not(.modo-design) .tela .perfil-ig-botoes button.r-btn.perfil-bloquear { flex: none; background: none !important; border: 0 !important; color: var(--texto-sec); font-weight: 500; }
+/* Vista do mapa de marcar lugar: acima do mapa, à direita. */
+.mapa-viajante-vistas.marcar-vistas { position: static; width: fit-content; margin: 0 0 8px auto; background: #F1E6D7; box-shadow: none; }

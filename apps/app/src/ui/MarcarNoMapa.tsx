@@ -1,4 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '../styles/perfil.css';
 import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 import type { Map as MapaLibre, Marker } from 'maplibre-gl';
@@ -15,6 +16,8 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
   const aviso = useRef(aoMarcar);
   aviso.current = aoMarcar;
   const [erro, setErro] = useState(false);
+  const [satelite, setSatelite] = useState(false);
+  const trocarVista = (sim: boolean) => { setSatelite(sim); const m = mapa.current; if (m?.getLayer('satelite')) m.setLayoutProperty('satelite', 'visibility', sim ? 'visible' : 'none'); };
 
   useEffect(() => {
     let vivo = true;
@@ -27,6 +30,12 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
         m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
         m.on('click', (e) => aviso.current({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
         m.on('error', (e: { error?: { message?: string } }) => { if (String(e?.error?.message ?? '').includes('Failed to fetch')) setErro(true); });
+        // Satélite aberto (Sentinel-2 2016, EOX, CC BY 4.0), embaixo dos nomes das ruas.
+        m.on('load', () => {
+          m.addSource('satelite', { type: 'raster', tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize: 256, maxzoom: 15, attribution: 'Sentinel-2 cloudless 2016 by EOX (CC BY 4.0)' });
+          const primeiroNome = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+          m.addLayer({ id: 'satelite', type: 'raster', source: 'satelite', layout: { visibility: 'none' } }, primeiroNome);
+        });
         mapa.current = m;
       } catch {
         setErro(true);
@@ -43,8 +52,18 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
       marcador.current = new L.Marker({ color: '#0B1F4B', draggable: true }).setLngLat([ponto.lon, ponto.lat]).addTo(m);
       marcador.current.on('dragend', () => { const p = marcador.current!.getLngLat(); aviso.current({ lat: p.lat, lon: p.lng }); });
     } else marcador.current.setLngLat([ponto.lon, ponto.lat]);
+    // Ponto fora da vista (ex.: veio do link colado): leva o mapa até ele.
+    if (!m.getBounds().contains([ponto.lon, ponto.lat]) || m.getZoom() < 14) m.easeTo({ center: [ponto.lon, ponto.lat], zoom: 16, duration: 900 });
   }, [ponto]);
 
   if (erro) return <p style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>O mapa não abriu. Confira a internet e tente de novo.</p>;
-  return <div ref={caixa} role="application" aria-label="Mapa: toque onde fica o lugar" style={{ width: '100%', height: altura, borderRadius: '16px', overflow: 'hidden', background: 'var(--cartao-2)' }} />;
+  return (
+    <div>
+      <div className="mapa-viajante-vistas marcar-vistas" role="radiogroup" aria-label="Vista do mapa">
+        <button type="button" role="radio" aria-checked={!satelite} className="r-btn" onClick={() => trocarVista(false)}>Mapa</button>
+        <button type="button" role="radio" aria-checked={satelite} className="r-btn" onClick={() => trocarVista(true)}>Satélite</button>
+      </div>
+      <div ref={caixa} role="application" aria-label="Mapa: toque onde fica o lugar" style={{ width: '100%', height: altura, borderRadius: '16px', overflow: 'hidden', background: 'var(--cartao-2)' }} />
+    </div>
+  );
 }

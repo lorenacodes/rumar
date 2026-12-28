@@ -6,7 +6,6 @@ import { LINK_MAPA, nomeDoLink, pontoDoLink } from '../../lib/endereco';
 import { useSessao } from '../../conta/servico';
 import { destinoPorId, type Destino } from '../../lib/lugares';
 import { cadastrarLugar, type CategoriaCadastro } from '../../lib/cadastroLugar';
-import { Abas } from '../../ui/abas';
 import { MarcarNoMapa } from '../../ui/MarcarNoMapa';
 import { BotaoPrincipal, Voltar } from '../../ui/pecas';
 
@@ -29,7 +28,6 @@ export function CadastrarLugar() {
   const [nome, setNome] = useState(params.get('nome') ?? '');
   const [tipo, setTipo] = useState<CategoriaCadastro>((['restaurantes', 'bares', 'cafes'] as string[]).includes(params.get('tipo') ?? '') ? (params.get('tipo') as CategoriaCadastro) : 'restaurantes');
   const [ponto, setPonto] = useState<{ lat: number; lon: number } | null>(null);
-  const [endereco, setEndereco] = useState('');
   const [link, setLink] = useState('');
   const [avisoLink, setAvisoLink] = useState<string | null>(null);
   const lerLink = (v: string) => {
@@ -37,12 +35,24 @@ export function CadastrarLugar() {
     const t = v.trim();
     if (!t) return setAvisoLink(null);
     if (!LINK_MAPA.test(t)) return setAvisoLink('Esse não parece um link do Google Maps.');
-    const pt = pontoDoLink(t);
-    const n = nomeDoLink(t);
-    if (n && !nome.trim()) setNome(n);
-    if (pt) setPonto(pt);
-    setAvisoLink(pt ? 'Pronto: marcamos o lugar no mapa. Confira abaixo.' : 'Link curto não traz o local. Marque no mapa abaixo.');
+    const aplicar = (url: string) => {
+      const pt = pontoDoLink(url);
+      const n = nomeDoLink(url);
+      if (n) setNome((atual) => atual.trim() && atual.trim().toLowerCase() !== (params.get('nome') ?? '').toLowerCase() ? atual : n);
+      if (!pt) return setAvisoLink('Não achamos o ponto no link. Toque no mapa abaixo.');
+      setPonto(pt);
+      setAvisoLink('Pronto: o lugar está marcado no mapa. Confira.');
+      // Se o ponto é de outra cidade da base, troca a cidade sozinho.
+      void cidadeMaisPerto(pt).then((d) => { if (d && destino && d.id !== destino.id) { setDestino(d); setAvisoLink(`Pronto: fica em ${d.nome}. Confira no mapa.`); } });
+    };
+    if (pontoDoLink(t)) return aplicar(t);
+    setAvisoLink('Abrindo o link…');
+    void supabase.functions.invoke('abrir-link-mapa', { body: { link: t } }).then(({ data }) => {
+      const url = (data as { url?: string | null } | null)?.url;
+      if (url) aplicar(url); else setAvisoLink('Não deu para abrir o link. Toque no mapa abaixo.');
+    });
   };
+
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -57,7 +67,7 @@ export function CadastrarLugar() {
   const enviar = async () => {
     if (!ponto) return;
     setEnviando(true); setErro(null);
-    const r = await cadastrarLugar({ destino: destino.id, nome, categoria: tipo, lat: ponto.lat, lon: ponto.lon, endereco });
+    const r = await cadastrarLugar({ destino: destino.id, nome, categoria: tipo, lat: ponto.lat, lon: ponto.lon, endereco: '' });
     setEnviando(false);
     if ('erro' in r) { setErro(r.erro); return; }
     const volta = params.get('volta');
@@ -70,14 +80,18 @@ export function CadastrarLugar() {
   return (
     <main className="tela" data-tela="cadastrar-lugar">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
-        <Voltar para={`/descobrir?d=${destino.id}`} />
-        <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)' }}>{destino.nome}</div>
-        <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Cadastre onde você comeu.</h1>
-        <p style={{ margin: '8px 0 0', fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)' }}>Depois é só avaliar e contar quanto gastou.</p>
+        <Voltar />
+        <h1 style={{ margin: '10px 0 0', font: "600 28px/33px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Cadastre o lugar.</h1>
+        {/* 28/12 (fundadora: "nem pergunta de qual cidade é"): a cidade fica à vista e dá para trocar. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', padding: '10px 14px', borderRadius: '12px', background: 'var(--cartao-1)', border: '1px solid var(--linha)' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#C9553B" strokeWidth="2" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" fill="#C9553B" /></svg>
+          <span style={{ flex: 1, font: "600 16px 'Open Sans'" }}>Em {destino.nome}{destino.regiao ? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}> · {destino.regiao}</span> : null}</span>
+          <button type="button" className="r-btn" onClick={() => { const q = new URLSearchParams(params); q.delete('d'); q.set('nome', nome); navegar(`/cadastrar-lugar?${q}`, { replace: true }); }} style={{ color: '#B04A33', fontWeight: 700, minHeight: '36px' }}>Trocar</button>
+        </div>
 
         {/* 28/12 (fundadora: "tem no Google"): o link que a pessoa cola é dela; lemos só o nome e o ponto do próprio link. */}
-        <label htmlFor="cad-link" style={rotulo}>Tem o link do Google Maps? (opcional)</label>
-        <input id="cad-link" value={link} onChange={(e) => lerLink(e.target.value)} maxLength={600} autoComplete="off" inputMode="url" placeholder="Cole o link aqui" style={campo} />
+        <label htmlFor="cad-link" style={rotulo}>Link do Google Maps <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(mais rápido)</span></label>
+        <input id="cad-link" value={link} onChange={(e) => lerLink(e.target.value)} maxLength={600} autoComplete="off" inputMode="url" placeholder="Cole aqui" style={campo} />
         {avisoLink ? <p role="status" style={{ margin: '6px 0 0', fontSize: '14px', color: 'var(--texto-sec)' }}>{avisoLink}</p> : null}
         <label htmlFor="cad-nome" style={rotulo}>Nome do lugar</label>
         <input id="cad-nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoComplete="off" placeholder="Ex.: Bar do Peixe" style={campo} />
@@ -91,20 +105,17 @@ export function CadastrarLugar() {
           ))}
         </div>
 
-        <span style={rotulo}>Toque no mapa onde ele fica</span>
+        <span style={rotulo}>{ponto ? 'Está aqui?' : 'Onde fica? Toque no mapa'}</span>
         <MarcarNoMapa centro={{ lat: destino.lat, lon: destino.lon }} ponto={ponto} aoMarcar={setPonto} />
-        <p aria-live="polite" style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--texto-sec)' }}>{ponto ? 'Marcado. Arraste o marcador para ajustar.' : 'Aproxime o mapa para acertar a rua.'}</p>
+        <p aria-live="polite" style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--texto-sec)' }}>{ponto ? 'Se não, arraste o marcador.' : 'Aproxime para achar a rua.'}</p>
 
-        <label htmlFor="cad-endereco" style={rotulo}>Endereço (se souber)</label>
-        <input id="cad-endereco" value={endereco} onChange={(e) => setEndereco(e.target.value)} maxLength={200} autoComplete="off" placeholder="Rua e número" style={campo} />
 
         {erro ? <p role="alert" style={{ margin: '14px 0 0', fontSize: '15px', color: 'var(--vermelho)' }}>{erro}</p> : null}
         <div style={{ marginTop: '20px' }}>
-          <BotaoPrincipal onClick={() => void enviar()} disabled={!pronto}>{enviando ? 'Cadastrando…' : 'Cadastrar e avaliar'}</BotaoPrincipal>
+          <BotaoPrincipal onClick={() => void enviar()} disabled={!pronto}>{enviando ? 'Cadastrando…' : params.get('postar') ? 'Cadastrar e postar a foto' : 'Cadastrar'}</BotaoPrincipal>
         </div>
-        <p style={{ margin: '10px 0 0', fontSize: '13px', color: 'var(--texto-sec)' }}>Só estabelecimentos. Nada de endereço de casa.</p>
+        <p style={{ margin: '10px 0 0', fontSize: '13px', color: 'var(--texto-sec)' }}>Só estabelecimentos, nunca casas.</p>
       </div>
-      <Abas ativa="descobrir" />
     </main>
   );
 }
@@ -134,4 +145,13 @@ function EscolherCidadeDoLugar({ aoEscolher }: { aoEscolher: (destinoId: string)
       </div>
     </main>
   );
+}
+
+/** Cidade da base mais perto de um ponto (até ~40 km). */
+async function cidadeMaisPerto(p: { lat: number; lon: number }): Promise<Destino | null> {
+  const { data } = await supabase.from('destinos').select('id').gte('lat', p.lat - 0.4).lte('lat', p.lat + 0.4).gte('lon', p.lon - 0.4).lte('lon', p.lon + 0.4).limit(60);
+  const ids = ((data ?? []) as { id: string }[]).map((x) => x.id);
+  const todos = (await Promise.all(ids.map((id) => destinoPorId(id)))).filter((d): d is Destino => Boolean(d && d.lat != null && d.lon != null));
+  todos.sort((a, b) => ((a.lat! - p.lat) ** 2 + (a.lon! - p.lon) ** 2) - ((b.lat! - p.lat) ** 2 + (b.lon! - p.lon) ** 2));
+  return todos[0] ?? null;
 }
