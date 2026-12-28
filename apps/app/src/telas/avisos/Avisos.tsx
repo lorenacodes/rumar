@@ -11,6 +11,7 @@ import { climaDaViagem, resumoDoClima } from '../../lib/clima';
 import { levarPeloClima } from '../../lib/mala';
 import { destinoPorId } from '../../lib/lugares';
 import { Abas } from '../../ui/abas';
+import { Voltar } from '../../ui/pecas';
 import '../../styles/avisos.css';
 
 /**
@@ -101,6 +102,7 @@ export function Avisos() {
   return (
     <main className="tela avisos" data-tela="avisos" data-real="avisos">
       <div className="avisos-corpo">
+        <Voltar para="/pessoa/eu" rotulo="Início" />
         <h1>Notificações</h1>
         {lista?.length ? (
           <div className="avisos-filtros">

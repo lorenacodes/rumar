@@ -262,7 +262,9 @@ export function Pessoa() {
         </div>
         {p.eu ? <PlanejarCartao /> : null}
 
-        {agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={p.eu} /> : null}
+        {/* 28/12 (fundadora): no meu perfil, as próximas viagens ficam só na aba Viagens; aqui só a que está acontecendo agora. */}
+        {p.eu ? (agoraV ? <ProximosDestinos planos={[]} hoje={hoje} agora={agoraV} topo eu /> : null)
+          : agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={false} /> : null}
 
         {pontosMapa.length ? (
           <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
