@@ -14,11 +14,12 @@ import { AvisoExclusao, PlanejarCartao } from '../viagens/Planejar';
 import { BotaoFavoritos } from '../s25/Inicio';
 import { meusFavoritos } from '../../lib/social';
 import { useNaoLidos } from '../avisos/Avisos';
-import { fotosDaPessoa } from '../../lib/fotosPessoa';
+import { LugaresEFotos } from './LugaresEFotos';
 import { Avatar } from '../../ui/avatar';
 import { FotoLugar } from '../../ui/foto';
 import { GradeDeFotos } from '../../ui/GradeDeFotos';
-import { MapaDoViajante } from '../../ui/MapaDoViajante';
+import { MapaDoViajante, type Casa } from '../../ui/MapaDoViajante';
+import { destinoPorNome } from '../../lib/lugares';
 import { BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { periodo } from '../viagens/comum';
 import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
@@ -48,13 +49,15 @@ export function Pessoa() {
   const [p, setP] = useState<Vitrine | null | undefined>(undefined);
   // 28/12 (fundadora): tocar na cidade abre só a busca de cidade; nome e foto ficam em "Editar perfil".
   const [trocarCidade, setTrocarCidade] = useState(false);
+  // Cidade de casa: ponto de partida da rota no mapa (só nome e coordenadas da base de destinos).
+  const [casa, setCasa] = useState<Casa | null>(null);
+  const cidadeCasa = p?.origin_city?.split(',')[0]?.trim() ?? '';
+  useEffect(() => { if (cidadeCasa) void destinoPorNome(cidadeCasa).then((d) => setCasa(d ? { nome: d.nome, lat: d.lat, lon: d.lon } : null)); else setCasa(null); }, [cidadeCasa]);
   const [viagens, setViagens] = useState<ViagemPerfil[] | null>(null);
   const [capas, setCapas] = useState<Map<string, { id: string; url: string }[]>>(new Map());
   const [roteiros, setRoteiros] = useState<Map<string, { nomes: string[]; total: number }>>(new Map());
   const [aba, setAba] = useState<'viagens' | 'lugares' | 'fotos'>('viagens');
   const naoLidos = useNaoLidos();
-  const [nFotos, setNFotos] = useState(0);
-  useEffect(() => { if (id) void fotosDaPessoa(id).then((f) => setNFotos(f.length)).catch(() => setNFotos(0)); }, [id]);
   const [nFavs, setNFavs] = useState(0);
   useEffect(() => { if (param === 'eu') void meusFavoritos().then((f) => setNFavs(f.length)); }, [param]);
   const [notas, setNotas] = useState<Map<string, NotaCidade>>(new Map());
@@ -125,7 +128,7 @@ export function Pessoa() {
 
   const hoje = hojeLocal();
   const nome = p.display_name || 'Viajante';
-  const primeiro = nome.split(' ')[0];
+  const primeiro = nome.split(' ')[0] ?? nome;
   const ordenadas = [...(viagens ?? [])].sort((a, b) => {
     const ord = { agora: 0, proximas: 1, foi: 2 };
     const fa = fase(a, hoje); const fb = fase(b, hoje);
@@ -144,7 +147,7 @@ export function Pessoa() {
   // O total da função não conta quem está vendo; se somos amigos, eu também conto.
   // Mapa: uma foto por cidade onde já esteve (a viagem mais recente de cada uma).
   const pontosMapa = [...new Map(vividas.filter((v) => coords.has(v.id)).map((v) => [v.destino.split(',')[0], v] as const)).values()]
-    .map((v) => ({ id: v.id, ...coords.get(v.id)!, cidade: v.destino.split(',')[0]!, foto: capas.get(v.id)?.[0]?.url ?? null }));
+    .map((v) => ({ id: v.id, ...coords.get(v.id)!, cidade: v.destino.split(',')[0]!, foto: capas.get(v.id)?.[0]?.url ?? null, data: v.data_ida }));
   const nPaises = new Set(vividas.map((v) => coords.get(v.id)?.pais).filter(Boolean)).size;
   const nAmigos = (conexoes?.total ?? 0) + (!p.eu && p.amigos ? 1 : 0);
   const rotuloLugares = p.eu ? 'Lugares que amei' : 'Lugares que amou';
@@ -157,7 +160,7 @@ export function Pessoa() {
         <div className="inicio-barra">
           <span className="vg-logo">voalá</span>
           <span className="vg-pilula">
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Avisos (${naoLidos} não lidos)` : 'Avisos'} style={{ borderRadius: '50%', position: 'relative' }}>
+            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Notificações (${naoLidos} não lidas)` : 'Notificações'} style={{ borderRadius: '50%', position: 'relative' }}>
               <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
               {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
             </button>
@@ -232,7 +235,7 @@ export function Pessoa() {
         {agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={p.eu} /> : null}
 
         {pontosMapa.length ? (
-          <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante pontos={pontosMapa} aoEscolher={setCarimbo}
+          <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante pontos={pontosMapa} casa={casa} aoEscolher={setCarimbo}
             resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
         ) : null}
 
@@ -269,29 +272,8 @@ export function Pessoa() {
           <p className="perfil-ig-vazio">{viagens.length ? `${primeiro} ainda não mostrou viagens feitas.` : p.amigos ? `${primeiro} ainda não mostrou viagens.` : 'Viagens para amigos aparecem quando vocês forem amigos.'}</p>
         ) : null}
 
-        {amados?.length ? (
-          <section aria-label={rotuloLugares} className="perfil-bloco">
-            <div className="perfil-secao-cab"><h2 className="perfil-h2">{rotuloLugares}</h2><span className="qtd">{amados.length}</span></div>
-            <ul className="perfil-amados" aria-label={rotuloLugares}>
-              {amados.map((l) => (
-                <li key={l.id}>
-                  <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)} aria-label={`${l.nome}: nota ${l.nota} de 5`}>
-                    <span className="perfil-amado-foto">{l.foto ? <img src={l.foto} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <FotoLugar id={l.nome} proporcao="1" credito={false} compacto />}</span>
-                    <b>{l.nome}</b>
-                    <Pontos nota={l.nota} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {nFotos ? (
-          <section aria-label="Fotos" className="perfil-bloco">
-            <div className="perfil-secao-cab"><h2 className="perfil-h2">Fotos</h2><span className="qtd">{nFotos}</span></div>
-            <div className="perfil-fotos"><GradeDeFotos userId={id} max={9} /></div>
-          </section>
-        ) : null}
+        {/* 28/12 (fundadora): lugares e fotos num bloco só, com a foto em destaque. */}
+        <LugaresEFotos userId={id} eu={p.eu} amados={amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
 
       </div>
       {aberto ? (

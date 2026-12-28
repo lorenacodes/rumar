@@ -224,3 +224,6 @@ html:not(.modo-design) .tela button.r-btn.ed-usuario { display: flex; align-item
 .ed-usuario span { flex: none; font: 500 15px 'Open Sans'; color: var(--texto-sec); }
 .ed-usuario b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px 'Open Sans'; color: var(--texto); }
 .ed-usuario i { font-style: normal; font: 600 14px 'Open Sans'; color: #B04A33; }
+/* 28/12: Editar perfil logo abaixo da cidade, sem cortar no canto. */
+.perfil-ig-quem { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
+html:not(.modo-design) .tela button.r-btn.perfil-editar { position: static !important; margin: 8px 0 0 !important; min-height: 30px; padding: 0 12px !important; border: 1px solid #EADCC8 !important; background: #fff; font-size: 13px; }

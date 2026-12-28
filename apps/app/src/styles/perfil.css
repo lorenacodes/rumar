@@ -213,3 +213,87 @@ html:not(.modo-design) .tela .mapa-viajante-vistas button.r-btn { min-height: 32
 html:not(.modo-design) .tela .mapa-viajante-vistas button.r-btn[aria-checked="true"] { background: #C9553B; color: #fff; }
 .mapa-viajante-credito { left: 8px; right: auto !important; }
 .mapa-viajante .maplibregl-ctrl-bottom-right { bottom: 18px; }
+/* 28/12 Lugares e fotos num bloco só: foto em destaque, nome do lugar sempre junto. */
+.lf-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+html:not(.modo-design) .tela button.r-btn.lf-cartao { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0 !important; border-radius: 16px !important; overflow: hidden; background: var(--cartao-2); box-shadow: 0 4px 14px rgba(80, 50, 30, .14); }
+.lf-cartao > img, .lf-sem { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lf-sem > * { height: 100%; }
+.lf-rot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 4px; padding: 30px 10px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, .62)); color: #fff; text-align: left; }
+.lf-rot b { font: 700 14px/18px 'Open Sans'; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lf-nota { display: flex; gap: 3px; }
+.lf-nota i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .45); }
+.lf-nota i.cheia { background: #F2B544; }
+.lf-qtd { position: absolute; top: 8px; right: 8px; min-width: 24px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font: 700 12px/18px 'Open Sans'; }
+html:not(.modo-design) .tela button.r-btn.lf-postar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; aspect-ratio: 4 / 5; padding: 12px !important; border-radius: 16px !important; border: 2px dashed #E3B9A6 !important; background: #FBF1EA; color: #B04A33; text-align: center; }
+.lf-postar > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #C9553B; color: #fff; }
+.lf-postar b { font: 700 16px 'Open Sans'; }
+.lf-postar small { font: 500 13px/17px 'Open Sans'; color: var(--texto-sec); }
+.lf-ver { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--fundo, #FBF6EF); }
+.lf-ver-topo { display: flex; align-items: center; gap: 10px; padding: 14px 12px 10px 16px; border-bottom: 1px solid var(--linha); }
+.lf-ver-topo b { flex: 1; min-width: 0; font: 700 17px 'Open Sans'; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:not(.modo-design) .tela .lf-ver-topo button.r-btn { min-height: 40px; padding: 0 10px !important; background: none; color: #B04A33; font: 600 14px 'Open Sans'; }
+.lf-ver-lista { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+.lf-post { padding-bottom: 6px; border-bottom: 1px solid var(--linha); }
+.lf-post > img, .lf-post > video { display: block; width: 100%; max-height: 70vh; object-fit: cover; background: #000; }
+.lf-reacoes { padding: 6px 12px 0; }
+.lf-reacoes-botoes { display: flex; align-items: center; gap: 6px; }
+html:not(.modo-design) .tela .lf-reacoes button.r-btn.lf-curtir, html:not(.modo-design) .tela .lf-reacoes button.r-btn.lf-comentar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px !important; background: none; color: var(--texto); font: 600 15px 'Open Sans'; }
+html:not(.modo-design) .tela .lf-reacoes button.r-btn.lf-curtir.sim { color: #C9553B; }
+.lf-comentarios ul { margin: 0; padding: 0; list-style: none; }
+.lf-comentarios li { padding: 6px 0; font: 400 15px/21px 'Open Sans'; }
+.lf-comentarios li b { font-weight: 700; }
+html:not(.modo-design) .tela .lf-comentarios li button.r-btn { min-height: 28px; margin-left: 6px; padding: 0 4px !important; background: none; color: var(--texto-sec); font: 500 12px 'Open Sans'; }
+.lf-c-vazio { margin: 4px 0; font-size: 14px; color: var(--texto-sec); }
+.lf-c-novo { display: flex; gap: 8px; margin: 8px 0 10px; }
+.lf-c-novo input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; }
+html:not(.modo-design) .tela .lf-c-novo button.r-btn { min-height: 44px; padding: 0 14px !important; background: #C9553B; color: #fff; font: 600 14px 'Open Sans'; }
+html:not(.modo-design) .tela .lf-c-novo button.r-btn:disabled { opacity: .45; }
+.lf-onde { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 80px 16px 0; background: rgba(30, 20, 10, .35); }
+.lf-onde-caixa { width: 100%; max-width: 420px; padding: 16px; border-radius: 18px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .2); }
+.lf-onde-caixa input { width: 100%; min-height: 48px; font-size: 16px; box-sizing: border-box; }
+.lf-onde-caixa ul { margin: 6px 0 0; padding: 0; list-style: none; max-height: 50vh; overflow-y: auto; }
+html:not(.modo-design) .tela .lf-onde-caixa li button.r-btn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 52px; padding: 8px 4px !important; border-bottom: 1px solid var(--linha) !important; background: none; text-align: left; }
+.lf-onde-caixa li b { font: 600 15px 'Open Sans'; }
+.lf-onde-caixa li small { font: 400 13px 'Open Sans'; color: var(--texto-sec); }
+.lf-onde-nada { margin: 10px 0 0; font-size: 14px; color: var(--texto-sec); }
+html:not(.modo-design) .tela .lf-onde-nada button.r-btn { padding: 0 !important; min-height: 0; background: none; color: #B04A33; font-weight: 600; }
+/* 28/12 Favoritos: painel com os destinos curtidos, com foto. */
+.fav-fundo { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; background: rgba(30, 20, 10, .35); }
+.fav-painel { width: 100%; max-height: 80vh; overflow-y: auto; padding: 16px 16px 28px; border-radius: 22px 22px 0 0; background: var(--fundo, #FBF6EF); box-shadow: 0 -10px 30px rgba(0, 0, 0, .15); text-align: left; }
+.fav-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.fav-topo b { font: 700 19px 'Lexend Exa'; }
+html:not(.modo-design) .fav-topo button.r-btn { min-height: 40px; padding: 0 6px !important; background: none; color: #B04A33; font: 600 14px 'Open Sans'; }
+.fav-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+html:not(.modo-design) button.r-btn.fav-cartao { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0 !important; border-radius: 14px !important; overflow: hidden; background: var(--cartao-2); }
+.fav-foto, .fav-foto > * { position: absolute; inset: 0; height: 100%; }
+.fav-nome { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 24px 8px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); color: #fff; text-align: left; }
+.fav-nome b { font: 700 13px/16px 'Open Sans'; }
+.fav-nome small { font: 500 11px 'Open Sans'; opacity: .9; }
+.fav-vazio { margin: 6px 0 10px; font-size: 15px; color: var(--texto-sec); }
+html:not(.modo-design) button.r-btn.fav-lugares { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 14px; border-radius: 12px !important; border: 1px solid var(--linha) !important; background: #fff; color: var(--texto); font: 600 15px 'Open Sans'; }
+/* 28/12 Meu mapa: cabeçalho com a escolha da vista, mapa limpo. */
+.mapa-viajante-bloco { margin-top: 26px; }
+.mapa-viajante-cab { display: flex; align-items: center; gap: 8px; }
+.mapa-viajante-cab .qtd { white-space: nowrap; }
+.mapa-viajante-bloco .mapa-viajante { margin-top: 10px; height: 300px !important; border-radius: 18px; }
+.mapa-viajante-bloco .mapa-viajante-vistas { position: static; margin-left: auto; padding: 2px; box-shadow: none; background: #F1E6D7; }
+html:not(.modo-design) .tela .mapa-viajante-bloco .mapa-viajante-vistas button.r-btn { min-height: 28px; padding: 0 9px !important; font-size: 12px; }
+.mapa-viajante-bloco .mapa-viajante-resumo { display: none; }
+/* 28/12 Meu mapa com rota: polaroides, placa de quilômetros, casa. */
+.mapa-viajante-bloco { margin-top: 22px; }
+.mapa-viajante-bloco .mapa-viajante { margin-top: 0; height: 340px !important; border-radius: 22px; box-shadow: 0 6px 20px rgba(80, 50, 30, .14); }
+.mapa-viajante-placa { position: absolute; left: 12px; top: 12px; z-index: 2; display: flex; flex-direction: column; max-width: 48%; padding: 7px 11px; border-radius: 14px; background: rgba(255, 255, 255, .95); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+.mapa-viajante-placa b { font: 700 15px/19px 'Lexend Exa'; color: var(--texto); }
+.mapa-viajante-placa span { font: 600 12px/16px 'Open Sans'; color: #B04A33; }
+.mapa-viajante-bloco .mapa-viajante-vistas { position: absolute; right: 12px; top: 12px; z-index: 2; margin: 0; padding: 2px; background: rgba(255, 255, 255, .95); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+html:not(.modo-design) .tela .mapa-viajante-bloco .mapa-viajante-vistas button.r-btn { min-height: 28px; padding: 0 9px !important; font-size: 12px; }
+.mapa-polaroide { display: flex; flex-direction: column; align-items: center; padding: 4px 4px 3px; border: 0; border-radius: 3px; background: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); cursor: pointer; animation: polaroide-cai .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.mapa-polaroide.g0 { transform: rotate(-4deg); } .mapa-polaroide.g1 { transform: rotate(3deg); } .mapa-polaroide.g2 { transform: rotate(-1.5deg); }
+.mapa-polaroide-foto { display: block; width: 46px; height: 46px; overflow: hidden; background: var(--cartao-2); }
+.mapa-polaroide-foto img, .mapa-polaroide-foto > div { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mapa-polaroide-nome { max-width: 64px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 10px/13px 'Open Sans'; color: #3a2a20; }
+@keyframes polaroide-cai { from { opacity: 0; translate: 0 -18px; } to { opacity: 1; translate: 0 0; } }
+.mapa-casa { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #fff; background: #C9553B; color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+@media (prefers-reduced-motion: reduce) { .mapa-polaroide { animation: none; } }
+.mapa-viajante-bloco .mapa-viajante-vistas { top: auto; bottom: 12px; }
+.mapa-viajante-bloco .mapa-viajante-credito { bottom: 4px; left: 10px; }

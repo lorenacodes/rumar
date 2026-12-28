@@ -50,7 +50,10 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
   const navegar = useNavigate();
   const [fotos, setFotos] = useState<FotoEnviada[]>([]);
   const [minhas, setMinhas] = useState<{ id: string; status: string; caminho: string }[]>([]);
-  const [aberto, setAberto] = useState(false);
+  // 28/12: vindo de "Postar foto" no perfil (?postar=1), o envio já abre aqui.
+  const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('postar') === '1');
+  const caixaEnvio = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (aberto) window.setTimeout(() => caixaEnvio.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [previa, setPrevia] = useState<string | null>(null);
   const [tipo, setTipo] = useState<'lugar' | 'prato'>(comida ? 'prato' : 'lugar');
@@ -115,7 +118,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
           {sessao ? 'Mandar foto ou vídeo' : 'Entre para mandar fotos'}
         </button>
       ) : (
-        <div id="mandar-foto" style={{ marginTop: '10px', padding: '12px', border: '2px solid var(--texto)' }}>
+        <div id="mandar-foto" ref={caixaEnvio} style={{ marginTop: '10px', padding: '12px', border: '2px solid var(--texto)' }}>
           <input ref={campo} type="file" accept="image/*,video/mp4,video/quicktime,video/webm" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} style={{ display: 'none' }} aria-label="Escolher foto" />
           {previa ? (arquivo?.type.startsWith('video/')
             ? <video src={previa} controls playsInline style={{ width: '100%', maxHeight: '260px', display: 'block', background: '#000' }} />

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CartaoEmbarque } from '../../ui/embarque';
 import { CampoDinheiro, paraUrl } from '../../ui/CampoDinheiro';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -287,7 +288,6 @@ function OQueFaz() {
 export function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean }) {
   const navegar = useNavigate();
   const [aberto, setAberto] = useState(false);
-  const item = { display: 'block', width: '100%', minHeight: '44px', padding: '0 14px', textAlign: 'left' as const, fontSize: '15px', fontWeight: 600 };
   return (
     <span className="botao-favoritos" style={{ position: 'relative' }}>
       <button type="button" className="r-btn" aria-label={`Meus favoritos${quantos ? ` (${quantos})` : ''}`} aria-expanded={aberto} onClick={() => setAberto(!aberto)}
@@ -295,13 +295,38 @@ export function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: b
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={quantos ? 'var(--vermelho)' : 'none'} stroke={quantos ? 'var(--vermelho)' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
         {quantos ? <span style={{ position: 'absolute', top: '2px', right: '2px', minWidth: '16px', height: '16px', padding: '0 4px', boxSizing: 'border-box', borderRadius: '8px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 10px/16px 'Open Sans'", textAlign: 'center' }}>{quantos}</span> : null}
       </button>
-      {aberto ? (
-        <span role="menu" style={{ position: 'absolute', right: 0, top: '50px', zIndex: 20, width: '230px', padding: '6px 0', borderRadius: '14px', background: 'var(--fundo)', boxShadow: '0 8px 28px rgba(0,0,0,.18)', border: '1px solid var(--linha)' }}>
-          <button type="button" role="menuitem" className="r-btn" onClick={() => navegar(sessao ? '/destinos' : '/entrar')} style={item}>Destinos favoritos{quantos ? ` (${quantos})` : ''}</button>
-          <button type="button" role="menuitem" className="r-btn" onClick={() => navegar('/descobrir?ver=salvos')} style={item}>Lugares que quero ir</button>
-        </span>
-      ) : null}
+      {aberto ? createPortal(<PainelFavoritos sessao={sessao} aoFechar={() => setAberto(false)} />, document.querySelector('.tela') ?? document.body) : null}
     </span>
+  );
+}
+
+/** 28/12 (fundadora): o coração mostra os destinos curtidos de verdade, com foto; depois os lugares salvos. */
+function PainelFavoritos({ sessao, aoFechar }: { sessao: boolean; aoFechar: () => void }) {
+  const navegar = useNavigate();
+  const [favs, setFavs] = useState<Favorito[] | null>(null);
+  useEffect(() => { if (sessao) void meusFavoritos().then(setFavs); else setFavs([]); }, [sessao]);
+  const abrir = (f: Favorito) => { aoFechar(); navegar(f.destino_id ? `/cidade/${f.destino_id}` : `/descobrir?q=${encodeURIComponent(f.nome)}`); };
+  return (
+    <div className="fav-fundo" onClick={aoFechar}>
+      <div role="dialog" aria-label="Meus favoritos" className="fav-painel" onClick={(e) => e.stopPropagation()}>
+        <div className="fav-topo"><b>Destinos que curti</b><button type="button" className="r-btn" onClick={aoFechar}>Fechar</button></div>
+        {favs === null ? <p className="fav-vazio" aria-busy="true">Carregando…</p> : favs.length ? (
+          <ul className="fav-grade">
+            {favs.map((f) => (
+              <li key={f.chave}>
+                <button type="button" className="r-btn fav-cartao" onClick={() => abrir(f)} aria-label={`Abrir ${f.nome}`}>
+                  <span className="fav-foto">{f.destino_id ? <FotosQuePassam destinoId={f.destino_id} nome={f.nome} /> : <FotoDestino nome={f.nome} credito={false} />}</span>
+                  <span className="fav-nome"><b>{f.nome}</b><small>{f.regiao ?? f.pais}</small></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="fav-vazio">Toque no coração de uma cidade para guardar aqui.</p>
+        )}
+        <button type="button" className="r-btn fav-lugares" onClick={() => { aoFechar(); navegar(sessao ? '/descobrir?ver=salvos' : '/entrar'); }}>Lugares que quero ir</button>
+      </div>
+    </div>
   );
 }
 
