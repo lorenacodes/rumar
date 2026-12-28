@@ -86,3 +86,21 @@ html:not(.modo-design) .tela button.r-btn.cidade-vertodos.cidade-vertodos { widt
 .cidade-recados figure { box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); }
 .cidade-rodape { background: #F4EEE6; border-top: 1px solid #E9DFD3; padding-top: 10px; }
 .cidade-cab h2 { white-space: nowrap; }
+/* "Antes de ir" como post-it (pedido de 28/12): quadrado, pastel, levemente torto, ponta dobrada. */
+.cidade-bilhetes { gap: 16px; padding: 10px 20px 20px; align-items: stretch; }
+.cidade-bilhete, .cidade-bilhete.c1, .cidade-bilhete.c2 { position: relative; width: 190px; height: 190px; min-height: 0; padding: 18px 16px 12px; border-radius: 2px;
+  background: #FFF1A8; box-shadow: 0 10px 16px -8px rgba(80,50,30,.35), 0 2px 3px rgba(80,50,30,.08); transform: rotate(-2deg); overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%); }
+.cidade-bilhete.c1 { background: #CFEBD9; transform: rotate(1.6deg); }
+.cidade-bilhete.c2 { background: #FAD2C4; transform: rotate(-1deg); }
+.cidade-bilhete::before, .cidade-bilhete.c1::before, .cidade-bilhete.c2::before { content: ''; position: absolute; left: auto; top: auto; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 0;
+  background: linear-gradient(135deg, rgba(0,0,0,.16) 0%, rgba(255,255,255,.6) 50%, transparent 50%); }
+.cidade-bilhete small, .cidade-bilhete.c1 small, .cidade-bilhete.c2 small { color: rgba(60,40,20,.6); font: 700 12px/16px 'Open Sans'; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.cidade-bilhete p { margin-top: 6px; font: 500 15px/20px 'Open Sans'; color: #2B2118; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+.cidade-bilhete > span:last-child { position: absolute; left: 16px; bottom: 4px; }
+.cidade-bilhetes { padding: 12px 24px 22px; }
+.cidade-bilhete, .cidade-bilhete.c1, .cidade-bilhete.c2 { width: 176px; height: 168px; clip-path: none; overflow: visible; }
+.cidade-bilhete::before, .cidade-bilhete.c1::before, .cidade-bilhete.c2::before { width: 24px; height: 24px; background: linear-gradient(135deg, rgba(0,0,0,.12) 0%, rgba(255,255,255,.5) 49%, #F4EEE6 50%); }
+.cidade-bilhete p { -webkit-line-clamp: 4; font-size: 14px; line-height: 19px; }
+.cidade-bilhete, .cidade-bilhete.c1, .cidade-bilhete.c2 { box-sizing: border-box; width: 172px; height: 172px; }
+.cidade-bilhetes { scroll-padding-left: 24px; }
