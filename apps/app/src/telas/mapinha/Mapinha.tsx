@@ -55,10 +55,10 @@ export function Mapinha() {
       }
       const ini = await cidadeInicial();
       if (!vivo) return;
-      // Só abre direto numa cidade quando a pessoa já marcou viagem para lá (fundadora, 28/12). Senão pergunta.
-      if (ini?.viagem) { setDestino(ini.destino); setViagem(ini.viagem); return; }
+      // 28/12 (fundadora: "nem me pergunta pra onde eu quero ir e já vem Salvador"): sem cidade no link, sempre pergunta.
+      // A cidade da próxima viagem vira a primeira sugestão, a um toque.
       setEscolher(true);
-      void favoritasDoMapinha().then((f) => vivo && setSugestoes(f));
+      void favoritasDoMapinha().then((f) => { if (!vivo) return; const da = ini?.viagem ? [ini.destino] : []; setSugestoes([...da, ...f.filter((x) => !da.some((y) => y.id === x.id))]); });
     })();
     return () => { vivo = false; };
   }, [params]);
