@@ -169,7 +169,13 @@ export function Pessoa() {
               <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="3" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>
             </button>
           ) : <Avatar userId={id} nome={nome} tamanho={84} />}
-          <dl aria-label="Números" className="perfil-ig-numeros">
+          {/* 28/12: nome e cidade ao lado da foto; os números numa linha própria, sem faixa no meio. */}
+          <div className="perfil-ig-quem">
+            <h1 className="perfil-ig-nome">{nome}</h1>
+            <span className="perfil-ig-sub">{[p.eu && p.username ? `@${p.username}` : null, p.origin_city ? p.origin_city.split(',')[0] : null].filter(Boolean).join(' · ')}</span>
+          </div>
+        </header>
+        <dl aria-label="Números" className="perfil-ig-numeros">
             {/* 27/12: número zero desanima e não diz nada; só aparece o que já existe (amigos fica: leva à lista). */}
             {p.viagens ? <div><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></div> : null}
             {p.cidades ? <div><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></div> : null}
@@ -179,9 +185,7 @@ export function Pessoa() {
               ) : <><dd>{nAmigos}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></>}
             </div>
           </dl>
-        </header>
-        <h1 className="perfil-ig-nome">{nome}</h1>
-        <span className="perfil-ig-sub">{[p.eu && p.username ? `@${p.username}` : null, p.origin_city ? p.origin_city.split(',')[0] : null].filter(Boolean).join(' · ')}</span>
+
 
         {editando ? (
           <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP); }} />

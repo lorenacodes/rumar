@@ -115,3 +115,20 @@ html:not(.modo-design) .tela button.r-btn.vg-alto { position: relative; display:
 html:not(.modo-design) .tela button.r-btn.perfil-ver { margin-left: auto; min-height: 40px; padding: 0 !important; color: #B04A33; font: 700 15px 'Open Sans'; }
 .tela.perfil-ig .vg-planejar { margin-top: 14px; }
 .vg-alto .foto-lugar, .vg-alto > span:first-child { aspect-ratio: 4 / 5; }
+/* 28/12 (fundadora): topo do perfil sem faixa colorida; números numa linha com divisórias. */
+.perfil-cartao::before { display: none; }
+.perfil-cartao .perfil-ig-topo { margin-top: 0; gap: 14px; }
+.perfil-ig-quem { min-width: 0; }
+.perfil-ig-quem .perfil-ig-nome { margin: 0; font: 600 22px/27px 'Lexend Exa'; letter-spacing: -0.02em; }
+.perfil-ig-quem .perfil-ig-sub { display: block; margin-top: 2px; }
+.tela.perfil-ig .perfil-ig-numeros { display: flex; max-width: none; margin: 14px 0 4px; padding: 10px 0; border-top: 1px solid #F1E6D7; border-bottom: 1px solid #F1E6D7; }
+.tela.perfil-ig .perfil-ig-numeros > div { flex: 1; min-height: 44px; }
+.tela.perfil-ig .perfil-ig-numeros > div + div { border-left: 1px solid #F1E6D7; }
+/* Viagens, Lugares e Fotos: pílulas como no resto do app; grade de cartões arredondados. */
+.tela.perfil-ig .perfil-ig-abas { display: flex; gap: 6px; margin: 24px 0 0; border: 0; }
+html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn { flex: none; min-height: 38px; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid var(--linha) !important; background: #fff; color: var(--texto); font: 600 14px 'Open Sans'; }
+html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn[aria-selected='true'] { background: #FBE3D8; border-color: #FBE3D8 !important; color: #B04A33; }
+.tela.perfil-ig .perfil-ig-grade { margin: 12px 0 0; gap: 8px; }
+html:not(.modo-design) .tela.perfil-ig .perfil-ig-grade button.r-btn { border-radius: 16px !important; background: #fff; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 16px rgba(80,50,30,.06); }
+.tela.perfil-ig .perfil-ig-fantasma { display: none; }
+.tela.perfil-ig .perfil-ig-vazio { margin-top: 12px; }
