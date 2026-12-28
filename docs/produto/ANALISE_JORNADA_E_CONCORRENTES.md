@@ -86,3 +86,22 @@ cadastros sem medir depois do lançamento.
 - Wanderlog vs Mindtrip (blog de concorrente, ler com cautela): https://monkeytravel.app/pt/blog/wanderlog-vs-mindtrip-2026
 - Alternativas ao Wanderlog: https://clickup.com/pt-BR/blog/459907/alternativas-ao-wanderlog/
 - Wanderlog na App Store do Brasil: https://apps.apple.com/BR/app/id1476732439
+
+## 6. Revisão de 28/12/2026 (noite): jornada de novo e o que Roameo e Triplly têm
+
+Corrigido nesta revisão: login ia direto ao mapinha de Salvador (agora vai ao Início e o mapinha pergunta a cidade);
+"Suas próximas viagens" repetido no perfil (agora só na aba Viagens); Notificações sem Voltar; Editar perfil refeito.
+
+| Funcionalidade deles | Nós | Custo para ter |
+|---|---|---|
+| Arrastar cartões com coração e X | Temos (e o gosto já reordena os cartões) | - |
+| Colar link do Google Maps de um lugar | Temos (cadastrar lugar) | - |
+| Importar lista salva do Google Maps / post do TikTok e Instagram | Não temos | Médio; Instagram/TikTok exigem IA para ler o post (custo) |
+| "Quem vai" (sozinho, casal, família, amigos, trabalho) ao criar a viagem | Só número de pessoas | Baixo |
+| Notas e checklist da viagem | Temos (Mural, A fazer, tarefas antes da viagem, mala com seguro e adaptador) | - |
+| Descontos de eSIM (Airalo, Holafly) | Não temos | Grátis; é link de afiliado (receita). Precisa decisão por causa da D-106 |
+| Notificação no celular (push) | Só avisos dentro do app | Grátis (Firebase), mas precisa configuração da fundadora |
+| Mapa sem internet | Roteiro sem internet, sem o mapa | Médio |
+| Salvar de novo sozinho quando a internet volta | Aviso de sem internet; não reenvia sozinho | Baixo a médio |
+| Assistente com IA (Ask Roameo, Companion) | Não temos | Tem custo por uso; só com aprovação |
+| Plano pago (Pro) | Tudo grátis | - |
