@@ -17,6 +17,8 @@ import { Info } from '../../ui/info';
 import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
 import { perfilPublico } from '../../lib/social';
 import { periodo, Rotulo } from './comum';
+import { ParaOndeAgora } from '../s25/Inicio';
+import { PertoDeVoce } from '../s25/PertoDeVoce';
 
 /** Viagens: as minhas (e convites), as que os amigos compartilharam, e criar uma nova. */
 export function Viagens() {
@@ -253,6 +255,8 @@ export function Viagens() {
             {dados.deAmigos.map((v) => <Cartao key={v.id} v={v} extra="Só para ver e se inspirar" />)}
           </div>
         ) : null}
+        {(() => { const agora = ativas.find((v) => grupo(v) === 'agora'); return agora?.destino_id ? <PertoDeVoce destinoId={agora.destino_id} proxima={null} tirar={[]} /> : null; })()}
+        <ParaOndeAgora tirar={ativas.filter((v) => grupo(v) !== 'feitas').map((v) => v.destino)} />
         <div style={{ height: '24px' }} />
       </div>
       <Abas ativa="viagem" />

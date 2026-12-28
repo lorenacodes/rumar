@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 
 import { useDemo } from '../dev/demo';
+import { useSessao } from '../conta/servico';
+import { useNaoLidos } from '../telas/avisos/Avisos';
 import '../styles/menu.css';
 
-export type Aba = 'inicio' | 'descobrir' | 'viagem' | 'social' | 'passaporte';
+export type Aba = 'inicio' | 'descobrir' | 'viagem' | 'social' | 'passaporte' | 'avisos';
 
 /** Ícones de traço (D-076), desenhados aqui: casa, bússola, mala e pessoa. */
 function Icone({ id, ativo }: { id: Aba; ativo: boolean }) {
@@ -13,6 +15,7 @@ function Icone({ id, ativo }: { id: Aba; ativo: boolean }) {
       {id === 'inicio' ? <path {...p} d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /> : null}
       {id === 'descobrir' ? <><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path {...p} d="m15.5 8.5-2 5-5 2 2-5z" /></> : null}
       {id === 'viagem' ? <><rect {...p} x="4" y="8" width="16" height="11.5" rx="2.5" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2" />{ativo ? <path stroke="var(--fundo)" strokeWidth="1.8" d="M4 13h16" /> : <path stroke="currentColor" strokeWidth="1.8" d="M4 13h16" />}</> : null}
+      {id === 'avisos' ? <><path {...p} d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" d="M10 21h4" /></> : null}
       {id === 'passaporte' || id === 'social' ? <><circle {...p} cx="12" cy="8.5" r="3.8" /><path {...p} d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6z" /></> : null}
     </svg>
   );
@@ -29,6 +32,13 @@ const ABAS_DESIGN: { id: Aba; nome: string; rota: string }[] = [
  * Navegação do app (D-022, revista na D-032): começar (Início), explorar (Descobrir), planejar e
  * acompanhar (Viagens) e eu (Perfil). Amigos ficam dentro do Perfil (Perfil → Amigos).
  */
+/** Com conta (28/12, fundadora): Início e Viagens viram uma aba só (Viagens) e a vaga é dos Avisos. */
+const ABAS_CONTA: { id: Aba; nome: string; rota: string }[] = [
+  { id: 'viagem', nome: 'Viagens', rota: '/viagens' },
+  { id: 'descobrir', nome: 'Descobrir', rota: '/descobrir' },
+  { id: 'avisos', nome: 'Avisos', rota: '/notificacoes' },
+  { id: 'passaporte', nome: 'Perfil', rota: '/pessoa/eu' },
+];
 const ABAS_APP: { id: Aba; nome: string; rota: string }[] = [
   { id: 'inicio', nome: 'Início', rota: '/inicio' },
   { id: 'descobrir', nome: 'Descobrir', rota: '/descobrir' },
@@ -40,7 +50,11 @@ const ABAS_APP: { id: Aba; nome: string; rota: string }[] = [
 export function Abas({ ativa, logoAbaixoDoRodape }: { ativa: Aba; logoAbaixoDoRodape?: boolean }) {
   const navegar = useNavigate();
   const demo = useDemo();
-  const ABAS = demo ? ABAS_DESIGN : ABAS_APP;
+  const sessao = useSessao();
+  const naoLidos = useNaoLidos();
+  const ABAS = demo ? ABAS_DESIGN : sessao ? ABAS_CONTA : ABAS_APP;
+  // Com conta não há mais aba Início: a tela inicial é Viagens.
+  if (sessao && !demo && ativa === 'inicio') ativa = 'viagem';
   return (
     <nav
       aria-label="Abas"
@@ -80,7 +94,7 @@ export function Abas({ ativa, logoAbaixoDoRodape }: { ativa: Aba; logoAbaixoDoRo
             {demo ? a.nome : (
               // App (D-076): ícone sobre o nome, com a pílula de destaque na aba ativa (padrão Material).
               <span className="aba-conteudo">
-                <span className={ativo ? 'aba-indicador ativo' : 'aba-indicador'}><Icone id={a.id} ativo={ativo} /></span>
+                <span className={ativo ? 'aba-indicador ativo' : 'aba-indicador'}><Icone id={a.id} ativo={ativo} />{a.id === 'avisos' && naoLidos ? <span className="aba-bolinha" aria-label={`${naoLidos} não lidos`}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}</span>
                 <span>{a.nome}</span>
               </span>
             )}

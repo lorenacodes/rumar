@@ -68,7 +68,7 @@ function Raiz() {
   // Regra 16.6: o voltar do Android faz o mesmo que a seta ← e nunca fecha o app sem querer.
   useEffect(() => {
     const ouvinte = CapApp.addListener('backButton', () => {
-      const raiz = ['/', '/inicio', '/descobrir', '/viagens', '/social', '/perfil'].includes(window.location.hash.slice(1) || '/');
+      const raiz = ['/', '/inicio', '/descobrir', '/viagens', '/notificacoes', '/social', '/perfil'].includes(window.location.hash.slice(1) || '/');
       if (window.history.state?.idx > 0) navegar(-1);
       else if (!raiz) navegar('/inicio');
       else void CapApp.minimizeApp();
@@ -99,6 +99,7 @@ const sob = <T extends Record<string, unknown>>(carregar: () => Promise<T>, nome
 const Descobrir = sob(() => import('./telas/descobrir/Descobrir'), 'Descobrir');
 const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');
+const Avisos = sob(() => import('./telas/avisos/Avisos'), 'Avisos');
 const Cidade = sob(() => import('./telas/cidade/Cidade'), 'Cidade');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
 const Mapinha = sob(() => import('./telas/mapinha/Mapinha'), 'Mapinha');
@@ -194,6 +195,7 @@ const filhos: RouteObject[] = [
   { path: '/pessoa/:id', element: <Pessoa /> },
   { path: '/destinos', element: <Destinos /> },
   { path: '/cidade/:id', element: <Cidade /> },
+  { path: '/notificacoes', element: <Avisos /> },
   { path: '/mapinha', element: <Mapinha /> },
   { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },

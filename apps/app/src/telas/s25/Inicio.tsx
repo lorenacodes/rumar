@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CartaoEmbarque } from '../../ui/embarque';
 import { CampoDinheiro, paraUrl } from '../../ui/CampoDinheiro';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 import { useDemo } from '../../dev/demo';
 
@@ -207,6 +207,26 @@ const Rot = ({ t }: { t: string }) => <h2 style={{ font: "600 18px 'Lexend Exa'"
 // Fotos grandes com a ponta da próxima à vista (D-081): dá para ver que há mais sem rolar a tela inteira.
 const fileira = { display: 'flex', alignItems: 'flex-start', gap: '12px', overflowX: 'auto', margin: '0 -20px', padding: '0 20px 4px', scrollPaddingLeft: '20px', scrollbarWidth: 'none', scrollSnapType: 'x mandatory' } as const;
 const sombraTexto = { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '40px 14px 14px', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.82))', color: '#fff', textAlign: 'left' } as const;
+/** Para onde agora (28/12): os destinos com foto que estavam no Início, agora no fim de Viagens. */
+export function ParaOndeAgora({ tirar = [] }: { tirar?: string[] }) {
+  const [favs, setFavs] = useState<Favorito[]>([]);
+  useEffect(() => { void meusFavoritos().then(setFavs); }, []);
+  const destaques = useMemo(() => ordenar(favs).filter((d) => !tirar.includes(d.nome)).slice(0, 10), [favs, tirar]);
+  const noTopo = new Set(destaques.map((d) => d.nome));
+  const brasil = COM_FOTO.filter((d) => d.pais === 'Brasil' && !noTopo.has(d.nome) && !tirar.includes(d.nome));
+  return (
+    <section aria-label="Para onde agora?">
+      <Rot t="Para onde agora?" />
+      <div role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={fileira}>
+        {destaques.map((d, i, l) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoGrande d={d} favorito={favs.some((f) => f.nome === d.nome)} i={i} total={l.length} /></div>)}
+      </div>
+      {brasil.length ? <><Rot t="No Brasil" />
+      <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div></> : null}
+      <Info rotulo="Fonte das fotos" style={{ marginTop: '4px' }}>Fotos: Wikimedia Commons, com autor e licença em cada foto.</Info>
+    </section>
+  );
+}
+
 /** Avisos de quem tem conta: o que espera resposta e o que falta para aproveitar o app. */
 function Pendencias({ convites, pedidos }: { convites: number; pedidos: number }) {
   const navegar = useNavigate();
@@ -301,8 +321,10 @@ export function Inicio() {
   // Depois da viagem (D-091): nos 14 dias seguintes, convite para avaliar os lugares e postar fotos.
   const [voltou, setVoltou] = useState<Viagem | null>(null);
 
+  // 28/12: com conta, Início e Viagens são uma tela só (Viagens). Aqui fica só quem ainda não entrou.
+  const vaiParaViagens = Boolean(sessao) && !useDemoInicio;
   useEffect(() => {
-    if (!sessao) return;
+    if (!sessao || vaiParaViagens) return;
     void carregarDaConta();
     void carregarPerfil().then((p) => setNome(p?.display_name ?? null));
     void meusFavoritos().then(setFavs);
@@ -344,7 +366,7 @@ export function Inicio() {
       }
     })();
     void estadoExclusao().then((e) => setExclusao(e?.apagaEm ?? null));
-  }, [sessao]);
+  }, [sessao, vaiParaViagens]);
 
   // 27/12: o destino da próxima viagem já aparece no cartão grande; não repete logo abaixo.
   const destaques = useMemo(() => ordenar(favs).filter((d) => !viagem || d.nome !== viagem.destino), [favs, viagem]);
@@ -372,6 +394,7 @@ export function Inicio() {
   const dias = viagem ? diasAte(viagem.data_ida) : null;
   const [avisoPassagem] = useAvisoDaViagem(viagem && !hoje ? viagem.id : null);
 
+  if (vaiParaViagens) return <Navigate to="/viagens" replace />;
   return (
     <main className="tela" data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>

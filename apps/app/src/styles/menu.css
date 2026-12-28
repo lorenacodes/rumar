@@ -26,3 +26,6 @@
 @media (prefers-reduced-motion: reduce) {
   html:not(.modo-design) nav.abas .aba-indicador.ativo, html:not(.modo-design) nav.abas .aba-indicador.ativo::before { animation: none; }
 }
+/* Bolinha de avisos não lidos (28/12). */
+.aba-indicador { position: relative; }
+.aba-bolinha { position: absolute; top: -2px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 11px/17px 'Open Sans'; text-align: center; box-shadow: 0 0 0 2px var(--fundo); }
