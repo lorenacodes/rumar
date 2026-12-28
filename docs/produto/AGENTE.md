@@ -318,3 +318,13 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
   (ex.: restaurante de estrada), não cadastrar: anotar como pendente.
 - Pendentes conhecidos: Ostradamus (Ribeirão da Ilha, sem ponto perto na base), Kanoe e Nelita (endereço divergente),
   Restaurante Y (Foz), Wunderwald (estrada, 6 km do centro), Joinville, Maringá e Londrina (cidades fora da base).
+
+### 28/12/2026 (tarde) — cartões e cidades vizinhas
+- Publicado: foto viva, várias fotos, detalhes, Concluir; depois só arrastar, dica, capa para comida sem foto e
+  cidades vizinhas até 30 km (D-160). Testes: escolher-arrastando 26/26; cidades-vizinhas ok (Aracaju: São
+  Cristóvão, Laranjeiras, Barra dos Coqueiros; La Taipa aparece); vitest 189.
+- Dado: 83 lugares movidos de Aracaju para Barra dos Coqueiros; 15 de Maceió para Coqueiro Seco/Marechal Deodoro.
+  Pendente: atribuir cidade pelo limite do município (IBGE), não por raio, em toda a base.
+- Curadoria de comida e noite: 21 de 5.592 cidades com algum bar/restaurante curado. La Taipa ganhou destaque
+  (indicação da fundadora, sem selo: não há prêmio público). Próximo lote: Aracaju, João Pessoa, Maceió, São Luís,
+  Teresina (todas com 0), por listas públicas de premiação.

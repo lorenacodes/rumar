@@ -1590,3 +1590,18 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Ordem: combina com o jeito de viajar, selo de premiado, pouco divulgado, fama; categorias alternadas.
 - Limite honesto: em Salvador só 3 de 190 lugares com foto têm "o que torna especial" (destaque). A curadoria desse
   texto, cidade a cidade e com fonte, é o que vai deixar os cartões mais fortes.
+
+## D-160 — Cartões: só arrastar, foto viva e cidades vizinhas (28/12/2026)
+- Fundadora, comparando com o Roameo: "acho melhor arrastar que apertar nesse botão". Saíram os botões + e x; ficam
+  arrastar, setas do teclado, "Desfazer" e os botões ocultos para leitor de tela. Na primeira vez o cartão balança.
+- Foto viva: o app mede no aparelho (cor, brilho, contraste) e tira do baralho foto em preto e branco, sépia,
+  desbotada ou escura. Para fotos do Commons usa a miniatura padrão de 500 px (regra da Wikimedia). O cartão só
+  aparece com a foto já carregada. Puxar para cima ou "Ver detalhes" abre o painel; "Concluir" sempre no topo.
+- Comida e noite: quase não há foto aberta de restaurante. Bar, restaurante e café com curadoria (selo ou destaque)
+  entram mesmo sem foto, com capa desenhada (sem foto inventada). Foto achada no Google não entra; pedir licença ao
+  lugar (CHECKLIST 0.9).
+- Cidades vizinhas ("às vezes a pessoa não tem problema em ir para a cidade vizinha"): o baralho traz lugares das
+  cidades até 30 km (comida com curadoria e passeios com foto), com o nome da cidade no cartão e um pouco menos de
+  prioridade. O roteiro automático continua só na cidade (ninguém escolhe ali). Genérico por coordenada.
+- Dado corrigido: 83 lugares de Barra dos Coqueiros (entre eles o La Taipa) estavam como Aracaju, e 15 de Coqueiro
+  Seco e Marechal Deodoro como Maceió. A correção geral (limite real de cada município, IBGE) fica pendente.
