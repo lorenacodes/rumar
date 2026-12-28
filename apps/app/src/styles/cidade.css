@@ -60,6 +60,5 @@
   background: linear-gradient(0deg, #F6F1E9 70%, rgba(246,241,233,0)); }
 .cidade .cidade-mais { border-radius: 50% !important; padding: 0; }
 .cidade .cidade-sec, .cidade .cidade-chip { display: inline-flex; align-items: center; justify-content: center; }
-html:not(.modo-design) .tela button.r-btn.cidade-mais.cidade-mais { border-radius: 50% !important; }
 html:not(.modo-design) .tela button.r-btn.cidade-chip.cidade-chip { border-radius: 999px !important; }
 html:not(.modo-design) .tela button.r-btn.cidade-sec.cidade-sec { border-radius: 999px !important; }

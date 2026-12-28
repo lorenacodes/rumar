@@ -124,7 +124,7 @@ export function Cidade() {
                       <span className="frase">{fraseDoLugar(l) || ROTULO_TIPO[l.tipo]}</span>
                       {dentro ? <span className="ok"><Check /> No roteiro</span> : <span className={`tag ${l.tipo}`}>{ROTULO_TIPO[l.tipo]}</span>}
                     </span>
-                    <button type="button" className={`r-btn cidade-mais ${dentro ? 'dentro' : ''}`} aria-pressed={dentro} aria-label={dentro ? `${l.nome} está no roteiro` : `Adicionar ${l.nome} ao roteiro`} onClick={() => void alternar(l)}>
+                    <button type="button" className={`r-btn cidade-mais ${dentro ? 'dentro' : ''}`} style={{ borderRadius: '50%' }} aria-pressed={dentro} aria-label={dentro ? `${l.nome} está no roteiro` : `Adicionar ${l.nome} ao roteiro`} onClick={() => void alternar(l)}>
                       {dentro ? <Check /> : <span aria-hidden="true">+</span>}
                     </button>
                   </li>
