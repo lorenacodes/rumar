@@ -189,7 +189,13 @@ export function Pessoa() {
             ) : <span className="perfil-ig-sub">{p.origin_city ? p.origin_city.split(',')[0] : null}</span>}
           </div>
         </header>
-        <dl aria-label="Números" className="perfil-ig-numeros">
+        {p.eu ? (
+          <div className="perfil-rodape" aria-label="Números">
+            <button type="button" className="r-btn" onClick={() => navegar('/viagens')}><b>{p.viagens}</b> {p.viagens === 1 ? 'viagem' : 'viagens'}</button>
+            <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><b>{nAmigos}</b> {nAmigos === 1 ? 'amigo' : 'amigos'}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</button>
+          </div>
+        ) : null}
+        <dl aria-label="Números" className="perfil-ig-numeros" hidden={p.eu}>
             {/* 27/12: número zero desanima e não diz nada; só aparece o que já existe (amigos fica: leva à lista). */}
             {p.viagens ? <div><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></div> : null}
             {p.cidades ? <div><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></div> : null}

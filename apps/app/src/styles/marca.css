@@ -199,3 +199,17 @@ html:not(.modo-design) .tela button.r-btn.perfil-editar { position: absolute; to
 .perfil-cartao .perfil-ig-numeros dt { font-size: 12px !important; }
 .perfil-cartao .perfil-ig-botoes:empty { display: none; }
 .perfil-cartao section[aria-label='Sobre']:not(:has(*:not(.perfil-ig-botoes:empty))) { display: none; }
+/* 28/12 (comparação com a referência): cartão do perfil limpo. Branco, uma linha fina separa os números, sem moldura picotada nem selos. */
+.tela .perfil-cartao { background: #fff !important; border: 1px solid #EFE4D6; box-shadow: 0 1px 2px rgba(80,50,30,.04), 0 8px 24px rgba(80,50,30,.05) !important; padding: 18px 18px 0 !important; overflow: hidden; }
+.tela .perfil-cartao::after { display: none !important; }
+.tela .perfil-cartao .perfil-ig-topo > :first-child { outline: none !important; }
+.tela .perfil-cartao .perfil-ig-numeros[hidden] { display: none !important; }
+.perfil-rodape { display: flex; margin: 18px -18px 0; border-top: 1px solid #F1E8DC; }
+html:not(.modo-design) .tela .perfil-rodape button.r-btn { position: relative; flex: 1; min-height: 54px; padding: 0 !important; background: transparent; border-radius: 0 !important; font: 500 15px 'Open Sans'; color: var(--texto-sec); }
+.perfil-rodape button + button { border-left: 1px solid #F1E8DC !important; }
+.perfil-rodape b { font: 700 16px 'Lexend Exa'; color: var(--texto); margin-right: 2px; }
+.perfil-rodape .perfil-ig-ponto { position: relative; top: -6px; margin-left: 4px; }
+html:not(.modo-design) .tela .perfil-cartao button.r-btn.perfil-editar { box-shadow: none; background: #FBF4EC; }
+html:not(.modo-design) .tela .perfil-cartao button.r-btn.perfil-cidade { box-shadow: none; background: #FBF4EC; }
+html:not(.modo-design) .tela .perfil-rodape button.r-btn.r-btn { display: flex !important; align-items: center; justify-content: center !important; gap: 5px; text-align: center; border-radius: 0 !important; }
+html:not(.modo-design) .tela .perfil-rodape button.r-btn + button.r-btn { border-left: 1px solid #F1E8DC !important; }
