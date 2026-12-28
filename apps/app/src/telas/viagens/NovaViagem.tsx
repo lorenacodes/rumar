@@ -264,17 +264,20 @@ export function NovaViagem() {
   );
 
   const PASSOS = ['Para onde', 'Orçamento', 'Quando', 'Hotel e dia a dia', 'Sua viagem'] as const;
+  // 28/12 (fundadora: lançar logo, menos telas): hotel e dia a dia saem do caminho; abrem pelo resumo ("Anotar").
+  const VISIVEIS = ['Para onde', 'Orçamento', 'Quando', 'Sua viagem'] as const;
+  const naBarra = passo <= 3 ? passo : 4;
   const continuar = () => {
     if (passo === 1 && !destino) return setErro('Escolha o destino.');
-    setErro(null); setPasso(passo + 1); window.scrollTo({ top: 0 });
+    setErro(null); setPasso(passo >= 3 ? 5 : passo + 1); window.scrollTo({ top: 0 });
   };
-  const voltarPasso = () => { setErro(null); setPasso(passo - 1); window.scrollTo({ top: 0 }); };
+  const voltarPasso = () => { setErro(null); setPasso(passo === 5 ? 3 : passo === 4 ? 5 : passo - 1); window.scrollTo({ top: 0 }); };
   return (
     <main className="tela" data-tela="nova-viagem" data-real="nova-viagem">
       <div ref={conteudoRef} style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
-        {passo > 1 ? <Voltar rotulo={PASSOS[passo - 2]} aoTocar={voltarPasso} /> : <Voltar para="/viagens" />}
-        <div className="nv-passos" role="progressbar" aria-label="Passos da viagem" aria-valuemin={1} aria-valuemax={PASSOS.length} aria-valuenow={passo} aria-valuetext={`Passo ${passo} de ${PASSOS.length}: ${PASSOS[passo - 1]}`}>
-          {PASSOS.map((n, i) => <span key={n} className={i < passo ? 'feito' : ''} />)}
+        {passo > 1 ? <Voltar rotulo={passo === 4 ? 'Sua viagem' : VISIVEIS[naBarra - 2]} aoTocar={voltarPasso} /> : <Voltar para="/viagens" />}
+        <div className="nv-passos" role="progressbar" aria-label="Passos da viagem" aria-valuemin={1} aria-valuemax={PASSOS.length} aria-valuenow={passo} aria-valuetext={`Passo ${naBarra} de ${VISIVEIS.length}: ${PASSOS[passo - 1]}`}>
+          {VISIVEIS.map((n, i) => <span key={n} className={i < naBarra ? 'feito' : ''} />)}
         </div>
         <h1 style={{ margin: '14px 0 0', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em' }}>
           {passo === 1 ? 'Para onde você vai?' : passo === 2 ? 'Qual o seu orçamento?' : passo === 3 ? 'Quando e qual passagem?' : passo === 4 ? 'Hotel e dia a dia' : 'Sua viagem'}
@@ -285,18 +288,17 @@ export function NovaViagem() {
         {passo === 1 ? (
           <>
         <Rotulo>Destino</Rotulo>
-        {destino ? (
-          <div style={{ position: 'relative', height: '170px', borderRadius: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
-            <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
-            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.78), rgba(5,12,30,0) 60%)' }} />
-            <div style={{ position: 'absolute', left: '14px', right: '96px', bottom: '30px', zIndex: 2, color: '#fff', font: "600 22px/27px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>{rotuloDestino(destino)}</div>
-            <button type="button" className="r-btn" onClick={() => setDestino(null)} style={{ position: 'absolute', right: '12px', bottom: '24px', zIndex: 2, minHeight: '40px', padding: '0 14px', borderRadius: '8px', background: 'rgba(11,31,75,.55)', color: '#fff', fontWeight: 600, fontSize: '14px' }}>Trocar</button>
-          </div>
-        ) : <EscolherDestino aoEscolher={setDestino} placeholder="Busque uma cidade" />}
+        {destino ? null : <EscolherDestino aoEscolher={setDestino} placeholder="Busque uma cidade" />}
         {/* 28/12 (fundadora): o planeta girando; ao escolher a cidade, ele voa até ela. Tocar numa foto também escolhe. */}
         <Suspense fallback={null}>
           <Globo baixo foco={destino ? { lat: destino.lat, lon: destino.lon, nome: destino.nome } : null}
-            aoEscolher={(id) => void destinoPorId(id).then((d) => d && setDestino(d))} />
+            aoEscolher={(id) => void destinoPorId(id).then((d) => d && setDestino(d))}
+            sobre={destino ? (
+              <div className="nv-globo-cidade">
+                <b>{rotuloDestino(destino)}</b>
+                <button type="button" className="r-btn" onClick={() => setDestino(null)} aria-label="Trocar destino">Trocar</button>
+              </div>
+            ) : null} />
         </Suspense>
         {destino && lugaresNaBase !== null ? (
           <div style={{ fontSize: '14px', lineHeight: '20px', color: lugaresNaBase ? 'var(--texto-sec)' : 'var(--ambar)', marginTop: '6px' }}>
@@ -537,7 +539,7 @@ export function NovaViagem() {
       </div>
       <Rodape>
         {passo < PASSOS.length ? (
-          <BotaoPrincipal onClick={continuar}>{passo === 1 ? 'Continuar' : (passo === 4 && !num(diaria) && !num(diaADia)) || (passo === 2 && !faixa && !num(guardado) && !num(mensal)) ? 'Pular' : 'Continuar'}</BotaoPrincipal>
+          <BotaoPrincipal onClick={continuar}>{passo === 1 ? 'Continuar' : passo === 4 ? 'Pronto' : (passo === 2 && !faixa && !num(guardado) && !num(mensal)) ? 'Pular' : 'Continuar'}</BotaoPrincipal>
         ) : (
           <BotaoPrincipal onClick={() => void criar()} disabled={criando}>{criando ? 'Montando o roteiro…' : sessao === null ? 'Criar conta grátis e salvar' : preferencias ? 'Criar viagem' : 'Responder meu jeito de viajar'}</BotaoPrincipal>
         )}

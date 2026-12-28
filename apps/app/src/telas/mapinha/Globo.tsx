@@ -2,7 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 import type { Map as MapaLibre } from 'maplibre-gl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import '../../styles/mapinha.css';
 import FOTOS from '../../dados/fotos.json';
@@ -17,7 +17,7 @@ const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
 const calmo = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const COM_FOTO = Object.entries(FOTOS as Record<string, { arquivo: string }>).filter(([, f]) => f.arquivo.startsWith('fotos/destaque-'));
 
-export function Globo({ aoEscolher, foco = null, baixo = false }: { aoEscolher: (id: string) => void; foco?: { lat: number; lon: number; nome: string } | null; baixo?: boolean }) {
+export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEscolher: (id: string) => void; foco?: { lat: number; lon: number; nome: string } | null; baixo?: boolean; sobre?: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
   // 28/12 (fundadora): na nova viagem, ao escolher a cidade, o planeta para de girar e voa até ela.
   const focoRef = useRef(foco);
@@ -51,7 +51,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false }: { aoEscolher: 
       if (!vivo || !caixa.current) return;
       maplibregl.setWorkerUrl(urlDoWorker);
       try {
-        m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [-45, -12], zoom: 1.15, attributionControl: { compact: true }, renderWorldCopies: false });
+        m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [-45, -12], zoom: 1.15, maxPitch: 78, attributionControl: { compact: true }, renderWorldCopies: false });
       } catch { return; }
       const mapa = m;
       mapaRef.current = m;
@@ -99,7 +99,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false }: { aoEscolher: 
         mapa.on('touchstart', pausa); mapa.on('mousedown', pausa); mapa.on('wheel', pausa);
         mapa.on('touchend', solta); mapa.on('mouseup', solta);
         const gira = () => {
-          if (!mexendo && !focoRef.current && !mapa.isMoving()) { const c = mapa.getCenter(); mapa.setCenter([c.lng + 0.12, c.lat]); }
+          if (!mexendo && !mapa.isMoving()) { if (focoRef.current) { if (mapa.getZoom() > 10) mapa.setBearing(mapa.getBearing() + 0.04); } else { const c = mapa.getCenter(); mapa.setCenter([c.lng + 0.12, c.lat]); } }
           quadro = requestAnimationFrame(gira);
         };
         gira();
@@ -112,18 +112,38 @@ export function Globo({ aoEscolher, foco = null, baixo = false }: { aoEscolher: 
     const mapa = mapaRef.current; const lib = libRef.current;
     if (!pronto || !mapa || !lib) return;
     alvoRef.current?.remove(); alvoRef.current = null;
-    if (!foco) { mapa.easeTo({ zoom: 1.15, duration: calmo() ? 0 : 900 }); return; }
+    const rotulos = (ver: boolean) => { for (const c of mapa.getStyle().layers) if (c.type === 'symbol' && !/poi/.test(c.id)) mapa.setLayoutProperty(c.id, 'visibility', ver ? 'visible' : 'none'); };
+    if (!foco) { try { mapa.setTerrain(null); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom: 1.15, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
+    // 3D realista (o mesmo do mapinha, grátis): relevo real, sombra dos morros, prédios em volume e nomes dos bairros.
+    try {
+      if (!mapa.getSource('relevo')) {
+        const dem = { type: 'raster-dem' as const, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium' as const, tileSize: 256, maxzoom: 14 };
+        mapa.addSource('relevo', { ...dem, attribution: 'Relevo: Mapzen/AWS Terrain Tiles' });
+        mapa.addSource('relevo-sombra', dem);
+        const primeiroRotulo = mapa.getStyle().layers.find((c) => c.type === 'symbol')?.id;
+        mapa.addLayer({ id: 'sombra-morros', type: 'hillshade', source: 'relevo-sombra', paint: { 'hillshade-shadow-color': '#5b4a3a', 'hillshade-highlight-color': '#fff6e6', 'hillshade-accent-color': '#7a6a55', 'hillshade-exaggeration': 0.55 } }, primeiroRotulo);
+        if (mapa.getLayer('building-3d')) {
+          mapa.setLayerZoomRange('building-3d', 13, 24);
+          mapa.setPaintProperty('building-3d', 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, '#efe2cc', 30, '#e6cfae', 120, '#d9b98f']);
+          mapa.setPaintProperty('building-3d', 'fill-extrusion-height', ['*', 1.4, ['coalesce', ['get', 'render_height'], 6]]);
+          mapa.setPaintProperty('building-3d', 'fill-extrusion-vertical-gradient', true);
+        }
+      }
+      mapa.setTerrain({ source: 'relevo', exaggeration: 1.8 });
+    } catch { /* sem 3D: segue plano */ }
+    rotulos(true);
     const el = document.createElement('div');
     el.className = 'globo-alvo';
     el.innerHTML = '<i></i><span></span>';
     el.querySelector('span')!.textContent = foco.nome;
     alvoRef.current = new lib.Marker({ element: el }).setLngLat([foco.lon, foco.lat]).addTo(mapa);
-    mapa.flyTo({ center: [foco.lon, foco.lat], zoom: 2.6, duration: calmo() ? 0 : 2200, essential: true });
+    mapa.flyTo({ center: [foco.lon, foco.lat], zoom: 13.2, pitch: 64, bearing: -20, duration: calmo() ? 0 : 4200, curve: 1.6, essential: true });
   }, [pronto, foco?.lat, foco?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={`globo${baixo ? ' globo--baixo' : ''}${foco ? ' globo--foco' : ''}`}>
       <div ref={caixa} className="globo-mapa" aria-label="Planeta com cidades para escolher" />
+      {sobre ? <div className="globo-sobre">{sobre}</div> : null}
       {n && !foco ? <p className="globo-dica">Gire o planeta e toque numa cidade</p> : null}
     </div>
   );
