@@ -96,6 +96,18 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
     if (ok) { setMsg(`Foto publicada. Obrigado!${ok > 1 ? ` (${ok})` : ''}${erro ? ` ${erro}` : ''}`); setArquivos([]); setLegenda(''); setDeclaro(false); setAberto(false); carregar(); }
     else if (erro) setMsg(erro);
   };
+  // Abriu a avaliação: entrega as fotos escolhidas a ela e fecha esta caixa (uma pergunta só).
+  const atuais = useRef<File[]>([]);
+  atuais.current = arquivos;
+  useEffect(() => {
+    const ao = (e: Event) => {
+      const receber = (e as CustomEvent<(fs: File[]) => void>).detail;
+      if (atuais.current.length) receber(atuais.current);
+      setArquivos([]); setAberto(false);
+    };
+    window.addEventListener('avaliacao-aberta', ao);
+    return () => window.removeEventListener('avaliacao-aberta', ao);
+  }, []);
   const pendentes = minhas.filter((m) => m.status === 'pendente').length;
   const recusadas = minhas.filter((m) => m.status === 'recusada');
 

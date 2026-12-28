@@ -93,6 +93,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
       setGasto(minha.gasto_centavos != null ? textoDeCentavos(minha.gasto_centavos) : '');
     }
     setAberto(true); setMsg(null);
+    // 28/12 (fundadora): fotos já escolhidas na caixa "Fotos de quem foi" vêm junto; a caixa fecha.
+    window.dispatchEvent(new CustomEvent('avaliacao-aberta', { detail: (fs: File[]) => setArquivos((a) => [...a, ...fs].slice(0, cabem)) }));
   };
   const escolher = (lista: FileList | null) => {
     const novos = [...(lista ?? [])].filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
