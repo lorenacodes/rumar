@@ -69,3 +69,11 @@ html:not(.modo-design) .carta::after { content: ''; position: absolute; inset: 0
   background: linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.16) 38%, rgba(255,255,255,0) 46%); }
 html:not(.modo-design) .carta-texto { z-index: 1; padding: 90px 40px 44px; text-align: center; }
 html:not(.modo-design) .carta-texto h3 { font-size: 25px; line-height: 29px; }
+/* 28/12 (fundadora): a janela ocupa a tela toda, da borda até o menu. */
+html:not(.modo-design) .cartas { margin-top: 10px; }
+html:not(.modo-design) .cartas-mesa { height: max(420px, calc(100dvh - 268px)); margin: 0 -14px; }
+html:not(.modo-design) .carta { border-width: 12px; }
+/* Traço fino (fundadora: "muito grosseiro"): moldura de 5 px, contorno de 1 px e sombra leve. */
+html:not(.modo-design) .cartas-mesa { height: max(420px, calc(100dvh - 300px)); }
+html:not(.modo-design) .carta { border-width: 5px; box-shadow: 0 0 0 1px rgba(160,120,90,.22), 0 12px 30px rgba(80,50,30,.16); }
+html:not(.modo-design) .carta::before { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 0 6px 16px rgba(40,25,15,.22); background: none; }
