@@ -2,6 +2,7 @@ import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
+import { localizarEndereco } from '../../lib/endereco';
 import { BlocoNetworking } from '../descobrir/Networking';
 import { Experiencias } from '../descobrir/Experiencias';
 import { precosDeExperiencias } from '../../lib/experiencias';
@@ -867,7 +868,9 @@ function PertoDoRoteiro({ v, centro, doRoteiro, pode, recarregar }: { v: ViagemC
 const NOME_TIPO: Record<string, string> = { hotel: 'Hotel', guest_house: 'Pousada', hostel: 'Hostel', apartment: 'Apartamento', chalet: 'Chalé' };
 
 /** "Já sei onde vou ficar" (D-054): acha a hospedagem na base da cidade e usa a localização no roteiro. */
-function JaSeiOnde({ v, recarregar }: { v: ViagemCompleta; recarregar: () => void }) {
+function JaSeiOnde({ v, recarregar, perto }: { v: ViagemCompleta; recarregar: () => void; perto: { lat: number; lon: number } | null }) {
+  const [buscando, setBuscando] = useState(false);
+  const [naoAchou, setNaoAchou] = useState(false);
   const [aberto, setAberto] = useState(false);
   const [termo, setTermo] = useState('');
   const [achados, setAchados] = useState<Awaited<ReturnType<typeof procurarHospedagem>>>([]);
@@ -878,7 +881,7 @@ function JaSeiOnde({ v, recarregar }: { v: ViagemCompleta; recarregar: () => voi
   if (!aberto) return <button type="button" className="r-btn" onClick={() => setAberto(true)} style={{ ...botaoTexto, display: 'block', marginTop: '6px' }}>{v.hospedagem ? 'Trocar hospedagem' : 'Já sei onde vou ficar'}</button>;
   return (
     <div style={{ marginTop: '10px' }}>
-      <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Nome do hotel ou pousada
+      <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Nome ou endereço do hotel
         <input className="r-input" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} style={campo} />
       </label>
       {achados.map((h) => (
@@ -887,7 +890,17 @@ function JaSeiOnde({ v, recarregar }: { v: ViagemCompleta; recarregar: () => voi
           <b style={{ fontSize: '15px' }}>{h.nome}</b>{h.endereco ? <span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{h.endereco}</span> : null}
         </button>
       ))}
-      {termo.trim().length >= 3 && !achados.length ? <p style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Não achamos. Tente outra parte do nome.</p> : null}
+      {/* 28/12 (fundadora): fora da base, vale o endereço; o roteiro passa a começar perto dele. */}
+      {termo.trim().length >= 5 && !achados.length && perto ? (
+        <button type="button" className="r-btn" disabled={buscando} style={{ ...botaoTexto, display: 'block', marginTop: '8px' }} onClick={() => void (async () => {
+          setBuscando(true); setNaoAchou(false);
+          const p = await localizarEndereco(termo, perto);
+          if (!p) { setBuscando(false); return setNaoAchou(true); }
+          await informarHospedagem(v.viagem.id, { id: `endereco:${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, nome: p.endereco.split(',')[0]!, endereco: p.endereco, lat: p.lat, lon: p.lon }, v.viagem.data_ida, dataMais(v.viagem.data_ida, v.viagem.noites), null);
+          setBuscando(false); setAberto(false); recarregar();
+        })()}>{buscando ? 'Buscando…' : 'Usar este endereço'}</button>
+      ) : null}
+      {naoAchou ? <p style={{ fontSize: '14px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Não achamos. Ponha rua e número.</p> : null}
     </div>
   );
 }
@@ -953,7 +966,7 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
           ) : null}
         </div>
       ) : <p style={{ fontSize: '15px', lineHeight: '22px', margin: 0 }}>Onde você vai ficar?</p>}
-      {pode && v.viagem.destino_id ? <JaSeiOnde v={v} recarregar={recarregar} /> : null}
+      {pode && v.viagem.destino_id ? <JaSeiOnde v={v} recarregar={recarregar} perto={destino} /> : null}
       {!v.hospedagem && v.viagem.destino_id && (comCoord.length || destino) ? <PertoDoRoteiro v={v} centro={centro} doRoteiro={comCoord.length > 0} pode={pode} recarregar={recarregar} /> : null}
       {ligada === false ? (
         <div style={{ marginTop: '10px', padding: '12px 14px', background: 'var(--cartao-2)', fontSize: '14px', lineHeight: '20px' }}>

@@ -328,3 +328,11 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
 - Curadoria de comida e noite: 21 de 5.592 cidades com algum bar/restaurante curado. La Taipa ganhou destaque
   (indicação da fundadora, sem selo: não há prêmio público). Próximo lote: Aracaju, João Pessoa, Maceió, São Luís,
   Teresina (todas com 0), por listas públicas de premiação.
+
+## Regra fixa da curadoria (fundadora, 28/12/2026)
+- Toda pesquisa de hotel, restaurante, bar ou passeio pago registra também a faixa de preço, com fonte
+  (`preco_min_centavos`, `preco_max_centavos`, `preco_fonte`). Assim o roteiro recomenda pelo orçamento
+  (Baixo, Médio, Alto). Sem fonte, deixar vazio; nunca estimar.
+- Textos que dão vontade de ir: frase curta (até ~12 palavras) com fato real e fonte (Wikipédia, site oficial,
+  notícia). Hoje 6.385 de 6.388 lugares famosos estão sem texto, em 127 cidades. A Wikimedia bloqueou esta
+  máquina por excesso de pedidos (429). A nova tentativa está marcada para 29/12 e já inclui a escrita dos textos.

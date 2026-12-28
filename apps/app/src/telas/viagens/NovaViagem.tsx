@@ -9,7 +9,7 @@ import { paisPorCodigo } from '../../lib/moedas';
 import { useDestinoAtual } from '../../state/destino';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
-import { adicionarGasto, criarViagem, listarViagens } from '../../lib/viagens';
+import { adicionarGasto, criarViagem, listarViagens, procurarHospedagem } from '../../lib/viagens';
 import { apagarRascunho, guardarDepoisDaConta, guardarRascunho, lerRascunho } from '../../lib/rascunhoViagem';
 import { carregarPerfil, salvarCidadeDeSaida, useSessao } from '../../conta/servico';
 import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
@@ -32,6 +32,7 @@ import { QuadroVoos } from './QuadroVoos';
 import { OnibusQuemFoi } from './OnibusQuemFoi';
 import { Info } from '../../ui/info';
 import { lazy, Suspense } from 'react';
+import { localizarEndereco } from '../../lib/endereco';
 const Globo = lazy(() => import('../mapinha/Globo').then((m) => ({ default: m.Globo })));
 import { useViajante } from '../../state/viajante';
 import { Aviso, BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
@@ -53,6 +54,8 @@ export function NovaViagem() {
   // 28/12 (fundadora): a que horas chega e sai; o 1º e o último dia do roteiro seguem esses horários.
   const [horaChegada, setHoraChegada] = useState('');
   const [horaSaida, setHoraSaida] = useState('');
+  // 28/12 (fundadora): se o hotel já está definido, o endereço faz cada dia começar perto dele.
+  const [hotel, setHotel] = useState<{ nome: string; endereco: string; lat: number; lon: number } | null>(null);
   const [verValores, setVerValores] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
@@ -237,7 +240,7 @@ export function NovaViagem() {
     const valor = custo || num(orcamento);
     const id = await criarViagem({
       destino: destino.nome, destinoId: destino.id, dataIda, noites, viajantes, orcamento: valor || null, dataDefinida: definida === 'sim', moedaDestino: paisDestino?.moeda ?? null,
-      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa, horaChegada, horaSaida,
+      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa, horaChegada, horaSaida, hotel,
     }, preferencias);
     setCriando(false);
     if (!id) return setErro('Não conseguimos criar a viagem. Confira a internet e tente de novo.');
@@ -381,6 +384,7 @@ export function NovaViagem() {
           <label>Vai embora às<input type="time" className="r-input" value={horaSaida} onChange={(e) => setHoraSaida(e.target.value)} aria-label="Hora que sai da cidade" /></label>
         </div>
         <p className="nv-horas-ajuda">O primeiro e o último dia seguem esses horários.</p>
+        {destino ? <HotelDefinido destino={destino} hotel={hotel} aoMudar={setHotel} /> : null}
         {conflitos.length ? (
           <div role="status" style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
             <b style={{ display: 'block', fontSize: '14px' }}>{(() => { const nomes = [...new Set(conflitos.map(textoConflito))]; return nomes.length > 2 ? `Você já tem ${nomes.length} viagens nesses dias.` : `Você já tem ${nomes.join(' e ')} nesses dias.`; })()}</b>
@@ -579,3 +583,33 @@ function Parte({ id, rotulo, valor, aoMudar, link, textoLink, moeda, dica }: { i
 }
 
 const passoBtn = { width: '48px', height: '48px', border: '2px solid var(--texto)', font: "600 22px 'Open Sans'", display: 'flex', alignItems: 'center', justifyContent: 'center' } as const;
+
+/** 28/12: "Já tem hotel?" Nome (se estiver na base) ou endereço, localizado perto da cidade da viagem. */
+function HotelDefinido({ destino, hotel, aoMudar }: { destino: Destino; hotel: { nome: string; endereco: string } | null; aoMudar: (h: { nome: string; endereco: string; lat: number; lon: number } | null) => void }) {
+  const [texto, setTexto] = useState('');
+  const [buscando, setBuscando] = useState(false);
+  const [naoAchou, setNaoAchou] = useState(false);
+  if (hotel) return (
+    <p className="nv-saida nv-hotel">Hotel: {hotel.nome}
+      <button type="button" className="r-btn" onClick={() => { aoMudar(null); setTexto(''); }} aria-label="Trocar hotel">Trocar</button>
+    </p>
+  );
+  const achar = async () => {
+    setBuscando(true); setNaoAchou(false);
+    const [base] = await procurarHospedagem(destino.id, texto);
+    const ponto = base ? { lat: base.lat, lon: base.lon, endereco: base.endereco ?? texto } : await localizarEndereco(texto, destino);
+    setBuscando(false);
+    if (!ponto) return setNaoAchou(true);
+    aoMudar({ nome: base?.nome ?? ponto.endereco.split(',')[0]!, endereco: ponto.endereco, lat: ponto.lat, lon: ponto.lon });
+  };
+  return (
+    <div className="nv-hotel-campo">
+      <Rotulo><label htmlFor="hotel">Já tem hotel? Endereço ou nome</label></Rotulo>
+      <div style={{ display: 'flex', gap: '8px' }}>
+        <input id="hotel" className="r-input" placeholder="Ex.: Av. Santos Dumont, 1000" value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void achar(); }} style={{ flex: 1, minWidth: 0 }} />
+        <button type="button" className="r-btn nv-hotel-ok" disabled={buscando || texto.trim().length < 5} onClick={() => void achar()}>{buscando ? 'Buscando…' : 'Usar'}</button>
+      </div>
+      {naoAchou ? <p className="nv-horas-ajuda" role="status">Não achamos. Ponha rua e número.</p> : <p className="nv-horas-ajuda">Cada dia começa perto dele.</p>}
+    </div>
+  );
+}

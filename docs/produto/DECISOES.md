@@ -1605,3 +1605,18 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   prioridade. O roteiro automático continua só na cidade (ninguém escolhe ali). Genérico por coordenada.
 - Dado corrigido: 83 lugares de Barra dos Coqueiros (entre eles o La Taipa) estavam como Aracaju, e 15 de Coqueiro
   Seco e Marechal Deodoro como Maceió. A correção geral (limite real de cada município, IBGE) fica pendente.
+
+## D-167 — Nova viagem mais curta, mapa do mapinha, horários e hotel (28/12/2026)
+- Orçamento em faixa: Baixo, Médio ou Alto (sem valor exato). A conta do voo e do dinheiro guardado continua,
+  atrás do link "Anote quanto tem", para quando tivermos uma boa base de preços.
+- Caminho principal com 4 passos: Para onde, Orçamento, Quando, Sua viagem. Hotel e dia a dia abrem pelo resumo.
+- Ao escolher a cidade, o planeta desce até ela e passeia de perto pelos lugares, igual ao mapinha: prédios em
+  volume, foto ou desenho do monumento, e gira com dois dedos. A vista de satélite foi testada e descartada.
+- Horário de chegada e de saída: o 1º dia começa 1 h depois de chegar e o último termina 3 h antes de sair.
+- Hotel já definido: pode-se informar o nome (se estiver na base) ou o endereço, localizado no OpenStreetMap
+  (Nominatim, grátis). Cada dia começa perto dele. Quem informa o hotel depois tem o roteiro remontado: o que a
+  pessoa mexeu fica, e só as paradas automáticas mudam.
+- Regra da curadoria: toda pesquisa de hotel, restaurante ou bar registra a faixa de preço
+  (`preco_min_centavos`, `preco_max_centavos`, `preco_fonte`) com a fonte. Sem fonte, fica vazio.
+- Dados: 3.502 lugares estavam no município errado e foram corrigidos pelo limite oficial do IBGE (ex.: Recife
+  para Olinda, Teresina para Timon).
