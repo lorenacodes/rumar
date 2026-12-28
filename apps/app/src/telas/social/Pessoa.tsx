@@ -165,10 +165,9 @@ export function Pessoa() {
       <div style={{ padding: '0 16px 28px' }}>
         {p.eu ? <AvisoExclusao /> : null}
         <div className="perfil-cartao">
-        <span className="perfil-passaporte" aria-hidden="true">Passaporte Voalá{p.origin_city ? ` · ${p.origin_city.split(',')[0]}` : ''}</span>
         <header className="perfil-ig-topo">
           {p.eu && semFoto ? (
-            <button type="button" className="r-btn perfil-ig-semfoto" onClick={() => navegar('/perfil/nome')} aria-label="Pôr foto de perfil">
+            <button type="button" className="r-btn perfil-ig-semfoto" onClick={() => navegar('/perfil/nome')} aria-label="Pôr foto de perfil" style={{ borderRadius: '50%' }}>
               <Avatar userId={id} nome={nome} tamanho={84} />
               <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="3" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>
             </button>
@@ -176,7 +175,13 @@ export function Pessoa() {
           {/* 28/12: nome e cidade ao lado da foto; os números numa linha própria, sem faixa no meio. */}
           <div className="perfil-ig-quem">
             <h1 className="perfil-ig-nome">{nome}</h1>
-            <span className="perfil-ig-sub">{[p.eu && p.username ? `@${p.username}` : null, p.origin_city ? p.origin_city.split(',')[0] : null].filter(Boolean).join(' · ')}</span>
+            {p.eu ? (
+              <button type="button" className="r-btn perfil-cidade" onClick={() => navegar('/perfil/nome')} aria-label={p.origin_city ? `Cidade de partida: ${p.origin_city.split(',')[0]}. Mudar` : 'Escolher cidade de partida'}>
+                <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                <span>{p.origin_city ? p.origin_city.split(',')[0] : 'De onde você sai?'}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+              </button>
+            ) : <span className="perfil-ig-sub">{p.origin_city ? p.origin_city.split(',')[0] : null}</span>}
           </div>
         </header>
         <dl aria-label="Números" className="perfil-ig-numeros">
@@ -195,8 +200,9 @@ export function Pessoa() {
           <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP); }} />
         ) : (
           <section aria-label="Sobre">
-            {p.bio ? <p className="perfil-ig-bio">{p.bio}</p> : null}
-            {p.gostos_viagem.length ? <ul className="perfil-ig-gostos" aria-label="Gosta numa viagem">{p.gostos_viagem.map((g) => <li key={g}>{GOSTOS_VIAGEM[g]}</li>)}</ul> : null}
+            {/* 28/12: no Início (meu perfil) a bio e os gostos não aparecem; amigos veem. */}
+            {!p.eu && p.bio ? <p className="perfil-ig-bio">{p.bio}</p> : null}
+            {!p.eu && p.gostos_viagem.length ? <ul className="perfil-ig-gostos" aria-label="Gosta numa viagem">{p.gostos_viagem.map((g) => <li key={g}>{GOSTOS_VIAGEM[g]}</li>)}</ul> : null}
             {!p.eu && conexoes?.pessoas.length ? <p className="perfil-ig-sub" style={{ marginTop: '4px' }}>Amigo de {conexoes.pessoas.slice(0, 2).map((x) => x.display_name.split(' ')[0]).join(' e ')}</p> : null}
             <div className="perfil-ig-botoes">
               {p.eu ? <button type="button" className="r-btn" onClick={() => setEditando(true)} aria-label={semBio ? 'Escrever minha bio' : 'Editar bio'}>{semBio ? 'Escrever minha bio' : 'Editar bio'}</button> : null}
