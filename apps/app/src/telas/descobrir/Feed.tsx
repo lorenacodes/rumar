@@ -16,6 +16,7 @@ import { fotosAprovadas } from '../../lib/fotosEnviadas';
 import { useViajante } from '../../state/viajante';
 import { FotoLugar, temFoto } from '../../ui/foto';
 import { nomeLugar } from '../../lib/nomeLugar';
+import { Cartas, type CartaLugar } from './Cartas';
 
 /** Um post do feed: lugar da base (com foto do Commons ou cartão de texto) ou da curadoria de Paris. */
 interface Post {
@@ -298,7 +299,6 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
   const [pagina, setPagina] = useState(0);
   const [fim, setFim] = useState(false);
   const [carregando, setCarregando] = useState(false);
-  const fundo = useRef<HTMLDivElement>(null);
   const ids = cidades.map((c) => c.destino_id);
   const nome = useMemo(() => new Map(cidades.map((c) => [c.destino_id, c.nome])), [cidades]);
   const chave = ids.join(',');
@@ -325,22 +325,15 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
     return () => { vivo = false; };
   }, [chave, categoria, pagina, fim, preferencias]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    const alvo = fundo.current;
-    if (!alvo || fim) return;
-    const obs = new IntersectionObserver((e) => { if (e[0]?.isIntersecting && !carregando) setPagina((n) => n + 1); }, { rootMargin: '600px' });
-    obs.observe(alvo);
-    return () => obs.disconnect();
-  }, [carregando, fim, posts.length]);
 
-  const cats = ORDEM_CATEGORIAS.filter((c) => c !== 'transporte' && c !== 'hospedagem' && (c !== 'trabalho' || preferencias?.networking));
+  const cartas = useMemo<CartaLugar[]>(() => posts.map((p) => ({
+    id: p.id, nome: p.nome, cidade: nome.get(basePorId(p.id)?.destino_id ?? '') ?? '', tipo: p.tipo, foto: p.foto, curadoria: p.curadoria, curioso: p.curioso, gratuito: p.gratuito,
+  })), [posts, nome]);
   return (
-    <section aria-label="Lugares para conhecer">
+    <section aria-label="Mural de lugares">
       {/* D-100: no mural geral, só as fotos (sem fileira de categorias). Categorias ficam dentro de cada cidade. */}
-      <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={nome.get(basePorId(p.id)?.destino_id ?? '') ?? ''} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={null} someSemFoto />} />
-      {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
-      <div ref={fundo} style={{ height: '1px' }} />
-      {fim && !carregando ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', textAlign: 'center', margin: '16px 0 0' }}>{posts.length ? 'Você viu tudo por aqui.' : 'Nada nesta categoria ainda.'}</p> : null}
+      {/* 28/12 (fundadora): no mural geral, cartas de arrastar no lugar da grade. Direita: Quero ir; esquerda: pula. */}
+      <Cartas itens={cartas} aoAbrir={aoAbrir} fim={fim} pedirMais={() => { if (!carregando && !fim) setPagina((n) => n + 1); }} />
     </section>
   );
 }

@@ -20,6 +20,9 @@ await t.getByRole('radio', { name: 'Todos' }).click();
 await t.getByRole('button', { name: 'Salvar viagem' }).click(); await t.waitForTimeout(5000);
 await t.getByRole('button', { name: 'Postar fotos' }).click();
 await t.getByLabel('Escolher fotos e vídeos').setInputFiles(['tools/e2e/foto-teste.jpg', 'tools/e2e/foto-teste.jpg']);
+// 28/12: foto de álbum sempre diz o lugar.
+await t.getByLabel('Procure o lugar da foto').fill('Olinda Art'); await t.waitForTimeout(2500);
+await t.locator('li button').filter({ hasText: /Olinda Art/ }).first().click(); await t.waitForTimeout(400);
 await t.getByRole('button', { name: 'Postar', exact: true }).click(); await t.waitForTimeout(6000);
 confere('foto postada na viagem pública', /postad/i.test((await t.locator('[role=status]').first().textContent().catch(() => '')) ?? ''));
 

@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { comConta as logar } from './lib/conta.mjs';
-const todasCidades = async (p) => { await p.waitForTimeout(2500); const v = p.getByRole('button', { name: 'Voltar para Todas as cidades' }); if (await v.count()) { await v.first().click(); await p.waitForTimeout(1500); } }; // conta em viagem hoje abre na cidade da viagem
+const todasCidades = async (p) => { await p.waitForTimeout(2500); if (/[?&]d=/.test(p.url())) { await p.evaluate(() => { location.hash = '#/descobrir'; }); await p.waitForTimeout(2000); } }; // conta em viagem hoje abre na cidade da viagem; volta ao mural geral
 const OUT = 'tools/e2e/out/curiosos'; mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
@@ -24,7 +24,7 @@ for (const entrar of [true]) {
   console.log(entrar ? '— Com conta' : '— Sem conta');
   const p = await pagina(entrar);
   // 28/12: com conta, a faixa mora no Descobrir (Início virou Viagens).
-  await p.goto(URL + (entrar ? '#/descobrir' : '#/inicio')); await p.waitForTimeout(5000);
+  await p.goto(URL + (entrar ? '#/descobrir' : '#/inicio')); await todasCidades(p); await p.waitForTimeout(2500);
   // Sem conta: a faixa do Início. Com conta: o convite com foto do Descobrir (uma entrada só).
   const faixa = p.getByRole('list', { name: 'Lugares curiosos' });
   let primeiro = null;

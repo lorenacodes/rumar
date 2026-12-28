@@ -13,9 +13,12 @@ for (const largura of [390, 320]) {
   const coracao = p.getByRole('button', { name: /^Meus favoritos/ });
   confere(`${largura}px: coração no topo`, (await coracao.count()) === 1 && ((await coracao.boundingBox())?.y ?? 999) < 120);
   await coracao.click();
-  confere(`${largura}px: menu com destinos e lugares`, (await p.getByRole('menuitem', { name: /Destinos favoritos/ }).count()) === 1 && (await p.getByRole('menuitem', { name: 'Lugares que quero ir' }).count()) === 1);
-  await p.getByRole('menuitem', { name: /Destinos favoritos/ }).click(); await p.waitForTimeout(1500);
-  confere(`${largura}px: abre os destinos favoritos`, /#\/destinos/.test(p.url()));
+  // 28/12: o coração abre um painel com os destinos curtidos e o atalho dos lugares salvos.
+  const painel = p.getByRole('dialog', { name: 'Meus favoritos' });
+  await painel.waitFor({ timeout: 8000 }).catch(() => {});
+  confere(`${largura}px: painel com destinos e lugares`, (await painel.getByText('Destinos que curti').count()) >= 1 && (await painel.getByRole('button', { name: /Lugares que quero ir/ }).count()) === 1);
+  await painel.getByRole('button', { name: /Lugares que quero ir/ }).click(); await p.waitForTimeout(1500);
+  confere(`${largura}px: abre os lugares salvos`, /#\/descobrir\?ver=salvos/.test(p.url()));
   await p.goto(URL + '#/inicio'); await p.waitForTimeout(6000);
   const cartao = p.getByRole('button', { name: /: (Faltam \d+ dias|Falta 1 dia|É hoje|Acontecendo agora)/ }).first();
   if (await cartao.count()) {

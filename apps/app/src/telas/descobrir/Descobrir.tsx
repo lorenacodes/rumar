@@ -277,10 +277,11 @@ export function Descobrir() {
             {/* 28/12: "Para onde dá?" saiu do Início (era redundante com Planejar) e mora aqui, onde se escolhe destino. */}
             <button type="button" className="r-btn vg-link-dinheiro" onClick={() => navegar('/para-onde-da')} style={{ marginTop: '10px' }}>Não sabe para onde? Veja o que cabe no bolso ›</button>
             {/* 28/12: o que era do Início com conta (amigos e curiosos) mora no Descobrir. */}
+            {/* 28/12: as cartas vêm logo depois da busca (o cartão inteiro cabe na tela); o resto vem depois. */}
+            {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
             {sessao ? <ViagensDaGalera /> : null}
             {sessao ? <AmigosEstiveram /> : null}
             <ConviteCuriosidades />
-            {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
           </>
         ) : null}
 

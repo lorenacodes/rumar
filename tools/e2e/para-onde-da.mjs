@@ -41,7 +41,7 @@ if (await outra.count()) {
   await cartoes.first().click(); await p.waitForTimeout(9000);
   const u = new globalThis.URL(p.url().replace('#/', ''));
   confere('abre a Nova viagem com data do voo, valor e aeroporto', u.pathname.endsWith('/viagens/nova') && /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('ida') ?? '') && u.searchParams.get('g') === '1500' && /^[A-Z]{3}$/.test(u.searchParams.get('sai') ?? ''));
-  await passo(p, 2); const guardadoCampo = await p.locator('#guardado').inputValue();
+  await passo(p, 2); { const an = p.getByRole('button', { name: /Anote quanto tem/ }); if (await an.count()) { await an.click(); await p.waitForTimeout(300); } } const guardadoCampo = await p.locator('#guardado').inputValue();
   await passo(p, 3); const idaCampo = await p.locator('#ida').inputValue();
   confere('Nova viagem com a data e o valor preenchidos', idaCampo === u.searchParams.get('ida') && guardadoCampo === '1.500,00');
 } else console.log('   - Aracaju com passagens suficientes hoje; alternativa não conferida');
@@ -51,9 +51,11 @@ console.log('— Com conta (cidade do perfil), 1366 px');
 p = await nova(1366);
 await idade(p);
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.tempo@bovair.com.br'); await p.locator('#senha').fill(senha); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4500);
-await p.goto(URL + '#/viagens'); await p.waitForTimeout(3000);
-const atalho = p.getByRole('button', { name: /Para onde dá\?/ });
-confere('em Viagens, atalho "Para onde dá?"', await atalho.isVisible());
+// 28/12: o atalho mora no Descobrir (mural geral). Conta em viagem abre na cidade: volta ao mural.
+await p.goto(URL + '#/descobrir'); await p.waitForTimeout(3000);
+if (/[?&]d=/.test(p.url())) { await p.evaluate(() => { location.hash = '#/descobrir'; }); await p.waitForTimeout(2000); }
+const atalho = p.getByRole('button', { name: /Não sabe para onde\?/ });
+confere('no Descobrir, atalho "Não sabe para onde?"', await atalho.isVisible());
 await atalho.click(); await p.waitForTimeout(1000);
 confere('cidade de saída vem do perfil (não pergunta)', !(await p.locator('#saida').count()) && /Saindo de /.test(await p.locator('.pod-saida').innerText()));
 const cartoes2 = p.locator('.pod-cartao');

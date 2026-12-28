@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { Info } from '../../ui/info';
 import { Check } from '../../ui/check';
 import { useState, type ReactNode } from 'react';
@@ -293,7 +294,8 @@ function TarefasPessoais({ v, etapa, tarefas, recarregar }: { v: ViagemCompleta;
 }
 
 function Moldura({ titulo, fechar, children }: { titulo: string; fechar: () => void; children: ReactNode }) {
-  return (
+  // No body (portal): dentro da tela, uma camada mãe prendia a folha embaixo do menu de abas e o Salvar ficava coberto.
+  return createPortal(
     <div role="dialog" aria-modal="true" aria-label={titulo} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'flex-end' }} onClick={fechar}>
       <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--fundo)', color: 'var(--texto)', width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: '18px 20px calc(18px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -302,7 +304,8 @@ function Moldura({ titulo, fechar, children }: { titulo: string; fechar: () => v
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

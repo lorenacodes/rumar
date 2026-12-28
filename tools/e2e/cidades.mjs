@@ -8,7 +8,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { passo } from './lib/passos.mjs';
-const todasCidades = async (p) => { await p.waitForTimeout(2500); const v = p.getByRole('button', { name: 'Voltar para Todas as cidades' }); if (await v.count()) { await v.first().click(); await p.waitForTimeout(1500); } }; // conta em viagem hoje abre na cidade da viagem
+const todasCidades = async (p) => { await p.waitForTimeout(2500); if (/[?&]d=/.test(p.url())) { await p.evaluate(() => { location.hash = '#/descobrir'; }); await p.waitForTimeout(2000); } }; // conta em viagem hoje abre na cidade da viagem; volta ao mural geral
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 mkdirSync(OUT, { recursive: true });
 const URL = process.env.URL ?? 'http://localhost:8793/';

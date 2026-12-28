@@ -1,0 +1,47 @@
+/* Descobrir em cartas (28/12): uma foto grande por vez, coração e X que crescem ao arrastar. */
+.cartas { margin-top: 16px; }
+.cartas-mesa { position: relative; height: max(400px, min(118vw, 560px, calc(100dvh - 330px))); }
+.cartas-aura { position: absolute; inset: -30px -40px; border-radius: 40px; pointer-events: none; filter: blur(28px); transition: opacity .12s linear; z-index: 0; }
+.cartas-aura--sim { background: radial-gradient(closest-side, rgba(228,87,63,.55), rgba(228,87,63,0)); }
+.cartas-aura--nao { background: radial-gradient(closest-side, rgba(90,78,70,.45), rgba(90,78,70,0)); }
+.cartas-arrastar { position: absolute; inset: 0; z-index: 3; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.cartas-arrastar:active { cursor: grabbing; }
+.carta { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; background: #EADFD2; box-shadow: 0 2px 4px rgba(80,50,30,.08), 0 16px 36px rgba(80,50,30,.18); transition: transform .2s ease; }
+.carta--1 { z-index: 2; }
+.carta--2 { z-index: 1; opacity: .85; }
+.cartas-arrastar .carta { transition: none; }
+.carta-foto, .carta-foto > div { position: absolute; inset: 0; height: 100%; }
+.carta-foto img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; filter: saturate(1.12) contrast(1.04); }
+.carta-texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 20px 20px; color: #fff; background: linear-gradient(180deg, rgba(30,18,10,0) 0%, rgba(30,18,10,.5) 40%, rgba(30,18,10,.82) 100%); }
+.carta-texto small { display: block; font: 600 13px/17px 'Open Sans'; opacity: .92; }
+.carta-texto h3 { margin: 4px 0 0; font: 600 27px/31px 'Lexend Exa'; letter-spacing: -0.02em; text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+.carta-texto p { margin: 8px 0 0; font-size: 15px; line-height: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cartas-simbolo { position: absolute; left: 50%; top: 44%; width: 128px; height: 128px; z-index: 4; pointer-events: none; filter: drop-shadow(0 10px 18px rgba(60,20,10,.35)); }
+.cartas-estouro { position: absolute; left: 50%; top: 44%; width: 128px; height: 128px; z-index: 5; pointer-events: none; transform: translate(-50%, -50%); animation: cartas-estoura .55s cubic-bezier(.2,.8,.3,1) forwards; filter: drop-shadow(0 10px 18px rgba(60,20,10,.35)); }
+@keyframes cartas-estoura {
+  0% { transform: translate(-50%, -50%) scale(.9); opacity: 1; }
+  35% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; }
+  100% { transform: translate(-50%, -70%) scale(1.6); opacity: 0; }
+}
+.cartas-faiscas { position: absolute; left: 50%; top: 44%; width: 0; height: 0; z-index: 4; pointer-events: none; }
+.cartas-faiscas i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #FF8A73; animation: cartas-faisca .6s ease-out forwards; }
+.cartas-faiscas i:nth-child(2n) { background: #F2B84B; width: 9px; height: 9px; }
+.cartas-faiscas i:nth-child(1) { --x: 0px; --y: -120px; }
+.cartas-faiscas i:nth-child(2) { --x: 100px; --y: -70px; }
+.cartas-faiscas i:nth-child(3) { --x: 110px; --y: 50px; }
+.cartas-faiscas i:nth-child(4) { --x: -10px; --y: 110px; }
+.cartas-faiscas i:nth-child(5) { --x: -110px; --y: 45px; }
+.cartas-faiscas i:nth-child(6) { --x: -100px; --y: -75px; }
+@keyframes cartas-faisca { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
+.cartas-dica { animation: cartas-balanca 1.6s ease-in-out .5s 1; }
+@keyframes cartas-balanca { 0%, 100% { transform: translateX(0) rotate(0); } 30% { transform: translateX(46px) rotate(3deg); } 65% { transform: translateX(-34px) rotate(-2deg); } }
+.cartas-vazio { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 24px; border-radius: 26px; background: #F3EADF; color: var(--texto-sec); font-size: 15px; }
+.cartas-vazio b { font: 600 20px/26px 'Lexend Exa'; color: var(--texto); letter-spacing: -0.02em; }
+.cartas-aviso { min-height: 20px; margin-top: 12px; text-align: center; font: 600 14px/20px 'Open Sans'; color: #A8432E; }
+.cartas-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+html:not(.modo-design) .tela button.r-btn.cartas-desfazer { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px !important; border-radius: 999px !important; background: #fff; color: var(--texto-sec); font: 600 14px 'Open Sans'; box-shadow: 0 1px 2px rgba(80,50,30,.08), 0 4px 12px rgba(80,50,30,.08); }
+html:not(.modo-design) .tela button.r-btn.cartas-desfazer:disabled { opacity: .4; }
+.cartas-legenda { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-sec); }
+.cartas-legenda-x, .cartas-legenda-c { display: inline-block; width: 18px; height: 18px; }
+.cartas-legenda-sep { width: 1px; height: 14px; background: var(--linha); margin: 0 4px; }
+@media (prefers-reduced-motion: reduce) { .cartas-estouro, .cartas-faiscas i, .cartas-dica { animation: none; opacity: 0; } }

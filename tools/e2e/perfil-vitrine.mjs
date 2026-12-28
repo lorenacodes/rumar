@@ -52,23 +52,20 @@ await pb.goto(URL + '#/perfil'); await pb.waitForTimeout(3000);
 await pb.getByRole('button', { name: 'Ver meu perfil' }).click(); await pb.waitForTimeout(4000);
 confere('Perfil > Ver meu perfil abre a vitrine', /#\/pessoa\/eu/.test(pb.url()) && (await pb.locator('[data-tela="pessoa"] h1').count()) === 1);
 { const n = await pb.locator('dl[aria-label="Números"] dd').allInnerTexts(); confere(`mostra números sem zeros (${n.join(', ')})`, n.length >= 1 && n.slice(0, -1).every((x) => x !== '0')); }
-confere('sem bio: botão "Escrever minha bio"', await pb.getByRole('button', { name: 'Escrever minha bio' }).isVisible());
-await pb.getByRole('button', { name: 'Escrever minha bio' }).click();
+// 28/12: a bio se edita pelos Ajustes (abre o perfil com ?bio=1); os gostos saíram daqui (Meu jeito de viajar).
+await pb.goto(URL + '#/pessoa/eu?bio=1'); await pb.waitForTimeout(3000);
+confere('Ajustes > Bio abre o campo da bio', await pb.locator('#bio').isVisible());
 await pb.locator('#bio').fill('Viajo pela comida e por praias calmas.');
-for (const g of ['Praia', 'Comer bem', 'Fotografar', 'Natureza', 'Trilhas', 'Cultura']) await pb.getByRole('button', { name: g, exact: true }).click();
-confere('7º gosto fica desativado', await pb.getByRole('button', { name: 'Compras', exact: true }).isDisabled());
-await pb.getByRole('button', { name: 'Natureza', exact: true }).click(); await pb.getByRole('button', { name: 'Trilhas', exact: true }).click(); await pb.getByRole('button', { name: 'Cultura', exact: true }).click();
 await pb.getByRole('button', { name: 'Salvar' }).click(); await pb.waitForTimeout(2500);
-const txtB = await pb.locator('main').innerText();
-confere('bio salva aparece', txtB.includes('Viajo pela comida e por praias calmas.'));
-confere('gostos aparecem (3)', (await pb.locator('ul[aria-label="Gosta numa viagem"] li').count()) === 3);
+confere('bio salva fecha o editor', (await pb.locator('#bio').count()) === 0);
+await pb.goto(URL + '#/pessoa/eu'); await pb.waitForTimeout(3000);
 await pb.getByRole('button', { name: /Porto de Galinhas.*abrir/ }).click(); await pb.waitForTimeout(800);
 confere('meu perfil: viagem na grade, com "quem vê" ao abrir', /Amigos veem|Só quem vai|Todos veem/.test(await pb.getByRole('dialog').innerText()));
 await pb.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(400);
 await pb.getByRole('tab', { name: 'Fotos' }).click(); await pb.waitForTimeout(2500);
 confere('aba Fotos mostra a grade', (await pb.locator('[role="tabpanel"] img').count()) > 0);
-await pb.reload(); await pb.waitForTimeout(4000);
-confere('bio continua depois de recarregar', (await pb.locator('main').innerText()).includes('Viajo pela comida'));
+await pb.goto(URL + '#/pessoa/eu?bio=1'); await pb.reload(); await pb.waitForTimeout(4000);
+confere('bio continua depois de recarregar', (await pb.locator('#bio').inputValue()).includes('Viajo pela comida'));
 
 // Feed: a viagem da Bia aparece para ela como "Você", com tempo relativo.
 const feedRota = readFileSync('apps/app/src/App.tsx', 'utf8').match(/path: '([^']+)', element: <FeedViagens/)?.[1] ?? '/feed';
@@ -83,7 +80,6 @@ const pa = await sessao('e2e.ana@bovair.com.br', 320);
 await pa.goto(URL + `#/pessoa/${bia.user.id}`); await pa.waitForTimeout(5000);
 const txtA = await pa.locator('main').innerText();
 confere('Ana vê a bio da Bia', txtA.includes('Viajo pela comida e por praias calmas.'));
-confere('Ana vê os gostos da Bia', (await pa.locator('ul[aria-label="Gosta numa viagem"] li').count()) === 3);
 confere('Ana não vê "Editar bio"', (await pa.getByRole('button', { name: /Editar bio|Escrever minha bio/ }).count()) === 0);
 confere('Ana não vê "quem vê" (é só para a dona)', !/Amigos veem|Só quem vai|Todos veem/.test(txtA));
 const larg = await pa.evaluate(() => document.documentElement.scrollWidth);

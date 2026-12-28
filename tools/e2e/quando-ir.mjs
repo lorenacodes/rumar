@@ -40,7 +40,7 @@ for (const logado of [false, true]) {
   const precos = await q.locator('.quando-ir-mes').allInnerTexts();
   confere(`${nome}: meses com preço (${precos.length})`, precos.length >= 1 && precos.every((t) => reais(t) > 0));
 
-  await passo(p, 2); await p.locator('#guardado').fill('100000'); await passo(p, 3); await p.waitForTimeout(600);
+  await passo(p, 2); { const an = p.getByRole('button', { name: /Anote quanto tem/ }); if (await an.count()) { await an.click(); await p.waitForTimeout(300); } } await p.locator('#guardado').fill('100000'); await passo(p, 3); await p.waitForTimeout(600);
   confere(`${nome}: sem hotel anotado, não diz "dá para ir": diz quanto sobra por dia (D-122)`, /^Em \w+, sobram R\$\s?[\d.]+ por dia\./.test(await q.locator('.quando-ir-titulo').innerText()));
   confere(`${nome}: barra divide o dinheiro entre passagem e sobra`, /Passagem R\$\s?[\d.]+\s+Sobra R\$\s?[\d.]+/.test(await q.locator('.quando-ir-legenda').innerText()) && await q.getByText(/^Você terá R\$/).isVisible());
   confere(`${nome}: cada mês mostra quanto sobra por dia`, (await q.locator('.quando-ir-mes small').count()) === (await q.locator('.quando-ir-mes').count()));
@@ -48,7 +48,7 @@ for (const logado of [false, true]) {
   await passo(p, 4); await p.locator('#diaria').fill('200'); await passo(p, 3); await p.waitForTimeout(600);
   confere(`${nome}: com hotel anotado, volta a dizer "Dá para ir em"`, /^Dá para ir em \w+\./.test(await q.locator('.quando-ir-titulo').innerText()) && !(await q.locator('.quando-ir-barra').count()));
   await passo(p, 4); await p.locator('#diaria').fill(''); await passo(p, 3); await p.waitForTimeout(300);
-  await passo(p, 2); await p.locator('#guardado').fill('1,00'); await p.locator('#mensal').fill('1,00'); await passo(p, 3); await p.waitForTimeout(600);
+  await passo(p, 2); { const an = p.getByRole('button', { name: /Anote quanto tem/ }); if (await an.count()) { await an.click(); await p.waitForTimeout(300); } } await p.locator('#guardado').fill('1,00'); await p.locator('#mensal').fill('1,00'); await passo(p, 3); await p.waitForTimeout(600);
   confere(`${nome}: com pouco dinheiro, diz que ainda não dá e quanto guardar`, /Ainda não dá/.test(await q.innerText()) && /Guardando R\$\s?[\d.]+ por mês, dá em \w+/.test(await q.innerText()));
 
   const ultimo = q.locator('.quando-ir-mes').last();
