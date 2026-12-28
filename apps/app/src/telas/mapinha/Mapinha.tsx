@@ -71,7 +71,7 @@ export function Mapinha() {
     return () => { vivo = false; };
   }, [destino]);
 
-  const tipos = useMemo(() => (['famoso', 'praia', 'escondido', 'noite', 'gratis'] as const).filter((t) => lugares?.some((l) => l.tipo === t)), [lugares]);
+  const tipos = useMemo(() => (['viajantes', 'famoso', 'praia', 'escondido', 'noite', 'gratis'] as const).filter((t) => lugares?.some((l) => l.tipo === t)), [lugares]);
   const visivel = (l: LugarMapinha) => filtro === 'todos' || l.tipo === filtro;
 
   // Tocar no lugar só abre o cartão; quem decide é o botão "Adicionar ao roteiro" (D-164).
@@ -176,7 +176,7 @@ function Cartao({ l, noRoteiro, aoAlternar }: { l: LugarMapinha; noRoteiro: bool
         <b>{l.nome}</b>
         <span className="frase">{fraseDoLugar(l)}</span>
         <Info>
-          {l.tipo === 'gratis' ? 'Grátis segundo ' : l.tipo === 'escondido' || l.tipo === 'noite' ? 'Escolha da ' : l.tipo === 'praia' ? 'Praia segundo o ' : 'Fama: '}
+          {l.tipo === 'viajantes' ? '' : l.tipo === 'gratis' ? 'Grátis segundo ' : l.tipo === 'escondido' || l.tipo === 'noite' ? 'Escolha da ' : l.tipo === 'praia' ? 'Praia segundo o ' : 'Fama: '}
           {l.fonte_url ? <a href={l.fonte_url} target="_blank" rel="noreferrer">{l.fonte ?? 'fonte'}</a> : (l.fonte ?? 'Curadoria Voalá')}.
           {l.foto ? ' Foto: Wikimedia Commons.' : ''}
         </Info>

@@ -65,7 +65,7 @@ ok('Bia NÃO posta no álbum da viagem da Ana', album.status >= 400);
 // A Ana sobe uma foto na viagem PRIVADA; a Bia (amiga) não pode listar nem baixar.
 const caminho = `${ana.id}/${trip}_11111111-1111-1111-1111-111111111111.jpg`;
 await fetch(`${URL}/storage/v1/object/fotos-viagem/${caminho}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${ana.token}`, 'Content-Type': 'image/jpeg' }, body: new Uint8Array([255, 216, 255, 217]) });
-await A('/rest/v1/viagem_fotos', { method: 'POST', body: JSON.stringify({ trip_id: trip, user_id: ana.id, caminho }) });
+await A('/rest/v1/viagem_fotos', { method: 'POST', body: JSON.stringify({ trip_id: trip, user_id: ana.id, caminho, place_id: 'osm-n11623363969' }) });
 const lista = await (await fetch(`${URL}/storage/v1/object/list/fotos-viagem`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${bia.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: `${ana.id}/` }) })).json().catch(() => []);
 ok('Bia NÃO vê na lista a foto da viagem privada da Ana', !(Array.isArray(lista) && lista.some((f) => f.name?.startsWith(trip))));
 const baixa = await fetch(`${URL}/storage/v1/object/authenticated/fotos-viagem/${caminho}`, { headers: { apikey: KEY, Authorization: `Bearer ${bia.token}` } });

@@ -24,27 +24,25 @@ async function pagina(entrar) {
 if (ETAPA === '1') {
   const t = await pagina(true);
   await t.goto(URL + `#/lugar/${LUGAR}`); await t.waitForTimeout(3500);
-  confere('página do restaurante convida a mostrar o prato', await t.getByText('Mostre o prato que você comeu.').first().waitFor({ timeout: 10000 }).then(() => true, () => false));
-  await t.getByRole('button', { name: /Mandar foto/ }).click();
-  await t.locator('input[type=file]').setInputFiles('apps/app/public/fotos/destaque-sao-paulo.jpg'); await t.waitForTimeout(800);
-  confere('enviar fica desligado sem a declaração', await t.getByRole('button', { name: 'Publicar foto' }).isDisabled());
-  await t.getByRole('radio', { name: 'Prato ou bebida' }).click();
-  await t.getByLabel(/Nome do prato/).fill('Teste automático (apagar)');
-  await t.locator('input[type=checkbox]').check();
+  confere('página do restaurante convida a mostrar o prato', await t.getByText('Mostre o que você comeu.').first().waitFor({ timeout: 10000 }).then(() => true, () => false));
+  // 28/12 (fundadora): um só lugar para mandar foto: o botão abre a avaliação.
+  await t.getByRole('button', { name: /Mandar foto/ }).click(); await t.waitForTimeout(800);
+  confere('mandar foto abre a avaliação', await t.locator('#avaliar').isVisible());
+  await t.getByRole('radio', { name: '5 de 5' }).click();
+  await t.locator('#avaliar input[type=file]').setInputFiles('apps/app/public/fotos/destaque-sao-paulo.jpg'); await t.waitForTimeout(800);
+  await t.getByLabel(/São minhas/).check();
+  await t.getByLabel('Comentário').fill('Teste automático (apagar)');
   await t.screenshot({ path: `${OUT}/01-formulario.png`, fullPage: true });
-  await t.getByRole('button', { name: 'Publicar foto' }).click(); await t.waitForTimeout(5000);
-  confere('publicada na hora (D-072)', (await t.getByText(/Foto publicada/).count()) === 1);
+  await t.getByRole('button', { name: /^Publicar$/ }).click(); await t.waitForTimeout(6000);
+  confere('publicada na hora (D-072)', (await t.getByText(/Avaliação publicada/).count()) === 1);
   await t.screenshot({ path: `${OUT}/02-enviada.png`, fullPage: true });
   const a = await pagina(false);
   await a.goto(URL + `#/lugar/${LUGAR}`); await a.waitForTimeout(3500);
-  confere('sem conta, a foto já aparece', (await a.locator('section[aria-label="Fotos de quem foi"] img').count()) >= 1);
-  // Limpa (D-083): apaga pela tela "Minhas fotos" (testa o apagar e não deixa foto de teste no ar).
+  confere('sem conta, a foto já aparece', (await a.locator('section[aria-label="Avaliações"] img').count()) >= 1);
+  // Limpa: a lixeira do cartão apaga a avaliação e a foto.
   t.on('dialog', (d) => d.accept());
-  await t.goto(URL + '#/perfil/fotos'); await t.waitForTimeout(4000);
-  const antes = await t.getByRole('list', { name: 'Fotos' }).locator('img').count();
-  await t.getByRole('list', { name: 'Fotos' }).getByRole('button').first().click(); await t.waitForTimeout(800);
-  await t.getByRole('dialog', { name: 'Foto' }).getByRole('button', { name: 'Apagar' }).click(); await t.waitForTimeout(3000);
-  confere('apaga a própria foto em Minhas fotos', (await t.getByRole('list', { name: 'Fotos' }).locator('img').count().catch(() => 0)) === antes - 1);
+  await t.getByRole('button', { name: 'Apagar minha avaliação' }).click(); await t.waitForTimeout(3000);
+  confere('lixeira apaga a avaliação e a foto', (await t.getByText('Teste automático (apagar)').count()) === 0);
 } else if (ETAPA === '3') {
   // Depois de marcar como recusada no banco: Tempo vê o aviso e apaga (limpa o teste).
   const t = await pagina(true);

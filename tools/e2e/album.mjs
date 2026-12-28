@@ -16,6 +16,9 @@ await p.getByRole('button', { name: /Recife/ }).first().click(); await p.waitFor
 const antes = await p.locator('section[aria-label="Fotos da viagem"] img').count();
 await p.getByRole('button', { name: 'Postar fotos' }).click();
 await p.getByLabel('Escolher fotos e vídeos').setInputFiles('tools/e2e/foto-teste.jpg');
+// 28/12: toda foto do álbum diz o lugar.
+await p.getByLabel('Procure o lugar da foto').fill('Marco Zero'); await p.waitForTimeout(2500);
+await p.locator('section[aria-label="Fotos da viagem"] li button, li button').filter({ hasText: /Marco Zero/ }).first().click(); await p.waitForTimeout(400);
 await p.getByLabel(/Legenda/).fill('Teste automático do álbum');
 await p.getByRole('button', { name: 'Postar', exact: true }).click(); await p.waitForTimeout(6000);
 confere('foto postada', /Foto postada/.test((await p.locator('[role=status]').first().textContent().catch(() => '')) ?? ''));

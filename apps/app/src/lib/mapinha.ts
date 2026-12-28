@@ -9,7 +9,7 @@ import { destinoPorId, destinoPorNome, type Destino } from './lugares';
 import { hojeLocal } from './datas';
 import { md5 } from './md5';
 
-export type TipoMapinha = 'famoso' | 'praia' | 'escondido' | 'noite' | 'gratis';
+export type TipoMapinha = 'viajantes' | 'famoso' | 'praia' | 'escondido' | 'noite' | 'gratis';
 export interface LugarMapinha {
   id: string;
   place_id: string | null;
@@ -24,8 +24,8 @@ export interface LugarMapinha {
   fonte_url: string | null;
 }
 
-export const ROTULO_TIPO: Record<TipoMapinha, string> = { famoso: 'Clássico', praia: 'Praia', escondido: 'Pouco conhecido', noite: 'À noite', gratis: 'Grátis' };
-export const NOME_FILTRO: Record<TipoMapinha | 'todos', string> = { todos: 'Todos', famoso: 'Famosos', praia: 'Praias', escondido: 'Pouco conhecidos', noite: 'À noite', gratis: 'Grátis' };
+export const ROTULO_TIPO: Record<TipoMapinha, string> = { viajantes: 'Foto de quem foi', famoso: 'Clássico', praia: 'Praia', escondido: 'Pouco conhecido', noite: 'À noite', gratis: 'Grátis' };
+export const NOME_FILTRO: Record<TipoMapinha | 'todos', string> = { todos: 'Todos', viajantes: 'De quem foi', famoso: 'Famosos', praia: 'Praias', escondido: 'Pouco conhecidos', noite: 'À noite', gratis: 'Grátis' };
 
 const NOME_CATEGORIA: Record<string, string> = {
   atracoes: 'Ponto turístico', historico: 'Lugar histórico', natureza: 'Natureza', praias: 'Praia', museus: 'Museu',
@@ -58,8 +58,28 @@ export async function lugaresDoMapinha(destinoId: string): Promise<LugarMapinha[
   const { data, error } = await supabase.rpc('mapinha_da_cidade', { p_destino: destinoId });
   if (error) return [];
   const lista = ((data ?? []) as LugarMapinha[]).filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon));
+  // 28/12 (fundadora): lugares que os usuários cadastram e fotografam entram no mapinha com a foto deles.
+  const deViajantes = await lugaresComFotoDeViajante(destinoId).catch(() => []);
+  for (const v of deViajantes) {
+    const ja = lista.find((l) => l.place_id === v.place_id);
+    if (ja) { if (!ja.foto) ja.foto = v.foto; } else lista.unshift(v);
+  }
   cache.set(destinoId, lista);
   return lista;
+}
+
+/** Lugares da cidade com foto aprovada de quem foi (a mais recente de cada lugar, até 12). */
+async function lugaresComFotoDeViajante(destinoId: string): Promise<LugarMapinha[]> {
+  // Só perfis públicos e fotos aprovadas (filtrado no banco).
+  const { data } = await supabase.rpc('fotos_viajantes_da_cidade', { p_destino: destinoId });
+  const linhas = (data ?? []) as { place_id: string; caminho: string; nome: string; lat: number; lon: number; categoria: string; destaque: string | null }[];
+  const lugares = new Map(linhas.map((l) => [l.place_id, { id: l.place_id, nome: l.nome, lat: l.lat, lon: l.lon, categoria: l.categoria, destaque: l.destaque }]));
+  const pares = linhas.map((l) => [l.place_id, l.caminho] as const);
+  if (!pares.length) return [];
+  const { data: ass } = await supabase.storage.from('fotos-enviadas').createSignedUrls(pares.map(([, c]) => c), 60 * 60 * 6);
+  const url = new Map((ass ?? []).map((x) => [x.path, x.signedUrl]));
+  return pares.map(([id, c]) => { const l = lugares.get(id)!; return { id: `v-${id}`, place_id: id, nome: l.nome, lat: l.lat, lon: l.lon, foto: url.get(c) ?? null, texto: l.destaque, categoria: l.categoria, tipo: 'viajantes' as const, fonte: 'Foto de quem foi', fonte_url: null }; })
+    .filter((l) => l.foto && Number.isFinite(l.lat) && Number.isFinite(l.lon));
 }
 
 /** Próxima viagem da pessoa (ainda não terminou), para o mapinha já abrir nessa cidade. */

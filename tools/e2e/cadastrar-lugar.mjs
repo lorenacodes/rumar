@@ -17,7 +17,7 @@ const b = await rpc('cadastrar_lugar', { ...base, p_nome: nome.toUpperCase(), p_
 confere('banco: mesmo nome ali perto devolve o mesmo lugar (sem duplicar)', b.ok && b.corpo === a.corpo);
 confere('banco: sem conta é recusado', !(await rpc('cadastrar_lugar', base, null)).ok);
 confere('banco: ponto fora da cidade é recusado', !(await rpc('cadastrar_lugar', { ...base, p_nome: `${nome} 2`, p_lat: -23.55, p_lon: -46.63 })).ok);
-confere('banco: tipo que não é comida é recusado', !(await rpc('cadastrar_lugar', { ...base, p_nome: `${nome} 3`, p_categoria: 'museus' })).ok);
+confere('banco: tipo fora da lista é recusado', !(await rpc('cadastrar_lugar', { ...base, p_nome: `${nome} 3`, p_categoria: 'hospedagem' })).ok);
 const [l] = await (await fetch(`${SB}/rest/v1/lugares?select=*&id=eq.${a.corpo}`, { headers: { apikey: PK } })).json();
 confere('banco: quem cadastrou não aparece na tabela pública (LGPD)', l && !JSON.stringify(l).includes(ana.user.id) && l.confiabilidade === 'a_confirmar');
 confere('banco: desfazer o próprio cadastro', (await rpc('desfazer_cadastro_lugar', { p_lugar: a.corpo })).corpo === true);
@@ -33,8 +33,8 @@ await p.goto(URL + `#/descobrir?d=${RECIFE}&ver=restaurantes`); await p.waitForT
 const link = p.getByRole('link', { name: 'Cadastre aqui' });
 confere('Descobrir (restaurantes): "Não achou onde comeu? Cadastre aqui"', await link.waitFor({ timeout: 10000 }).then(() => true, () => false));
 await link.click(); await p.waitForTimeout(3000);
-confere('abre o cadastro', /cadastrar-lugar/.test(p.url()) && await p.getByRole('heading', { name: 'Cadastre onde você comeu.' }).isVisible());
-const botao = p.getByRole('button', { name: 'Cadastrar e avaliar' });
+confere('abre o cadastro', /cadastrar-lugar/.test(p.url()) && await p.getByRole('heading', { name: /Cadastre/ }).isVisible());
+const botao = p.getByRole('button', { name: /^Cadastrar/ });
 confere('sem nome e sem ponto o botão fica desligado', await botao.isDisabled());
 await p.locator('#cad-nome').fill(`${nome} tela`);
 await p.getByRole('radio', { name: 'Bar' }).click();
@@ -42,7 +42,7 @@ const mapa = p.getByRole('application', { name: /Mapa/ });
 await mapa.waitFor(); await p.waitForTimeout(2500);
 const caixa = await mapa.boundingBox();
 await p.mouse.click(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2); await p.waitForTimeout(600);
-confere('tocar no mapa marca o ponto', await p.getByText('Marcado. Arraste o marcador para ajustar.').isVisible());
+confere('tocar no mapa marca o ponto', await p.getByText('Se não, arraste o marcador.').isVisible());
 await botao.click(); await p.waitForTimeout(5000);
 const id = (p.url().match(/lugar\/(usr-[a-z0-9]+)/) ?? [])[1];
 confere('depois de cadastrar abre a ficha do lugar', Boolean(id) && await p.getByText(`${nome} tela`).first().isVisible());
