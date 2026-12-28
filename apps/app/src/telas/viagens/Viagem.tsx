@@ -93,7 +93,8 @@ export function Viagem() {
   const registrada = Boolean((v?.viagem.diagnostico as { registrada?: boolean } | undefined)?.registrada);
   // Durante a viagem, a viagem abre no roteiro de hoje (a lista de etapas não ajuda quem já chegou).
   const viajando = v ? (() => { const n = Math.round((Date.parse(`${hojeLocal()}T12:00:00Z`) - Date.parse(`${v.viagem.data_ida}T12:00:00Z`)) / 864e5) + 1; return n >= 1 && n <= v.viagem.noites + 1; })() : false;
-  const pedida = params.get('aba') ?? (registrada || (v && !v.papel) || viajando ? 'roteiro' : 'etapas');
+  // Organização (28/12): a viagem abre no roteiro; Etapas e Hospedagem viram atalhos dentro dele.
+  const pedida = params.get('aba') ?? 'roteiro';
   const soOlha = v ? !v.papel : false;
   const aba = ((registrada || soOlha) && ['etapas', 'hospedagem', 'dinheiro', 'orcamento', 'grupo'].includes(pedida) ? 'roteiro' : pedida === 'orcamento' ? 'dinheiro' : pedida) as Aba;
   const [dia, setDia] = useState(1);
@@ -214,7 +215,7 @@ export function Viagem() {
       <div className="viagem-corpo" style={{ padding: '6px 20px 0' }}>
         {/* No celular o "lado" some (display: contents) e tudo segue na mesma ordem; no computador vira coluna fixa à direita. */}
         <aside className="viagem-lado">
-        <QuemVe v={v} recarregar={recarregar} />
+        {aba === 'grupo' ? <QuemVe v={v} recarregar={recarregar} /> : null}
         {v.offline ? (
           <div role="status" style={{ marginTop: '8px', padding: '10px 12px', borderRadius: '10px', background: 'var(--fundo-escuro)', color: '#fff', fontSize: '14px', lineHeight: '19px' }}>
             Sem internet. Você está vendo a versão salva {new Date(v.offline).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Mudanças só com conexão.
@@ -242,6 +243,7 @@ export function Viagem() {
         <div className="viagem-principal">
         {/* Álbum só a partir do início da viagem (D-089): antes disso, a viagem é planejamento. */}
         {registrada || v.viagem.data_ida <= hojeLocal() ? <AlbumDaViagem v={v} lugares={itens.map((x) => x.l)} pode={pode || v.papel === 'leitor'} recarregar={recarregar} /> : null}
+        {aba !== 'etapas' && aba !== 'hospedagem' && !registrada && v.papel && j ? <Preparar j={j} temHospedagem={Boolean(v.hospedagem)} irPara={irPara} /> : null}
         <div style={{ marginTop: '12px' }}>
           <AbasDeTexto icones rotulo="Partes da viagem" valor={aba} aoMudar={(a) => setParams({ aba: a }, { replace: true })}
             opcoes={!v.papel
@@ -251,7 +253,7 @@ export function Viagem() {
               // Viagem só registrada (D-060): lugares visitados, mapa e quem foi junto.
               // Quem foi junto só aparece se foi mais de uma pessoa.
               ? [{ id: 'roteiro', nome: 'Lugares' }, { id: 'mapa', nome: 'Mapa' }, ...(v.viagem.viajantes > 1 || v.membros.length > 1 ? [{ id: 'grupo', nome: `Quem foi (${v.membros.filter((m) => m.status === 'ativo').length})` }] : [])]
-              : [{ id: 'etapas', nome: 'Etapas' }, { id: 'roteiro', nome: 'Roteiro' }, { id: 'mapa', nome: 'Mapa' }, { id: 'hospedagem', nome: 'Hospedagem' }, { id: 'dinheiro', nome: 'Dinheiro' }, { id: 'grupo', nome: `Grupo (${v.membros.filter((m) => m.status === 'ativo').length})` }]} />
+              : [{ id: 'roteiro', nome: 'Roteiro' }, { id: 'mapa', nome: 'Mapa' }, { id: 'dinheiro', nome: 'Dinheiro' }, { id: 'grupo', nome: `Grupo (${v.membros.filter((m) => m.status === 'ativo').length})` }]} />
         </div>
         {!registrada && (aba === 'roteiro' || aba === 'mapa') ? (
           <div role="tablist" aria-label="Dias" className="dias-tira">
@@ -273,6 +275,9 @@ export function Viagem() {
         {aba === 'etapas' && j && v.papel && !registrada && j.etapa !== 'volta' && !j.ctx.encerrada ? (
           <Mala tripId={v.viagem.id} noites={v.viagem.noites} internacional={internacional(j.ctx)} clima={clima} trabalho={v.viagem.motivo === 'trabalho'}
             praia={Boolean(destino?.tipos?.includes('praia')) || itens.some((x) => x.l.tags.includes('beach'))} />
+        ) : null}
+        {(aba === 'etapas' || aba === 'hospedagem') ? (
+          <button type="button" className="r-btn viagem-subvoltar" onClick={() => irPara('roteiro')}>‹ {aba === 'etapas' ? 'Preparar a viagem' : 'Onde ficar'}</button>
         ) : null}
         {aba === 'roteiro' && registrada ? <LugaresOndeFui v={v} itens={itens} pode={pode} recarregar={recarregar} /> : null}
         {aba === 'roteiro' && !registrada ? <EventosNaViagem destinoId={v.viagem.destino_id} ida={v.viagem.data_ida} volta={dataMais(v.viagem.data_ida, v.viagem.noites)} /> : null}
@@ -346,7 +351,7 @@ function NivelDoRoteiro({ v, pode, recarregar }: { v: ViagemCompleta; pode: bool
     recarregar();
   };
   return (
-    <div data-nivel={nivel} style={{ background: 'var(--cartao-2)', padding: '10px 14px', marginBottom: '14px' }}>
+    <div data-nivel={nivel} style={{ background: '#fff', borderRadius: '18px', padding: '12px 16px', marginBottom: '14px', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
         <div style={{ font: "600 15px 'Open Sans'" }}>Roteiro nível {NOME_NIVEL[nivel]}</div>
         {pode ? <button type="button" className="r-btn" aria-expanded={aberto} onClick={() => setAberto(!aberto)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Mudar {aberto ? '▴' : '▾'}</button> : null}
@@ -587,9 +592,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
         <h2 style={{ margin: 0, font: "600 20px/26px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Dia {dia}</h2>
         {itens.length ? <BotaoCompartilharRoteiro v={v} itens={itens} recarregar={recarregar} /> : null}
       </div>
-      <div style={{ fontSize: '15px', color: 'var(--texto)' }}>{dataLonga}</div>
-      {resumo ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '2px' }}>{resumo}</div> : null}
-      {doDia.length > 2 && maiorTrecho > 0 ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Maior trecho: {textoDistancia(maiorTrecho).replace(' em linha reta', '')}, {maiorTrecho <= 1.5 ? 'a pé' : 'de carro ou transporte'}</div> : null}
+      <div style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>{dataLonga}{doDia.length ? ` · ${doDia.length} ${doDia.length === 1 ? 'parada' : 'paradas'}` : ''}</div>
       {(() => {
         const dc = clima?.dias.find((d) => d.data === dataMais(v.viagem.data_ida, dia - 1));
         return dc && clima ? (
@@ -624,11 +627,11 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                 {!ultimo ? <span aria-hidden="true" style={{ position: 'absolute', right: '-2px', top: '20px', bottom: '-6px', width: '2px', background: 'var(--linha)' }} /> : null}
               </div>
               <div style={{ minWidth: 0, paddingLeft: '8px', paddingBottom: ultimo ? 0 : '6px' }}>
-                <article style={{ background: 'var(--cartao-2)', borderRadius: '12px', padding: '10px', overflow: 'hidden' }}>
+                <article className="roteiro-cartao" style={{ background: '#fff', borderRadius: '16px', padding: '10px', overflow: 'hidden' }}>
                   {/* 26/12 (fundadora): o roteiro mostra a foto do lugar grande, para dar vontade de ir. Só foto real. */}
                   {basePorId(l.id)?.foto || temFoto(l.id) ? (
                     <button type="button" className="r-btn roteiro-foto" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-hidden="true" tabIndex={-1}
-                      style={{ display: 'block', width: 'calc(100% + 20px)', margin: '-10px -10px 10px', overflow: 'hidden', borderRadius: '12px 12px 0 0' }}>
+                      style={{ display: 'block', width: 'calc(100% + 20px)', margin: '-10px -10px 10px', overflow: 'hidden', borderRadius: '16px 16px 0 0' }}>
                       <FotoLugar id={l.id} proporcao="16 / 9" credito={false} />
                     </button>
                   ) : null}
@@ -651,18 +654,20 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   </div>
                   {semOutra === it.id ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '4px' }}>Sem outra opção dessa categoria por perto.</div> : null}
                   {it.situacao === 'sugerido' ? <div style={{ font: "600 13px 'Open Sans'", color: 'var(--ambar)', marginTop: '6px' }}>Sugestão de um participante</div> : null}
-                  {motivos.length || quem ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? `Por que: ${motivos.slice(0, 2).join(' · ')}`}</div> : null}
+                  {quem ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem}</div> : null}
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
                   {l.tags.includes('beach') ? <div style={{ fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginTop: '6px' }}>Vá de roupa de banho e leve toalha.</div> : null}
+                  {/* 28/12 (organização): uma ação à mostra; o resto fica em "Mais". */}
                   <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
-                    {temCoord(l) ? <a href={`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`} target="_blank" rel="noreferrer" style={{ ...acao, display: 'inline-flex', alignItems: 'center', color: 'var(--azul)', textDecoration: 'none' }}>Como chegar</a> : null}
                     {pode && it.situacao === 'sugerido' ? <button type="button" className="r-btn" onClick={() => void executar(confirmarSugestao(it))} style={acao}>Confirmar</button> : null}
-                    {pode ? <button type="button" className="r-btn" aria-pressed={Boolean(it.feito)} onClick={() => void executar(marcarFeito(it, !it.feito))} style={{ ...acao, color: it.feito ? 'var(--verde)' : 'var(--texto)' }}>{it.feito ? <><Check />Feito</> : 'Feito'}</button> : null}
                     {pode ? <button type="button" className="r-btn" aria-expanded={editando === it.id} onClick={() => setEditando(editando === it.id ? null : it.id)} style={acao}>{editando === it.id ? 'Fechar' : 'Mais'}</button> : null}
                     {!pode ? <button type="button" className="r-btn" onClick={() => void alternarSalvo(l.id)} style={acao}>{salvos.includes(l.id) ? 'Na lista Quero ir' : '+ Quero ir'}</button> : null}
+                    {!pode && temCoord(l) ? <a href={`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`} target="_blank" rel="noreferrer" style={{ ...acao, display: 'inline-flex', alignItems: 'center', color: 'var(--azul)', textDecoration: 'none' }}>Como chegar</a> : null}
                   </div>
                   {pode && editando === it.id ? (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--linha)' }}>
+                      {pode ? <button type="button" className="r-btn" aria-pressed={Boolean(it.feito)} onClick={() => void executar(marcarFeito(it, !it.feito))} style={{ ...acao, color: it.feito ? 'var(--verde)' : 'var(--texto)' }}>{it.feito ? <><Check />Feito</> : 'Feito'}</button> : null}
+                      {temCoord(l) ? <a href={`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`} target="_blank" rel="noreferrer" style={{ ...acao, display: 'inline-flex', alignItems: 'center', color: 'var(--azul)', textDecoration: 'none' }}>Como chegar</a> : null}
                       <label style={{ ...acao, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Horário
                         <input type="time" defaultValue={it.hora?.slice(0, 5) ?? ''} onBlur={(e) => { const h = e.target.value; if (h !== (it.hora?.slice(0, 5) ?? '')) void executar(mudarHora(it, h || null)); }} style={{ border: 0, background: 'transparent', font: "600 13px 'Open Sans'", color: 'var(--texto)', width: '84px' }} />
                       </label>
@@ -1247,5 +1252,25 @@ function AbaGrupo({ v, pode, recarregar }: { v: ViagemCompleta; pode: boolean; r
         </>
       ) : null}
     </section>
+  );
+}
+
+
+/** Atalhos do roteiro (28/12): o que antes eram as abas Etapas e Hospedagem, num cartão só. */
+function Preparar({ j, temHospedagem, irPara }: { j: NonNullable<ReturnType<typeof montarJornada>>; temHospedagem: boolean; irPara: (aba: string) => void }) {
+  const acionaveis = j.tarefas.filter((t) => !t.informativa);
+  const falta = acionaveis.filter((t) => !t.feita).length;
+  const quando = j.ctx.encerrada ? 'Viagem encerrada' : j.etapa === 'volta' ? 'A viagem terminou' : j.etapa === 'durante' ? 'Você está viajando' : j.diasParaIda === 1 ? 'Falta 1 dia' : `Faltam ${j.diasParaIda} dias`;
+  return (
+    <div className="viagem-preparar">
+      <button type="button" className="r-btn" onClick={() => irPara('etapas')}>
+        <span><b>{quando}</b><small>{falta ? `${falta} ${falta === 1 ? 'coisa' : 'coisas'} para preparar` : 'Tudo pronto'}</small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+      <button type="button" className="r-btn" onClick={() => irPara('hospedagem')}>
+        <span><b>Onde ficar</b><small>{temHospedagem ? 'Hospedagem escolhida' : 'Hotéis perto do seu roteiro'}</small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
   );
 }

@@ -69,3 +69,15 @@ html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.volta
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] section[aria-label='Quem deve a quem'] > div { border-color: rgba(255, 255, 255, .14) !important; color: #fff !important; }
 .custo-icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-right: 2px; border-radius: 12px; }
 [data-tema='escuro'] .custo-icone { filter: saturate(.8) brightness(.9); }
+/* Organização (28/12): Etapas e Hospedagem como atalhos num cartão branco no topo do roteiro. */
+.viagem-preparar { margin-top: 14px; background: #fff; border-radius: 20px; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); overflow: hidden; }
+html:not(.modo-design) .tela .viagem-preparar button.r-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 10px 18px; border-radius: 0 !important; background: transparent; text-align: left; color: var(--texto); }
+.viagem-preparar button + button { border-top: 1px solid #F1E8DD; }
+.viagem-preparar b { display: block; font: 700 16px/20px 'Open Sans'; }
+.viagem-preparar small { display: block; font: 400 13px/17px 'Open Sans'; color: var(--texto-sec); }
+.viagem-preparar button > span:last-child { font-size: 22px; color: #C8553D; }
+html:not(.modo-design) .tela button.r-btn.viagem-subvoltar { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0; background: none; color: #B04A33; font: 700 16px 'Open Sans'; }
+/* 4 abas que cabem na tela, sem ícone, divididas por igual (28/12). */
+html:not(.modo-design) .tela[data-tela='viagem'] .abas-icones { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible !important; }
+html:not(.modo-design) .tela[data-tela='viagem'] .abas-icones .aba-icone { display: none !important; }
+html:not(.modo-design) .tela[data-tela='viagem'] .abas-icones button.aba-texto { justify-content: center; padding: 0 4px !important; min-width: 0; white-space: nowrap; }

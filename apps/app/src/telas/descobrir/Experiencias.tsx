@@ -32,7 +32,8 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
       const usadas = new Set(porLugar.values());
       const m = new Map<string, string>();
       for (const e of lista) {
-        const f = (e.place_id && porLugar.get(e.place_id)) || (reserva.get(e.destino_id) ?? []).find((x) => !usadas.has(x));
+        // Só a foto do próprio lugar: foto de outro ponto da cidade engana (28/12).
+        const f = e.place_id ? porLugar.get(e.place_id) : undefined;
         if (f) { m.set(e.id, f); usadas.add(f); }
       }
       setFotos(m);
@@ -46,7 +47,7 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
 
       <div className="experiencias-grade" style={{ display: 'grid', gap: '10px', marginTop: '10px' }}>
         {vistas.map((e) => (
-          <article key={e.id} aria-label={e.titulo} style={{ padding: fotos.get(e.id) ? '0 16px 14px' : '14px 16px', borderRadius: '16px', background: 'var(--cartao-2)', overflow: 'hidden' }}>
+          <article key={e.id} aria-label={e.titulo} style={{ padding: fotos.get(e.id) ? '0 16px 14px' : '14px 16px', borderRadius: '18px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07)', overflow: 'hidden' }}>
             {fotos.get(e.id) ? <img src={fotos.get(e.id)} alt="" loading="lazy" onError={() => setFotos((m) => { const n = new Map(m); n.delete(e.id); return n; })} style={{ display: 'block', width: 'calc(100% + 32px)', margin: '0 -16px 12px', aspectRatio: '16 / 9', objectFit: 'cover' }} /> : null}
             <div style={{ font: "600 13px/17px 'Open Sans'", color: 'var(--azul)' }}>
               {[NOME_TIPO[e.tipo] ?? 'Experiência', e.bateVolta ? `Bate-volta · ${e.bateVolta}, ${e.km} km` : null].filter(Boolean).join(' · ')}
@@ -55,7 +56,7 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
             <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: '21px' }}>{e.resumo}</p>
             {e.dica ? <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>{e.dica}</p> : null}
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
-              {e.gratis ? <span style={selo('var(--verde)')}>Grátis</span> : e.preco_texto ? <span style={selo('var(--texto)')}>{e.preco_texto}</span> : <span style={selo('var(--texto-sec)')}>Preço: confirme no local</span>}
+              {e.gratis ? <span style={selo('var(--verde)')}>Grátis</span> : e.preco_texto ? <span style={selo('var(--texto)')}>{e.preco_texto}</span> : null}
               {e.duracao_min ? <span style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{e.duracao_min >= 60 ? `${Math.round(e.duracao_min / 30) / 2} h`.replace('.', ',') : `${e.duracao_min} min`}</span> : null}
             </div>
             {e.preco_fonte ? (
@@ -64,7 +65,7 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
               </Info>
             ) : null}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
-              {e.place_id ? <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${e.place_id}`)} style={botao(true)}>Ver o lugar</button> : null}
+              {e.place_id ? <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${e.place_id}`)} style={{ minHeight: '40px', padding: 0, color: '#B04A33', font: "700 15px 'Open Sans'" }}>Ver o lugar ›</button> : null}
               {e.site_oficial ? <a href={e.site_oficial} target="_blank" rel="noopener noreferrer" style={{ ...botao(!e.place_id), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Site oficial</a> : null}
             </div>
           </article>
