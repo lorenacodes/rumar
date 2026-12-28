@@ -148,6 +148,7 @@ function SecaoViajante() {
       <div className="ajustes-grupo">
         <Linha minHeight="44px" titulo="Destinos que curti" detalhe="Cidades que quero conhecer" fixo onClick={() => navegar('/destinos')} />
         <Linha minHeight="44px" titulo="Lugares que quero ir" detalhe={salvos.length ? `${salvos.length} ${salvos.length === 1 ? 'lugar' : 'lugares'}` : 'Nenhum ainda'} onClick={() => navegar('/descobrir?ver=salvos')} />
+        <Linha minHeight="44px" titulo="Trazer do Google Maps" detalhe="Cole links e guarde os lugares" fixo onClick={() => navegar('/importar-maps')} />
       </div>
       <h2>App</h2>
       <div className="ajustes-grupo">

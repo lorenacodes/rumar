@@ -100,6 +100,7 @@ const sob = <T extends Record<string, unknown>>(carregar: () => Promise<T>, nome
 const Descobrir = sob(() => import('./telas/descobrir/Descobrir'), 'Descobrir');
 const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');
+const ImportarMaps = sob(() => import('./telas/descobrir/ImportarMaps'), 'ImportarMaps');
 const Avisos = sob(() => import('./telas/avisos/Avisos'), 'Avisos');
 const Cidade = sob(() => import('./telas/cidade/Cidade'), 'Cidade');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
@@ -228,6 +229,7 @@ const filhos: RouteObject[] = [
   { path: '/curiosos', element: <Curiosos /> },
   { path: '/lugar/:id', element: <Lugar /> },
   { path: '/cadastrar-lugar', element: <CadastrarLugar /> },
+  { path: '/importar-maps', element: <ImportarMaps /> },
   { path: '/roteiro', element: <Navigate to="/viagens" replace /> },
   { path: '*', element: <Navigate to="/" replace /> },
 ];

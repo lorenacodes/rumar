@@ -385,6 +385,8 @@ export function Descobrir() {
                 <div style={{ fontSize: '12px', color: 'var(--texto-sec)', marginTop: '4px' }}>Mapa © OpenStreetMap · OpenFreeMap. Mostra os {itens.length} lugares desta lista.</div>
               </div>
             ) : null}
+            {/* 28/12 (como no Roameo): trazer os lugares salvos no Google Maps. */}
+            {filtro === 'salvos' && !mapa ? <button type="button" className="r-btn imp-entrada" onClick={() => navegar('/importar-maps')}>Trazer do Google Maps</button> : null}
             <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0 }} aria-busy={carregando}>
               {!mapa && !feed ? itens.filter((i, n, todos) => todos.findIndex((x) => x.nome.toLowerCase() === i.nome.toLowerCase()) === n).map((i) => <LinhaItem key={i.id} it={i} gasto={gastos.get(i.id)} aoAbrir={() => abrir(i.id)} />) : null}
             </ul>

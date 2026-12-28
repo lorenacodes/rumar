@@ -68,6 +68,9 @@ export function CadastrarLugar() {
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => { void destinoPorId(destinoId).then((d) => setDestino(d ?? null)); }, [destinoId]);
+  // 28/12: vindo de "Trazer do Google Maps", o link já chega colado.
+  const linkVeio = params.get('link');
+  useEffect(() => { if (linkVeio && destino && !link) lerLink(linkVeio); }, [destino]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (sessao === null) navegar('/entrar', { replace: true }); }, [sessao, navegar]);
 
   if (destino === undefined || sessao === undefined) return <main className="tela" aria-busy="true" style={{ padding: '40px 20px' }}>Carregando…</main>;
