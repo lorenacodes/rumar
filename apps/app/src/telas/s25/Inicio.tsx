@@ -404,9 +404,10 @@ export function Inicio() {
           {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
         </div>
         {exclusao ? (
-          <div role="status" style={{ marginTop: '12px', padding: '10px 12px', background: 'var(--cartao-1)', fontSize: '14px', lineHeight: '20px' }}>
-            Sua conta será apagada em <b>{exclusao.toLocaleDateString('pt-BR')}</b>.{' '}
-            <button type="button" className="r-btn" onClick={() => void cancelarExclusao().then(() => setExclusao(null))} style={{ color: 'var(--azul)', fontWeight: 600, minHeight: '36px' }}>Desistir da exclusão</button>
+          <div role="status" className="aviso-exclusao" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', margin: '12px 0 18px', padding: '8px 8px 8px 14px', borderRadius: '14px', background: '#FBE7DF', color: 'var(--texto)', fontSize: '14px', lineHeight: '18px' }}>
+            {/* 28/12 (fundadora): aviso numa faixa só, separado do cartão do perfil. */}
+            <span>Conta apagada em <b>{exclusao.toLocaleDateString('pt-BR')}</b></span>
+            <button type="button" className="r-btn" aria-label="Desistir da exclusão" onClick={() => void cancelarExclusao().then(() => setExclusao(null))} style={{ flex: 'none', color: 'var(--azul)', fontWeight: 600, minHeight: '36px', padding: '0 12px', borderRadius: '18px', background: '#fff' }}>Desistir</button>
           </div>
         ) : null}
 

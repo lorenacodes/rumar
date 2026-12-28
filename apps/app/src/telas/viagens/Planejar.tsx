@@ -44,8 +44,8 @@ export function AvisoExclusao() {
   if (!quando) return null;
   return (
     <div role="status" className="vg-exclusao">
-      Sua conta será apagada em <b>{quando.toLocaleDateString('pt-BR')}</b>.{' '}
-      <button type="button" className="r-btn" onClick={() => void cancelarExclusao().then(() => setQuando(null))}>Desistir da exclusão</button>
+      <span>Conta apagada em <b>{quando.toLocaleDateString('pt-BR')}</b></span>
+      <button type="button" className="r-btn" aria-label="Desistir da exclusão" onClick={() => void cancelarExclusao().then(() => setQuando(null))}>Desistir</button>
     </div>
   );
 }
