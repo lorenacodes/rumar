@@ -19,3 +19,19 @@ Comparação feita com as 16 telas que ela enviou. Inspiração, sem copiar dese
 | Mural (notas, tarefas, links, fotos) | Mural com recados e links | Feito (D-161); fotos no álbum |
 | Mais de um destino na viagem | — | Falta |
 | Plano Pro pago | — | Decisão dela (preço, o que é grátis) |
+
+## Novas telas enviadas (28/12/2026)
+
+| O que eles têm | No Voalá | Situação |
+|---|---|---|
+| Editar viagem: trocar a foto da capa | — | Falta (escolher entre fotos do destino ou do álbum) |
+| Editar viagem: nome e descrição da viagem | — | Falta |
+| Editar viagem: datas | Etapas, "Mudar datas e valores" | Tem; juntar no "Editar viagem" |
+| Visibilidade pública por link | "Quem vê" + roteiro por link (D-145) | Tem |
+| "Permitir copiar" o roteiro | "Salvar roteiro" quando é público | Parcial: falta a chave separada |
+| Arquivar viagem | Encerrar / Apagar | Parcial: falta arquivar sem apagar |
+| Assistente com IA ("Onde comer", "roteiro corrido?") | — | Custa por pergunta (IA paga): decisão dela. Dá para fazer parte sem IA |
+| Notificações (lidas/não lidas) | Avisos soltos no Início | Falta a central |
+| Conquistas ("Primeira viagem", "Viagem solo") | — | Falta (fazer à nossa moda: carimbos de passaporte) |
+| Descobrir: filtros tipo, onde (Brasil/fora), custo, "em alta", "roteiro pronto", "nas redes" | Categorias | Falta: tipo, onde, custo e roteiro pronto dá; "em alta"/"nas redes"/nº de viajantes só com dado real |
+| Barra "Monte um dia em [cidade]" no Descobrir | Planejador | Falta o atalho |
