@@ -119,6 +119,7 @@ const MinhasAvaliacoes = sob(() => import('./telas/s05/MinhasAvaliacoes'), 'Minh
 const Viagem = sob(() => import('./telas/viagens/Viagem'), 'Viagem');
 const Montar = sob(() => import('./telas/viagem/Montar'), 'Montar');
 const Idioma = sob(() => import('./telas/viagens/Idioma'), 'Idioma');
+const Escolher = sob(() => import('./telas/viagens/Escolher'), 'Escolher');
 const Idiomas = sob(() => import('./telas/idiomas/Idiomas'), 'Idiomas');
 const IdiomasInicio = sob(() => import('./telas/idiomas/Idiomas'), 'IdiomasInicio');
 const DevIndice = sob(() => import('./dev/DevTelas'), 'DevIndice');
@@ -216,6 +217,7 @@ const filhos: RouteObject[] = [
   { path: '/perfil-viajante', element: <Montar soPerfil /> },
   { path: '/perfil-moeda', element: <Moeda /> },
   { path: '/viagem/:id/idioma', element: <Idioma /> },
+  { path: '/viagem/:id/escolher', element: <Escolher /> },
   { path: '/idiomas', element: <IdiomasInicio /> },
   { path: '/idiomas/:idioma', element: <Idiomas /> },
   { path: '/idiomas/:idioma/m/:modulo', element: <Idiomas /> },

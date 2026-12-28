@@ -38,6 +38,7 @@ import { AbaEtapas, Seta } from './Etapas';
 import { montarJornada } from './jornada';
 import { Abas } from '../../ui/abas';
 import '../../styles/viagemNova.css';
+import '../../styles/baralho.css';
 import { IconeCusto, Rosca } from './Rosca';
 import { Conversa, ListaDoGrupo, Mural, useConversa } from './Grupo';
 import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
@@ -604,6 +605,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       })()}
       {!doDia.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>Dia livre. Adicione lugares quando quiser.</p> : null}
 
+      {pode && !v.offline ? <EntradaBaralho v={v} usados={usados} /> : null}
       {dia > 1 ? <CafeDaManha v={v} dia={dia} primeira={doDia[0]?.l ?? null} usados={usados} pode={pode} recarregar={recarregar} refeicoes={grupo?.refeicoes} /> : null}
       <ol aria-label={`Paradas do dia ${dia}`} style={{ listStyle: 'none', margin: '14px 0 0', padding: 0 }}>
         {doDia.map(({ it, l }, i) => {
@@ -722,6 +724,24 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   );
 }
 const acao = { minHeight: '36px', padding: '0 10px', border: '1px solid var(--linha)', font: "600 13px 'Open Sans'" } as const;
+
+/** Entrada do "Escolher arrastando" (28/12): três fotos reais da cidade empilhadas. Some se não houver fotos. */
+function EntradaBaralho({ v, usados }: { v: ViagemCompleta; usados: Set<string> }) {
+  const navegar = useNavigate();
+  const fotos = lugaresDoDestino(destinoDe(v)).filter((o) => !usados.has(o.id) && basePorId(o.id)?.foto && !o.menor)
+    .sort((a, b) => (b.fama ?? 0) - (a.fama ?? 0)).slice(0, 3).map((o) => basePorId(o.id)!.foto!);
+  if (fotos.length < 3) return null;
+  return (
+    <button type="button" className="r-btn raio-proprio baralho-entrada" onClick={() => navegar(`/viagem/${v.viagem.id}/escolher`)}>
+      <span className="baralho-entrada-pilha" aria-hidden="true">{fotos.map((f) => <img key={f} src={f} alt="" loading="lazy" />)}</span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <b>Escolher arrastando</b>
+        <small>O que você quiser entra no dia certo.</small>
+      </span>
+      <Seta />
+    </button>
+  );
+}
 
 // ---------------------------------------------------------------- Mapa
 /** Viagem registrada (D-072): mapa da cidade com todos os lugares onde a pessoa disse que esteve, sem dias. */

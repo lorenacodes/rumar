@@ -320,6 +320,21 @@ export async function adicionarItem(tripId: string, placeId: string, dia: number
   if (!error) await registrar(tripId, `${sugestao ? 'Sugeriu' : 'Adicionou'} ${nome(placeId)} no dia ${dia}.`);
   return !error;
 }
+/** Escolher arrastando (28/12): põe o lugar no fim do dia e devolve o id da parada, para poder desfazer. */
+export async function adicionarDoBaralho(tripId: string, placeId: string, dia: number, periodo: string): Promise<string | null> {
+  const uid = await eu();
+  const { data: ult } = await supabase.from('trip_items').select('ordem').eq('trip_id', tripId).eq('dia', dia).order('ordem', { ascending: false }).limit(1);
+  const ordem = ((ult?.[0]?.ordem as number | undefined) ?? -1) + 1;
+  const { data, error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo, ordem, place_id: placeId, adicionado_por: uid, situacao: 'confirmado' }).select('id').single();
+  if (error || !data) return null;
+  await registrar(tripId, `Escolheu ${nome(placeId)} para o dia ${dia}.`);
+  return data.id as string;
+}
+/** Desfaz a escolha do baralho (não entra em "tirados": a pessoa só voltou atrás). */
+export async function desfazerDoBaralho(itemId: string): Promise<boolean> {
+  const { error } = await supabase.from('trip_items').delete().eq('id', itemId);
+  return !error;
+}
 /** O hotel serve café da manhã? (D-054) Some com a sugestão de café quando "sim". */
 export async function marcarCafeIncluso(tripId: string, sim: boolean | null) {
   await supabase.from('trip_lodging').update({ cafe_incluso: sim }).eq('trip_id', tripId);

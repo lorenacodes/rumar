@@ -337,7 +337,7 @@ html:not(.modo-design) [data-tela="5.3"] .campo-com-acao input.campo-design { ma
 html:not(.modo-design) {
   --raio: 8px; --raio-p: 8px; --raio-campo: 8px; --raio-cartao: 12px;
 }
-html:not(.modo-design) :is(.tela, .site) :is(.r-btn, button, input.r-input, .mural-selo, .postal-acao, [role='tab'], .site-criar, .site-entrar, .site-explorar):not([style*="50%"]):not(.avatar-perfil):not(.aba-indicador):not(.aba-texto):not(.postal-frente):not([role='switch']),
+html:not(.modo-design) :is(.tela, .site) :is(.r-btn, button, input.r-input, .mural-selo, .postal-acao, [role='tab'], .site-criar, .site-entrar, .site-explorar):not([style*="50%"]):not(.avatar-perfil):not(.aba-indicador):not(.aba-texto):not(.postal-frente):not([role='switch']):not(.raio-proprio),
 html:not(.modo-design) .botao-principal,
 html:not(.modo-design) .tela input.r-input.busca-com-icone:not([type='checkbox']):not([type='radio']):not([type='file']) {
   border-radius: 8px !important;

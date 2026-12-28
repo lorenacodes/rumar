@@ -123,7 +123,7 @@ html:not(.modo-design) .tela button.r-btn.perfil-ver { margin-left: auto; min-he
 .perfil-ig-quem .perfil-ig-sub { display: block; margin-top: 2px; }
 .tela.perfil-ig .perfil-ig-numeros { display: flex; max-width: none; margin: 14px 0 4px; padding: 10px 0; border-top: 1px solid #F1E6D7; border-bottom: 1px solid #F1E6D7; }
 .tela.perfil-ig .perfil-ig-numeros > div { flex: 1; min-height: 44px; }
-.tela.perfil-ig .perfil-ig-numeros > div + div { border-left: 1px solid #F1E6D7; }
+.tela.perfil-ig .perfil-ig-numeros > div + div { box-shadow: -1px 0 0 #F1E6D7; }
 /* Viagens, Lugares e Fotos: pílulas como no resto do app; grade de cartões arredondados. */
 .tela.perfil-ig .perfil-ig-abas { display: flex; gap: 6px; margin: 24px 0 0; border: 0; }
 html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn { flex: none; min-height: 38px; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid var(--linha) !important; background: #fff; color: var(--texto); font: 600 14px 'Open Sans'; }
