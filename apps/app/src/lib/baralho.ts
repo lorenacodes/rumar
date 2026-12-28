@@ -53,7 +53,10 @@ export function periodoDo(l: Pick<Lugar, 'slots'>): Periodo {
   return ordem.find((p) => l.slots.includes(p)) ?? 'afternoon';
 }
 
-export interface Extra { selo?: string | null; popularidade?: string | null; foto: boolean }
+export interface Extra { selo?: string | null; popularidade?: string | null; foto: boolean; curado?: boolean }
+
+/** Comida e noite quase nunca têm foto aberta: as escolhidas pela curadoria (selo ou destaque) entram mesmo assim. */
+export const COMIDA_E_NOITE = new Set<string>(['gastronomia', 'bares', 'cafes']);
 
 /**
  * Ordem do baralho: só lugares com foto (o cartão vende pela foto), fora o que já está no roteiro, o que a pessoa
@@ -63,7 +66,7 @@ export interface Extra { selo?: string | null; popularidade?: string | null; fot
 export function ordenarBaralho(lugares: Lugar[], fora: Set<string>, extra: (id: string) => Extra, combina: (l: Lugar) => number): Lugar[] {
   const vistos = new Set<string>();
   const pontuados = lugares
-    .filter((l) => !fora.has(l.id) && !l.menor && extra(l.id).foto && (vistos.has(l.id) ? false : (vistos.add(l.id), true)))
+    .filter((l) => !fora.has(l.id) && !l.menor && (extra(l.id).foto || (extra(l.id).curado === true && COMIDA_E_NOITE.has(l.categoria))) && (vistos.has(l.id) ? false : (vistos.add(l.id), true)))
     .map((l) => {
       const e = extra(l.id);
       const pontos = combina(l) + (e.selo ? 4 : 0) + (e.popularidade === 'pouco_divulgado' || e.popularidade === 'descoberta_local' ? 2 : 0) + Math.min(3, (l.fama ?? 0) / 5);

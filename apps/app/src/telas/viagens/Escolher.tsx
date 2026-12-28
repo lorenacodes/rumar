@@ -6,6 +6,7 @@ import { mesclar } from '../../lib/grupo';
 import { basePorId, candidatosRoteiro, SELO_POPULARIDADE } from '../../lib/lugares';
 import { afinidade, distanciaKm, NOME_CATEGORIA, textoDistancia, type Lugar } from '../../lib/planejador';
 import { notasDosLugares } from '../../lib/avaliacoes';
+import { NOME_COZINHA } from '../../lib/comida';
 import { fotosAprovadas } from '../../lib/fotosEnviadas';
 import { medirFoto } from '../../lib/qualidadeFoto';
 import { adicionarDoBaralho, carregarViagem, copiaRapida, desfazerDoBaralho, nivelDaViagem, type ViagemCompleta } from '../../lib/viagens';
@@ -26,6 +27,8 @@ const lerPulados = (id: string): string[] => { try { return JSON.parse(localStor
 const gravarPulados = (id: string, l: string[]) => { try { localStorage.setItem(chavePulados(id), JSON.stringify(l.slice(-500))); } catch { /* sem espaço: só não lembra */ } };
 const temCoord = (l: { lat?: number | null; lon?: number | null } | null | undefined): l is { lat: number; lon: number } => typeof l?.lat === 'number' && typeof l?.lon === 'number';
 const fotoDe = (id: string) => Boolean(basePorId(id)?.foto) || temFoto(id);
+const carregarImagem = (url: string) => new Promise<boolean>((ok) => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = url; });
+const DICA = 'bovair.baralho.dica';
 
 export function Escolher() {
   const { id = '' } = useParams();
@@ -44,6 +47,9 @@ export function Escolher() {
   const [ocupado, setOcupado] = useState(false);
   const [detalhes, setDetalhes] = useState(false);
   const [fotoIdx, setFotoIdx] = useState(0);
+  // Primeira vez: o cartão balança para mostrar que é de arrastar.
+  const [dica, setDica] = useState(() => { try { return !localStorage.getItem(DICA); } catch { return false; } });
+  useEffect(() => { if (!dica) return; const t = window.setTimeout(() => { setDica(false); try { localStorage.setItem(DICA, '1'); } catch { /* ok */ } }, 2600); return () => window.clearTimeout(t); }, [dica]);
   // Arrastar
   const [dx, setDx] = useState(0);
   const [dy, setDy] = useState(0);
@@ -65,7 +71,7 @@ export function Escolher() {
       const prefs = grupo ? { ...grupo, orcamento: nivel ?? grupo.orcamento } : null;
       const lista = ordenarBaralho(lugaresDoDestino(destinoId), fora, (lid) => {
         const b = basePorId(lid);
-        return { foto: fotoDe(lid), selo: b?.selo ?? null, popularidade: b?.popularidade ?? null };
+        return { foto: fotoDe(lid), selo: b?.selo ?? null, popularidade: b?.popularidade ?? null, curado: Boolean(b?.selo || b?.destaque) };
       }, (l) => (prefs ? afinidade(l, prefs).pontos : 0));
       setBaralho(lista);
       setPronto(true);
@@ -86,7 +92,8 @@ export function Escolher() {
       if (vivas.has(l.id)) continue;
       const url = basePorId(l.id)?.foto;
       if (!url) { setVivas((m) => new Map(m).set(l.id, true)); continue; } // foto embutida (curadoria): já conferida
-      void medirFoto(url).then((ok) => setVivas((m) => (m.has(l.id) ? m : new Map(m).set(l.id, ok))));
+      // Mede a cor e já baixa a foto do cartão: ele só aparece com a foto pronta (nunca um cartão vazio).
+      void medirFoto(url).then((ok) => (ok ? carregarImagem(url) : false)).then((ok) => setVivas((m) => (m.has(l.id) ? m : new Map(m).set(l.id, ok))));
     }
   }, [visiveis, pos, vivas]);
   const atual = visiveis[pos] ?? null;
@@ -197,7 +204,7 @@ export function Escolher() {
       <header className="baralho-topo">
         <div className="baralho-titulo">
           <h1>{cidade}</h1>
-          <p>{escolhidos ? `${escolhidos} ${escolhidos === 1 ? 'novo' : 'novos'} no roteiro` : 'Arraste o que você quer'}</p>
+          <p>{escolhidos ? `${escolhidos} ${escolhidos === 1 ? 'novo' : 'novos'} no roteiro` : 'Direita entra, esquerda pula'}</p>
         </div>
         <button type="button" className="r-btn raio-proprio baralho-concluir" onClick={concluir}>
           Concluir
@@ -216,7 +223,7 @@ export function Escolher() {
         ) : null}
         {proximo && atualPronto ? <Cartao key={proximo.id} l={proximo} v={v!} fotos={fotosDo(proximo)} nota={notas.get(proximo.id)} atras /> : null}
         {atual && atualPronto ? (
-          <div className="baralho-arrastar" key={atual.id}
+          <div className={`baralho-arrastar${dica && !feitos.length ? ' baralho-dica' : ''}`} key={atual.id}
             onPointerDown={aoDescer} onPointerMove={aoMover} onPointerUp={aoSubir} onPointerCancel={() => { inicio.current = null; setDx(0); setDy(0); }}
             style={{ transform: `translate(${desloc}px, ${subir}px) rotate(${desloc / 18}deg)`, transition: inicio.current ? 'none' : 'transform .2s ease' }}>
             <Cartao l={atual} v={v!} fotos={fotosDo(atual)} fotoIdx={fotoIdx} nota={notas.get(atual.id)} previsao={previsao} motivo={motivo}
@@ -228,19 +235,19 @@ export function Escolher() {
       </div>
 
       <div className="baralho-aviso" role="status">{aviso ?? ''}</div>
-      {atual && atualPronto ? (
-        <div className="baralho-acoes">
-          <button type="button" className="r-btn raio-proprio baralho-redondo baralho-pular" onClick={() => soltar(-1)} disabled={ocupado} aria-label={`Pular ${atual.nome}`}>
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-          </button>
-          <button type="button" className="r-btn raio-proprio baralho-redondo baralho-desfazer" onClick={() => void desfazer()} disabled={!feitos.length || ocupado} aria-label="Desfazer o último">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          <button type="button" className="r-btn raio-proprio baralho-redondo baralho-quero" onClick={() => soltar(1)} disabled={ocupado} aria-label={`Pôr ${atual.nome} no roteiro`}>
-            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-          </button>
-        </div>
-      ) : null}
+      {/* Só arrastar (28/12, fundadora). Desfazer à vista; pular e pôr ficam para leitor de tela e teclado (setas). */}
+      <div className="baralho-acoes">
+        <button type="button" className="r-btn raio-proprio baralho-desfazer" onClick={() => void desfazer()} disabled={!feitos.length || ocupado} aria-label="Desfazer o último">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Desfazer
+        </button>
+        {atual && atualPronto ? (
+          <>
+            <button type="button" className="visualmente-oculto" onClick={() => soltar(-1)} disabled={ocupado}>{`Pular ${atual.nome}`}</button>
+            <button type="button" className="visualmente-oculto" onClick={() => soltar(1)} disabled={ocupado}>{`Pôr ${atual.nome} no roteiro`}</button>
+          </>
+        ) : null}
+      </div>
 
       {detalhes && atual ? <Detalhes l={atual} v={v!} nota={notas.get(atual.id)} previsao={previsao} motivo={motivo} fechar={() => setDetalhes(false)} pular={() => soltar(-1)} quero={() => soltar(1)} abrirLugar={() => navegar(`/lugar/${atual.id}?viagem=${id}`)} /> : null}
     </main>
@@ -270,7 +277,7 @@ function Cartao({ l, v, fotos, fotoIdx = 0, nota, atras = false, previsao = null
   return (
     <article className={`baralho-cartao${atras ? ' baralho-cartao--atras' : ''}`} aria-hidden={atras} aria-label={atras ? undefined : l.nome}>
       <div className="baralho-foto">
-        {foto ? <img key={foto} src={foto} alt="" draggable={false} onError={fotoIdx === 0 ? aoFalhar : undefined} /> : <FotoLugar id={l.id} proporcao="3 / 4" credito={false} />}
+        {foto ? <img key={foto} src={foto} alt="" draggable={false} onError={fotoIdx === 0 ? aoFalhar : undefined} /> : temFoto(l.id) ? <FotoLugar id={l.id} proporcao="3 / 4" credito={false} /> : <CapaSemFoto l={l} />}
       </div>
       {fotos.length > 1 && !atras ? (
         <div className="baralho-barras" aria-label={`Foto ${fotoIdx + 1} de ${fotos.length}`}>{fotos.map((f, i) => <span key={f} className={i === fotoIdx ? 'ativa' : ''} />)}</div>
@@ -289,6 +296,20 @@ function Cartao({ l, v, fotos, fotoIdx = 0, nota, atras = false, previsao = null
         ) : null}
       </div>
     </article>
+  );
+}
+
+/** Comida e noite sem foto aberta: capa desenhada (sem foto inventada) com o tipo de lugar e a cozinha. */
+function CapaSemFoto({ l }: { l: Lugar }) {
+  const noite = l.categoria === 'bares' || l.slots.includes('night');
+  const cozinha = (l.cozinhas ?? []).map((c) => NOME_COZINHA[c]).filter(Boolean).slice(0, 2).join(' · ');
+  return (
+    <div className={`baralho-capa${noite ? ' baralho-capa--noite' : ''}`} aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 24 24">{noite
+        ? <path d="M5 4h14l-7 8v6m-4 2h8M8.5 8h7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        : <path d="M7 3v8m-2.5-8v4.5a2.5 2.5 0 005 0V3M7 11v10m10-18c-1.7 0-3 2.2-3 5.5S15.3 13 17 13v8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />}</svg>
+      <span>{cozinha || (noite ? 'Para a noite' : 'Para comer bem')}</span>
+    </div>
   );
 }
 

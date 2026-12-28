@@ -48,7 +48,9 @@ try {
   const nome1 = await p.locator('.baralho-arrastar article').getAttribute('aria-label');
   confere(`cartão com foto real e nome (${nome1})`, Boolean(nome1) && (await p.locator('.baralho-arrastar .baralho-foto img').count()) === 1);
   confere(`cartão diz onde cabe (${await p.locator('.baralho-arrastar .baralho-previsao').innerText().catch(() => '')})`, /^Cabe no dia \d+/.test(await p.locator('.baralho-arrastar .baralho-previsao').innerText().catch(() => '')));
-  confere('botões redondos', (await p.locator('.baralho-quero').evaluate((e) => getComputedStyle(e).borderRadius)) === '50%');
+  confere('só arrastar: sem botões redondos de + e x', (await p.locator('.baralho-redondo').count()) === 0);
+  confere('pular e pôr existem para leitor de tela', (await p.locator('button.visualmente-oculto').count()) === 2);
+  confere('cartão aparece já com a foto carregada', await p.evaluate(() => { const i = document.querySelector('.baralho-arrastar .baralho-foto img'); return !i || (i.complete && i.naturalWidth > 0); }));
   await p.waitForFunction(() => { const i = document.querySelector('.baralho-arrastar .baralho-foto img'); return !i || (i.complete && i.naturalWidth > 0); }, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
   await p.screenshot({ path: `${OUT}/escolher-1-cartao.png` });
   // Puxar para cima: detalhes
@@ -82,13 +84,13 @@ try {
   await p.locator('.baralho-arrastar article').waitFor({ timeout: 10000 }).catch(() => {});
   confere('desfazer volta o mesmo cartão', (await p.locator('.baralho-arrastar article').getAttribute('aria-label')) === nome1);
   // Pular com o botão
-  await p.getByRole('button', { name: new RegExp(`^Pular `) }).click(); await p.waitForTimeout(1200);
+  await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(1200);
   await p.locator('.baralho-arrastar article').waitFor({ timeout: 10000 }).catch(() => {});
   const nome2 = await p.locator('.baralho-arrastar article').getAttribute('aria-label');
   confere('pular mostra o próximo', nome2 !== nome1);
   // Quero com o botão
-  await p.getByRole('button', { name: /^Pôr .* no roteiro$/ }).click(); await p.waitForTimeout(2500);
-  confere('botão também põe no roteiro', /^Entrou no dia/.test(await p.locator('.baralho-aviso').innerText()));
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(2500);
+  confere('seta para a direita também põe no roteiro', /^Entrou no dia/.test(await p.locator('.baralho-aviso').innerText()));
   // Concluir e conferir no roteiro
   await p.getByRole('button', { name: 'Concluir' }).click(); await p.waitForTimeout(4000);
   confere('"Concluir" volta para a viagem', !p.url().includes('/escolher'));

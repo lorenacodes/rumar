@@ -5,7 +5,7 @@
 html:not(.modo-design) .tela button.r-btn.baralho-voltar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50% !important; background: #fff; color: var(--texto); box-shadow: 0 1px 2px rgba(80,50,30,.08); }
 .baralho-titulo h1 { margin: 0; font: 600 20px/25px 'Lexend Exa'; letter-spacing: -0.02em; }
 .baralho-titulo p { margin: 2px 0 0; font-size: 14px; color: var(--texto-sec); }
-.baralho-mesa { position: relative; flex: 1; min-height: 480px; max-height: 720px; }
+.baralho-mesa { position: relative; flex: 1; min-height: 520px; max-height: 760px; }
 .baralho-arrastar { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; z-index: 2; user-select: none; }
 .baralho-arrastar:active { cursor: grabbing; }
 .baralho-cartao { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: #EADFD2; box-shadow: 0 2px 4px rgba(80,50,30,.08), 0 14px 34px rgba(80,50,30,.16); }
@@ -77,3 +77,14 @@ html:not(.modo-design) .tela button.r-btn.baralho-painel-link { height: 36px; pa
 html:not(.modo-design) .tela button.r-btn.baralho-painel-pular, html:not(.modo-design) .tela button.r-btn.baralho-painel-quero { flex: 1; display: flex; align-items: center; justify-content: center; height: 50px; padding: 0 12px !important; border-radius: 999px !important; font: 600 16px 'Open Sans'; text-align: center; }
 html:not(.modo-design) .tela button.r-btn.baralho-painel-pular { background: #fff; color: #3A2A20; box-shadow: inset 0 0 0 1.5px #DCCFC1; }
 html:not(.modo-design) .tela button.r-btn.baralho-painel-quero { background: #C8553D; color: #fff; }
+
+/* Só arrastar (28/12): sem botões redondos; desfazer discreto; dica de arrastar na primeira vez. */
+.baralho-acoes { min-height: 40px; }
+html:not(.modo-design) .tela button.r-btn.baralho-desfazer { display: inline-flex; align-items: center; gap: 6px; width: auto; height: 38px; padding: 0 14px !important; border-radius: 999px !important; background: #fff; color: var(--texto-sec); font: 600 14px 'Open Sans'; box-shadow: 0 1px 2px rgba(80,50,30,.08); }
+html:not(.modo-design) .tela button.r-btn.baralho-desfazer:disabled { opacity: 0; pointer-events: none; }
+.baralho-dica { animation: baralho-balanca 1.6s ease .5s 1; }
+@keyframes baralho-balanca { 0%, 100% { transform: none; } 25% { transform: translateX(46px) rotate(3deg); } 55% { transform: translateX(-46px) rotate(-3deg); } 80% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .baralho-dica { animation: none; } }
+.baralho-capa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 38%; background: linear-gradient(160deg, #F3C9A8 0%, #D9765A 55%, #A8432E 100%); color: #fff; }
+.baralho-capa--noite { background: linear-gradient(160deg, #7A5A8C 0%, #4B3A6B 55%, #2E2447 100%); }
+.baralho-capa span { font: 600 18px/1.2 'Lexend Exa'; letter-spacing: -0.01em; text-align: center; padding: 0 24px; }

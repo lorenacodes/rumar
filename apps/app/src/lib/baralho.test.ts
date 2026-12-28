@@ -49,4 +49,12 @@ describe('ordem do baralho', () => {
     expect(ordem[1]).toBe('m1');
     expect(ordem).toHaveLength(4);
   });
+  it('restaurante e bar sem foto entram só se a curadoria escolheu', () => {
+    const base = { slots: ['night'], custo: 0 } as unknown as Lugar;
+    const bar = { ...base, id: 'bar', nome: 'Bar', categoria: 'bares' } as Lugar;
+    const rest = { ...base, id: 'rest', nome: 'Rest', categoria: 'gastronomia' } as Lugar;
+    const museu = { ...base, id: 'museu', nome: 'Museu', categoria: 'cultura' } as Lugar;
+    const r = ordenarBaralho([bar, rest, museu], new Set(), (id) => ({ foto: false, curado: id !== 'rest' }), () => 0);
+    expect(r.map((l) => l.id)).toEqual(['bar']);
+  });
 });
