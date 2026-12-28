@@ -1,3 +1,4 @@
+import { Logo } from '../../ui/logo';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
@@ -61,7 +62,7 @@ export function RoteiroPublico() {
         <FotosQuePassam destinoId={r.destino_id} nome={r.destino} lugares={paradas.map((p) => p.place_id)} />
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(0deg, rgba(11,31,75,.92) 0%, rgba(11,31,75,.3) 55%, rgba(11,31,75,.2) 100%)' }} />
         <div style={{ position: 'absolute', left: '16px', top: 'calc(14px + env(safe-area-inset-top))', zIndex: 3 }}>
-          {sessao ? <Voltar para="/inicio" sobreFoto /> : <span style={{ display: 'inline-block', padding: '8px 4px', color: '#fff', font: "700 20px 'Lexend Exa'" }}>voalá</span>}
+          {sessao ? <Voltar para="/inicio" sobreFoto /> : <Logo versao="branca" altura={26} style={{ margin: '8px 4px' }} />}
         </div>
         <button type="button" className="r-btn embarque-compartilhar" aria-label="Compartilhar este roteiro" onClick={() => setStory(true)} style={{ top: 'calc(16px + env(safe-area-inset-top))', right: '16px' }}>
           <IconeCompartilhar />

@@ -14,19 +14,19 @@
 @keyframes porta-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .porta-topo { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; color: #fff; }
-.porta-marca { font: 700 26px/1 'Lexend Exa'; letter-spacing: -.07em; text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+.porta-marca { filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .35)); }
 /* O acento do "á" é um risco de voo terracota que entra voando. */
 .porta-a { position: relative; display: inline-block; }
 .porta-a i { position: absolute; right: 2px; top: -6px; width: 26px; border-top: 2px dotted rgba(255, 255, 255, .85); transform: rotate(-24deg); transform-origin: right; animation: porta-acento .9s ease-out .4s both; }
 @keyframes porta-acento { from { opacity: 0; transform: rotate(-24deg) scaleX(0); } }
 .porta-cidade { display: inline-flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; border-radius: 999px; background: rgba(20, 14, 10, .34); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font: 600 12px 'Open Sans'; animation: porta-entra .5s ease both; }
-.porta-cidade button { color: rgba(255, 255, 255, .8); }
+.porta-cidade button { color: #fff !important; }
 @keyframes porta-entra { from { opacity: 0; transform: translateY(-6px); } }
 
 .porta-postal { position: relative; z-index: 2; margin: auto 14px 0; padding-top: 150px; }
 .porta-postal-tras { position: absolute; left: 22px; right: 22px; top: 128px; height: 80px; border-radius: 22px 22px 0 0; background: center / cover; transform: rotate(-2.2deg); box-shadow: 0 -2px 0 #fff, 0 -8px 24px rgba(0, 0, 0, .25); filter: saturate(.9) brightness(.92); transition: background-image .6s; }
 .porta-postal-frente { position: relative; border-radius: 24px; padding: 30px 20px 18px;
-  background: #FBF4E9 repeating-linear-gradient(0deg, transparent 0 27px, rgba(160, 120, 80, .07) 27px 28px);
+  background: #FBF4E9; /* marca 28/12: sem linhas de fundo */
   box-shadow: 0 -12px 40px rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(255, 255, 255, .7); animation: porta-sobe .8s cubic-bezier(.2, 1.2, .4, 1) both; }
 @keyframes porta-sobe { from { transform: translateY(60px); opacity: 0; } }
 
@@ -64,7 +64,7 @@
 .porta-btn.linha { color: #2A211B; box-shadow: inset 0 0 0 1.5px #d9c8b1; }
 .porta-erro { margin: 10px 0 0; color: #9E3E2A; font-size: 14px; }
 
-.porta-pe { position: relative; z-index: 2; display: flex; justify-content: center; gap: 8px; padding: 12px 0 calc(14px + env(safe-area-inset-bottom)); color: rgba(255, 255, 255, .7); font-size: 13px; }
+.porta-pe { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 0 calc(14px + env(safe-area-inset-bottom)); color: rgba(255, 255, 255, .7); font-size: 13px; }
 .porta-pe button { color: rgba(255, 255, 255, .85); font: 600 13px 'Open Sans'; min-height: 32px; }
 
 @media (prefers-reduced-motion: reduce) {

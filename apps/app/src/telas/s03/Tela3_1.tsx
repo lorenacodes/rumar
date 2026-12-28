@@ -1,3 +1,4 @@
+import { Logo } from '../../ui/logo';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -28,7 +29,7 @@ export function Tela3_1() {
   return (
     <main className="tela" data-tela="3.1">
       <div style={{ height: '130px', background: 'linear-gradient(160deg,var(--amarelo) 0%,#8FB0F5 100%)', padding: '22px 20px 0', boxSizing: 'border-box', color: '#0B1F4B' }}>
-        <div className="tem-marca" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>voalá</div>
+        <Logo altura={26} className="tem-marca" />
         <div style={{ font: "600 14px 'Open Sans'", marginTop: '22px' }}>Passo 3 de 3</div>
       </div>
       <div style={{ padding: '16px 20px 0' }}>

@@ -1,8 +1,9 @@
+import { Logo } from './logo';
 /** Textos recorrentes do design (marca, rótulo azul, título, parágrafo, nota). */
 import type { CSSProperties, ReactNode } from 'react';
 
 export function Marca({ marginTop = '2px' }: { marginTop?: string }) {
-  return <div style={{ font: "600 15px 'Open Sans'", color: 'var(--azul)', marginTop }}>voalá</div>;
+  return <Logo altura={20} style={{ marginTop }} />;
 }
 
 export function RotuloAzul({ children, marginTop = '2px' }: { children: ReactNode; marginTop?: string }) {

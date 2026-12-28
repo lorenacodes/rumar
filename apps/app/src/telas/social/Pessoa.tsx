@@ -1,3 +1,4 @@
+import { Logo } from '../../ui/logo';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
@@ -167,7 +168,7 @@ export function Pessoa() {
       {p.eu ? (
         // 28/12 (fundadora): o perfil é o Início. Topo com avisos, favoritos e ajustes; o @ vai para o cartão.
         <div className="inicio-barra">
-          <span className="vg-logo">voalá</span>
+          <Logo altura={26} className="vg-logo" />
           <span className="vg-pilula">
             <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Notificações (${naoLidos} não lidas)` : 'Notificações'} style={{ borderRadius: '50%', position: 'relative' }}>
               <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>

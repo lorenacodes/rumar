@@ -1,3 +1,4 @@
+import { Logo } from '../../ui/logo';
 import { tomarDepoisDaConta } from '../../lib/rascunhoViagem';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -17,7 +18,7 @@ export function MarcaQuadrada() {
       <div className="marca-quadrada-b" style={{ width: '30px', height: '30px', background: 'var(--fundo-escuro)', borderTop: '5px solid var(--faixa-design)', boxSizing: 'border-box', color: '#fff', font: "600 17px/22px 'Lexend Exa'", textAlign: 'center' }} aria-hidden>
         b
       </div>
-      <span style={{ font: "600 22px 'Lexend Exa'", letterSpacing: '-0.04em' }}>voalá</span>
+      <Logo altura={28} />
     </div>
   );
 }

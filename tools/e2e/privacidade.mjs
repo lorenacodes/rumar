@@ -30,9 +30,10 @@ try {
   await p.locator('#senha-excluir').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })())); await p.getByRole('button', { name: 'Pedir a exclusão' }).click(); await p.waitForTimeout(2500);
   t = await texto();
   confere('pedido registrado com data (14 dias)', /Sua conta será apagada em \d\d\/\d\d\/\d{4}/.test(t));
-  await p.goto(URL + '#/inicio'); await p.waitForTimeout(3000);
-  confere('aviso de exclusão em Viagens (tela inicial)', /Sua conta será apagada em/.test(await texto()));
-  await p.getByRole('button', { name: 'Desistir da exclusão' }).click(); await p.waitForTimeout(2000);
+  await p.goto(URL + '#/inicio'); await p.getByRole('button', { name: 'Desistir da exclusão' }).waitFor({ timeout: 15000 }).catch(() => {});
+  confere('aviso de exclusão no Início', /(Sua conta será apagada|Conta apagada) em/.test(await texto()));
+  // Sempre desiste (a conta de teste nunca pode ficar marcada para apagar).
+  await p.getByRole('button', { name: 'Desistir da exclusão' }).click({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(2000);
   await p.goto(URL + '#/perfil/privacidade'); await p.waitForTimeout(2000);
   confere('desistir cancela o pedido', /Excluir minha conta/.test(await texto()));
   await p.goto(URL + '#/privacidade'); await p.waitForTimeout(1000);

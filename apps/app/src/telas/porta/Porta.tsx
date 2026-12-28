@@ -1,3 +1,4 @@
+import { Logo } from '../../ui/logo';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -91,14 +92,13 @@ export function Porta() {
       </div>
 
       <header className="porta-topo">
-        <span className="porta-marca">Voalá</span>
+        <Logo versao="animada" altura={30} className="porta-marca" />
         <span key={cidade.nome} className="porta-cidade">{cidade.nome}, {cidade.uf}
           <Info rotulo="Foto">{`${fotoDe(cidade.nome).autor}, ${fotoDe(cidade.nome).licenca}, via Wikimedia Commons.`}</Info>
         </span>
       </header>
 
       <section className={`porta-postal${saindo ? ' batido' : ''}`}>
-        <div className="porta-postal-tras" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${fotoDe(proxima.nome).arquivo})` }} />
         <div className="porta-postal-frente">
           <div className="porta-selo" aria-hidden="true">
             <div key={cidade.nome} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${fotoDe(cidade.nome).arquivo})` }} />
@@ -111,9 +111,6 @@ export function Porta() {
             <text><textPath href="#porta-arco" startOffset="2%">{cidade.nome.toUpperCase().slice(0, 18)} · {cidade.uf} ·</textPath></text>
             <text x="60" y="57" textAnchor="middle" className="d">{data.slice(0, 6)}</text>
             <text x="60" y="71" textAnchor="middle" className="a">{data.slice(7)}</text>
-          </svg>
-          <svg className="porta-ondas" viewBox="0 0 90 40" aria-hidden="true">
-            {[6, 16, 26, 36].map((y) => <path key={y} d={`M0 ${y} q11 -6 22 0 t22 0 t22 0 t22 0`} fill="none" stroke="currentColor" strokeWidth="2" />)}
           </svg>
           <span className="porta-voala" aria-hidden="true">Voalá!</span>
 

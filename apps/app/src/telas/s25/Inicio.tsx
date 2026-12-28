@@ -1,3 +1,4 @@
+import { Logo } from '../../ui/logo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CartaoEmbarque } from '../../ui/embarque';
@@ -425,7 +426,7 @@ export function Inicio() {
     <main className="tela" data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>
         <div className="inicio-topo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div className="logo-na-tela" style={{ font: "600 20px 'Lexend Exa'", letterSpacing: '-0.04em' }}>voalá</div>
+          <Logo altura={26} className="logo-na-tela" />
           {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
         </div>
         {exclusao ? (
