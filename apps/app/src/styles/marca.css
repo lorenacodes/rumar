@@ -190,3 +190,12 @@ html:not(.modo-design) .tela .perfil-cartao .perfil-ig-topo > button.r-btn:first
 html:not(.modo-design) .tela button.r-btn.perfil-cidade { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 2px; padding: 0 12px 0 10px !important; border-radius: 999px !important; background: #fff; color: var(--texto-sec); font: 500 15px 'Open Sans'; box-shadow: 0 1px 2px rgba(80,50,30,.08); }
 .perfil-cidade svg:last-child { color: #B04A33; }
 .perfil-cartao { padding-top: 22px; }
+/* 28/12: cartão do Início mais enxuto. */
+.perfil-cartao { position: relative; padding: 20px 18px 18px !important; }
+html:not(.modo-design) .tela button.r-btn.perfil-editar { position: absolute; top: 16px; right: 16px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0 !important; border-radius: 50% !important; background: #fff; color: #B04A33; box-shadow: 0 1px 2px rgba(80,50,30,.08); }
+.perfil-cartao .perfil-ig-numeros { margin-top: 16px !important; gap: 10px !important; }
+.perfil-cartao .perfil-ig-numeros > div { padding: 8px 6px !important; }
+.perfil-cartao .perfil-ig-numeros dd { font-size: 20px !important; line-height: 24px !important; }
+.perfil-cartao .perfil-ig-numeros dt { font-size: 12px !important; }
+.perfil-cartao .perfil-ig-botoes:empty { display: none; }
+.perfil-cartao section[aria-label='Sobre']:not(:has(*:not(.perfil-ig-botoes:empty))) { display: none; }
