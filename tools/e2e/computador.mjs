@@ -89,8 +89,9 @@ async function computador(comConta) {
   confere('categorias de Recife numa fileira que desliza', chips);
 
   await ir(p, '/viagens/nova?d=br-2611606');
-  const marca = await p.evaluate(() => getComputedStyle(document.querySelector('.tela'), '::before').content);
-  confere('Nova viagem com a faixa da marca no topo', /voal/.test(marca));
+  // 28/12: a faixa mostra a logo (imagem), não mais o nome em texto.
+  const marca = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.tela'), '::before'); return c.content !== 'none' && /voala\.svg|data:image/.test(c.backgroundImage); });
+  confere('Nova viagem com a faixa da marca (logo) no topo', marca);
   if (comConta) {
     // Suas viagens: grade de fotos, a próxima em destaque com o dobro da largura dos outros cartões.
     await ir(p, '/viagens');
