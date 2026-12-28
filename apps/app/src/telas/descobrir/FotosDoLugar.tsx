@@ -97,20 +97,24 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
     else if (erro) setMsg(erro);
   };
   // Abriu a avaliação: entrega as fotos escolhidas a ela e fecha esta caixa (uma pergunta só).
+  const [avaliando, setAvaliando] = useState(false);
   const atuais = useRef<File[]>([]);
   atuais.current = arquivos;
   useEffect(() => {
     const ao = (e: Event) => {
       const receber = (e as CustomEvent<(fs: File[]) => void>).detail;
       if (atuais.current.length) receber(atuais.current);
-      setArquivos([]); setAberto(false);
+      setArquivos([]); setAberto(false); setAvaliando(true);
     };
+    const fechou = () => setAvaliando(false);
     window.addEventListener('avaliacao-aberta', ao);
-    return () => window.removeEventListener('avaliacao-aberta', ao);
+    window.addEventListener('avaliacao-fechada', fechou);
+    return () => { window.removeEventListener('avaliacao-aberta', ao); window.removeEventListener('avaliacao-fechada', fechou); };
   }, []);
   const pendentes = minhas.filter((m) => m.status === 'pendente').length;
   const recusadas = minhas.filter((m) => m.status === 'recusada');
 
+  if (avaliando) return null;
   return (
     <section aria-label="Fotos de quem foi" style={{ marginTop: '20px' }}>
       <h2 style={{ margin: 0, font: "600 18px 'Lexend Exa'", letterSpacing: '-0.02em' }}>Fotos de quem foi</h2>

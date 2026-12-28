@@ -190,6 +190,7 @@ export function Lugar() {
 
 /** Lugar da base (OpenStreetMap): o que a fonte tem, com a fonte e a data, e o que falta dito. */
 function LugarDaBase() {
+  const paraAvaliar = /[?&](postar|avaliar)=1/.test(window.location.hash);
   const { id = '' } = useParams();
   const navegar = useNavigate();
   const b = basePorId(id)!;
@@ -243,11 +244,14 @@ function LugarDaBase() {
           {preco ? linha('Preço', preco) : null}
           {b.telefone ? linha('Telefone', <>{b.telefone.split(/[;,]/).map((t) => t.trim()).filter(Boolean).slice(0, 2).map((t, i) => <React.Fragment key={t}>{i ? ' · ' : ''}<a href={`tel:${t.replace(/[^\d+]/g, '')}`} style={{ color: 'var(--azul)' }}>{t}</a>{linkWhatsApp(t, b.destino_id.startsWith('br')) ? <BotaoWhatsApp href={linkWhatsApp(t, b.destino_id.startsWith('br'))!} nome={b.nome} /> : null}</React.Fragment>)}</>) : null}
         </dl>
+        {/* 28/12 (fundadora): quem chega para postar ou avaliar não vê planejar nem Quero ir. */}
+        {paraAvaliar ? null : <>
         {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
         {/* D-138: a ação principal (planejar / pôr na viagem) vem antes; Quero ir e Como chegar são secundárias. */}
         <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
           <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Open Sans'" }}>{salvo ? <><Check />Quero ir</> : '+ Quero ir'}</button>
         </div>
+        </>}
         {/* 27/12: mapa do Google dentro do app; o botão abre o Google Maps já navegando (voz só existe lá). */}
         {b.local_preciso !== false
           ? <div style={{ marginTop: '16px' }}><MapaGoogle ponto={{ lat: b.lat, lon: b.lon }} titulo={`Mapa: ${b.nome}`} altura="220px" /></div>

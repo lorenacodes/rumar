@@ -109,7 +109,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
-    setSalvando(false); setAberto(false); setArquivos([]); setDeclaro(false);
+    setSalvando(false); setAberto(false); setArquivos([]); setDeclaro(false); window.dispatchEvent(new Event('avaliacao-fechada'));
     // 26/12: "Seu valor ajuda quem vem depois" (a fundadora gostou no ônibus e pediu aqui também).
     setMsg(falhou ? `Avaliação publicada. ${falhou} ${falhou === 1 ? 'arquivo não foi' : 'arquivos não foram'} enviados.` : centavos ? PUBLICADA_COM_VALOR : PUBLICADA);
     carregar();
@@ -204,7 +204,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           {!comida ? blocoGasto : null}
 
           <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-            <button type="button" className="r-btn" onClick={() => (setAberto(false), setArquivos([]))} style={{ flex: 1, height: '48px', borderRadius: '12px', border: '1px solid var(--linha)', font: "600 15px 'Open Sans'" }}>Cancelar</button>
+            <button type="button" className="r-btn" onClick={() => (setAberto(false), setArquivos([]), window.dispatchEvent(new Event('avaliacao-fechada')))} style={{ flex: 1, height: '48px', borderRadius: '12px', border: '1px solid var(--linha)', font: "600 15px 'Open Sans'" }}>Cancelar</button>
             <button type="button" className="r-btn" disabled={salvando} onClick={() => void salvar()} style={{ flex: 2, height: '48px', borderRadius: '12px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'" }}>{salvando ? 'Publicando…' : 'Publicar'}</button>
           </div>
           {minha ? <button type="button" className="r-btn alvo-toque" onClick={() => void apagarAvaliacao(minha.id).then(() => { setAberto(false); carregar(); })} style={{ marginTop: '6px', color: 'var(--vermelho)', fontWeight: 600, fontSize: '14px' }}>Apagar minha avaliação</button> : null}
