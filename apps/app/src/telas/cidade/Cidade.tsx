@@ -1,0 +1,189 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+
+import { supabase } from '../../lib/supabase';
+import { destinoPorId, NOME_PAIS, type Destino } from '../../lib/lugares';
+import { colocarNaViagem, fotoPequena, fraseDoLugar, guardarPendentes, lugaresDoMapinha, NOME_FILTRO, ROTULO_TIPO, type LugarMapinha, type TipoMapinha } from '../../lib/mapinha';
+import { listarViagens, type Viagem } from '../../lib/viagens';
+import { hojeLocal } from '../../lib/datas';
+import { desenhoDoLugar } from '../../lib/desenhos';
+import { FotosQuePassam } from '../../ui/FotosQuePassam';
+import { Voltar } from '../../ui/pecas';
+import { Info } from '../../ui/info';
+import { Check } from '../../ui/check';
+import '../../styles/mapinha.css';
+import '../../styles/cidade.css';
+
+/**
+ * Página da cidade (D-165): tudo de um destino numa tela só, para dar vontade de ir.
+ * Lugares imperdíveis (curadoria + fama, RPC mapinha_da_cidade) com "+" direto para o roteiro,
+ * dicas das experiências (com fonte) e recados de quem foi. Vale para qualquer cidade (por destino_id).
+ */
+interface Dica { id: string; titulo: string; dica: string; fonte: string | null; url: string | null }
+interface Recado { id: string; nota: number; comentario: string; usuario: string | null; lugar: string }
+
+const ORDEM: TipoMapinha[] = ['famoso', 'praia', 'escondido', 'noite', 'gratis'];
+
+export function Cidade() {
+  const { id = '' } = useParams();
+  const navegar = useNavigate();
+  const [destino, setDestino] = useState<Destino | null>(null);
+  const [lugares, setLugares] = useState<LugarMapinha[] | null>(null);
+  const [dicas, setDicas] = useState<Dica[]>([]);
+  const [recados, setRecados] = useState<Recado[]>([]);
+  const [viagem, setViagem] = useState<Viagem | null>(null);
+  const [noRoteiro, setNoRoteiro] = useState<Set<string>>(new Set());
+  const [filtro, setFiltro] = useState<TipoMapinha | 'todos'>('todos');
+  const [todos, setTodos] = useState(false);
+
+  useEffect(() => {
+    let vivo = true;
+    void destinoPorId(id).then((d) => vivo && setDestino(d));
+    void lugaresDoMapinha(id).then((l) => vivo && setLugares(l));
+    void supabase.from('experiencias').select('id, titulo, dica, preco_fonte, preco_fonte_url').eq('destino_id', id).eq('ativo', true).not('dica', 'is', null).limit(8)
+      .then(({ data }) => vivo && setDicas(((data ?? []) as { id: string; titulo: string; dica: string; preco_fonte: string | null; preco_fonte_url: string | null }[])
+        .map((e) => ({ id: e.id, titulo: e.titulo, dica: e.dica, fonte: e.preco_fonte, url: e.preco_fonte_url }))));
+    void supabase.rpc('recados_da_cidade', { p_destino: id }).then(({ data }) => vivo && setRecados((data ?? []) as Recado[]));
+    // Quem tem viagem marcada para cá: o "+" põe direto no roteiro dela.
+    void listarViagens().then(async ({ minhas }) => {
+      const hoje = hojeLocal();
+      const v = minhas.filter((x) => x.destino_id === id && x.status !== 'convidado' && !x.encerrada_em)
+        .filter((x) => { const fim = new Date(x.data_ida + 'T12:00:00'); fim.setDate(fim.getDate() + x.noites); return fim.toISOString().slice(0, 10) >= hoje; })
+        .sort((a, b) => a.data_ida.localeCompare(b.data_ida))[0] ?? null;
+      if (!vivo || !v) return;
+      setViagem(v);
+      const { data } = await supabase.from('trip_items').select('place_id').eq('trip_id', v.id);
+      if (vivo) setNoRoteiro(new Set(((data ?? []) as { place_id: string }[]).map((i) => i.place_id)));
+    }).catch(() => undefined);
+    return () => { vivo = false; };
+  }, [id]);
+
+  const contagem = useMemo(() => {
+    const c = new Map<TipoMapinha, number>();
+    for (const l of lugares ?? []) c.set(l.tipo, (c.get(l.tipo) ?? 0) + 1);
+    return c;
+  }, [lugares]);
+  const lista = (lugares ?? []).filter((l) => filtro === 'todos' || l.tipo === filtro);
+  const visiveis = todos ? lista : lista.slice(0, 6);
+  const chave = (l: LugarMapinha) => l.place_id ?? `n:${l.nome}`;
+
+  const alternar = async (l: LugarMapinha) => {
+    const k = chave(l);
+    if (noRoteiro.has(k)) {
+      if (viagem) return; // tirar do roteiro é na própria viagem
+      const n = new Set(noRoteiro); n.delete(k); setNoRoteiro(n); return;
+    }
+    setNoRoteiro(new Set(noRoteiro).add(k));
+    if (viagem) await colocarNaViagem(viagem.id, viagem.noites, [l]);
+  };
+  const escolhidos = viagem ? [] : (lugares ?? []).filter((l) => noRoteiro.has(chave(l)));
+  const planejar = () => {
+    if (viagem) return navegar(`/viagem/${viagem.id}?aba=roteiro`);
+    if (escolhidos.length) guardarPendentes(id, escolhidos);
+    navegar(`/viagens/nova?d=${id}`);
+  };
+
+  const nome = destino?.nome ?? '';
+  const onde = destino ? [destino.regiao_nome ?? destino.regiao, NOME_PAIS[destino.pais] ?? destino.pais].filter(Boolean).join(' · ') : '';
+  const resumo = ORDEM.filter((t) => t !== 'famoso' && contagem.get(t)).slice(0, 3).map((t) => `${contagem.get(t)} ${t === 'gratis' ? 'grátis' : NOME_FILTRO[t].toLowerCase()}`);
+
+  return (
+    <main className="tela cidade" data-tela="cidade" data-real="cidade">
+      <div className="cidade-capa">
+        <FotosQuePassam destinoId={id} nome={nome} />
+        <span className="cidade-degrade" aria-hidden="true" />
+        <div className="cidade-voltar"><Voltar sobreFoto /></div>
+        <div className="cidade-titulo">
+          <span className="cidade-onde">{onde}</span>
+          <h1>{nome}</h1>
+          {resumo.length ? <span className="cidade-resumo">{resumo.join(' · ')}</span> : null}
+        </div>
+      </div>
+
+      <div className="cidade-folha">
+        <section>
+          <h2>Não dá para perder</h2>
+          <p className="cidade-sub">{viagem ? 'Toque no + e vai direto para o seu roteiro.' : 'Toque no + para guardar na sua viagem.'}</p>
+          <div className="cidade-chips" role="group" aria-label="Tipo de lugar">
+            {(['todos', ...ORDEM] as const).filter((t) => t === 'todos' || contagem.get(t)).map((t) => (
+              <button key={t} type="button" className={`r-btn cidade-chip ${t} ${filtro === t ? 'sel' : ''}`} aria-pressed={filtro === t} onClick={() => { setFiltro(t); setTodos(false); }}>
+                {NOME_FILTRO[t]}
+              </button>
+            ))}
+          </div>
+          {lugares === null ? <div className="cidade-lista carregando" aria-busy="true" /> : lista.length ? (
+            <ol className="cidade-lista">
+              {visiveis.map((l, i) => {
+                const dentro = noRoteiro.has(chave(l));
+                return (
+                  <li key={l.id}>
+                    <span className="n">{i + 1}</span>
+                    <Miniatura l={l} />
+                    <span className="t">
+                      <b>{l.nome}</b>
+                      <span className="frase">{fraseDoLugar(l) || ROTULO_TIPO[l.tipo]}</span>
+                      {dentro ? <span className="ok"><Check /> No roteiro</span> : <span className={`tag ${l.tipo}`}>{ROTULO_TIPO[l.tipo]}</span>}
+                    </span>
+                    <button type="button" className={`r-btn cidade-mais ${dentro ? 'dentro' : ''}`} aria-pressed={dentro} aria-label={dentro ? `${l.nome} está no roteiro` : `Adicionar ${l.nome} ao roteiro`} onClick={() => void alternar(l)}>
+                      {dentro ? <Check /> : <span aria-hidden="true">+</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : <p className="cidade-sub">Ainda estamos escolhendo os lugares daqui.</p>}
+          <div className="cidade-botoes">
+            {lista.length > 6 ? <button type="button" className="r-btn cidade-sec" onClick={() => setTodos(!todos)}>{todos ? 'Ver menos' : `Ver todos (${lista.length})`}</button> : null}
+            <button type="button" className="r-btn cidade-sec" onClick={() => navegar(`/mapinha?d=${id}`)}>Ver no mapa</button>
+          </div>
+          <Info>Escolha da curadoria Voalá, com fama e fontes abertas (Wikipédia, OpenStreetMap). Fotos: Wikimedia Commons. Cada lugar tem a fonte no mapa.</Info>
+        </section>
+
+        {dicas.length ? (
+          <section>
+            <h2>Antes de ir</h2>
+            <p className="cidade-sub">Dicas que poupam tempo e dinheiro.</p>
+            <div className="cidade-bilhetes">
+              {dicas.map((d, k) => (
+                <article key={d.id} className={`cidade-bilhete c${k % 3}`}>
+                  <span className="fita" aria-hidden="true" />
+                  <small>{d.titulo}</small>
+                  <p>{d.dica}</p>
+                  {d.fonte ? <Info>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{d.fonte}</a> : d.fonte}</Info> : null}
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {recados.length ? (
+          <section>
+            <h2>Quem já foi</h2>
+            <div className="cidade-recados">
+              {recados.slice(0, 4).map((r) => (
+                <figure key={r.id}>
+                  <blockquote>{r.comentario}</blockquote>
+                  <figcaption>{r.usuario ? `@${r.usuario}` : 'Viajante'} · {r.lugar} · nota {r.nota}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        <div style={{ height: '96px' }} />
+      </div>
+
+      <div className="cidade-rodape">
+        <button type="button" className="r-btn mapinha-acao" onClick={planejar}>
+          {viagem ? 'Abrir minha viagem' : escolhidos.length ? 'Montar minha viagem' : `Planejar viagem para ${nome || 'cá'}`}
+          {escolhidos.length ? <span key={escolhidos.length} className="mapinha-cont">{escolhidos.length}</span> : null}
+        </button>
+      </div>
+    </main>
+  );
+}
+
+function Miniatura({ l }: { l: LugarMapinha }) {
+  const [falhou, setFalhou] = useState(false);
+  if (!l.foto || falhou) return <span className={`m desenho ${l.tipo}`} dangerouslySetInnerHTML={{ __html: desenhoDoLugar(l.nome, l.categoria, l.categoria) }} />;
+  return <span className="m"><img src={fotoPequena(l.foto)} alt="" loading="lazy" onError={(e) => { if (e.currentTarget.src !== l.foto) e.currentTarget.src = l.foto!; else setFalhou(true); }} /></span>;
+}

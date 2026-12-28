@@ -33,7 +33,7 @@ import { PainelConta, Site } from './telas/site/Site';
 import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
 
 /** Rotas que abrem sem conta (D-128). */
-const PUBLICAS = ['/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r'];
+const PUBLICAS = ['/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r', '/cidade'];
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
@@ -99,6 +99,7 @@ const sob = <T extends Record<string, unknown>>(carregar: () => Promise<T>, nome
 const Descobrir = sob(() => import('./telas/descobrir/Descobrir'), 'Descobrir');
 const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');
+const Cidade = sob(() => import('./telas/cidade/Cidade'), 'Cidade');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
 const Mapinha = sob(() => import('./telas/mapinha/Mapinha'), 'Mapinha');
 const Porta = sob(() => import('./telas/porta/Porta'), 'Porta');
@@ -192,6 +193,7 @@ const filhos: RouteObject[] = [
   { path: '/social', element: <Navigate to="/perfil/amigos" replace /> },
   { path: '/pessoa/:id', element: <Pessoa /> },
   { path: '/destinos', element: <Destinos /> },
+  { path: '/cidade/:id', element: <Cidade /> },
   { path: '/mapinha', element: <Mapinha /> },
   { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },

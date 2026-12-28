@@ -5,7 +5,7 @@ import { useEffect, useRef, useMemo, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { RevistaDaViagem } from './RevistaDaViagem';
 import { Check } from '../../ui/check';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import PRECOS from '../../dados/precos-paris.json';
 import { DESTINO_CURADORIA, LUGARES, OSM_DA_CURADORIA } from '../../lib/catalogo';
@@ -247,6 +247,7 @@ export function Descobrir() {
             <FotosQuePassam destinoId={destino.id} nome={destino.nome} />
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'linear-gradient(to top, rgba(5,12,30,.88) 0%, rgba(5,12,30,.55) 45%, rgba(5,12,30,.1) 80%)' }} />
             <h1 className="titulo-capa" style={{ position: 'absolute', left: '16px', right: '16px', bottom: dadosCidade ? '52px' : '28px', zIndex: 2, margin: 0, color: '#fff', font: "600 26px/31px 'Lexend Exa'", letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>O que viver em {destino.nome}.</h1>
+            <Link to={`/cidade/${destino.id}`} className="cidade-link-capa">Ver a cidade</Link>
             {dadosCidade ? <span style={{ position: 'absolute', left: '16px', right: '16px', bottom: '24px', zIndex: 2, color: 'rgba(255,255,255,.92)', font: "600 14px/18px 'Open Sans'", textShadow: '0 1px 8px rgba(0,0,0,.5)' }}>{dadosCidade}</span> : null}
           </div>
         ) : (

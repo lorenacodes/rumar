@@ -1559,3 +1559,10 @@ Oktoberfest, Círio, Semana Farroupilha, Festa da Música, Santo António, Notti
 - Tocar num lugar só abre o cartão; o botão "Adicionar ao roteiro" decide (tocar de novo tira).
 - Cobertura hoje: praias com foto em 64 de 101 cidades que têm praia na base; bares e vida noturna quase sem foto
   (aparece o desenho próprio). Falta curadoria de noite e fotos de praias nas outras cidades.
+
+## D-165 — Página da cidade (28/12/2026)
+Pedido da fundadora depois de ver a página de cidade do concorrente. Rota pública `/cidade/:id` (vale para qualquer destino):
+foto real passando, região e país, contagem real (praias, pouco conhecidos, à noite), lista "Não dá para perder" com
+filtros e "+" que põe direto no roteiro (quem tem viagem para lá) ou guarda para a nova viagem; "Antes de ir" com as dicas
+das experiências (com fonte, nada escrito por IA); "Quem já foi" só aparece se houver recado (RPC `recados_da_cidade`).
+Sem números de "viajantes" até termos volume real. Entrada: botão "Ver a cidade" na foto do Descobrir.

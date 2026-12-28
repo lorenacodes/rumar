@@ -40,3 +40,4 @@ Comparação feita com as 16 telas que ela enviou. Inspiração, sem copiar dese
 | "Antes de ir": dicas em bilhetes (escritas por IA) | Dicas das experiências, com fonte | Falta reunir; as nossas têm fonte, as deles são de IA |
 | "Das redes sociais": listas de criadores | — | Só com autorização do criador (direitos) |
 | Comentários de quem já foi | Avaliações de lugares | Falta recado por cidade |
+| Perfil: nível e XP, conquistas, passaporte (países), "Meu passe" para compartilhar | Nível (lib/nivel), carimbos no perfil | Conferir; falta passaporte de países e o cartão para compartilhar |
