@@ -54,7 +54,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
   const [fotos, setFotos] = useState<FotoEnviada[]>([]);
   const [minhas, setMinhas] = useState<{ id: string; status: string; caminho: string }[]>([]);
   // 28/12: vindo de "Postar foto" no perfil (?postar=1), o envio já abre aqui.
-  const [aberto, setAberto] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('postar') === '1');
+  const [aberto, setAberto] = useState(false);
   const caixaEnvio = useRef<HTMLDivElement>(null);
   useEffect(() => { if (aberto) window.setTimeout(() => caixaEnvio.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [arquivos, setArquivos] = useState<File[]>([]);
@@ -73,12 +73,6 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
     void minhasFotos(placeId).then(setMinhas);
   };
   useEffect(carregar, [placeId, sessao]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Convite vindo da avaliação (D-069): abre o envio e já pede a foto.
-  useEffect(() => {
-    const abrir = () => { setAberto(true); setMsg(null); setTimeout(() => { document.getElementById('mandar-foto')?.scrollIntoView({ block: 'center' }); campo.current?.click(); }, 150); };
-    window.addEventListener('bovair:mandar-foto', abrir);
-    return () => window.removeEventListener('bovair:mandar-foto', abrir);
-  }, []);
   useEffect(() => { const u = arquivos.map((a) => URL.createObjectURL(a)); setPrevias(u); return () => u.forEach((x) => URL.revokeObjectURL(x)); }, [arquivos]);
 
   const enviar = async () => {
@@ -141,7 +135,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
       {msg ? <p role="status" style={{ fontSize: '14px', fontWeight: 600, color: msg.startsWith('Foto publicada') ? 'var(--verde)' : 'var(--vermelho)', margin: '6px 0 0' }}>{msg}</p> : null}
 
       {!aberto ? (
-        <button type="button" className="r-btn" onClick={() => (sessao ? (setAberto(true), setMsg(null)) : navegar('/entrar'))}
+        <button type="button" className="r-btn" onClick={() => (sessao ? window.dispatchEvent(new Event('bovair:mandar-foto')) : navegar('/entrar'))}
           style={{ width: '100%', height: '48px', marginTop: '10px', border: '2px solid var(--texto)', font: "600 15px 'Open Sans'" }}>
           {sessao ? 'Mandar foto ou vídeo' : 'Entre para mandar fotos'}
         </button>

@@ -6,10 +6,11 @@ import { useSessao } from '../../conta/servico';
 import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { dinheiro } from '../../lib/moedas';
+import '../../styles/perfil.css';
 import { EscolherEstrelas, Estrelas } from '../../ui/estrelas';
 
 const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '');
-const MAX_MIDIAS = 3;
+const MAX_MIDIAS = 10;
 
 /** Grupo de opções em pílulas (toque de novo desmarca). */
 function Opcoes<T extends string>({ rotulo, valor, aoMudar, opcoes }: { rotulo: string; valor: T | null; aoMudar: (v: T | null) => void; opcoes: [T, string][] }) {
@@ -66,10 +67,16 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const seletor = useRef<HTMLInputElement>(null);
   // Atalho de fora (ex.: hotel da viagem): #/lugar/ID?avaliar=1 já abre a avaliação.
   useEffect(() => {
-    if (!sessao || !lista || !/[?&]avaliar=1/.test(window.location.hash)) return;
+    if (!sessao || !lista || !/[?&](avaliar|postar)=1/.test(window.location.hash)) return;
     abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessao, lista === null]);
+  // 28/12 (fundadora): um só lugar para mandar foto: o botão de "Fotos de quem foi" abre esta avaliação.
+  useEffect(() => {
+    const ir = () => { abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); };
+    window.addEventListener('bovair:mandar-foto', ir);
+    return () => window.removeEventListener('bovair:mandar-foto', ir);
+  });
   const carregar = () => { void avaliacoesDoLugar(placeId).then(setLista); void midiasDasAvaliacoes(placeId).then(setMidias); };
   useEffect(carregar, [placeId, sessao]); // eslint-disable-line react-hooks/exhaustive-deps
   // Abrir direto no formulário (#avaliar, vindo da viagem).
@@ -150,7 +157,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
 
       {(msg === PUBLICADA || msg === PUBLICADA_COM_VALOR) && !jaTem ? (
         // Sem foto na avaliação: é quando a pessoa mais topa mandar uma (D-069).
-        <button type="button" className="r-btn" onClick={() => window.dispatchEvent(new Event('bovair:mandar-foto'))}
+        <button type="button" className="r-btn" onClick={() => { abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); }}
           style={{ marginTop: '8px', minHeight: '44px', padding: '0 16px', borderRadius: '22px', background: 'var(--fundo-escuro)', color: '#fff', font: "600 15px 'Open Sans'" }}>Tem uma foto daqui? Mandar foto</button>
       ) : null}
 
@@ -163,23 +170,23 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           <div style={{ font: "600 16px 'Lexend Exa'" }}>Como foi em {nome}?</div>
           <div style={{ marginTop: '6px' }}><EscolherEstrelas valor={nota} aoMudar={setNota} /></div>
           <div style={{ marginTop: '14px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 600 }}>{rotuloFoto} <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(até {MAX_MIDIAS}, foto ou vídeo)</span></div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '6px' }}>
-              {minha ? (midias.get(minha.id) ?? []).map((m) => <Miniatura key={m.id} url={m.url} video={m.tipo === 'video'} tamanho={72} />) : null}
-              {arquivos.map((f, i) => (
-                <span key={`${f.name}-${i}`} style={{ position: 'relative' }}>
-                  <Miniatura url={previas[i]!} video={f.type.startsWith('video/')} tamanho={72} />
-                  <button type="button" className="r-btn" aria-label="Tirar este arquivo" onClick={() => setArquivos((a) => a.filter((_, j) => j !== i))}
-                    style={{ position: 'absolute', top: '-8px', right: '-8px', width: '28px', height: '28px', borderRadius: '14px', background: 'var(--fundo-escuro)', color: '#fff', fontWeight: 700 }}>×</button>
-                </span>
-              ))}
-            </div>
-            {arquivos.length < cabem ? (
-              <button type="button" className="r-btn" onClick={() => seletor.current?.click()} aria-label={`Adicionar ${rotuloFoto.toLowerCase()}`}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', minHeight: '52px', marginTop: '8px', borderRadius: '14px', border: '1px dashed var(--texto-sec)', background: 'var(--fundo)', color: 'var(--texto)', font: "600 15px 'Open Sans'" }}>
-                <Camera />{`Adicionar ${rotuloFoto.toLowerCase()}`}
+            {/* 28/12 (fundadora gostou da caixa grande): a foto entra aqui, numa caixa só. */}
+            {(minha ? (midias.get(minha.id) ?? []) : []).length || arquivos.length ? (
+              <div className="mf-grade">
+                {(minha ? (midias.get(minha.id) ?? []) : []).map((m) => <div key={m.id} className="mf-mini">{m.tipo === 'video' ? <video src={m.url} muted playsInline /> : <img src={m.url} alt="" />}</div>)}
+                {arquivos.map((f, i) => (
+                  <div key={`${f.name}-${i}`} className="mf-mini">
+                    {f.type.startsWith('video/') ? <video src={previas[i]} muted playsInline /> : <img src={previas[i]} alt="" />}
+                    <button type="button" className="r-btn" aria-label="Tirar este arquivo" onClick={() => setArquivos((v) => v.filter((_, j) => j !== i))}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></button>
+                  </div>
+                ))}
+                {arquivos.length < cabem ? <button type="button" className="r-btn mf-mais" onClick={() => seletor.current?.click()} aria-label="Pôr mais fotos"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></button> : null}
+              </div>
+            ) : (
+              <button type="button" className="r-btn mf-foto" onClick={() => seletor.current?.click()} aria-label={`Adicionar ${rotuloFoto.toLowerCase()}`}>
+                <span><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>Fotos ou vídeos</span>
               </button>
-            ) : null}
+            )}
             <input ref={seletor} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { escolher(e.target.files); e.target.value = ''; }} aria-label="Escolher fotos ou vídeos" />
             {arquivos.length ? (
               <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '13px', lineHeight: '18px', marginTop: '10px' }}>
