@@ -1,3 +1,4 @@
+import '../../styles/perfil.css';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -118,29 +119,30 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
           {sessao ? 'Mandar foto ou vídeo' : 'Entre para mandar fotos'}
         </button>
       ) : (
-        <div id="mandar-foto" ref={caixaEnvio} style={{ marginTop: '10px', padding: '12px', border: '2px solid var(--texto)' }}>
+        <div id="mandar-foto" ref={caixaEnvio} className="mf">
           <input ref={campo} type="file" accept="image/*,video/mp4,video/quicktime,video/webm" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} style={{ display: 'none' }} aria-label="Escolher foto" />
-          {previa ? (arquivo?.type.startsWith('video/')
-            ? <video src={previa} controls playsInline style={{ width: '100%', maxHeight: '260px', display: 'block', background: '#000' }} />
-            : <img src={previa} alt="Prévia da foto" style={{ width: '100%', maxHeight: '260px', objectFit: 'cover', display: 'block' }} />) : null}
-          <button type="button" className="r-btn" onClick={() => campo.current?.click()} style={{ width: '100%', height: '46px', marginTop: previa ? '8px' : 0, background: 'var(--cartao-2)', font: "600 15px 'Open Sans'" }}>{previa ? 'Trocar' : 'Escolher foto ou vídeo (até 20 s)'}</button>
+          {/* 28/12 (fundadora: "mal formatada e muito texto"): uma caixa de foto, duas pílulas, um campo. */}
+          <button type="button" className="r-btn mf-foto" onClick={() => campo.current?.click()} aria-label={previa ? 'Trocar a foto' : 'Escolher foto ou vídeo'}>
+            {previa ? (arquivo?.type.startsWith('video/')
+              ? <video src={previa} muted playsInline />
+              : <img src={previa} alt="Prévia da foto" />) : (
+              <span><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>Foto ou vídeo</span>
+            )}
+            {previa ? <i>Trocar</i> : null}
+          </button>
           {comida ? (
-            <div role="radiogroup" aria-label="A foto é de quê" style={{ display: 'flex', gap: '6px', marginTop: '10px' }}>
-              {(['prato', 'lugar'] as const).map((t) => (
-                <button key={t} type="button" role="radio" aria-checked={tipo === t} className="r-btn" onClick={() => setTipo(t)} style={{ flex: 1, height: '42px', font: "600 14px 'Open Sans'", ...(tipo === t ? { background: 'var(--fundo-escuro)', color: '#fff' } : { border: '1px solid var(--linha)' }) }}>{t === 'prato' ? 'Prato ou bebida' : 'O lugar'}</button>
-              ))}
+            <div role="radiogroup" aria-label="A foto é de quê" className="cad-chips" style={{ marginTop: '12px' }}>
+              {(['prato', 'lugar'] as const).map((t) => <button key={t} type="button" role="radio" aria-checked={tipo === t} className="r-btn" onClick={() => setTipo(t)}>{t === 'prato' ? 'Prato ou bebida' : 'O lugar'}</button>)}
             </div>
           ) : null}
-          <label style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)', marginTop: '10px' }}>{tipo === 'prato' ? 'Nome do prato (opcional)' : 'Legenda (opcional)'}
-            <input className="r-input" maxLength={140} value={legenda} onChange={(e) => setLegenda(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Open Sans'", color: 'var(--texto)', background: 'transparent' }} />
+          <input className="r-input mf-legenda" maxLength={140} value={legenda} onChange={(e) => setLegenda(e.target.value)} placeholder={tipo === 'prato' ? 'Nome do prato (opcional)' : 'Legenda (opcional)'} aria-label={tipo === 'prato' ? 'Nome do prato' : 'Legenda'} />
+          <label className="mf-declaro">
+            <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} />
+            <span>É minha e não mostra rostos de outros. <a href="#/termos">Regras</a></span>
           </label>
-          <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '13px', lineHeight: '18px', marginTop: '10px' }}>
-            <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} style={{ width: '22px', height: '22px', flex: 'none', marginTop: '1px' }} />
-            <span>A foto ou vídeo é meu, foi feito aqui e não mostra rostos de outras pessoas. <a href="#/termos" style={{ color: 'var(--azul)' }}>Regras</a></span>
-          </label>
-          <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-            <button type="button" className="r-btn" onClick={() => (setAberto(false), setArquivo(null))} style={{ flex: 1, height: '48px', border: '1px solid var(--linha)', font: "600 15px 'Open Sans'" }}>Cancelar</button>
-            <button type="button" className="r-btn" disabled={!arquivo || !declaro || enviando} onClick={() => void enviar()} style={{ flex: 2, height: '48px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Open Sans'", opacity: !arquivo || !declaro ? 0.5 : 1 }}>{enviando ? 'Enviando…' : 'Publicar foto'}</button>
+          <div className="mf-acoes">
+            <button type="button" className="r-btn mf-cancelar" onClick={() => (setAberto(false), setArquivo(null))}>Cancelar</button>
+            <button type="button" className="r-btn mf-publicar" disabled={!arquivo || !declaro || enviando} onClick={() => void enviar()}>{enviando ? 'Enviando…' : 'Publicar'}</button>
           </div>
         </div>
       )}

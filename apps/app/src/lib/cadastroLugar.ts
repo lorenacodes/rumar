@@ -1,6 +1,11 @@
 import { supabase } from './supabase';
 
-export type CategoriaCadastro = 'restaurantes' | 'bares' | 'cafes';
+export type CategoriaCadastro = 'restaurantes' | 'bares' | 'cafes' | 'vida-noturna' | 'atracoes' | 'praias' | 'parques' | 'museus' | 'compras' | 'mercados' | 'trabalho' | 'cultura';
+export type Periodo = 'manha' | 'tarde' | 'noite';
+/** Em que período a pessoa foi (28/12): ajuda a saber quando o lugar funciona. */
+export async function registrarPeriodo(lugar: string, periodos: Periodo[]) {
+  if (periodos.length) await supabase.rpc('registrar_periodo', { p_lugar: lugar, p_periodos: periodos });
+}
 
 /** Mensagem curta para cada recusa do banco (função cadastrar_lugar, D-089). */
 export function motivoCadastro(msg: string): string {

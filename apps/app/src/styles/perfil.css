@@ -322,3 +322,21 @@ html:not(.modo-design) .tela button.r-btn.ajustes-chave { display: flex; align-i
 html:not(.modo-design) .tela .perfil-ig-botoes button.r-btn.perfil-bloquear { flex: none; background: none !important; border: 0 !important; color: var(--texto-sec); font-weight: 500; }
 /* Vista do mapa de marcar lugar: acima do mapa, à direita. */
 .mapa-viajante-vistas.marcar-vistas { position: static; width: fit-content; margin: 0 0 8px auto; background: #F1E6D7; box-shadow: none; }
+/* Cadastro de lugar: escolhas em pílulas leves. */
+.cad-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+html:not(.modo-design) .tela .cad-chips button.r-btn { min-height: 38px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: var(--cartao-1); color: var(--texto); font: 600 14px 'Open Sans'; }
+html:not(.modo-design) .tela .cad-chips button.r-btn[aria-checked="true"], html:not(.modo-design) .tela .cad-chips button.r-btn[aria-pressed="true"] { border-color: #C9553B; background: #FBE9E3; color: #B04A33; }
+/* Mandar foto do lugar (28/12): limpo e curto. */
+.mf { margin-top: 10px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 2px 12px rgba(80, 50, 30, .08); }
+html:not(.modo-design) .tela button.r-btn.mf-foto { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3; padding: 0 !important; border-radius: 14px !important; border: 2px dashed #E3C9B8; background: #FBF4EE; color: #B04A33; overflow: hidden; }
+.mf-foto span { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 700 15px 'Open Sans'; }
+.mf-foto img, .mf-foto video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mf-foto i { position: absolute; right: 10px; bottom: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--texto); font: 600 13px 'Open Sans'; font-style: normal; }
+.mf-legenda { display: block; width: 100%; box-sizing: border-box; min-height: 46px; margin-top: 12px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--cartao-1); font: 500 16px 'Open Sans'; color: var(--texto); }
+.mf-declaro { display: flex; gap: 10px; align-items: center; margin-top: 12px; font: 400 14px/19px 'Open Sans'; color: var(--texto-sec); }
+.mf-declaro input { width: 22px; height: 22px; flex: none; accent-color: #C9553B; }
+.mf-declaro a { color: #B04A33; font-weight: 600; }
+.mf-acoes { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+html:not(.modo-design) .tela button.r-btn.mf-cancelar { flex: none; min-height: 48px; padding: 0 12px !important; background: none; color: var(--texto-sec); font: 600 15px 'Open Sans'; }
+html:not(.modo-design) .tela button.r-btn.mf-publicar { flex: 1; min-height: 48px; border-radius: 999px !important; background: #C9553B; color: #fff; font: 700 16px 'Open Sans'; }
+html:not(.modo-design) .tela button.r-btn.mf-publicar:disabled { opacity: .45; }

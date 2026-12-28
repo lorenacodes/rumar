@@ -5,15 +5,17 @@ import { LINK_MAPA, localizarEndereco, nomeDoLink, pontoDoLink } from '../../lib
 
 import { useSessao } from '../../conta/servico';
 import { destinoPorId, type Destino } from '../../lib/lugares';
-import { cadastrarLugar, type CategoriaCadastro } from '../../lib/cadastroLugar';
+import { cadastrarLugar, type CategoriaCadastro, registrarPeriodo, type Periodo } from '../../lib/cadastroLugar';
 import { MarcarNoMapa } from '../../ui/MarcarNoMapa';
 import { BotaoPrincipal, Voltar } from '../../ui/pecas';
 
 const TIPOS: { id: CategoriaCadastro; nome: string }[] = [
-  { id: 'restaurantes', nome: 'Restaurante' },
-  { id: 'bares', nome: 'Bar' },
-  { id: 'cafes', nome: 'Café ou padaria' },
+  { id: 'restaurantes', nome: 'Restaurante' }, { id: 'bares', nome: 'Bar' }, { id: 'cafes', nome: 'Café ou padaria' },
+  { id: 'vida-noturna', nome: 'Balada' }, { id: 'atracoes', nome: 'Passeio' }, { id: 'praias', nome: 'Praia' },
+  { id: 'parques', nome: 'Parque' }, { id: 'museus', nome: 'Museu' }, { id: 'cultura', nome: 'Arte e cultura' },
+  { id: 'compras', nome: 'Loja' }, { id: 'mercados', nome: 'Mercado ou feira' }, { id: 'trabalho', nome: 'Trabalho' },
 ];
+const PERIODOS: { id: Periodo; nome: string }[] = [{ id: 'manha', nome: 'Manhã' }, { id: 'tarde', nome: 'Tarde' }, { id: 'noite', nome: 'Noite' }];
 
 /**
  * Cadastrar um restaurante, bar ou café que ainda não está no app (D-089): nome, tipo e o ponto no mapa.
@@ -27,6 +29,7 @@ export function CadastrarLugar() {
   const [destino, setDestino] = useState<Destino | null | undefined>(undefined);
   const [nome, setNome] = useState(params.get('nome') ?? '');
   const [tipo, setTipo] = useState<CategoriaCadastro>((['restaurantes', 'bares', 'cafes'] as string[]).includes(params.get('tipo') ?? '') ? (params.get('tipo') as CategoriaCadastro) : 'restaurantes');
+  const [periodos, setPeriodos] = useState<Periodo[]>([]);
   const [ponto, setPonto] = useState<{ lat: number; lon: number } | null>(null);
   const [link, setLink] = useState('');
   const [avisoLink, setAvisoLink] = useState<string | null>(null);
@@ -78,6 +81,7 @@ export function CadastrarLugar() {
     const r = await cadastrarLugar({ destino: destino.id, nome, categoria: tipo, lat: ponto.lat, lon: ponto.lon, endereco: '' });
     setEnviando(false);
     if ('erro' in r) { setErro(r.erro); return; }
+    await registrarPeriodo(r.id, periodos);
     const volta = params.get('volta');
     if (volta) { sessionStorage.setItem(`album-lugar:${volta}`, JSON.stringify({ id: r.id, nome: nome.trim() })); navegar(`/viagem/${volta}`, { replace: true }); return; }
     navegar(params.get('postar') ? `/lugar/${r.id}?postar=1` : `/lugar/${r.id}#avaliar=1`, { replace: true });
@@ -104,13 +108,14 @@ export function CadastrarLugar() {
         <label htmlFor="cad-nome" style={rotulo}>Nome do lugar</label>
         <input id="cad-nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoComplete="off" placeholder="Ex.: Bar do Peixe" style={campo} />
 
-        <div role="radiogroup" aria-label="Tipo" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '14px' }}>
-          {TIPOS.map((t) => (
-            <button key={t.id} type="button" role="radio" aria-checked={tipo === t.id} className="r-btn" onClick={() => setTipo(t.id)}
-              style={{ minHeight: '44px', padding: '0 16px', borderRadius: '999px', background: tipo === t.id ? 'var(--fundo-escuro)' : 'var(--cartao-2)', color: tipo === t.id ? '#fff' : 'var(--texto)', font: "600 14px 'Open Sans'" }}>
-              {t.nome}
-            </button>
-          ))}
+        <span style={rotulo}>O que é?</span>
+        <div role="radiogroup" aria-label="O que é" className="cad-chips">
+          {TIPOS.map((t) => <button key={t.id} type="button" role="radio" aria-checked={tipo === t.id} className="r-btn" onClick={() => setTipo(t.id)}>{t.nome}</button>)}
+        </div>
+        {/* 28/12 (fundadora): em que período foi, para sabermos quando funciona. */}
+        <span style={rotulo}>Quando você foi?</span>
+        <div role="group" aria-label="Quando você foi" className="cad-chips">
+          {PERIODOS.map((p) => <button key={p.id} type="button" aria-pressed={periodos.includes(p.id)} className="r-btn" onClick={() => setPeriodos((v) => (v.includes(p.id) ? v.filter((x) => x !== p.id) : [...v, p.id]))}>{p.nome}</button>)}
         </div>
 
         <span style={rotulo}>{ponto ? 'Está aqui?' : 'Onde fica? Toque no mapa'}</span>
