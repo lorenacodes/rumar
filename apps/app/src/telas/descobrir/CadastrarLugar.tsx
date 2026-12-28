@@ -54,7 +54,7 @@ export function CadastrarLugar() {
       if (r.busca && destino?.lat != null && destino.lon != null) {
         // O link longo traz só "Nome - Endereço": acha o ponto do endereço (OpenStreetMap, nossa base).
         const pt = await pontoDoEndereco(r.busca, destino);
-        if (pt) { setPonto({ lat: pt.lat, lon: pt.lon }); setAvisoLink(`Pronto: ${r.endereco ?? r.busca}. Confira no mapa.`); return; }
+        if (pt) { setPonto({ lat: pt.lat, lon: pt.lon }); setAvisoLink(`Pronto: ${(r.endereco ?? r.busca).split(' - ')[0]}. Confira no mapa.`); return; }
         return setAvisoLink(`${r.endereco ?? r.busca}. Toque nesse ponto do mapa.`);
       }
       setAvisoLink(r.nome ? 'Achamos o nome. Toque no mapa onde fica.' : 'Não deu para abrir o link. Toque no mapa abaixo.');
