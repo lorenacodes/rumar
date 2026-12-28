@@ -45,6 +45,15 @@
       no celular: criar um projeto grátis no Firebase (console.firebase.google.com) com o app Android `com.bovair.app`,
       baixar o `google-services.json` e me avisar; eu peço a chave pelo formulário seguro. Custo: R$ 0.
 
+- [ ] **0.9 Pedir fotos aos restaurantes e bares (28/12).** Foto achada no Google não pode entrar no app (é de quem
+  tirou). Comece pelos 10 a 20 mais procurados de cada cidade grande (ex.: La Taipa, em Aracaju). Mande pelo Instagram
+  ou WhatsApp do lugar:
+  > "Oi! Sou do Voalá, app brasileiro de roteiros de viagem. Queremos indicar o [nome] para quem visita [cidade].
+  > Podemos usar 2 ou 3 fotos do Instagram de vocês, com o crédito do restaurante? É grátis e vocês aparecem para
+  > quem planeja a viagem."
+  Quando aceitarem, me mande o nome do lugar, as fotos e o print do "pode" (vale como autorização). Eu gravo com o
+  crédito. Grátis; só leva tempo.
+
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por
