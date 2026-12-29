@@ -27,7 +27,7 @@ type Post = {
   avaliacao_id: string; user_id: string; nome: string | null; username: string | null; place_id: string; lugar: string;
   destino_id: string; nota: number; comentario: string | null; criada_em: string; fotos: string[]; gasto_centavos: number | null;
 };
-type Cartao = { id: string; nome: string; categoria: CategoriaLugar | null; foto: string | null; selo?: string | null; linha?: string | null; rota?: string };
+type Cartao = { onde?: string; id: string; nome: string; categoria: CategoriaLugar | null; foto: string | null; selo?: string | null; linha?: string | null; rota?: string };
 type Fileira = { chave: string; titulo: string; sub: string; info?: string; itens: Cartao[] };
 
 const COMER = ['restaurantes', 'cafes', 'bares', 'mercados'];
@@ -129,7 +129,7 @@ async function carregarFileiras(bolso: Bolso): Promise<Fileira[]> {
     gratis: { chave: 'gratis', titulo: 'De graça e lindo', sub: 'Não custa nada e vale a viagem.', itens: umaPorCidade(gr).slice(0, 14).map((l) => cartao(l, { selo: 'De graça' })) },
     praias: { chave: 'praias', titulo: 'Praias para sonhar', sub: 'As premiadas e as mais famosas do Brasil.', info: 'Selo com fonte: Tripadvisor Travellers\' Choice 2025. As outras seguem a fama na Wikipédia.', itens: praiasOrd.map((l) => cartao(l)) },
     premiados: { chave: 'premiados', titulo: bolso === 'conforto' ? 'Estrelas e prêmios para comer' : 'Premiados para comer e beber', sub: 'Cada um com o prêmio que ganhou.', info: 'Prêmios de guias e votações públicas (Michelin, Comida di Buteco, guias locais). Fonte em cada lugar.', itens: premiados.map((l) => cartao(l)) },
-    historias: { chave: 'historias', titulo: 'Lugares com história', sub: 'Cada um tem algo que só existe lá.', info: 'Resumo e foto da Wikipédia e da Wikimedia Commons.', itens: cur.map((c: Curiosidade) => ({ id: c.id, nome: c.nome, categoria: null, foto: c.foto, linha: c.porque ?? c.pais, rota: `/curiosos?c=${c.id}` })) },
+    historias: { chave: 'historias', titulo: 'Lugares com história', sub: 'Cada um tem algo que só existe lá.', info: 'Resumo e foto da Wikipédia e da Wikimedia Commons.', itens: cur.map((c: Curiosidade) => ({ id: c.id, nome: c.nome, categoria: null, foto: c.foto, linha: c.porque ?? c.pais, onde: c.pais ?? undefined, rota: `/curiosos?c=${c.id}` })) },
     natureza: { chave: 'natureza', titulo: 'Natureza que vale a viagem', sub: 'Parques, trilhas e paisagens do Brasil.', itens: umaPorCidade(na).slice(0, 14).map((l) => cartao(l)) },
     salvos: { chave: 'salvos', titulo: 'Os mais salvos no voalar', sub: 'Onde a galera do app quer ir.', itens: lugaresSalvos.sort((a, b) => (ordem.get(a.id) ?? 0) - (ordem.get(b.id) ?? 0)).map((l) => cartao(l)) },
   };
@@ -326,9 +326,9 @@ export function Vitrine() {
   // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
   // "Hoje no voalar" tira um item de cada fileira; ele não se repete logo abaixo.
   const deFileira = (k: string, linha: (c: Cartao) => string): ItemHoje[] =>
-    (fileiras?.find((f) => f.chave === k)?.itens ?? []).filter((c) => c.foto).map((c) => ({ id: c.id, nome: c.nome, foto: c.foto, linha: linha(c), rota: c.rota ?? `/lugar/${c.id}` }));
+    (fileiras?.find((f) => f.chave === k)?.itens ?? []).filter((c) => c.foto).map((c) => ({ id: c.id, nome: c.nome, foto: c.foto, linha: linha(c), rota: c.rota ?? `/lugar/${c.id}`, cidade: k === 'gratis' ? c.linha ?? null : null }));
   const itensHoje = escolherHoje(voos?.lista ?? null, voos?.fotos ?? new Map(),
-    deFileira('historias', (c) => c.linha ?? ''), deFileira('gratis', (c) => `De graça${c.linha ? `, em ${c.linha}` : ''}`));
+    deFileira('historias', (c) => c.onde ?? 'Lugar com história'), deFileira('gratis', (c) => (c.linha ? `De graça, ${c.linha}` : 'De graça')));
   const usadosHoje = new Set(itensHoje.map((i) => i.id));
   const blocos: React.ReactNode[] = [];
   const fs = (fileiras ?? []).map((f) => ({ ...f, itens: f.itens.filter((c) => !usadosHoje.has(c.id)) })).filter((f) => f.itens.length >= 3);

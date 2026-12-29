@@ -21,17 +21,37 @@ const FONTE = 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a to
 const dia = Math.floor(Date.now() / 864e5);
 
 type Foto = { url: string } | null;
-export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string };
+export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string; cidade?: string | null };
 
-/** Escolhe os três do dia (mudam a cada dia, iguais para todo mundo no mesmo dia). */
+/**
+ * Escolhe os três do dia: uma passagem, um lugar com história e um passeio de graça.
+ * Nunca repete (29/12, fundadora): guarda no aparelho o que a pessoa já viu; o do dia fica fixo até a meia-noite;
+ * só volta a mostrar um item depois que todos daquele tipo já passaram. Dois do mesmo lugar no mesmo dia, nunca.
+ */
+type Memoria = { dia: number; hoje: string[]; vistos: string[] };
 export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>, historias: ItemHoje[], gratis: ItemHoje[]): ItemHoje[] {
-  const comFoto = (voos ?? []).filter((d) => fotos.get(d.destino.id)?.url).slice(0, 6);
-  const v = comFoto.length ? comFoto[dia % comFoto.length]! : null;
-  return [
-    v ? { id: v.destino.id, nome: v.destino.nome, foto: fotos.get(v.destino.id)!.url, linha: `Ida e volta por ${reais(v.voo.preco)}`, rota: `/cidade/${v.destino.id}` } : null,
-    historias.length ? historias[dia % historias.length]! : null,
-    gratis.length ? gratis[(dia + 3) % gratis.length]! : null,
-  ].filter((x): x is ItemHoje => Boolean(x));
+  let m: Memoria = { dia, hoje: [], vistos: [] };
+  try { m = { ...m, ...(JSON.parse(localStorage.getItem('voalar.hoje') ?? '{}') as Partial<Memoria>) }; } catch { /* começa do zero */ }
+  if (m.dia !== dia) m = { dia, hoje: [], vistos: [...m.vistos, ...m.hoje].slice(-400) };
+  const vistos = new Set(m.vistos);
+  const voosItens: ItemHoje[] = (voos ?? []).filter((d) => fotos.get(d.destino.id)?.url).map((v) => ({
+    id: v.destino.id, nome: v.destino.nome, foto: fotos.get(v.destino.id)!.url, linha: `Ida e volta ${reais(v.voo.preco)}`, rota: `/cidade/${v.destino.id}`, cidade: v.destino.nome,
+  }));
+  const usadas = new Set<string>();
+  const pegar = (lista: ItemHoje[]): ItemHoje | null => {
+    if (!lista.length) return null;
+    const fixo = lista.find((i) => m.hoje.includes(i.id));
+    if (fixo) return fixo;
+    const livres = lista.filter((i) => !vistos.has(i.id) && !(i.cidade && usadas.has(i.cidade)));
+    // Todos já vistos: recomeça só este tipo (tira os dele da memória).
+    if (!livres.length) { lista.forEach((i) => vistos.delete(i.id)); m.vistos = m.vistos.filter((v) => !lista.some((i) => i.id === v)); }
+    const i = (livres.length ? livres : lista.filter((x) => !(x.cidade && usadas.has(x.cidade))))[0] ?? lista[0]!;
+    m.hoje.push(i.id);
+    return i;
+  };
+  const r = [voosItens, historias, gratis].map((l) => { const i = pegar(l); if (i?.cidade) usadas.add(i.cidade); return i; }).filter((x): x is ItemHoje => Boolean(x));
+  if (r.length) localStorage.setItem('voalar.hoje', JSON.stringify(m));
+  return r;
 }
 
 export function HojeNoVoalar({ itens, temPreco }: { itens: ItemHoje[]; temPreco: boolean }) {

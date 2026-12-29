@@ -1738,3 +1738,9 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   - Ganhou a aba "Ônibus ou carona": cidades a até 700 km, com a distância em linha reta e os botões "Ônibus" (busca no Google) e "Carona" (busca no BlaBlaCar).
   - Não há preço público de ônibus nem de carona, então essa aba não mostra preço.
 - Premiados sem foto: nova busca pelo nome, no Wikidata (imagem do item) e no Commons (arquivo que cite o restaurante e a cidade), só com licença livre. Workflow "Fotos dos premiados", primeiro em modo amostra.
+- Ajuste 3 (29/12, fundadora):
+  - "Seu bolso" virou um chip só ("Bolso: No meio"), que abre as três opções.
+  - "Hoje no voalar" ficou em terracota, não em marrom.
+  - Cada item do "Hoje no voalar" tem nome e uma linha curta: preço, país ou "De graça, cidade".
+  - Os itens do "Hoje no voalar" nunca se repetem: o aparelho guarda o que a pessoa já viu, e um item só volta depois que todos do mesmo tipo passaram. Nunca dois da mesma cidade no mesmo dia.
+  - Premiados: a busca pelo nome acha os restaurantes no Wikidata, mas nenhum tem foto livre. Continua a medalha com o prêmio.

@@ -514,3 +514,5 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .vit-bolso-menu button { display: block; width: 100%; min-height: 40px; padding: 0 12px; text-align: left; border-radius: 8px; background: none; color: var(--texto); font: 500 15px/1 'Inter', sans-serif; box-shadow: none; }
 .vit-bolso-menu button[aria-checked='true'] { background: #FBEDE6; color: #C8553D; font-weight: 600; }
 .vit-bolso-chip { padding-left: 2px; }
+.hoje-texto small { -webkit-line-clamp: 1; }
+.hoje-texto small { -webkit-line-clamp: 2; }
