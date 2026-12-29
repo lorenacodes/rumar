@@ -1752,3 +1752,9 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
     - Nunca a mesma cidade duas vezes na página, nem duas seguidas do mesmo país.
   - **Hoje no voalar sempre com preço (fundadora: "tem que ter os valores").** Os três mostram "Ida e volta R$ X". A história (curiosidade, ou um lugar histórico ou museu famoso) e o passeio grátis vêm só de cidades com passagem saindo da cidade da pessoa.
   - **Fotos.** O Commons nunca tinha sido procurado fora do Brasil (8.221 lugares sem foto, 1.269 famosos). O workflow "Fotos por localização" ganhou a opção mundo e roda todo dia às 15h17 UTC até esgotar.
+- Ajuste 5 (29/12, fundadora):
+  - **Ficha do lugar redesenhada.** Foto grande com o nome por cima e Quero ir como coração. Fatos com ícone e ações em ícones (como chegar, ligar, WhatsApp, site). Ida e volta saindo da cidade da pessoa, e "Mais em {cidade}" com fotos. Crédito da foto vai para o Info.
+  - **Por que vale a pena (verídico).** Trecho do próprio artigo da Wikipédia/Wikivoyage em português, com link no Info (CC BY-SA). Regra rígida: só o presente (nada de "foi o maior", "até 1938"), nada de apelido ("conhecido como"), nada vago. Sem trecho, sem frase. Workflow "Por que vale a pena", diário.
+  - **O que viver na sua cidade.** No Descobrir, os lugares da cidade da pessoa com "Já fui" para avaliar na hora. Some o que ela já avaliou.
+  - **Destaque de outra pessoa vira story.** Tela cheia: capa da cidade, uma tela por foto de cada lugar (nome, nota, comentário), e no fim "Planejar viagem". Toque avança ou volta, segurar pausa. A dona continua vendo a folha (para editar).
+  - **Hoje no voalar volta ao fundo marrom escuro** ("acho que o marrom fica melhor mesmo").

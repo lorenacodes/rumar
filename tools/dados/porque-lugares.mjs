@@ -5,7 +5,7 @@
  * 3) Tira do artigo o trecho que explica a fama (porQueVisitam, D-043). Sem trecho, não grava frase.
  * Texto CC BY-SA, com o link guardado. Nada é escrito pelo app. Autenticação por OIDC; nenhuma chave.
  */
-import { porQueVisitam } from './porque.mjs';
+import { GANCHO, SOMBRIO } from './porque.mjs';
 
 const FUNCAO = 'https://iunrivtuhwaytmwclmui.supabase.co/functions/v1/importar-lugares';
 const UA = 'BoVairBot/0.1 (app de viagem; coleta de dados abertos)';
@@ -30,6 +30,31 @@ async function pegar(url) {
     const r = await fetch(url, { headers: { 'User-Agent': UA } }).catch(() => null);
     if (r?.ok) return r.json();
     await espera(4000 * (t + 1));
+  }
+  return null;
+}
+// Regra mais rígida que a das curiosidades (29/12, fundadora: "precisam ser verídicos"): o trecho só vale se
+// fala do presente (nada de "foi o maior", "até 1938", "por quase 40 anos"), não é só outro nome ("conhecido
+// como…") e diz algo concreto (não só "é atração turística").
+const PASSADO_ANTES = /\b(foi|era|foram|eram|já|seria|tornou-se|chegou a ser|deixou de ser|antes)\s+(?:\S+\s+){0,2}$/i;
+const PASSADO_DEPOIS = /\b(até (?:à|a|o|ao|\d)|por (?:quase |cerca de |mais de )?\d+ anos|desde a sua conclusão|quando|na época|naquela|durante (?:o|a) século|\b1[0-9]{3}\b)/i;
+const VAGO = /^(é )?(atração turística|ponto turístico|destino turístico)\.?$/i;
+function porQueVisitam(texto) {
+  const frases = texto.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/);
+  for (const f of frases.slice(0, 6)) {
+    for (const m of f.matchAll(new RegExp(GANCHO.source, 'gi'))) {
+      if (/^conhecid[oa]s? como/i.test(m[0])) continue;
+      if (PASSADO_ANTES.test(f.slice(Math.max(0, m.index - 40), m.index))) continue;
+      let trecho = f.slice(m.index).replace(/[;:].*$/, '').trim();
+      if (trecho.length > 70) {
+        const corte = trecho.slice(40).search(/,\s| e (?:foi|é|são|está|estão|tem|fica|recebe)(?=\s)/);
+        if (corte >= 0) trecho = trecho.slice(0, 40 + corte);
+      }
+      trecho = trecho.replace(/[.,\s]+$/, '');
+      if (SOMBRIO.test(trecho) || PASSADO_DEPOIS.test(trecho) || /^(a|o) maior parte/i.test(trecho)) continue;
+      if (trecho.length < 24 || trecho.length > 125 || VAGO.test(trecho)) continue;
+      return `${trecho[0].toUpperCase()}${trecho.slice(1)}.`;
+    }
   }
   return null;
 }

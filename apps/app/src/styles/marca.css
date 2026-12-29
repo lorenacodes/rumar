@@ -494,8 +494,8 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .cabe-valor { flex: none; font: 700 15px/1 'Inter', sans-serif; color: #2F7D4F; white-space: nowrap; }
 .cabe-nota { font-size: 14px; color: var(--texto-sec); }
 .cabe h2 .r-btn, .cabe h2 > span { font-weight: 400; }
-/* 29/12, fundadora: "cadê o terracota". Nada de marrom escuro no Descobrir. */
-.hoje { background: linear-gradient(150deg, #D9694C 0%, #C8553D 55%, #A8432F 100%); }
+/* 29/12, fundadora: "cadê o terracota" (detalhes em terracota). O fundo do "Hoje no voalar" voltou ao marrom
+   escuro a pedido dela ("acho que o marrom fica melhor mesmo"). */
 .hoje h2 span, .hoje-texto small { color: rgba(255, 246, 236, .85); }
 .hoje-tile span.hoje-foto { background: rgba(255,255,255,.18); }
 .cabe-modo button[aria-selected='true'] { color: #C8553D; }

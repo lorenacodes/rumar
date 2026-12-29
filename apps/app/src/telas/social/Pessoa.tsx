@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Estrelas } from '../../ui/estrelas';
+import { StoryCarimbo, type TelaStory } from './StoryCarimbo';
 import { Info } from '../../ui/info';
 import { podeMandarMensagem } from '../../lib/mensagens';
 import { CATEGORIAS_LUGAR, nomeTipo, procurarNaCidade, type LugarBase } from '../../lib/lugares';
@@ -461,7 +462,7 @@ async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
 
 /** Folha do carimbo: média, cada lugar com a nota, o comentário e as fotos daquela avaliação. */
 type ExtraViagem = { id: string; ida: string; noites: number; quemVe?: string; nomes: string[]; total: number; fotos: { id: string; url: string; place_id?: string | null }[]; roteiro: () => void; seguir?: () => void };
-type LugarDoCarimbo = { id: string; nome: string; nota: number | null; comentario: string | null; fotos: string[] };
+type LugarDoCarimbo = { id: string; nome: string; nota: number | null; comentario: string | null; fotos: string[]; fotoBase?: string | null };
 function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: CidadePorLugar; userId: string; primeiro: string; onFechar: () => void; viagem?: ExtraViagem }) {
   const navegar = useNavigate();
   const souEu = !primeiro;
@@ -478,8 +479,8 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
       // 29/12 (fundadora): foto da viagem só existe ligada a um lugar; aparece dentro do lugar, nunca solta no topo.
       const daViagem = (viagem?.fotos ?? []).filter((f): f is { id: string; url: string; place_id: string } => Boolean(f.place_id));
       const ids = [...new Set([...avs.keys(), ...fts.map((f) => f.place_id), ...daViagem.map((f) => f.place_id)])].slice(0, 400);
-      const { data: lug } = ids.length ? await supabase.from('lugares').select('id, nome').eq('destino_id', c.destinoId).in('id', ids) : { data: [] };
-      const daqui = (lug ?? []) as { id: string; nome: string }[];
+      const { data: lug } = ids.length ? await supabase.from('lugares').select('id, nome, foto').eq('destino_id', c.destinoId).in('id', ids) : { data: [] };
+      const daqui = (lug ?? []) as { id: string; nome: string; foto: string | null }[];
       const aqui = new Set(daqui.map((l) => l.id));
       const minhas = fts.filter((f) => aqui.has(f.place_id)).slice(0, 60);
       const { data: ass } = minhas.length ? await supabase.storage.from('fotos-enviadas').createSignedUrls(minhas.map((f) => f.caminho), 60 * 60 * 6) : { data: [] };
@@ -488,7 +489,7 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
       // Se a avaliação já tem fotos, a do álbum (em geral a mesma imagem) não repete.
       for (const f of daViagem) if (aqui.has(f.place_id) && !urls.has(f.place_id)) urls.set(f.place_id, [f.url]);
       for (const f of daViagem) if (aqui.has(f.place_id) && urls.get(f.place_id)?.[0] !== f.url && !fts.some((x) => x.place_id === f.place_id)) urls.set(f.place_id, [...new Set([...(urls.get(f.place_id) ?? []), f.url])]);
-      setLugares(daqui.map((l) => ({ id: l.id, nome: l.nome, nota: avs.get(l.id)?.nota ?? null, comentario: avs.get(l.id)?.comentario?.trim() || null, fotos: urls.get(l.id) ?? [] }))
+      setLugares(daqui.map((l) => ({ id: l.id, nome: l.nome, nota: avs.get(l.id)?.nota ?? null, comentario: avs.get(l.id)?.comentario?.trim() || null, fotos: urls.get(l.id) ?? [], fotoBase: l.foto }))
         .sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || b.fotos.length - a.fotos.length));
     })();
   }, [c.destinoId, userId, (viagem?.fotos ?? []).map((f) => f.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -498,6 +499,17 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
   const media = notasLugares.length ? Math.round((notasLugares.reduce((a, b) => a + b, 0) / notasLugares.length) * 10) / 10 : 0;
   const nomesAvaliados = new Set((lugares ?? []).map((l) => l.nome.toLowerCase()));
   const soRoteiro = (viagem?.nomes ?? []).filter((n) => !nomesAvaliados.has(n.toLowerCase()));
+  // 29/12 (fundadora): o destaque de outra pessoa abre como story em tela cheia; a dona continua com a folha (editar, avaliar mais).
+  if (!souEu && !lugares) return null;
+  if (!souEu && lugares) {
+    const telas: TelaStory[] = [
+      { tipo: 'capa', foto: c.foto ?? lugares.find((l) => l.fotos[0])?.fotos[0] ?? lugares.find((l) => l.fotoBase)?.fotoBase ?? null, titulo: c.cidade, linha: [`${primeiro} esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · '), media },
+      ...lugares.flatMap((l): TelaStory[] => (l.fotos.length ? l.fotos.slice(0, 4) : [l.fotoBase ?? null])
+        .map((foto, k) => ({ tipo: 'lugar', id: l.id, foto, nome: l.nome, nota: k === 0 ? l.nota : null, comentario: k === 0 ? l.comentario : null }))),
+      { tipo: 'fim', foto: [...lugares].reverse().find((l) => l.fotoBase)?.fotoBase ?? c.foto ?? null, cidade: c.cidade, destinoId: c.destinoId, roteiro: viagem?.roteiro, seguir: viagem?.seguir },
+    ];
+    return <StoryCarimbo telas={telas} autor={primeiro} aoFechar={onFechar} />;
+  }
   return (
     <div className="perfil-folha-fundo" onClick={onFechar}>
       <div role="dialog" aria-modal="true" aria-label={c.cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
