@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { fotosDaPessoa, type FotoDaPessoa } from '../../lib/fotosPessoa';
+import { apagarMinhaFotoQualquer, fotosDaPessoa, type FotoDaPessoa } from '../../lib/fotosPessoa';
 import { apagarComentarioFoto, comentarFoto, comentariosDaFoto, curtirFoto, MAX_COMENTARIO_FOTO, socialDasFotos, type ComentarioFoto, type SocialDaFoto } from '../../lib/fotoSocial';
 import type { LugarAmado } from '../../lib/perfilVivido';
 import { NOME_OBJETIVO, type Objetivo } from '../../lib/avaliacoes';
@@ -53,7 +53,7 @@ export function LugaresEFotos({ userId, eu, amados, primeiro, destinos }: { user
   const nFotos = fotos.length;
   return (
     <section aria-label="Lugares e fotos" className="perfil-bloco">
-      <div className="perfil-secao-cab"><h2 className="perfil-h2">{eu ? 'Meus lugares' : `Lugares de ${primeiro}`}</h2>{nFotos ? <span className="qtd">{nFotos} {nFotos === 1 ? 'foto' : 'fotos'}</span> : null}</div>
+      {/* 29/12 (fundadora): sem título; as fotos falam por si. */}
       <ul className="lf-grade">
         {eu ? (
           <li>
@@ -78,17 +78,28 @@ export function LugaresEFotos({ userId, eu, amados, primeiro, destinos }: { user
           </li>
         ))}
       </ul>
-      {vendo ? <Ver item={vendo} aoFechar={() => setVendo(null)} /> : null}
+      {vendo ? <Ver item={vendo} eu={eu} aoFechar={() => setVendo(null)} aoApagar={(f) => {
+        setFotos((l) => (l ?? []).filter((x) => x.id !== f.id));
+        const resto = vendo.fotos.filter((x) => x.id !== f.id);
+        setVendo(resto.length ? { ...vendo, fotos: resto, capa: resto.find((x) => x.tipo === 'foto')?.url ?? null } : null);
+      }} /> : null}
       {postar ? <OndeFoi destinos={destinos} aoFechar={() => setPostar(false)} /> : null}
     </section>
   );
 }
 
 /** Fotos do lugar em tela cheia, uma embaixo da outra, cada uma com curtir e comentar. Sem foto da pessoa, abre o lugar. */
-function Ver({ item, aoFechar }: { item: Item; aoFechar: () => void }) {
+function Ver({ item, eu, aoFechar, aoApagar }: { item: Item; eu: boolean; aoFechar: () => void; aoApagar: (f: FotoDaPessoa) => void }) {
+  const [confirmar, setConfirmar] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
   const navegar = useNavigate();
   const [social, setSocial] = useState<Map<string, SocialDaFoto>>(new Map());
-  useEffect(() => { if (!item.fotos.length && item.placeId) { aoFechar(); navegar(`/lugar/${item.placeId}`); } }, [item]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [abriu] = useState(item.fotos.length > 0);
+  useEffect(() => { if (!abriu && item.placeId) { aoFechar(); navegar(`/lugar/${item.placeId}`); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const apagar = async (f: FotoDaPessoa) => {
+    setErro(null);
+    if (await apagarMinhaFotoQualquer(f)) { setConfirmar(null); aoApagar(f); } else setErro(f.id);
+  };
   useEffect(() => { void socialDasFotos(item.fotos.map((f) => f.id)).then(setSocial); }, [item]);
   if (!item.fotos.length) return null;
   return (
@@ -106,7 +117,16 @@ function Ver({ item, aoFechar }: { item: Item; aoFechar: () => void }) {
           <article key={f.id} className="lf-post">
             {f.tipo === 'video' ? <video src={f.url} controls playsInline /> : <img src={f.url} alt={item.nome} />}
             <Reacoes foto={f.id} social={social.get(f.id) ?? { curtidas: 0, euCurti: false, comentarios: 0 }}
-              aoMudar={(x) => setSocial((m) => new Map(m).set(f.id, x))} />
+              aoMudar={(x) => setSocial((m) => new Map(m).set(f.id, x))}
+              lixeira={eu ? () => setConfirmar(f.id) : undefined} />
+            {confirmar === f.id ? (
+              <div className="lf-apagar" role="alertdialog" aria-label="Excluir foto">
+                <span>Excluir esta foto?</span>
+                <button type="button" className="r-btn" onClick={() => setConfirmar(null)}>Cancelar</button>
+                <button type="button" className="r-btn lf-apagar-sim" onClick={() => void apagar(f)}>Excluir</button>
+              </div>
+            ) : null}
+            {erro === f.id ? <p role="alert" className="lf-apagar-erro">Não deu para excluir. Tente de novo.</p> : null}
           </article>
         ))}
       </div>
@@ -115,7 +135,7 @@ function Ver({ item, aoFechar }: { item: Item; aoFechar: () => void }) {
 }
 
 /** Curtir (coração), contar e comentar uma foto. */
-function Reacoes({ foto, social, aoMudar }: { foto: string; social: SocialDaFoto; aoMudar: (s: SocialDaFoto) => void }) {
+function Reacoes({ foto, social, aoMudar, lixeira }: { foto: string; social: SocialDaFoto; aoMudar: (s: SocialDaFoto) => void; lixeira?: () => void }) {
   const [abertos, setAbertos] = useState(false);
   const [lista, setLista] = useState<ComentarioFoto[] | null>(null);
   const [texto, setTexto] = useState('');
@@ -144,6 +164,11 @@ function Reacoes({ foto, social, aoMudar }: { foto: string; social: SocialDaFoto
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 5h16v11H9l-5 4z" /></svg>
           <span>{social.comentarios ? `${social.comentarios} ${social.comentarios === 1 ? 'comentário' : 'comentários'}` : 'Comentar'}</span>
         </button>
+        {lixeira ? (
+          <button type="button" className="r-btn lf-lixeira" onClick={lixeira} aria-label="Excluir foto">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
+          </button>
+        ) : null}
       </div>
       {abertos ? (
         <div className="lf-comentarios">

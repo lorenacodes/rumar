@@ -352,3 +352,10 @@ html:not(.modo-design) .tela .carimbo-lugar-lista .carimbo-frase-editar button.r
 /* Média das notas dos lugares (29/12): estrelas logo abaixo do título da folha. */
 .carimbo-media { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .carimbo-media b { font: 700 15px 'Inter'; color: #2A211B; }
+/* Excluir foto no visor de fotos (29/12): lixeira à direita, confirmação na linha. */
+.lf-reacoes-botoes .lf-lixeira { margin-left: auto; color: #75675B; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.lf-apagar { display: flex; align-items: center; gap: 8px; margin: 0 16px 12px; padding: 10px 12px; border-radius: 14px; background: #fff; box-shadow: 0 1px 0 #F0E6D8 inset; }
+.lf-apagar span { flex: 1; font: 600 15px 'Inter'; color: #2A211B; }
+.lf-apagar button.r-btn { min-height: 40px; padding: 0 14px !important; border-radius: 10px; font: 600 14px 'Inter'; color: #2A211B; }
+.lf-apagar button.r-btn.lf-apagar-sim { background: #C8553D; color: #fff; }
+.lf-apagar-erro { margin: 0 16px 12px; font-size: 14px; color: var(--vermelho); }

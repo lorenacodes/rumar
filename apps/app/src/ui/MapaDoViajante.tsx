@@ -131,10 +131,7 @@ export function MapaDoViajante({ pontos, aoEscolher, resumo, casa, titulo = 'Meu
   const kmTexto = total >= 1 ? `${Math.round(total).toLocaleString('pt-BR')} km` : null;
   return (
     <section className="mapa-viajante-bloco" aria-label={titulo}>
-      <div className="mapa-viajante-cab">
-        <h2 className="perfil-h2">{titulo}</h2>
-          {/* 28/12 (fundadora): só a vista de mapa (sem Satélite e 3D). */}
-      </div>
+      {/* 29/12 (fundadora): sem título; o mapa se explica sozinho. */}
       <div className="mapa-viajante">
         <div ref={caixa} style={{ position: 'absolute', inset: 0 }} role="region" aria-label="Mapa de onde já esteve" />
         {erro ? <span className="mapa-viajante-erro">O mapa precisa de internet.</span> : null}

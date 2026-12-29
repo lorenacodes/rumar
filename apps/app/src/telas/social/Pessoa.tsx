@@ -7,7 +7,7 @@ import { Info } from '../../ui/info';
 import { hojeLocal } from '../../lib/datas';
 import { fotosDePerfil } from '../../lib/amigos';
 import { fotosDasViagens } from '../../lib/fotosPessoa';
-import { amigosDoPerfil, lugaresAmados, MAX_COMENTARIO_CIDADE, notasDaCidade, salvarNotaCidade, type Conexoes, type LugarAmado, type NotaCidade } from '../../lib/perfilVivido';
+import { amigosDoPerfil, lugaresAmados, type Conexoes, type LugarAmado } from '../../lib/perfilVivido';
 import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
 import { desfazerAmizade, minhasAmizades, pedirAmizade, type Amizade, idPorUsuario } from '../../lib/social';
 import { supabase } from '../../lib/supabase';
@@ -65,7 +65,9 @@ export function Pessoa() {
   const naoLidos = useNaoLidos();
   const [nFavs, setNFavs] = useState(0);
   useEffect(() => { if (param === 'eu') void meusFavoritos().then((f) => setNFavs(f.length)); }, [param]);
-  const [notas, setNotas] = useState<Map<string, NotaCidade>>(new Map());
+  // 29/12 (fundadora): estrelas do carimbo = média das notas dos lugares da cidade (por destino_id).
+  const [medias, setMedias] = useState<Map<string, number>>(new Map());
+  useEffect(() => { if (id) void mediasPorCidade(id).then(setMedias); }, [id]);
   const [amados, setAmados] = useState<LugarAmado[] | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
   const [verAmigos, setVerAmigos] = useState(false);
@@ -114,7 +116,6 @@ export function Pessoa() {
       if (lista.length) {
         const ids = lista.map((x) => x.id);
         void fotosDasViagens(ids, 4).then(setCapas);
-        void notasDaCidade(id, ids).then(setNotas);
         void coordenadas(lista).then(setCoords);
         // O que importa no perfil: por onde a pessoa passou (os lugares mais conhecidos do roteiro).
         const { data } = await supabase.from('trip_items').select('trip_id, place_id').in('trip_id', ids).limit(2000);
@@ -323,7 +324,7 @@ export function Pessoa() {
               ) : null}
               {grade.map((v, i) => {
                 const capa = capas.get(v.id)?.[0];
-                const nota = notas.get(v.id)?.nota;
+                const nota = v.destino_id ? medias.get(v.destino_id) : undefined;
                 return (
                   <li key={v.id} className={`c${i % 3}`}>
                     <button type="button" className="r-btn" onClick={() => setCarimbo(v.id)} aria-label={`${v.destino}, ${periodo(v.data_ida, v.noites)}: abrir`}>
@@ -344,6 +345,7 @@ export function Pessoa() {
                     <span className="perfil-carimbo-t">
                       <b>{c.cidade}</b>
                       <small>{new Date(c.data).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}</small>
+                      {medias.get(c.destinoId) ? <Pontos nota={medias.get(c.destinoId)!} /> : null}
                     </span>
                   </button>
                 </li>
@@ -359,13 +361,15 @@ export function Pessoa() {
           <p className="perfil-ig-vazio">{viagens.length ? `${primeiro} ainda não mostrou viagens feitas.` : p.amigos ? `${primeiro} ainda não mostrou viagens.` : 'Viagens para amigos aparecem quando vocês forem amigos.'}</p>
         ) : null}
 
+        {/* 28/12 (fundadora): lugares e fotos num bloco só, com a foto em destaque. */}
+        <LugaresEFotos userId={id} eu={p.eu} amados={priv && !priv.posso_ver ? [] : amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
+
+        {/* 29/12 (fundadora): o mapa vem depois de Meus lugares. */}
         {pontosMapa.length ? (
           <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante titulo={p.eu ? 'Meu mapa' : `Mapa de ${primeiro}`} pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
             resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
         ) : null}
 
-        {/* 28/12 (fundadora): lugares e fotos num bloco só, com a foto em destaque. */}
-        <LugaresEFotos userId={id} eu={p.eu} amados={priv && !priv.posso_ver ? [] : amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
 
       </div>
       {aberto ? (
@@ -379,6 +383,21 @@ export function Pessoa() {
 }
 
 /** Latitude, longitude e país da cidade de cada viagem: pelo destino ligado ou, se não houver, pelo nome. */
+/** Média das notas que a pessoa deu aos lugares, por cidade (destino_id). */
+async function mediasPorCidade(userId: string): Promise<Map<string, number>> {
+  const { data: av } = await supabase.from('avaliacoes').select('place_id, nota').eq('user_id', userId).not('nota', 'is', null).limit(500);
+  const notas = (av ?? []) as { place_id: string; nota: number }[];
+  if (!notas.length) return new Map();
+  const { data: lug } = await supabase.from('lugares').select('id, destino_id').in('id', [...new Set(notas.map((n) => n.place_id))].slice(0, 400));
+  const destino = new Map(((lug ?? []) as { id: string; destino_id: string | null }[]).map((l) => [l.id, l.destino_id]));
+  const soma = new Map<string, { t: number; n: number }>();
+  for (const n of notas) {
+    const d = destino.get(n.place_id); if (!d || !n.nota) continue;
+    const x = soma.get(d) ?? { t: 0, n: 0 }; x.t += n.nota; x.n += 1; soma.set(d, x);
+  }
+  return new Map([...soma].map(([d, x]) => [d, Math.round((x.t / x.n) * 10) / 10]));
+}
+
 type CidadePorLugar = { destinoId: string; cidade: string; lat: number; lon: number; pais: string; data: string; foto: string | null };
 /** Cidades dos lugares que a pessoa avaliou ou fotografou (a primeira vez que esteve lá). */
 async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
@@ -410,7 +429,7 @@ async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
 }
 
 /** Folha do carimbo de uma cidade sem viagem: fotos da pessoa ali e os lugares que ela avaliou. */
-type ExtraViagem = { noites: number; nomes: string[]; total: number; fotos: { id: string; url: string }[]; roteiro: () => void; seguir?: () => void };
+type ExtraViagem = { noites: number; quemVe?: string; nomes: string[]; total: number; fotos: { id: string; url: string }[]; roteiro: () => void; seguir?: () => void };
 function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: CidadePorLugar; userId: string; primeiro: string; onFechar: () => void; viagem?: ExtraViagem }) {
   const navegar = useNavigate();
   const [lugares, setLugares] = useState<{ id: string; nome: string; nota: number | null }[] | null>(null);
@@ -448,7 +467,7 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div>
             <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{c.cidade}</h2>
-            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[primeiro ? `${primeiro} esteve aqui em ${quando}` : `Você esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · ')}</span>
+            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[primeiro ? `${primeiro} esteve aqui em ${quando}` : `Você esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : '', viagem?.quemVe ?? ''].filter(Boolean).join(' · ')}</span>
             {media ? <span className="carimbo-media"><Estrelas nota={media} tamanho={18} /><b>{media.toFixed(1).replace('.', ',')}</b><Info rotulo="média dos lugares">Média das notas que {primeiro || 'você'} deu aos lugares daqui.</Info></span> : null}
           </div>
           <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">
@@ -571,7 +590,7 @@ function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, primeiro, onFechar 
   const c: CidadePorLugar = { destinoId: v.destino_id ?? '', cidade: v.destino.split(',')[0]!, data: `${v.data_ida}T12:00:00`, lat: 0, lon: 0, pais: '', foto: null };
   return (
     <CarimboDeLugares c={c} userId={dona} primeiro={souEu ? '' : primeiro} onFechar={onFechar} viagem={{
-      noites: v.noites, nomes: roteiro?.nomes ?? [], total: roteiro?.total ?? 0, fotos,
+      noites: v.noites, quemVe: souEu ? QUEM_VE[v.visibilidade] : undefined, nomes: roteiro?.nomes ?? [], total: roteiro?.total ?? 0, fotos,
       roteiro: () => navegar(`/viagem/${v.id}?aba=roteiro`),
       seguir: !souEu && v.destino_id && roteiro?.total ? () => navegar(`/viagens/nova?d=${v.destino_id}&roteiro=${v.id}&noites=${v.noites}`) : undefined,
     }} />
