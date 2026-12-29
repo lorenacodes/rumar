@@ -1802,3 +1802,13 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Dependências de desenvolvimento atualizadas (`npm audit fix`); as de produção não tinham falhas.
 - `tools/seguranca/ataque.mjs` ganhou 12 checagens (funções do banco e do servidor).
 
+
+## 29/12/2026 — Auditoria de código
+- Lugares do Wikidata (`wd-`, 4.025) não abriam: a página voltava para o Descobrir e sumiam de viagens e salvos. Regra única `ID_DA_BASE`.
+- Telas com id no endereço (perfil, lugar, viagem, cidade, conversa, roteiro) recomeçam do zero quando o id muda (`PorEndereco`).
+- Buscas por texto, o @ do cadastro e trocas de lugar/idioma descartam resposta atrasada.
+- Conflito de datas ignorava "Já fiz" por um campo que não existia (`comoPeriodo`, `Diagnostico.registrada`).
+- Compartilhar perfil e convite usam a folha do Android no app; exportação de dados não cancela mais no Safari.
+- Sessão que falha ao ler não fica "carregando" para sempre; Descobrir para de girar sem internet.
+- Lógica dos avisos em `lib/avisos.ts` (fim do ciclo abas ↔ tela de avisos).
+- Teste novo: `tools/e2e/troca-rapida.mjs`.

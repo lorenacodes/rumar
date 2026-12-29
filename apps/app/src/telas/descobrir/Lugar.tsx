@@ -15,7 +15,7 @@ import type { Precos } from '../../lib/orcamento';
 import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
-import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, lugaresPorIds, nomeTipo, SELO_POPULARIDADE } from '../../lib/lugares';
+import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, SELO_POPULARIDADE } from '../../lib/lugares';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
 import { linkWhatsApp } from '../../lib/whatsapp';
@@ -35,7 +35,7 @@ import { useSessao } from '../../conta/servico';
 function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { placeId: string; slots: string[]; destinoId: string | null; cidade: string | null }) {
   const navegar = useNavigate();
   const [cidade, setCidade] = useState(cidadeDada);
-  useEffect(() => { if (!cidadeDada && destinoId) void destinoPorId(destinoId).then((d) => d && setCidade(d.nome)); }, [cidadeDada, destinoId]);
+  useEffect(() => { let vivo = true; if (!cidadeDada && destinoId) void destinoPorId(destinoId).then((d) => { if (vivo && d) setCidade(d.nome); }); return () => { vivo = false; }; }, [cidadeDada, destinoId]);
   const sessao = useSessao();
   const [carregou, setCarregou] = useState(false);
   const [params] = useSearchParams();
@@ -137,7 +137,7 @@ export function Lugar() {
   const navegar = useNavigate();
   // Guarda QUAL lugar já foi buscado: ao ir de um lugar para outro sem recarregar, busca o novo (antes ia para o Descobrir).
   const [buscado, setBuscado] = useState<string | null>(null);
-  const carregado = !/^(osm|pesq|cnpj|usr|cur)-/.test(id) || Boolean(basePorId(id)) || buscado === id;
+  const carregado = !ID_DA_BASE.test(id) || Boolean(basePorId(id)) || buscado === id;
   useEffect(() => {
     if (carregado) return;
     let vivo = true;
@@ -206,7 +206,7 @@ function LugarDaBase() {
   const [fontes, setFontes] = React.useState<{ url: string; titulo: string | null; tipo: string }[]>([]);
   // 26/12: quem chega pelo mural geral não sabia em que cidade fica o lugar.
   const [cidade, setCidade] = React.useState<string | null>(null);
-  React.useEffect(() => { void destinoPorId(b.destino_id).then((d) => setCidade(d?.nome ?? null)); }, [b.destino_id]);
+  React.useEffect(() => { let vivo = true; void destinoPorId(b.destino_id).then((d) => { if (vivo) setCidade(d?.nome ?? null); }); return () => { vivo = false; }; }, [b.destino_id]);
   React.useEffect(() => { if (b.popularidade || b.destaque || b.fonte === 'pesquisa') void fontesDoLugar(id).then(setFontes); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   // 26/12: o que torna o lugar especial, quando ele é uma experiência pesquisada (ex.: Feira de São Joaquim).
   const [exp, setExp] = React.useState<Experiencia | null>(null);

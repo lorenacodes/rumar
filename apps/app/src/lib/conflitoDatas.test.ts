@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cruzam, textoConflito, viagensNoMesmoPeriodo } from './conflitoDatas';
+import { cruzam, textoConflito, viagensNoMesmoPeriodo, comoPeriodo } from './conflitoDatas';
 
 describe('datas que se cruzam', () => {
   const paris = { id: 'p', destino: 'Paris', data_ida: '2027-01-18', noites: 5 };
@@ -17,4 +17,16 @@ describe('datas que se cruzam', () => {
     expect(viagensNoMesmoPeriodo({ data_ida: '2027-01-19', noites: 1 }, lista, 'p')).toEqual([]);
   });
   it('texto curto', () => expect(textoConflito(paris)).toBe('Paris (18 jan a 23 jan)'));
+});
+
+describe('comoPeriodo (29/12)', () => {
+  it('viagem registrada (Já fiz) vira registrada e sai da conta de conflito', () => {
+    const lista = [
+      { id: 'a', data_ida: '2027-03-10', noites: 3, status: 'ativo', diagnostico: { registrada: true } },
+      { id: 'b', data_ida: '2027-03-11', noites: 2, status: 'ativo', diagnostico: {} },
+    ].map(comoPeriodo);
+    expect(lista.map((x) => x.registrada)).toEqual([true, false]);
+    const conflitos = viagensNoMesmoPeriodo({ data_ida: '2027-03-11', noites: 1 }, lista.filter((x) => !x.registrada));
+    expect(conflitos.map((x) => x.id)).toEqual(['b']);
+  });
 });

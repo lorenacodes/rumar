@@ -47,6 +47,8 @@ export interface Tarefa {
 }
 
 export interface Diagnostico {
+  /** Viagem registrada depois de feita ("Já fiz"). */
+  registrada?: boolean;
   passaporte?: 'sim' | 'nao' | 'vencido';
   validadePassaporte?: string;
   seguro?: 'sim' | 'nao';

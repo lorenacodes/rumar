@@ -58,7 +58,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
   const [tempo, setTempo] = useState<string | null>(null);
   const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
-  useEffect(() => { void meuObjetivo(placeId).then((o) => o && setObjetivo(o)); }, [placeId]);
+  useEffect(() => { let vivo = true; void meuObjetivo(placeId).then((o) => { if (vivo && o) setObjetivo(o); }); return () => { vivo = false; }; }, [placeId]);
   const [gasto, setGasto] = useState('');
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [declaro, setDeclaro] = useState(false);

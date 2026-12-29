@@ -7,11 +7,12 @@ export function Avatar({ userId, nome, tamanho = 40 }: { userId: string; nome: s
   const [url, setUrl] = useState<string | null>(null);
   const [falhou, setFalhou] = useState(false);
   useEffect(() => {
-    const buscar = () => { setFalhou(false); void fotosDePerfil([userId]).then((m) => setUrl(m.get(userId) ?? null)); };
+    let vivo = true;
+    const buscar = () => { setFalhou(false); void fotosDePerfil([userId]).then((m) => { if (vivo) setUrl(m.get(userId) ?? null); }); };
     buscar();
     const trocou = (e: Event) => { if ((e as CustomEvent<string>).detail === userId) buscar(); };
     window.addEventListener(EVENTO_FOTO_PERFIL, trocou);
-    return () => window.removeEventListener(EVENTO_FOTO_PERFIL, trocou);
+    return () => { vivo = false; window.removeEventListener(EVENTO_FOTO_PERFIL, trocou); };
   }, [userId]);
   const caixa = { width: `${tamanho}px`, height: `${tamanho}px`, flex: 'none', borderRadius: '50%', overflow: 'hidden' } as const;
   if (url && !falhou) return <img src={url} alt="" onError={() => setFalhou(true)} style={{ ...caixa, objectFit: 'cover', display: 'block' }} />;

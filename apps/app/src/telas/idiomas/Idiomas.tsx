@@ -30,9 +30,11 @@ function useTrilha(idioma: CodigoIdioma) {
   const [logada, setLogada] = useState<boolean | null>(null);
   useEffect(() => {
     setDados(undefined);
-    void trilha(idioma).then(setDados, () => setDados(null));
+    let vivo = true;
+    void trilha(idioma).then((d) => { if (vivo) setDados(d); }, () => { if (vivo) setDados(null); });
     void eu().then((u) => setLogada(Boolean(u)));
     void meuProgresso().then(setFeitas);
+    return () => { vivo = false; };
   }, [idioma]);
   const alternar = async (aulaId: string, assistida: boolean) => {
     const antes = feitas;

@@ -216,7 +216,7 @@ export function Descobrir() {
       setItens((atual) => (pagina > 0 && filtro !== 'salvos' && filtro !== 'para-voce' ? [...atual, ...novos] : novos));
       setTotal(tot);
       setCarregando(false);
-    })();
+    })().catch(() => { if (vivo) setCarregando(false); }); // sem internet: para de girar e mostra o que já tinha
     return () => { vivo = false; };
   }, [destino, filtro, termo, fil, pagina, preferencias, salvos]); // eslint-disable-line react-hooks/exhaustive-deps
 

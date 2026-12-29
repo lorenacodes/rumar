@@ -31,8 +31,9 @@ export function Social() {
     }
   }, [sessao]);
   useEffect(() => {
-    const t = setTimeout(() => void buscarPessoas(termo).then(setAchados), 300);
-    return () => clearTimeout(t);
+    let vivo = true;
+    const t = setTimeout(() => void buscarPessoas(termo).then((l) => { if (vivo) setAchados(l); }), 300);
+    return () => { vivo = false; clearTimeout(t); };
   }, [termo]);
 
   if (sessao === null) {

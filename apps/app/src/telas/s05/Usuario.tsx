@@ -57,16 +57,19 @@ export function Usuario({ primeiraVez = false }: { primeiraVez?: boolean }) {
     setSugestoes([]);
     if (problemaNoFormato(valor)) return;
     setConferindo(true);
+    // Resposta de um @ que a pessoa já apagou não pode dizer "disponível" para o @ de agora.
+    let vivo = true;
     const t = setTimeout(() => {
       void situacao(valor)
         .then(async (s) => {
+          if (!vivo) return;
           setSit(s);
-          if (s === 'em_uso' || s === 'reservado') setSugestoes(await sugerir(nome, valor));
+          if (s === 'em_uso' || s === 'reservado') { const l = await sugerir(nome, valor); if (vivo) setSugestoes(l); }
         })
-        .catch(() => { setSit(null); setErro('Não conseguimos conferir agora. Confira a internet e tente de novo.'); })
-        .finally(() => setConferindo(false));
+        .catch(() => { if (vivo) { setSit(null); setErro('Não conseguimos conferir agora. Confira a internet e tente de novo.'); } })
+        .finally(() => { if (vivo) setConferindo(false); });
     }, 400);
-    return () => clearTimeout(t);
+    return () => { vivo = false; clearTimeout(t); };
   }, [valor, nome]);
 
   const formato = valor ? problemaNoFormato(valor) : null;

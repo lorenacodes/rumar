@@ -142,9 +142,10 @@ function EscolherCidadeDoLugar({ aoEscolher }: { aoEscolher: (destinoId: string)
   useEffect(() => {
     const t = texto.trim().replace(/[,()%]/g, '');
     if (t.length < 2) { setAchadas([]); return; }
+    let vivo = true;
     const pronto = window.setTimeout(() => void supabase.from('destinos').select('id, nome, regiao').ilike('nome', `${t}%`).order('peso', { ascending: false }).limit(8)
-      .then(({ data }) => setAchadas((data ?? []) as { id: string; nome: string; regiao: string | null }[])), 250);
-    return () => window.clearTimeout(pronto);
+      .then(({ data }) => { if (vivo) setAchadas((data ?? []) as { id: string; nome: string; regiao: string | null }[]); }), 250);
+    return () => { vivo = false; window.clearTimeout(pronto); };
   }, [texto]);
   return (
     <main className="tela" data-tela="cadastrar-lugar">

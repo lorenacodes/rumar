@@ -24,7 +24,7 @@ import { Abas } from '../../ui/abas';
 import { AvisoExclusao, PlanejarCartao } from '../viagens/Planejar';
 import { BotaoFavoritos } from '../s25/Inicio';
 import { meusFavoritos } from '../../lib/social';
-import { useNaoLidos } from '../avisos/Avisos';
+import { useNaoLidos } from '../../lib/avisos';
 import { LugaresEFotos } from './LugaresEFotos';
 import { bloquear, privacidadeDoPerfil, type PrivacidadeDoPerfil } from '../../lib/privacidadePerfil';
 import { Avatar } from '../../ui/avatar';
@@ -633,8 +633,9 @@ function AvaliarMaisUm({ destinoId, cidade, tripId }: { destinoId: string; cidad
   const [termo, setTermo] = useState('');
   const [achados, setAchados] = useState<LugarBase[]>([]);
   useEffect(() => {
-    const t = setTimeout(() => void procurarNaCidade(destinoId, termo).then(setAchados), 300);
-    return () => clearTimeout(t);
+    let vivo = true;
+    const t = setTimeout(() => void procurarNaCidade(destinoId, termo).then((l) => { if (vivo) setAchados(l); }), 300);
+    return () => { vivo = false; clearTimeout(t); };
   }, [termo, destinoId]);
   const escolher = async (b: LugarBase) => {
     if (tripId) await adicionarVisitado(tripId, b.id, CATEGORIAS_LUGAR[b.categoria]?.roteiro?.slots[0] ?? 'afternoon').catch(() => false);

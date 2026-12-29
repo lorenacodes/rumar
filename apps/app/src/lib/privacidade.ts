@@ -90,7 +90,8 @@ export async function baixarMeusDados(): Promise<'ok' | 'erro'> {
       a.href = URL.createObjectURL(new Blob([dados], { type: 'application/json' }));
       a.download = nome;
       a.click();
-      URL.revokeObjectURL(a.href);
+      // Revogar na hora cancela o download em alguns navegadores (Safari).
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
     return 'ok';
   } catch {

@@ -30,11 +30,13 @@ export function useBuscaLugar(texto: string, destinos: string[]) {
   useEffect(() => {
     const t = texto.trim().replace(/[,()%]/g, '');
     if (t.length < 2) { setAchados([]); return; }
+    let vivo = true;
     const pronto = window.setTimeout(() => {
       void (async () => {
         const palavras = t.split(/\s+/).filter((w) => w.length >= 2);
         const { data: cids } = await supabase.from('destinos').select('id, nome').in('nome', palavras.map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase())).limit(3);
         const cidade = ((cids ?? []) as { id: string; nome: string }[])[0] ?? null;
+        if (!vivo) return;
         setCidadeAchada(cidade);
         const resto = cidade ? palavras.filter((w) => w.toLowerCase() !== cidade.nome.toLowerCase()) : palavras;
         const q = (filtro: string[] | null, termos: string[]) => {
@@ -57,10 +59,10 @@ export function useBuscaLugar(texto: string, destinos: string[]) {
           .map((l) => ({ id: l.id, nome: l.nome, cidade: l.destinos?.nome ?? null }))
           .filter((l) => { const k = `${sem(l.nome)}|${l.cidade}`; if (vistos.has(k)) return false; vistos.add(k); return true; })
           .sort((a, b) => nota(b.nome) - nota(a.nome));
-        setAchados(lista);
+        if (vivo) setAchados(lista);
       })();
     }, 250);
-    return () => window.clearTimeout(pronto);
+    return () => { vivo = false; window.clearTimeout(pronto); };
   }, [texto, destinos]);
   return { achados, cidadeAchada };
 }

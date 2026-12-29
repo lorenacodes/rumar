@@ -107,13 +107,14 @@ function OndeFoiNaViagem({ destinoId, sugestoes, valor, nomeValor, aoEscolher, t
   useEffect(() => {
     const t = texto.trim().replace(/[,()%]/g, '');
     if (t.length < 2) { setAchados([]); return; }
+    let vivo = true;
     const pronto = window.setTimeout(() => {
       let q = supabase.from('lugares').select('id, nome').limit(8);
       for (const w of t.split(/\s+/).filter((x) => x.length >= 2)) q = q.or(`nome.ilike.${w}%,nome.ilike.% ${w}%`);
       if (destinoId) q = q.eq('destino_id', destinoId);
-      void q.then(({ data }) => setAchados((data ?? []) as { id: string; nome: string }[]));
+      void q.then(({ data }) => { if (vivo) setAchados((data ?? []) as { id: string; nome: string }[]); });
     }, 250);
-    return () => window.clearTimeout(pronto);
+    return () => { vivo = false; window.clearTimeout(pronto); };
   }, [texto, destinoId]);
   const chip = (ativo: boolean) => ({ minHeight: '38px', padding: '0 12px', borderRadius: '999px', border: ativo ? '2px solid #C9553B' : '1px solid var(--linha)', background: ativo ? '#FBE9E3' : 'var(--fundo)', font: "600 14px 'Inter'", color: 'var(--texto)' }) as const;
   if (valor) return (

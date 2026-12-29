@@ -10,8 +10,9 @@ export function EscolherDestino({ aoEscolher, rotulo = 'Buscar cidade', autoFoco
   useEffect(() => {
     if (termo.trim().length < 2) return setLista([]);
     setBuscando(true);
-    const t = setTimeout(() => void buscarDestinos(termo, 8).then((l) => (setLista(l), setBuscando(false))), 250);
-    return () => clearTimeout(t);
+    let vivo = true;
+    const t = setTimeout(() => void buscarDestinos(termo, 8).then((l) => { if (vivo) { setLista(l); setBuscando(false); } }), 250);
+    return () => { vivo = false; clearTimeout(t); };
   }, [termo]);
   return (
     <div>

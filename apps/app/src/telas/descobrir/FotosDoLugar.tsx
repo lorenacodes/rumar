@@ -17,11 +17,14 @@ export function CapaAlternativa({ placeId, nome }: { placeId: string; nome: stri
   const [enviada, setEnviada] = useState<FotoEnviada | null | undefined>(undefined);
   const [g, setG] = useState<FotoGoogle | null | undefined>(undefined);
   useEffect(() => {
+    let vivo = true;
     void fotosAprovadas([placeId]).then((m) => {
+      if (!vivo) return;
       const f = m.get(placeId)?.find((x) => x.tipo !== 'video') ?? null;
       setEnviada(f);
-      if (!f) void fotoGoogle(placeId).then((x) => setG(x ?? null)).catch(() => setG(null));
+      if (!f) void fotoGoogle(placeId).then((x) => { if (vivo) setG(x ?? null); }).catch(() => { if (vivo) setG(null); });
     });
+    return () => { vivo = false; };
   }, [placeId]);
   if (enviada) {
     return (

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { Fragment, lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react';
 import { createHashRouter, Navigate, Outlet, RouterProvider, useLocation, useNavigate, useParams, type RouteObject } from 'react-router-dom';
 import { TelaDeErro } from './ui/TelaDeErro';
 
@@ -143,6 +143,13 @@ const TelaDoRegistro = lazy(async () => {
   return { default: function TelaDoRegistro({ id }: { id: string }) { const Tela = TELAS[id]; return Tela ? <Tela key={id} /> : <Navigate to={`/em-breve/${id}`} replace />; } };
 });
 
+/** 29/12: tela com id no endereço recomeça do zero quando o id muda (de uma pessoa para outra, de um lugar para outro).
+ *  Sem isso, a mesma tela era reaproveitada e uma resposta atrasada do anterior podia aparecer no novo. */
+function PorEndereco({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <Fragment key={pathname}>{children}</Fragment>;
+}
+
 /** Telas geradas do design, pelo id (/tela/2.1). */
 function TelaPorId({ id: fixo }: { id?: string }) {
   const { id: daRota = '' } = useParams();
@@ -152,7 +159,7 @@ function TelaPorId({ id: fixo }: { id?: string }) {
 
 /** Entrada de quem está sem conta: no app instalado e no celular, a porta (D-157); no computador, o site. */
 function entradaSemConta(): '/comecar' | '/site' {
-  const nativo = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+  const nativo = Capacitor.isNativePlatform();
   const celular = window.matchMedia?.('(max-width: 760px)').matches;
   return nativo || celular ? '/comecar' : '/site';
 }
@@ -203,20 +210,20 @@ const filhos: RouteObject[] = [
   { path: '/para-onde-da', element: <ParaOndeDa /> },
   { path: '/viagens/ja-fiz', element: <JaFiz /> },
   { path: '/viagens/galera', element: <FeedViagens /> },
-  { path: '/viagem/:id', element: <Viagem /> },
+  { path: '/viagem/:id', element: <PorEndereco><Viagem /></PorEndereco> },
   { path: '/convite/:codigo', element: <Convite /> },
-  { path: '/r/:id', element: <RoteiroPublico /> },
+  { path: '/r/:id', element: <PorEndereco><RoteiroPublico /></PorEndereco> },
   { path: '/perfil/amigos', element: <Social /> },
   { path: '/perfil/avaliacoes', element: <MinhasAvaliacoes /> },
   { path: '/perfil/fotos', element: <MinhasFotos /> },
   { path: '/perfil/moderar', element: <Moderar /> },
   { path: '/social', element: <Navigate to="/perfil/amigos" replace /> },
-  { path: '/pessoa/:id', element: <Pessoa /> },
+  { path: '/pessoa/:id', element: <PorEndereco><Pessoa /></PorEndereco> },
   { path: '/destinos', element: <Destinos /> },
-  { path: '/cidade/:id', element: <Cidade /> },
+  { path: '/cidade/:id', element: <PorEndereco><Cidade /></PorEndereco> },
   { path: '/notificacoes', element: <Avisos /> },
   { path: '/mensagens', element: <Mensagens /> },
-  { path: '/mensagens/:outro', element: <ConversaDireta /> },
+  { path: '/mensagens/:outro', element: <PorEndereco><ConversaDireta /></PorEndereco> },
   { path: '/mapinha', element: <Mapinha /> },
   { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },
@@ -232,15 +239,15 @@ const filhos: RouteObject[] = [
   { path: '/montar', element: <Navigate to="/viagens/nova" replace /> },
   { path: '/perfil-viajante', element: <Montar soPerfil /> },
   { path: '/perfil-moeda', element: <Moeda /> },
-  { path: '/viagem/:id/idioma', element: <Idioma /> },
-  { path: '/viagem/:id/escolher', element: <Escolher /> },
+  { path: '/viagem/:id/idioma', element: <PorEndereco><Idioma /></PorEndereco> },
+  { path: '/viagem/:id/escolher', element: <PorEndereco><Escolher /></PorEndereco> },
   { path: '/idiomas', element: <IdiomasInicio /> },
   { path: '/idiomas/:idioma', element: <Idiomas /> },
   { path: '/idiomas/:idioma/m/:modulo', element: <Idiomas /> },
   { path: '/idiomas/:idioma/aula/:aula', element: <Idiomas /> },
   { path: '/descobrir', element: <Descobrir /> },
   { path: '/curiosos', element: <Curiosos /> },
-  { path: '/lugar/:id', element: <Lugar /> },
+  { path: '/lugar/:id', element: <PorEndereco><Lugar /></PorEndereco> },
   { path: '/cadastrar-lugar', element: <CadastrarLugar /> },
   { path: '/importar-maps', element: <ImportarMaps /> },
   { path: '/roteiro', element: <Navigate to="/viagens" replace /> },

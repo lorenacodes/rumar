@@ -14,6 +14,7 @@ import { rotuloCidade, type Cidade } from '../lib/cidades';
 import { useEscolhas } from '../state/escolhas';
 import { usePlano } from '../state/plano';
 import { sincronizarViajante, useViajante } from '../state/viajante';
+import { Capacitor } from '@capacitor/core';
 
 export type Resultado<T extends string> = { ok: true } | { ok: false; motivo: T };
 
@@ -413,7 +414,8 @@ export async function sair(): Promise<void> {
 export function useSessao(): Session | null | undefined {
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSessao(data.session));
+    // Se ler a sessão falhar, trata como sem conta (antes ficava "carregando" para sempre).
+    supabase.auth.getSession().then(({ data }) => setSessao(data.session), () => setSessao(null));
     const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSessao(s));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -486,7 +488,7 @@ export function googleDisponivel(): Promise<boolean> {
 
 /** Entrar com o Google: no app abre o navegador e volta pelo deep link; na web volta para esta página com ?code=. */
 export async function entrarComGoogle(): Promise<boolean> {
-  const nativo = typeof window !== 'undefined' && (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+  const nativo = Capacitor.isNativePlatform();
   const volta = nativo ? DEEP_LINK : `${window.location.origin}${window.location.pathname}`;
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volta, skipBrowserRedirect: true } });
   if (error || !data?.url) return false;

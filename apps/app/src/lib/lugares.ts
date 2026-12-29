@@ -308,8 +308,13 @@ export async function pedirCidade(destino: string): Promise<boolean> {
 /** Repõe lugares guardados (viagem sem internet, D-067). */
 export function reporLugares(lista: LugarBase[]) { guardar(lista); }
 
+/** Ids de lugares que moram na tabela `lugares` (o resto é curadoria embutida no app ou item livre).
+ *  29/12: faltava `wd-` (Wikidata, 4 mil lugares famosos): a página do lugar voltava para o Descobrir
+ *  e o lugar sumia de viagens e salvos. */
+export const ID_DA_BASE = /^(osm|wd|pesq|cnpj|usr|cur)-/;
+
 export async function lugaresPorIds(ids: string[]): Promise<LugarBase[]> {
-  const faltam = [...new Set(ids)].filter((id) => /^(osm|pesq|cnpj|usr|cur)-/.test(id) && !bases.has(id));
+  const faltam = [...new Set(ids)].filter((id) => ID_DA_BASE.test(id) && !bases.has(id));
   for (let i = 0; i < faltam.length; i += 100) {
     // Inclui inativos: um lugar que saiu da fonte continua aparecendo na viagem de quem o escolheu.
     const { data } = await supabase.from('lugares').select(COLS).in('id', faltam.slice(i, i + 100));

@@ -7,6 +7,12 @@ function dataMais(dataIda: string, dias: number): string {
 
 export interface Periodo { id?: string; destino?: string; data_ida: string; noites: number; data_definida?: boolean; registrada?: boolean; status?: string }
 
+/** Viagem da lista (listarViagens) como período. "Registrada" (Já fiz) mora em diagnostico.registrada;
+ *  antes o app lia um campo `registrada` que não existe e contava viagem registrada como conflito. */
+export function comoPeriodo<T extends Periodo & { diagnostico?: { registrada?: boolean } | null }>(v: T): T & { registrada: boolean } {
+  return { ...v, registrada: Boolean(v.diagnostico?.registrada) };
+}
+
 export function cruzam(a: Periodo, b: Periodo): boolean {
   const fimA = dataMais(a.data_ida, a.noites); const fimB = dataMais(b.data_ida, b.noites);
   return a.data_ida < fimB && b.data_ida < fimA;

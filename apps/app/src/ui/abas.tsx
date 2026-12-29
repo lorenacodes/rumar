@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useDemo } from '../dev/demo';
 import { useSessao } from '../conta/servico';
-import { useNaoLidos } from '../telas/avisos/Avisos';
+import { useNaoLidos } from '../lib/avisos';
 import { Avatar } from './avatar';
 import '../styles/menu.css';
 

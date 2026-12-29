@@ -18,11 +18,15 @@ export function Idioma() {
   const [destino, setDestino] = useState<Destino | null>(null);
 
   useEffect(() => {
+    let vivo = true;
     void carregarViagem(id).then(async (x) => {
+      if (!vivo) return;
       setV(x);
       if (!x) return;
-      setDestino(x.viagem.destino_id ? await destinoPorId(x.viagem.destino_id) : await destinoPorNome(x.viagem.destino));
+      const d = x.viagem.destino_id ? await destinoPorId(x.viagem.destino_id) : await destinoPorNome(x.viagem.destino);
+      if (vivo) setDestino(d);
     });
+    return () => { vivo = false; };
   }, [id]);
   const idioma = destino ? IDIOMA_DO_PAIS[destino.pais] : null;
 

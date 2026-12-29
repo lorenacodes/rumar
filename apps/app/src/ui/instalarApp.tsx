@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 
 /**
  * Convite para ter o voalar na tela inicial (28/12, fundadora).
@@ -16,8 +17,7 @@ const ENTRADA = /^\/(idade|menor-de-18|entrar|conta|convite|site)$/;
 const PORTA = /^\/(comecar)?$/;
 
 function deveMostrar(): boolean {
-  const w = window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } };
-  if (w.Capacitor?.isNativePlatform?.()) return false;
+  if (Capacitor.isNativePlatform()) return false;
   if (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone) return false;
   if (document.documentElement.classList.contains('modo-design')) return false;
   const fechado = Number(localStorage.getItem(CHAVE) ?? 0);

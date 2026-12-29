@@ -16,7 +16,7 @@ import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
 import type { Cidade } from '../../lib/cidades';
 import { seguirRoteiro } from '../../lib/seguirRoteiro';
 import { colocarNaViagem, tomarPendentes } from '../../lib/mapinha';
-import { textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
+import { comoPeriodo, textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
 import { nivelDoOrcamento, NOME_NIVEL, type Nivel } from '../../lib/nivel';
 import { mesAno, preverPoupanca } from '../../lib/previsao';
 import { GraficoPrevisao } from '../../ui/GraficoPrevisao';
@@ -92,7 +92,7 @@ export function NovaViagem() {
   const [lugaresNaBase, setLugaresNaBase] = useState<number | null>(null);
   // Datas que se cruzam com outra viagem minha: avisa (pode ser comparação de destinos), não bloqueia.
   const [minhas, setMinhas] = useState<Periodo[]>([]);
-  useEffect(() => { void listarViagens().then((l) => setMinhas(l.minhas as unknown as Periodo[])); }, []);
+  useEffect(() => { void listarViagens().then((l) => setMinhas(l.minhas.map(comoPeriodo))); }, []);
   const conflitos = viagensNoMesmoPeriodo({ data_ida: dataIda, noites }, minhas.filter((v) => !v.registrada));
   // Rascunho (09/12): quem preencheu sem conta ou sem perfil volta e encontra tudo como deixou.
   const sessao = useSessao();

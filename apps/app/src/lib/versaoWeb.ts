@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+
 /**
  * Site sempre na versão nova (29/12, fundadora viu a versão velha no iPhone).
  * O Safari e o app da tela inicial guardam o site por um tempo. Ao abrir e ao voltar para o app,
@@ -25,8 +27,7 @@ export async function conferirVersaoWeb(): Promise<void> {
 }
 
 export function vigiarVersaoWeb(): void {
-  const w = window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } };
-  if (w.Capacitor?.isNativePlatform?.()) return;
+  if (Capacitor.isNativePlatform()) return;
   void conferirVersaoWeb();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void conferirVersaoWeb(); });
 }

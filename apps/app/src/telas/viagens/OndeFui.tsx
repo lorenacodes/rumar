@@ -19,8 +19,9 @@ export function OndeFui({ v, recarregar }: { v: ViagemCompleta; recarregar: () =
   const livres = v.itens.filter((x) => x.place_id.startsWith('livre-') && x.nome_livre);
   useEffect(() => {
     if (!destino) return;
-    const t = setTimeout(() => void procurarNaCidade(destino, termo).then(setAchados), 300);
-    return () => clearTimeout(t);
+    let vivo = true;
+    const t = setTimeout(() => void procurarNaCidade(destino, termo).then((l) => { if (vivo) setAchados(l); }), 300);
+    return () => { vivo = false; clearTimeout(t); };
   }, [termo, destino]);
   if (!destino) return null;
 

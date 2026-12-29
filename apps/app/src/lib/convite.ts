@@ -1,3 +1,5 @@
+import { Share } from '@capacitor/share';
+import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase';
 
 /**
@@ -8,7 +10,7 @@ import { supabase } from './supabase';
 const SITE_PUBLICO = 'https://lorenacodes.github.io/rumar/';
 
 export function base(): string {
-  const nativo = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+  const nativo = Capacitor.isNativePlatform();
   return nativo ? SITE_PUBLICO : `${window.location.origin}${window.location.pathname}`;
 }
 
@@ -31,12 +33,21 @@ export async function entrarPorConvite(codigo: string): Promise<string | null> {
   return error || typeof data !== 'string' ? null : data;
 }
 
+/** No app Android o WebView não tem navigator.share: usa a folha de compartilhar do aparelho.
+ *  Devolve false fora do app (aí segue o caminho do navegador). Cancelar conta como feito. */
+export async function compartilharNativo(o: { title: string; text: string; url?: string }): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try { await Share.share({ ...o, dialogTitle: 'Compartilhar' }); } catch (e) { if (!/cancel/i.test(String((e as Error)?.message))) throw e; }
+  return true;
+}
+
 /** Texto curto para WhatsApp ou o compartilhar do celular. */
 export const textoConvite = (destino: string, link: string) => `Bora planejar ${destino} juntos? Entra na viagem pelo Voalar: ${link}`;
 
 export async function compartilharConvite(destino: string, link: string): Promise<'ok' | 'copiado' | 'falhou'> {
   const texto = textoConvite(destino, link);
   try {
+    if (await compartilharNativo({ title: `Viagem para ${destino}`, text: texto })) return 'ok';
     if (navigator.share) { await navigator.share({ title: `Viagem para ${destino}`, text: texto }); return 'ok'; }
     await navigator.clipboard.writeText(texto); return 'copiado';
   } catch { return 'falhou'; }
