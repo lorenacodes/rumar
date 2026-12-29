@@ -136,7 +136,7 @@ function Ver({ item, eu, aoFechar, aoApagar }: { item: Item; eu: boolean; aoFech
 }
 
 /** Curtir (coração), contar e comentar uma foto. */
-export function Reacoes({ foto, social, aoMudar, lixeira, semConta, coracao }: { foto: string; social: SocialDaFoto; aoMudar: (s: SocialDaFoto) => void; lixeira?: () => void; /** Sem conta: curtir e comentar levam a entrar. */ semConta?: () => void; /** No feed, o coração é o "Quero ir" (29/12, fundadora: um coração só). */ coracao?: ReactNode }) {
+export function Reacoes({ foto, social, aoMudar, lixeira, semConta, coracao, extra, curto, meio }: { foto: string; social: SocialDaFoto; aoMudar: (s: SocialDaFoto) => void; lixeira?: () => void; /** Sem conta: curtir e comentar levam a entrar. */ semConta?: () => void; /** No feed, o coração é o "Quero ir" (29/12, fundadora: um coração só). */ coracao?: ReactNode; /** Algo no fim da fileira (ex.: roteiro). */ extra?: ReactNode; /** Contagem curta no botão de comentar (feed). */ curto?: boolean; /** Entre os botões e os comentários (legenda do post). */ meio?: ReactNode }) {
   const [abertos, setAbertos] = useState(false);
   const [lista, setLista] = useState<ComentarioFoto[] | null>(null);
   const [texto, setTexto] = useState('');
@@ -165,16 +165,18 @@ export function Reacoes({ foto, social, aoMudar, lixeira, semConta, coracao }: {
           {social.curtidas ? <span>{social.curtidas}</span> : null}
         </button>
         )}
-        <button type="button" className="r-btn lf-comentar" aria-expanded={abertos} onClick={() => setAbertos(!abertos)}>
+        <button type="button" className="r-btn lf-comentar" aria-expanded={abertos} aria-label={curto ? (social.comentarios ? `${social.comentarios} comentários` : 'Comentar') : undefined} onClick={() => setAbertos(!abertos)}>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 5h16v11H9l-5 4z" /></svg>
-          <span>{social.comentarios ? `${social.comentarios} ${social.comentarios === 1 ? 'comentário' : 'comentários'}` : 'Comentar'}</span>
+          {curto ? (social.comentarios ? <span>{social.comentarios}</span> : null) : <span>{social.comentarios ? `${social.comentarios} ${social.comentarios === 1 ? 'comentário' : 'comentários'}` : 'Comentar'}</span>}
         </button>
+        {extra}
         {lixeira ? (
           <button type="button" className="r-btn lf-lixeira" onClick={lixeira} aria-label="Excluir foto">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
           </button>
         ) : null}
       </div>
+      {meio}
       {abertos ? (
         <div className="lf-comentarios">
           {lista === null ? <p className="lf-c-vazio" aria-busy="true">Carregando…</p> : lista.length ? (

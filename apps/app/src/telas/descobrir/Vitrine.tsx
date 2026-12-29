@@ -182,42 +182,51 @@ function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<
   const fotos = p.fotos.map((c) => urls.get(c)).filter((u): u is string => Boolean(u));
   const nome = p.nome?.trim() || (p.username ? `@${p.username}` : 'Viajante');
   const queroBotao = (
-        <button type="button" className={`r-btn vit-quero${quero ? ' ativo' : ''}`} aria-pressed={quero} aria-label={quero ? 'Tirar de Quero ir' : 'Quero ir'} onClick={() => (sessao ? void alternarSalvo(p.place_id) : navegar('/entrar'))}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={quero ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
-          <span>{quero ? 'Salvo' : 'Quero ir'}</span>
-          {/* Quantas pessoas querem ir (conta a minha também, na hora). */}
-          {(p.querem_ir ?? 0) + (quero && !salvoNoInicio.current ? 1 : 0) - (!quero && salvoNoInicio.current ? 1 : 0) > 0
-            ? <span className="vit-quero-n">{(p.querem_ir ?? 0) + (quero && !salvoNoInicio.current ? 1 : 0) - (!quero && salvoNoInicio.current ? 1 : 0)}</span> : null}
-        </button>
+    <button type="button" className={`r-btn vit-quero${quero ? ' ativo' : ''}`} aria-pressed={quero} aria-label={quero ? 'Tirar de Quero ir' : 'Quero ir'} onClick={() => (sessao ? void alternarSalvo(p.place_id) : navegar('/entrar'))}>
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={quero ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+      <span>Quero ir</span>
+    </button>
+  );
+  const n = (p.querem_ir ?? 0) + (quero && !salvoNoInicio.current ? 1 : 0) - (!quero && salvoNoInicio.current ? 1 : 0);
+  const roteiro = p.roteiro_id ? (
+    <Link to={`/r/${p.roteiro_id}`} className="vit-post-roteiro" aria-label="Ver o roteiro dessa viagem">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      Roteiro
+    </Link>
+  ) : null;
+  const lugar = (
+    <Link to={`/lugar/${p.place_id}`} className="vit-post-sobre">
+      <b>{nomeLugar(p.lugar)}</b>
+      <Estrelas nota={p.nota} tamanho={14} />
+    </Link>
+  );
+  const meio = (
+    <>
+      {n > 0 ? <p className="vit-post-querem">{n === 1 ? '1 pessoa quer ir' : `${n} pessoas querem ir`}</p> : null}
+      {p.comentario ? <p className="vit-post-texto"><b>{nome.split(' ')[0]}</b> {p.comentario}</p> : null}
+      {detalhes.length ? <p className="vit-post-detalhes">{detalhes.join('  ·  ')}</p> : null}
+    </>
   );
   return (
     <article className="vit-post" aria-label={`${nome} em ${nomeLugar(p.lugar)}`}>
       <Link to={`/pessoa/${p.user_id}`} className="vit-post-quem">
-        <Avatar userId={p.user_id} nome={nome} tamanho={36} />
+        <Avatar userId={p.user_id} nome={nome} tamanho={38} />
         <span><b>{nome}</b><small>{cidade ? `${cidade} · ` : ''}{quando(p.criada_em)}</small></span>
       </Link>
       {fotos.length ? (
-        <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`}>
-          {fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
+        <div className="vit-post-foto">
+          <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`}>
+            {fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
+          </div>
+          {fotos.length > 1 ? <span className="vit-post-n">1/{fotos.length}</span> : null}
+          {lugar}
         </div>
-      ) : null}
-      <div className="vit-post-lugar">
-        <Link to={`/lugar/${p.place_id}`}>
-          <b>{nomeLugar(p.lugar)}</b>
-          <Estrelas nota={p.nota} tamanho={15} />
-        </Link>
+      ) : <div className="vit-post-semfoto">{lugar}</div>}
+      <div className="vit-post-reacoes">
+        {p.foto_ids?.[0] && social
+          ? <Reacoes foto={p.foto_ids[0]} social={social} aoMudar={aoSocial} semConta={sessao ? undefined : () => navegar('/entrar')} coracao={queroBotao} extra={roteiro} curto meio={meio} />
+          : <div className="lf-reacoes"><div className="lf-reacoes-botoes">{queroBotao}{roteiro}</div>{meio}</div>}
       </div>
-      {p.comentario ? <p className="vit-post-texto">{p.comentario}</p> : null}
-      {detalhes.length ? <ul className="vit-post-detalhes" aria-label="O que contou">{detalhes.map((d) => <li key={d}>{d}</li>)}</ul> : null}
-      {p.roteiro_id ? (
-        <Link to={`/r/${p.roteiro_id}`} className="vit-post-roteiro">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-          <span>Ver o roteiro dessa viagem</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </Link>
-      ) : null}
-      {!(p.foto_ids?.[0] && social) ? <div className="vit-post-reacoes" style={{ padding: '10px 14px' }}>{queroBotao}</div> : null}
-      {p.foto_ids?.[0] && social ? <div className="vit-post-reacoes"><Reacoes foto={p.foto_ids[0]} social={social} aoMudar={aoSocial} semConta={sessao ? undefined : () => navegar('/entrar')} coracao={queroBotao} /></div> : null}
     </article>
   );
 }
