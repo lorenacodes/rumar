@@ -87,7 +87,7 @@ async function fileiraExperiencias(bolso: Bolso): Promise<Fileira | null> {
   };
 }
 
-async function carregarFileiras(bolso: Bolso, saida: { nome: string; iata: string } | null): Promise<Fileira[]> {
+async function carregarFileiras(bolso: Bolso): Promise<Fileira[]> {
   const [prem, praias, natureza, gratis, cur, salvos, passagens, exps] = await Promise.all([
     supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').not('selo', 'is', null).in('categoria', COMER).limit(80),
     supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').eq('categoria', 'praias').not('foto', 'is', null).not('fama', 'is', null).order('fama', { ascending: false }).limit(40),
@@ -95,7 +95,7 @@ async function carregarFileiras(bolso: Bolso, saida: { nome: string; iata: strin
     supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').eq('gratuito', true).not('foto', 'is', null).not('categoria', 'in', '(transporte,trabalho,hospedagem)').order('fama', { ascending: false, nullsFirst: false }).limit(60),
     curiosidades(0, 14),
     supabase.rpc('mais_salvos_no_app', { limite: 14 }),
-    fileiraPassagens(saida, bolso),
+    Promise.resolve(null as Fileira | null), // passagens chegam depois (a busca de voos é lenta)
     fileiraExperiencias(bolso),
   ]);
   const p = (prem.data ?? []) as Linha[];
@@ -125,13 +125,14 @@ async function carregarFileiras(bolso: Bolso, saida: { nome: string; iata: strin
     salvos: { chave: 'salvos', titulo: 'Os mais salvos no voalar', sub: 'Onde a galera do app quer ir.', itens: lugaresSalvos.sort((a, b) => (ordem.get(a.id) ?? 0) - (ordem.get(b.id) ?? 0)).map((l) => cartao(l)) },
   };
   // A ordem muda com o bolso: quem tem pouco vê primeiro o que é barato ou de graça; quem tem muito, o luxo.
-  const ORDEM: Record<Bolso, string[]> = {
+  return ORDEM[bolso].map((k) => f[k]).filter((x): x is Fileira => Boolean(x && x.itens.length >= 3));
+}
+
+const ORDEM: Record<Bolso, string[]> = {
     economico: ['passagens', 'gratis', 'experiencias', 'praias', 'historias', 'natureza', 'premiados', 'salvos'],
     intermediario: ['passagens', 'praias', 'experiencias', 'premiados', 'gratis', 'historias', 'natureza', 'salvos'],
     conforto: ['experiencias', 'premiados', 'praias', 'passagens', 'historias', 'natureza', 'gratis', 'salvos'],
-  };
-  return ORDEM[bolso].map((k) => f[k]).filter((x): x is Fileira => Boolean(x && x.itens.length >= 3));
-}
+};
 
 async function urlsDasFotos(posts: Post[]): Promise<Map<string, string>> {
   const caminhos = posts.flatMap((p) => p.fotos);
@@ -227,7 +228,22 @@ export function Vitrine() {
   useEffect(() => {
     if (saida === undefined) return;
     setFileiras(null);
-    void carregarFileiras(bolso, saida).then(setFileiras);
+    let vivo = true;
+    const passagens = fileiraPassagens(saida, bolso);
+    void carregarFileiras(bolso).then(async (l) => {
+      if (!vivo) return;
+      setFileiras(l);
+      const p = await passagens;
+      if (!vivo || !p) return;
+      // Entra na posição que o bolso pede, depois das fileiras que vêm antes dela.
+      const antes = ORDEM[bolso].slice(0, ORDEM[bolso].indexOf('passagens'));
+      setFileiras((atual) => {
+        const lista = (atual ?? []).filter((x) => x.chave !== 'passagens');
+        const i = lista.filter((x) => antes.includes(x.chave)).length;
+        return [...lista.slice(0, i), p, ...lista.slice(i)];
+      });
+    });
+    return () => { vivo = false; };
   }, [bolso, saida]);
   const mais = async () => {
     if (carregando.current || fim) return;
