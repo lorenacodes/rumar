@@ -173,8 +173,10 @@ export function Pessoa() {
   const grade = vividas.filter((v) => v !== agoraV);
   // O total da função não conta quem está vendo; se somos amigos, eu também conto.
   // Mapa: uma foto por cidade onde já esteve (a viagem mais recente de cada uma).
+  // 29/12 (fundadora): sem foto no álbum da viagem, a capa do carimbo é a foto que a pessoa postou num lugar da cidade.
+  const fotoDaCidade = (v: { destino: string; destino_id?: string | null }) => porLugar.find((c) => (v.destino_id && c.destinoId === v.destino_id) || c.cidade.toLowerCase() === v.destino.split(',')[0]!.trim().toLowerCase())?.foto ?? null;
   const pontosMapa = [...new Map(vividas.filter((v) => coords.has(v.id)).map((v) => [v.destino.split(',')[0], v] as const)).values()]
-    .map((v) => ({ id: v.id, ...coords.get(v.id)!, cidade: v.destino.split(',')[0]!, foto: capas.get(v.id)?.[0]?.url ?? null, data: v.data_ida }));
+    .map((v) => ({ id: v.id, ...coords.get(v.id)!, cidade: v.destino.split(',')[0]!, foto: capas.get(v.id)?.[0]?.url ?? fotoDaCidade(v), data: v.data_ida }));
   const cidadesDeViagem = new Set(vividas.map((v) => v.destino.split(',')[0]!.trim().toLowerCase()));
   const extras = (priv && !priv.posso_ver ? [] : porLugar).filter((c) => !cidadesDeViagem.has(c.cidade.toLowerCase()));
   pontosMapa.push(...extras.map((c) => ({ id: `cidade-${c.destinoId}`, lat: c.lat, lon: c.lon, pais: c.pais, cidade: c.cidade, foto: c.foto, data: c.data })));
@@ -343,7 +345,7 @@ export function Pessoa() {
                 </li>
               ) : null}
               {grade.map((v, i) => {
-                const capa = capas.get(v.id)?.[0];
+                const capa = capas.get(v.id)?.[0] ?? (fotoDaCidade(v) ? { id: 'lugar', url: fotoDaCidade(v)! } : undefined);
                 const nota = v.destino_id ? medias.get(v.destino_id) : undefined;
                 return (
                   <li key={v.id} className={`c${i % 3}`}>
