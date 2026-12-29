@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { hojeLocal } from '../../lib/datas';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
@@ -111,7 +112,7 @@ export function ConversaDireta() {
     void podeMandarMensagem(outro).then(setPode);
     void conversaCom(outro).then((c) => { setConversa(c); if (!c) setMsgs([]); });
     void viagensDoPerfil(outro).then(async (vs) => {
-      const hoje = new Date().toISOString().slice(0, 10);
+      const hoje = hojeLocal();
       const v = vs.filter((x) => x.data_ida <= hoje).sort((a, b) => b.data_ida.localeCompare(a.data_ida))[0];
       if (!v) return;
       const f = await fotoDoDestino(v.destino_id ?? null).catch(() => null);

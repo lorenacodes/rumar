@@ -4,6 +4,7 @@
  * e só dono/editores alteram; aqui o app só chama.
  */
 import { nivelDoOrcamento, type Nivel, type NivelDoOrcamento } from './nivel';
+import { hojeLocal } from './datas';
 import { regrasDaDieta } from './comida';
 import { supabase } from './supabase';
 import { pontoDoLink } from './endereco';
@@ -187,7 +188,7 @@ export async function montarRoteiro(v: Viagem, pessoas: Pessoa[], reserva: Prefe
  */
 export async function remontarSeRegrasMudaram(v: Viagem, itens: Item[], pessoas: Pessoa[], reserva: Preferencias | null): Promise<boolean> {
   if (v.regras_roteiro === REGRAS_ROTEIRO || v.encerrada_em) return false;
-  const hojeTxt = new Date().toISOString().slice(0, 10);
+  const hojeTxt = hojeLocal();
   if (v.data_ida <= hojeTxt) {
     // Viagem em andamento ou passada: não mexe no que a pessoa está seguindo.
     await supabase.from('trips').update({ regras_roteiro: REGRAS_ROTEIRO }).eq('id', v.id);

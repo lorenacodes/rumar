@@ -2,7 +2,7 @@ import { centavosDoTexto } from '../../ui/CampoDinheiro';
 import { Info } from '../../ui/info';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { useEffect, useRef, useMemo, useState } from 'react';
-import { hojeLocal } from '../../lib/datas';
+import { hojeLocal, fimDaViagem } from '../../lib/datas';
 import { RevistaDaViagem } from './RevistaDaViagem';
 import { Check } from '../../ui/check';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -155,7 +155,7 @@ export function Descobrir() {
       const [favs, viagens, destaque] = await Promise.all([meusFavoritos().catch(() => []), listarViagens().catch(() => ({ minhas: [] })), cidadesEmDestaque(16)]);
       const hoje = hojeLocal();
       const minhas = [
-        ...viagens.minhas.filter((v) => v.destino_id && v.data_ida >= hoje).map((v) => ({ destino_id: v.destino_id!, nome: v.destino })),
+        ...viagens.minhas.filter((v) => v.destino_id && fimDaViagem(v) >= hoje).map((v) => ({ destino_id: v.destino_id!, nome: v.destino })),
         ...favs.filter((f) => f.destino_id).map((f) => ({ destino_id: f.destino_id!, nome: f.nome })),
       ];
       setMinhasCidades(minhas.filter((c, i) => minhas.findIndex((x) => x.destino_id === c.destino_id) === i).slice(0, 8));

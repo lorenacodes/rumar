@@ -70,7 +70,7 @@ export function Pessoa() {
   // 29/12 (fundadora: escalabilidade): para postar, as viagens que já começaram, da mais recente para a mais antiga.
   // A abertura mostra só as 3 primeiras, então com 100 viagens a tela fica igual.
   const destinosParaPostar = useMemo(() => {
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = hojeLocal();
     const ordem = [...(viagens ?? [])].sort((a, b) => Number(b.data_ida <= hoje) - Number(a.data_ida <= hoje) || b.data_ida.localeCompare(a.data_ida));
     return [...new Set(ordem.map((v) => v.destino_id).filter((x): x is string => Boolean(x)))];
   }, [viagens]);
@@ -129,7 +129,7 @@ export function Pessoa() {
         ? v.minhas.filter((x) => x.status === 'ativo')
         : await viagensDoPerfil(id);
       // Visitante não vê viagens de perfil privado, nem as que ainda vão acontecer.
-      if (como) { const pv = await privacidadeDoPerfil(id); setViagens(pv?.privado ? [] : lista.filter((x) => x.data_ida <= new Date().toISOString().slice(0, 10))); return; }
+      if (como) { const pv = await privacidadeDoPerfil(id); setViagens(pv?.privado ? [] : lista.filter((x) => x.data_ida <= hojeLocal())); return; }
       setViagens(lista);
       if (lista.length) {
         const ids = lista.map((x) => x.id);

@@ -1783,3 +1783,8 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   - **Passagem no post (29/12):** "De {saída}: ida e volta a partir de R$ X" quando há preço real para a cidade (mesma busca da fileira de passagens, Aviasales, fonte no Info). Sem preço, a linha não aparece. O roteiro do autor virou link de texto abaixo.
   - **Post menos "vendedor" (29/12, fundadora: "muito gritando"):** o botão de viagem virou só o ícone da aba Viagens com um "+" pequeno (visto verde quando já está na viagem), na cor das outras ações. O preço da passagem saiu de cada post; fica uma vez só na fileira de passagens.
   - **Dica do ícone de viagem (29/12):** "Leve para sua viagem", balão escuro sobre o ícone, só no primeiro post de uma cidade em que a pessoa tem viagem e só uma vez por aparelho (some ao tocar nele ou no ícone).
+  - **Varredura de lógica (29/12):**
+    - Curtir e comentar foto de avaliação agora respeita perfil privado (só amigos e a própria pessoa); antes bastava a foto estar aprovada. `privado.pode_ver_foto` (migração `pode_ver_foto_respeita_privado`).
+    - Viagem em andamento conta como viagem válida no mural da cidade ("No roteiro") e nas "minhas cidades" do Descobrir; antes só viagens futuras. `fimDaViagem()` em `lib/datas.ts`.
+    - "Hoje" em UTC trocado por `hojeLocal()` no perfil visto por outra pessoa, nas mensagens e no remontar do roteiro (das 21h à meia-noite contava como amanhã).
+    - Conferido e certo: mensagens (bloqueio e "quem pode mandar"), feed sem perfil privado, viagens próximas/feitas, banco sem avaliação ou foto órfã.

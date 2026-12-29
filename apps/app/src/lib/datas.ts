@@ -21,3 +21,10 @@ export function tempoRelativo(iso: string, agora: Date = new Date()): string {
   const mes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][d.getMonth()];
   return d.getFullYear() === agora.getFullYear() ? `${d.getDate()} ${mes}` : `${d.getDate()} ${mes} ${d.getFullYear()}`;
 }
+
+/** Último dia da viagem (data de ida + noites), no formato AAAA-MM-DD. Viagem em andamento ainda "vale" até esse dia. */
+export function fimDaViagem(v: { data_ida: string; noites?: number | null }): string {
+  const d = new Date(`${v.data_ida}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + (v.noites ?? 0));
+  return d.toISOString().slice(0, 10);
+}

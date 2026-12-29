@@ -24,3 +24,9 @@ describe('tempoRelativo', () => {
     expect(tempoRelativo('2025-12-25T12:00:00', agora)).toBe('25 dez 2025');
   });
 });
+
+import { fimDaViagem as fim2 } from './datas';
+describe('fimDaViagem', () => {
+  it('soma as noites à data de ida', () => { expect(fim2({ data_ida: '2027-02-27', noites: 3 })).toBe('2027-03-02'); });
+  it('sem noites é o próprio dia', () => { expect(fim2({ data_ida: '2027-06-10' })).toBe('2027-06-10'); });
+});

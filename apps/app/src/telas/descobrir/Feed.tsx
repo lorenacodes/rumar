@@ -1,6 +1,6 @@
 import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { hojeLocal } from '../../lib/datas';
+import { hojeLocal, fimDaViagem } from '../../lib/datas';
 import { fotoIlustrativa, ILUSTRATIVAS_LIGADAS } from '../../lib/ilustrativa';
 import { Check } from '../../ui/check';
 import { tipoDoNome, variar } from '../../lib/variar';
@@ -231,7 +231,7 @@ export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = nul
     // Quem já tem viagem para esta cidade adiciona direto no roteiro dela.
     void listarViagens().then(({ minhas }) => {
       const hoje = hojeLocal();
-      const v = minhas.find((x) => x.destino_id === destino.id && x.status === 'ativo' && x.papel !== 'leitor' && x.data_ida >= hoje);
+      const v = minhas.find((x) => x.destino_id === destino.id && x.status === 'ativo' && x.papel !== 'leitor' && fimDaViagem(x) >= hoje);
       setViagemDoDestino(v?.id ?? null);
     });
   }, [destino.id, viagem]);
