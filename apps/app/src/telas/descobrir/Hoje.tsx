@@ -300,7 +300,7 @@ export function NaSuaCidade({ cidade }: { cidade: string }) {
  * ou mais nos próximos 75 dias vira uma fileira (Carnaval, São João, Réveillon...). Ordem: cidades mais procuradas.
  * Sem ranking de "melhor carnaval": não temos fonte para isso. Sem preço: a passagem que temos não é da data da festa.
  */
-type Festa = { destino_id: string; nome: string; inicio: string; fim: string | null; resumo: string | null; fonte_url: string | null; cidade: string; foto: string | null };
+type Festa = { destino_id: string; nome: string; inicio: string; fim: string | null; resumo: string | null; fonte_url: string | null; publico: number | null; publico_ano: number | null; publico_fonte: string | null; foto: string | null; foto_credito: string | null; cidade: string };
 export function EspecialDaEpoca() {
   const [festa, setFesta] = useState<{ nome: string; ano: number; dias: number; lista: Festa[] } | null>(null);
   useEffect(() => {
@@ -308,16 +308,17 @@ export function EspecialDaEpoca() {
     void (async () => {
       const hoje = new Date();
       const ate = new Date(hoje.getTime() + 75 * 864e5).toISOString().slice(0, 10);
-      const { data } = await supabase.from('eventos_destino').select('destino_id, nome, inicio, fim, resumo, fonte_url').gte('inicio', hoje.toISOString().slice(0, 10)).lte('inicio', ate).limit(200);
-      const grupos = new Map<string, Omit<Festa, 'cidade' | 'foto'>[]>();
-      for (const e of (data ?? []) as Omit<Festa, 'cidade' | 'foto'>[]) grupos.set(e.nome, [...(grupos.get(e.nome) ?? []), e]);
+      const { data } = await supabase.from('eventos_destino').select('destino_id, nome, inicio, fim, resumo, fonte_url, publico, publico_ano, publico_fonte, foto, foto_credito').gte('inicio', hoje.toISOString().slice(0, 10)).lte('inicio', ate).limit(200);
+      const grupos = new Map<string, Omit<Festa, 'cidade'>[]>();
+      for (const e of (data ?? []) as Omit<Festa, 'cidade'>[]) grupos.set(e.nome, [...(grupos.get(e.nome) ?? []), e]);
       const [nome, eventos] = [...grupos].filter(([, l]) => l.length >= 3).sort((a, b) => a[1][0]!.inicio.localeCompare(b[1][0]!.inicio))[0] ?? [];
       if (!nome || !eventos) return;
       const { data: ds } = await supabase.from('destinos').select('id, nome, peso').in('id', eventos.map((e) => e.destino_id));
       const dest = new Map(((ds ?? []) as { id: string; nome: string; peso: number | null }[]).map((d) => [d.id, d]));
-      const ordem = eventos.filter((e) => dest.has(e.destino_id)).sort((a, b) => (dest.get(b.destino_id)!.peso ?? 0) - (dest.get(a.destino_id)!.peso ?? 0));
-      const fotos = await Promise.all(ordem.map((e) => fotoDoDestino(e.destino_id).catch(() => null)));
-      const lista = ordem.map((e, i) => ({ ...e, cidade: dest.get(e.destino_id)!.nome, foto: fotos[i]?.url ?? null })).filter((e) => e.foto);
+      // Ordem: público que cada cidade divulgou (com fonte); sem número, as cidades mais procuradas no app.
+      const ordem = eventos.filter((e) => dest.has(e.destino_id)).sort((a, b) => (b.publico ?? 0) - (a.publico ?? 0) || (dest.get(b.destino_id)!.peso ?? 0) - (dest.get(a.destino_id)!.peso ?? 0));
+      const fotos = await Promise.all(ordem.map((e) => (e.foto ? Promise.resolve({ url: e.foto }) : fotoDoDestino(e.destino_id).catch(() => null))));
+      const lista = ordem.map((e, i) => ({ ...e, cidade: dest.get(e.destino_id)!.nome, foto: fotos[i]?.url ?? null })).filter((e) => e.foto) as Festa[];
       const primeiro = ordem.map((e) => e.inicio).sort()[0]!;
       const dias = Math.max(0, Math.ceil((Date.parse(primeiro + 'T00:00:00') - hoje.getTime()) / 864e5));
       if (vivo && lista.length >= 3) setFesta({ nome, ano: Number(primeiro.slice(0, 4)), dias, lista });
@@ -325,23 +326,30 @@ export function EspecialDaEpoca() {
     return () => { vivo = false; };
   }, []);
   if (!festa) return null;
+  const mesmaData = festa.lista.every((e) => e.inicio === festa.lista[0]!.inicio && e.fim === festa.lista[0]!.fim);
+  const milhoes = (n: number) => `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${n >= 2e6 ? 'milhões' : 'milhão'}`;
   const periodo = (e: Festa) => {
     const f = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '').replace(' de ', ' ');
-    return e.fim && e.fim !== e.inicio ? `${f(e.inicio).split(' ')[0]} a ${f(e.fim)}` : f(e.inicio);
+    return e.fim && e.fim !== e.inicio ? `De ${f(e.inicio).split(' ')[0]} a ${new Date(e.fim + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}` : f(e.inicio);
   };
   return (
     <section className="vit-fileira sua-cidade epoca" aria-label={`${festa.nome} ${festa.ano}`}>
       <h2>{festa.nome} {festa.ano}</h2>
-      <p>{festa.dias ? `Faltam ${festa.dias} dias. Escolha onde curtir.` : 'É agora. Escolha onde curtir.'}</p>
+      {/* 29/12 (fundadora): a data é a mesma no país; vai uma vez só, aqui. No cartão, quanta gente cada cidade reúne. */}
+      <p>{mesmaData ? `${periodo(festa.lista[0]!)}. ` : ''}{festa.dias ? `Faltam ${festa.dias} dias.` : 'É agora.'}</p>
       <div className="sua-cidade-fila">
         {festa.lista.map((e) => (
           <Link key={e.destino_id} to={`/cidade/${e.destino_id}`} className="sua-cidade-cartao epoca-cartao">
-            <span className="sua-cidade-foto"><FotoMini url={e.foto} /><b>{e.cidade}<small>{periodo(e)}</small></b></span>
+            <span className="sua-cidade-foto"><FotoMini url={e.foto} /><b>{e.cidade}{e.publico ? <small>{milhoes(e.publico)} de foliões</small> : mesmaData ? null : <small>{periodo(e)}</small>}</b></span>
             {e.resumo ? <span className="epoca-resumo">{e.resumo}</span> : null}
           </Link>
         ))}
       </div>
-      <Info rotulo="Fonte">Datas e descrições da Wikipédia (CC BY-SA). Confira a programação oficial de cada cidade antes de comprar.</Info>
+      <Info rotulo="Fonte">
+        Público do Carnaval de {festa.lista.find((e) => e.publico_ano)?.publico_ano ?? festa.ano - 1}: o que cada prefeitura ou governo divulgou; cada um conta de um jeito, então não é ranking oficial.{' '}
+        {festa.lista.filter((e) => e.publico_fonte).map((e, i) => <span key={e.destino_id}>{i ? ', ' : ''}<a href={e.publico_fonte!} target="_blank" rel="noreferrer">{e.cidade}</a></span>)}.
+        {' '}Datas e descrições: Wikipédia (CC BY-SA).{festa.lista.some((e) => e.foto_credito) ? ` Fotos: Wikimedia Commons (${festa.lista.filter((e) => e.foto_credito).map((e) => e.foto_credito).join('; ')}).` : ''}
+      </Info>
     </section>
   );
 }
