@@ -167,7 +167,7 @@ function quando(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
 }
 
-function CartaoPost({ p, urls, cidade, social, aoSocial, viagem }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void; viagem: string | null }) {
+function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void; viagem: string | null; /** Mostra a dica do ícone de viagem (só no primeiro post, só uma vez). */ dica?: boolean }) {
   const { salvos, alternarSalvo } = useViajante();
   const sessao = useSessao();
   const navegar = useNavigate();
@@ -196,7 +196,10 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem }: { p: Post; ur
   ) : null;
   // 29/12 (fundadora): do post para a viagem em um toque. Com viagem para a cidade, entra no roteiro; sem, abre uma nova com ele.
   const [levado, setLevado] = useState<'nao' | 'indo' | 'sim'>('nao');
+  const [comDica, setComDica] = useState(() => dica && !localStorage.getItem('voalar.dica-levar'));
+  const fecharDica = () => { localStorage.setItem('voalar.dica-levar', '1'); setComDica(false); };
   const levar = async () => {
+    if (comDica) fecharDica();
     if (!sessao) return navegar('/entrar');
     if (levado === 'sim' && viagem) return navegar(`/viagem/${viagem}?aba=roteiro`);
     if (!viagem) { guardarPendentes(p.destino_id, [{ place_id: p.place_id, nome: nomeLugar(p.lugar) } as never]); return navegar(`/viagens/nova?d=${p.destino_id}`); }
@@ -206,6 +209,8 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem }: { p: Post; ur
   };
   // 29/12 (fundadora: "muito gritando"): ícone discreto, na cor das outras ações; o texto fica só para leitor de tela.
   const levarBotao = (
+    <span className="vit-post-levar-caixa">
+    {comDica ? <button type="button" className="r-btn vit-dica" onClick={fecharDica}>Leve para sua viagem</button> : null}
     <button type="button" className={`r-btn vit-post-levar${levado === 'sim' ? ' feito' : ''}`} onClick={() => void levar()} disabled={levado === 'indo'}
       aria-label={levado === 'sim' ? 'Está na sua viagem. Abrir roteiro' : viagem ? 'Pôr na minha viagem' : 'Planejar viagem para cá'}>
       {/* O mesmo ícone da aba Viagens, com "+" (ou visto) no canto. */}
@@ -218,6 +223,7 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem }: { p: Post; ur
           : <path d="M19.5 16.4v4.2M17.4 18.5h4.2" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" />}
       </svg>
     </button>
+    </span>
   );
   const lugar = (
     <Link to={`/lugar/${p.place_id}`} className="vit-post-sobre">
@@ -440,7 +446,7 @@ export function Vitrine() {
   fileira();
   posts.forEach((p, i) => {
     blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} social={p.foto_ids?.[0] ? social.get(p.foto_ids[0]) ?? { curtidas: 0, euCurti: false, comentarios: 0 } : null} aoSocial={(x) => setSocial((m) => new Map(m).set(p.foto_ids[0]!, x))}
-      viagem={minhas.get(p.destino_id) ?? null} />);
+      viagem={minhas.get(p.destino_id) ?? null} dica={!blocos.some((x) => (x as { type?: unknown }).type === CartaoPost)} />);
     if (i % 2 === 1) fileira();
   });
   while (fs.length) fileira();
