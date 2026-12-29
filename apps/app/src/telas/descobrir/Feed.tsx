@@ -82,9 +82,14 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino, someSemFoto = false }: { 
     setTimeout(() => { if (ultimoToque.current === agora) aoAbrir(); }, 330);
   };
   const [fotoFalhou, setFotoFalhou] = useState(false);
+  // 29/12: o Commons às vezes recusa por excesso de pedidos (429). Tenta de novo duas vezes, com intervalo.
+  const [tentativa, setTentativa] = useState(0);
+  const falhouFoto = () => { if (tentativa < 2) setTimeout(() => setTentativa((t) => t + 1), 1500 * (tentativa + 1)); else setFotoFalhou(true); };
+  const srcFoto = p.foto ? (tentativa ? `${p.foto}${p.foto.includes('?') ? '&' : '?'}t=${tentativa}` : p.foto) : null;
   const temImagem = p.curadoria ? temFoto(p.id) : Boolean(p.foto) && !fotoFalhou;
   // No mural geral (todas as cidades), card cuja foto não carregou some: quem chega pela primeira vez acha que quebrou.
-  if (someSemFoto && fotoFalhou) return null;
+  // Foto que falhou de vez: o cartão some (cartão branco parece app quebrado). Vale para todo mural.
+  if (fotoFalhou) return null;
   const selo = (p.categoria && SELO[p.categoria]) || 'Lugar';
   const fatos = [
     p.cozinha ? `Cozinha ${p.cozinha.replace(/_/g, ' ').replace(/;/g, ', ')}` : null,
@@ -98,7 +103,7 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino, someSemFoto = false }: { 
         style={temImagem || p.ilustrativa ? undefined : { aspectRatio: '16 / 9' }}>
         {temImagem ? (
           <>
-            {p.curadoria ? <FotoLugar id={p.id} proporcao="4 / 3" credito={false} /> : <img src={p.foto!} alt={`Foto de ${p.nome}`} loading="lazy" draggable={false} onError={() => setFotoFalhou(true)} />}
+            {p.curadoria ? <FotoLugar id={p.id} proporcao="4 / 3" credito={false} /> : <img key={tentativa} src={srcFoto!} alt={`Foto de ${p.nome}`} loading="lazy" draggable={false} onError={falhouFoto} />}
             <div className="postal-legenda"><small>{cidade} · {p.curioso ? (/^curios/i.test(p.curioso) ? 'Curioso' : `Curioso · ${p.curioso}`) : p.tipo}</small><b>{p.nome}</b></div>
             <span className="postal-selo" aria-hidden="true"><span><i>{selo[0]}</i>{selo}</span></span>
           </>

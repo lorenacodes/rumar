@@ -10,6 +10,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
+import { ligarResgateDeFotos } from './lib/fotoCommons';
+ligarResgateDeFotos();
 import { capturarErros } from './lib/erros';
 import { iniciarMovimento } from './lib/movimento';
 import { vigiarVersaoWeb } from './lib/versaoWeb';
