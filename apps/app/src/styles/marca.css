@@ -359,7 +359,8 @@ html:not(.modo-design) .tela .carimbo-lugar-lista .carimbo-frase-editar button.r
 .lf-apagar button.r-btn { min-height: 40px; padding: 0 14px !important; border-radius: 10px; font: 600 14px 'Inter'; color: #2A211B; }
 .lf-apagar button.r-btn.lf-apagar-sim { background: #C8553D; color: #fff; }
 .lf-apagar-erro { margin: 0 16px 12px; font-size: 14px; color: var(--vermelho); }
-/* Abas Lugares | Mapa no perfil (29/12): ícones, linha embaixo da escolhida. */
-.perfil-vistas { display: flex; margin: 18px 0 12px; border-bottom: 1px solid #EADFCF; }
-.perfil-vistas button.r-btn { flex: 1; border-radius: 0 !important; min-height: 46px; display: grid; place-items: center; color: #9C8C7C; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.perfil-vistas button.r-btn.sel { color: #2A211B; border-bottom-color: #2A211B; }
+/* Abas Lugares | Mapa no perfil (29/12, refeito: "bordas ruins"): caixa de 12 px com o escolhido em branco (botão segue os 8 px do app). */
+.perfil-vistas { display: flex; gap: 4px; margin: 18px auto 14px; padding: 4px; max-width: 260px; border-radius: 12px; background: #F1E6D6; }
+html:not(.modo-design) .tela .perfil-vistas button.r-btn, .perfil-vistas button.r-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 12px !important; border: 0 !important; background: transparent; color: #8A7A6A; font: 600 14px 'Inter'; transition: background .2s, color .2s, box-shadow .2s; }
+html:not(.modo-design) .tela .perfil-vistas button.r-btn.sel, .perfil-vistas button.r-btn.sel { background: #fff; color: #C8553D; box-shadow: 0 1px 3px rgba(42,33,27,.12); }
+.perfil-vistas svg { width: 18px; height: 18px; }
