@@ -24,9 +24,11 @@
 //   { acao: 'bairro_gravar', itens: [{ id, bairro }] }         → bairro pelo contorno oficial do mapa (só onde estava vazio)
 //   { acao: 'descobertas_pendentes', limite }                  → descobertas da pesquisa ainda sem lugar no mapa
 //   { acao: 'descoberta_localizar', id, lat, lon }             → vira lugar (fonte "pesquisa") com a fonte da descoberta
-//   { acao: 'lugares_da_cidade', destino_id, de }              → id, nome, lat, lon (1.000 por vez; para não duplicar)
+//   { acao: 'lugares_da_cidade', destino_id, de }              → id, nome, lat, lon, wikidata (1.000 por vez; para não duplicar)
 //   { acao: 'porque_pendentes', limite }                      → lugares turísticos com Wikidata e foto sem "por que vale" procurado
 //   { acao: 'porque_gravar', itens: [{ id, porque?, porque_url? }] } → trecho do artigo em português (ou só "procurado")
+//   { acao: 'wikidata_pendentes', limite }                    → cidades do Brasil (mais procuradas primeiro) sem passada no Wikidata há 60 dias
+//   { acao: 'wikidata_gravar', destino_id, itens, duplicados } → lugares turísticos com foto livre do Wikidata (novos ou completa foto e fama)
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
@@ -293,9 +295,49 @@ Deno.serve(async (req) => {
     await db.from('descobertas').update({ situacao: 'localizado', lugar_id: id }).eq('id', d.id);
     return json({ ok: true, id });
   }
+  // 29/12: cidades por ordem de procura que ainda não passaram pelo Wikidata (ou há mais de 60 dias).
+  if (p.acao === 'wikidata_pendentes') {
+    const limite = Math.min(Number(p.limite) || 50, 500);
+    const { data: feitos } = await db.from('cobertura').select('destino_id').eq('categoria', 'wikidata').gte('atualizado_em', new Date(Date.now() - 60 * 864e5).toISOString()).limit(10000);
+    const ja = new Set((feitos ?? []).map((f) => f.destino_id));
+    const { data, error } = await db.from('destinos').select('id, nome, ibge, lat, lon').eq('pais', 'BR').not('ibge', 'is', null).order('peso', { ascending: false, nullsFirst: false }).limit(6000);
+    if (error) return json({ erro: error.message }, 400);
+    return json({ destinos: (data ?? []).filter((d) => !ja.has(d.id)).slice(0, limite) });
+  }
+  // 29/12: grava lugares turísticos do Wikidata (com foto livre do Commons e fama = número de Wikipédias).
+  // Se o lugar já existe (mesmo item do Wikidata), só completa foto e fama; nunca apaga nem troca o que existe.
+  if (p.acao === 'wikidata_gravar') {
+    const destino = String(p.destino_id ?? '');
+    const FOTO = /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//;
+    const itens = ((p.itens ?? []) as { qid: string; nome: string; lat: number; lon: number; categoria: string; tipo: string; foto: string; pagina: string; fama: number }[])
+      .filter((i) => /^Q\d+$/.test(i.qid) && CATEGORIAS.has(i.categoria) && FOTO.test(i.foto) && Number.isFinite(i.lat) && Number.isFinite(i.lon) && i.nome && i.nome.length <= 200).slice(0, 400);
+    const agora = new Date().toISOString();
+    const { data: existentes } = itens.length ? await db.from('lugares').select('id, wikidata, foto').in('wikidata', itens.map((i) => i.qid)) : { data: [] };
+    const porQ = new Map((existentes ?? []).map((e) => [e.wikidata as string, e]));
+    let novos = 0; let completados = 0;
+    for (const i of itens) {
+      const e = porQ.get(i.qid);
+      if (e) {
+        const { data } = await db.from('lugares').update({ foto: i.foto.slice(0, 400), foto_pagina: i.pagina.slice(0, 400), foto_busca: true }).eq('id', e.id).is('foto', null).select('id');
+        await db.from('lugares').update({ fama: i.fama }).eq('id', e.id).or(`fama.is.null,fama.lt.${i.fama}`);
+        if (data?.length) completados++;
+        continue;
+      }
+      if (Array.isArray(p.duplicados) && (p.duplicados as string[]).includes(i.qid)) continue;
+      const busca = i.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const { error } = await db.from('lugares').insert({
+        id: `wd-${i.qid.toLowerCase()}`, destino_id: destino, fonte: 'wikidata', fonte_id: i.qid, nome: i.nome, busca, categoria: i.categoria, tipo: String(i.tipo).slice(0, 40),
+        lat: i.lat, lon: i.lon, wikidata: i.qid, fama: i.fama, foto: i.foto.slice(0, 400), foto_pagina: i.pagina.slice(0, 400), foto_busca: true,
+        confiabilidade: 'parcial', ativo: true, atualizado_em: agora,
+      });
+      if (!error) novos++;
+    }
+    await db.from('cobertura').upsert({ destino_id: destino, categoria: 'wikidata', quantidade: novos + completados, limite_atingido: false, fonte: 'Wikidata', atualizado_em: agora }, { onConflict: 'destino_id,categoria' });
+    return json({ ok: true, novos, completados });
+  }
   if (p.acao === 'lugares_da_cidade') {
     const de = Math.max(0, Number(p.de) || 0);
-    const { data, error } = await db.from('lugares').select('id, nome, lat, lon').eq('destino_id', String(p.destino_id ?? '')).order('id').range(de, de + 999);
+    const { data, error } = await db.from('lugares').select('id, nome, lat, lon, wikidata').eq('destino_id', String(p.destino_id ?? '')).order('id').range(de, de + 999);
     return error ? json({ erro: error.message }, 400) : json({ lugares: data ?? [] });
   }
   if (p.acao === 'porque_pendentes') {
