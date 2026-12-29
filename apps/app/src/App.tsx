@@ -38,6 +38,7 @@ const PUBLICAS = ['/inicio', '/descobrir', '/mapinha', '/lugar', '/destinos', '/
 import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Bloqueados } from './telas/social/Bloqueados';
+import { ConversaDireta, Mensagens } from './telas/social/Mensagens';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
 
 /** Raiz: links dos e-mails e sessão que terminou sozinha (28.7). */
@@ -206,6 +207,8 @@ const filhos: RouteObject[] = [
   { path: '/destinos', element: <Destinos /> },
   { path: '/cidade/:id', element: <Cidade /> },
   { path: '/notificacoes', element: <Avisos /> },
+  { path: '/mensagens', element: <Mensagens /> },
+  { path: '/mensagens/:outro', element: <ConversaDireta /> },
   { path: '/mapinha', element: <Mapinha /> },
   { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },

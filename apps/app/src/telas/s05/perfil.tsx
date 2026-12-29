@@ -1,3 +1,4 @@
+import { definirQuemMandaMensagem, meuQuemMandaMensagem, type QuemMandaMensagem } from '../../lib/mensagens';
 import { Logo } from '../../ui/logo';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { escolherTema, escolhaTema, type EscolhaTema } from '../../lib/tema';
@@ -122,6 +123,14 @@ function SecaoViajante() {
     setPrivado(novo);
     if (!(await definirPerfilPrivado(novo))) setPrivado(!novo);
   };
+  const [quemMsg, setQuemMsg] = useState<QuemMandaMensagem | null>(null);
+  useEffect(() => void meuQuemMandaMensagem().then(setQuemMsg), []);
+  const trocarQuemMsg = async () => {
+    if (quemMsg === null) return;
+    const novo: QuemMandaMensagem = quemMsg === 'todos' ? 'amigos' : 'todos';
+    setQuemMsg(novo);
+    if (!(await definirQuemMandaMensagem(novo))) setQuemMsg(quemMsg);
+  };
   // 28/12 (fundadora): compartilhar o próprio perfil por link (pelo @).
   const [copiado, setCopiado] = useState(false);
   const compartilhar = async () => {
@@ -139,6 +148,11 @@ function SecaoViajante() {
         <Linha minHeight="44px" titulo="Compartilhar meu perfil" detalhe={copiado ? 'Link copiado.' : 'Mande o link para amigos'} onClick={() => void compartilhar()} />
         <button type="button" role="switch" aria-checked={Boolean(privado)} className="r-btn ajustes-chave" onClick={() => void trocarPrivado()} disabled={privado === null}>
           <span><b>Perfil privado</b><small>{privado ? 'Só amigos veem suas viagens e fotos.' : 'Qualquer pessoa com conta vê seu perfil.'}</small></span>
+          <i aria-hidden="true" />
+        </button>
+        {/* 29/12 (fundadora): quem pode mandar mensagem direta. Desligado = só amigos. */}
+        <button type="button" role="switch" aria-checked={quemMsg === 'todos'} className="r-btn ajustes-chave" onClick={() => void trocarQuemMsg()} disabled={quemMsg === null}>
+          <span><b>Mensagens de qualquer pessoa</b><small>{quemMsg === 'todos' ? 'Qualquer pessoa com conta pode escrever.' : 'Só amigos podem escrever para você.'}</small></span>
           <i aria-hidden="true" />
         </button>
         <Linha minHeight="44px" titulo="Bio" detalhe="O que aparece no seu perfil" onClick={() => navegar('/pessoa/eu?bio=1')} />

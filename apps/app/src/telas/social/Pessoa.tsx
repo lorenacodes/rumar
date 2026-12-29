@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Estrelas } from '../../ui/estrelas';
 import { Info } from '../../ui/info';
+import { podeMandarMensagem } from '../../lib/mensagens';
+import { useMensagensNaoLidas } from './Mensagens';
 
 import { hojeLocal } from '../../lib/datas';
 import { fotosDePerfil } from '../../lib/amigos';
@@ -63,6 +65,8 @@ export function Pessoa() {
   const [roteiros, setRoteiros] = useState<Map<string, { nomes: string[]; total: number }>>(new Map());
   const [aba, setAba] = useState<'viagens' | 'lugares' | 'fotos'>('viagens');
   const naoLidos = useNaoLidos();
+  const naoLidasMsg = useMensagensNaoLidas();
+  const [podeMsg, setPodeMsg] = useState(false);
   const [nFavs, setNFavs] = useState(0);
   useEffect(() => { if (param === 'eu') void meusFavoritos().then((f) => setNFavs(f.length)); }, [param]);
   // 29/12 (fundadora): estrelas do carimbo = média das notas dos lugares da cidade (por destino_id).
@@ -135,6 +139,7 @@ export function Pessoa() {
     });
   };
   useEffect(carregar, [id, como]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (id && id !== 'eu' && !como) void podeMandarMensagem(id).then(setPodeMsg); else setPodeMsg(false); }, [id, como]);
   useEffect(() => { if (p && viagens && !viagens.length && p.fotos) setAba('fotos'); }, [p, viagens]);
 
   if (p === undefined) return <main className="tela" aria-busy="true" />;
@@ -203,8 +208,10 @@ export function Pessoa() {
               <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
               {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
             </button>
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/pessoa/eu?como=visitante')} aria-label="Ver como as pessoas veem meu perfil" style={{ borderRadius: '50%' }}>
-              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+            {/* 29/12 (fundadora): mensagens diretas, com a contagem de não lidas. */}
+            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/mensagens')} aria-label={naoLidasMsg ? `Mensagens (${naoLidasMsg} não lidas)` : 'Mensagens'} style={{ borderRadius: '50%', position: 'relative' }}>
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
+              {naoLidasMsg ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidasMsg > 9 ? '9+' : naoLidasMsg}</span> : null}
             </button>
             <BotaoFavoritos quantos={nFavs} sessao />
             {/* 28/12 (fundadora): editar perfil é um lápis, como a engrenagem. */}
@@ -229,6 +236,12 @@ export function Pessoa() {
       <div style={{ padding: '0 16px 28px' }}>
         {p.eu ? <AvisoExclusao /> : null}
         <div className="perfil-cartao">
+          {/* 29/12 (fundadora): o olho saiu da barra (encostava na logo) e fica no canto do cartão que ele mostra. */}
+          {p.eu && !como ? (
+            <button type="button" className="r-btn perfil-olho raio-proprio" onClick={() => navegar('/pessoa/eu?como=visitante')} aria-label="Ver como as pessoas veem meu perfil" >
+                <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+              </button>
+          ) : null}
         <header className="perfil-ig-topo">
           {p.eu && semFoto ? (
             <button type="button" className="r-btn perfil-ig-semfoto" onClick={() => navegar('/perfil/nome')} aria-label="Pôr foto de perfil" style={{ borderRadius: '50%' }}>
@@ -281,6 +294,8 @@ export function Pessoa() {
                 pedido === 'enviado' ? <button type="button" className="r-btn" disabled>Pedido enviado</button>
                   : <button type="button" className="r-btn forte" onClick={() => void pedir()}>{pedido === 'recebido' ? 'Aceitar amizade' : 'Pedir amizade'}</button>
               ) : null}
+              {/* 29/12: mensagem direta, quando a pessoa aceita (amigos ou qualquer pessoa, escolha dela). */}
+              {!como && !p.eu && podeMsg ? <button type="button" className="r-btn" onClick={() => navegar(`/mensagens/${id}`)}>Mensagem</button> : null}
               {/* 28/12 (fundadora): bloquear e desbloquear. Bloquear desfaz a amizade. */}
               {!como && !p.eu ? (
                 <button type="button" className="r-btn perfil-bloquear" onClick={() => {
