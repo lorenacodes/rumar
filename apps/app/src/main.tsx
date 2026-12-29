@@ -12,11 +12,13 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { capturarErros } from './lib/erros';
 import { iniciarMovimento } from './lib/movimento';
+import { vigiarVersaoWeb } from './lib/versaoWeb';
 import { iniciarTema } from './lib/tema';
 
 capturarErros();
 iniciarTema();
 iniciarMovimento();
+vigiarVersaoWeb();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
