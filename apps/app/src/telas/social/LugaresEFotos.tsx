@@ -136,7 +136,7 @@ function Ver({ item, eu, aoFechar, aoApagar }: { item: Item; eu: boolean; aoFech
 }
 
 /** Curtir (coração), contar e comentar uma foto. */
-function Reacoes({ foto, social, aoMudar, lixeira }: { foto: string; social: SocialDaFoto; aoMudar: (s: SocialDaFoto) => void; lixeira?: () => void }) {
+export function Reacoes({ foto, social, aoMudar, lixeira, semConta }: { foto: string; social: SocialDaFoto; aoMudar: (s: SocialDaFoto) => void; lixeira?: () => void; /** Sem conta: curtir e comentar levam a entrar. */ semConta?: () => void }) {
   const [abertos, setAbertos] = useState(false);
   const [lista, setLista] = useState<ComentarioFoto[] | null>(null);
   const [texto, setTexto] = useState('');
@@ -144,11 +144,13 @@ function Reacoes({ foto, social, aoMudar, lixeira }: { foto: string; social: Soc
   const carregar = () => void comentariosDaFoto(foto).then(setLista);
   useEffect(() => { if (abertos && lista === null) carregar(); }, [abertos]); // eslint-disable-line react-hooks/exhaustive-deps
   const curtir = async () => {
+    if (semConta) return semConta();
     const novo = { ...social, euCurti: !social.euCurti, curtidas: social.curtidas + (social.euCurti ? -1 : 1) };
     aoMudar(novo);
     if (!(await curtirFoto(foto, novo.euCurti))) aoMudar(social);
   };
   const enviar = async () => {
+    if (semConta) return semConta();
     if (!texto.trim() || enviando) return;
     setEnviando(true);
     if (await comentarFoto(foto, texto)) { setTexto(''); aoMudar({ ...social, comentarios: social.comentarios + 1 }); carregar(); }

@@ -13,7 +13,10 @@ import { Info } from '../../ui/info';
 import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
 import { CabeEmQuanto, escolherHoje, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
-import { carregarPerfil } from '../../conta/servico';
+import { carregarPerfil, useSessao } from '../../conta/servico';
+import { NOME_ACESSIVEL, OBJETIVOS, type Acessivel, type Objetivo } from '../../lib/avaliacoes';
+import { socialDasFotos, type SocialDaFoto } from '../../lib/fotoSocial';
+import { Reacoes } from '../social/LugaresEFotos';
 import { useViajante } from '../../state/viajante';
 import { usePlano } from '../../state/plano';
 import type { Preferencias } from '../../lib/planejador';
@@ -26,6 +29,7 @@ import type { Preferencias } from '../../lib/planejador';
 type Post = {
   avaliacao_id: string; user_id: string; nome: string | null; username: string | null; place_id: string; lugar: string;
   destino_id: string; nota: number; comentario: string | null; criada_em: string; fotos: string[]; gasto_centavos: number | null;
+  foto_ids: string[]; acessivel: Acessivel | null; wifi: string | null; objetivo: Objetivo | null; tempo_min: number | null; periodo: 'manha' | 'tarde' | 'noite' | null; querem_ir: number | null; roteiro_id: string | null;
 };
 type Cartao = { onde?: string; destino?: string | null; id: string; nome: string; categoria: CategoriaLugar | null; foto: string | null; selo?: string | null; linha?: string | null; rota?: string };
 type Fileira = { chave: string; titulo: string; sub: string; info?: string; itens: Cartao[] };
@@ -160,9 +164,21 @@ function quando(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
 }
 
-function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; cidade: string | null }) {
+function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void }) {
   const { salvos, alternarSalvo } = useViajante();
+  const sessao = useSessao();
+  const navegar = useNavigate();
+  // 29/12 (fundadora): o que a pessoa contou na avaliação, curto, para quem vai depois.
+  const detalhes = [
+    p.tempo_min ? `Ficou ${p.tempo_min >= 300 ? 'meio dia' : p.tempo_min >= 60 ? `${p.tempo_min / 60}h` : `${p.tempo_min} min`}` : null,
+    p.periodo ? { manha: 'De manhã', tarde: 'À tarde', noite: 'À noite' }[p.periodo] : null,
+    p.wifi ? (p.wifi === 'sim' ? 'Wi-Fi livre' : 'Sem Wi-Fi livre') : null,
+    p.acessivel ? NOME_ACESSIVEL[p.acessivel] : null,
+    p.objetivo ? OBJETIVOS.find(([k]) => k === p.objetivo)?.[1] ?? null : null,
+    p.gasto_centavos ? `${reais(p.gasto_centavos)} por pessoa` : null,
+  ].filter((x): x is string => Boolean(x));
   const quero = salvos.includes(p.place_id);
+  const salvoNoInicio = useRef(quero);
   const fotos = p.fotos.map((c) => urls.get(c)).filter((u): u is string => Boolean(u));
   const nome = p.nome?.trim() || (p.username ? `@${p.username}` : 'Viajante');
   return (
@@ -184,10 +200,21 @@ function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; c
         <button type="button" className={`r-btn vit-quero${quero ? ' ativo' : ''}`} aria-pressed={quero} aria-label={quero ? 'Tirar de Quero ir' : 'Quero ir'} onClick={() => void alternarSalvo(p.place_id)}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={quero ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
           <span>{quero ? 'Salvo' : 'Quero ir'}</span>
+          {/* Quantas pessoas querem ir (conta a minha também, na hora). */}
+          {(p.querem_ir ?? 0) + (quero && !salvoNoInicio.current ? 1 : 0) - (!quero && salvoNoInicio.current ? 1 : 0) > 0
+            ? <span className="vit-quero-n">{(p.querem_ir ?? 0) + (quero && !salvoNoInicio.current ? 1 : 0) - (!quero && salvoNoInicio.current ? 1 : 0)}</span> : null}
         </button>
       </div>
       {p.comentario ? <p className="vit-post-texto">{p.comentario}</p> : null}
-      {p.gasto_centavos ? <p className="vit-post-gasto">Gastou {reais(p.gasto_centavos)} por pessoa</p> : null}
+      {detalhes.length ? <ul className="vit-post-detalhes" aria-label="O que contou">{detalhes.map((d) => <li key={d}>{d}</li>)}</ul> : null}
+      {p.roteiro_id ? (
+        <Link to={`/r/${p.roteiro_id}`} className="vit-post-roteiro">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          <span>Ver o roteiro dessa viagem</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </Link>
+      ) : null}
+      {p.foto_ids?.[0] && social ? <div className="vit-post-reacoes"><Reacoes foto={p.foto_ids[0]} social={social} aoMudar={aoSocial} semConta={sessao ? undefined : () => navegar('/entrar')} /></div> : null}
     </article>
   );
 }
@@ -253,6 +280,7 @@ function FileiraCartoes({ f }: { f: Fileira }) {
 export function Vitrine() {
   const [fileiras, setFileiras] = useState<Fileira[] | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [social, setSocial] = useState<Map<string, SocialDaFoto>>(new Map());
   const [urls, setUrls] = useState<Map<string, string>>(new Map());
   const [cidades, setCidades] = useState<Map<string, string>>(new Map());
   const [fim, setFim] = useState(false);
@@ -330,7 +358,8 @@ export function Vitrine() {
     const antes = posts[posts.length - 1]?.criada_em ?? null;
     const { data } = await supabase.rpc('feed_publico', { antes, limite: 8 });
     const novos = (data ?? []) as Post[];
-    const [u, c] = await Promise.all([urlsDasFotos(novos), cidadesDe(novos)]);
+    const [u, c, so] = await Promise.all([urlsDasFotos(novos), cidadesDe(novos), socialDasFotos(novos.map((n) => n.foto_ids?.[0]).filter((x): x is string => Boolean(x)))]);
+    setSocial((m) => new Map([...m, ...so]));
     setUrls((m) => new Map([...m, ...u]));
     setCidades((m) => new Map([...m, ...c]));
     setPosts((l) => [...l, ...novos.filter((n) => !l.some((x) => x.avaliacao_id === n.avaliacao_id))]);
@@ -362,7 +391,7 @@ export function Vitrine() {
   };
   fileira();
   posts.forEach((p, i) => {
-    blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} />);
+    blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} social={p.foto_ids?.[0] ? social.get(p.foto_ids[0]) ?? { curtidas: 0, euCurti: false, comentarios: 0 } : null} aoSocial={(x) => setSocial((m) => new Map(m).set(p.foto_ids[0]!, x))} />);
     if (i % 2 === 1) fileira();
   });
   while (fs.length) fileira();

@@ -158,17 +158,38 @@ function useColunas(): number {
 }
 
 /**
- * Mosaico estilo Pinterest (D-094): colunas com fotos de alturas diferentes. Cada item vai para a coluna
- * i % n, então ao carregar mais nada já visto muda de lugar (colunas CSS reembaralhariam tudo).
+ * Mosaico estilo Pinterest (D-094): colunas com fotos de alturas diferentes. 29/12 (fundadora: "mal formatada"):
+ * cada item novo vai para a coluna mais curta, medida na tela; o que já foi posto não muda de lugar ao carregar mais.
  */
 function Mosaico<T>({ itens, chave, render }: { itens: T[]; chave: (t: T) => string; render: (t: T, i: number) => ReactNode }) {
   const n = useColunas();
-  const colunas = Array.from({ length: n }, (_, c) => itens.map((t, i) => [t, i] as const).filter(([, i]) => i % n === c));
+  const caixas = useRef<(HTMLDivElement | null)[]>([]);
+  const lugar = useRef<{ n: number; m: Map<string, number> }>({ n, m: new Map() });
+  const [, refazer] = useState(0);
+  if (lugar.current.n !== n) lugar.current = { n, m: new Map() };
+  const m = lugar.current.m;
+  // Altura medida de cada coluna + estimativa dos que ainda não foram desenhados.
+  const altura = Array.from({ length: n }, (_, c) => caixas.current[c]?.offsetHeight ?? 0);
+  const largura = caixas.current[0]?.offsetWidth || 170;
+  for (const t of itens) {
+    const k = chave(t);
+    if (m.has(k)) continue;
+    let c = 0; for (let j = 1; j < n; j++) if (altura[j]! < altura[c]! - 1) c = j;
+    m.set(k, c);
+    altura[c]! += largura * 1.25 + 60;
+  }
+  // Depois que as fotos carregam, as alturas reais mudam: os próximos itens já usam a medida nova.
+  useEffect(() => {
+    const ro = new ResizeObserver(() => refazer((x) => x + 1));
+    for (const el of caixas.current) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [n]);
+  const colunas = Array.from({ length: n }, (_, c) => itens.map((t, i) => [t, i] as const).filter(([t]) => m.get(chave(t)) === c));
   return (
     <>
     <div className="mural-pins" style={{ ['--colunas' as string]: n }}>
       {colunas.map((col, c) => (
-        <div key={c} className="mural-coluna">
+        <div key={c} className="mural-coluna" ref={(el) => { caixas.current[c] = el; }}>
           {col.map(([t, i]) => <div key={chave(t)} className={`pin pin-${i % 6}`}>{render(t, i)}</div>)}
         </div>
       ))}

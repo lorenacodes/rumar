@@ -617,3 +617,11 @@ html:not(.modo-design) .tela button.r-btn.ordem-curta { display: flex; align-ite
 .chuva-aviso > div > b { display: block; font-weight: 700; margin-bottom: 4px; }
 .chuva-troca { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
 .chuva-troca button { flex: none; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #A9BDD3; background: #fff; color: #24405E; font: 600 13px 'Inter'; }
+/* 29/12: o que a pessoa contou (Wi-Fi, acessibilidade, tempo...) e curtir/comentar no feed. */
+.vit-post-detalhes { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 14px 12px; padding: 0; list-style: none; }
+.vit-post-detalhes li { padding: 4px 10px; border-radius: 999px; background: #F4ECE4; font: 600 13px 'Inter'; color: #5A4A3E; }
+.vit-post-reacoes { padding: 0 10px 8px; border-top: 1px solid #F0E6DC; }
+.vit-quero-n { margin-left: 2px; padding: 0 7px; border-radius: 999px; background: rgba(200,85,61,.14); font: 700 12px/20px 'Inter'; }
+.vit-post-roteiro { display: flex; align-items: center; gap: 8px; margin: -2px 14px 12px; padding: 10px 12px; border-radius: 12px; background: #2A211B; color: #fff; text-decoration: none; font: 700 14px 'Inter'; }
+.vit-post-roteiro span { flex: 1; }
+.vit-post-roteiro svg:first-child { color: #F0B49F; }
