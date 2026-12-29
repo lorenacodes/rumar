@@ -34,7 +34,14 @@ async function ligar(lista: Bruto[], extra: { lat: number; lon: number }[] = [])
   return { lista: saida, extras: extra.map((_, k) => porI.get(lista.length + k)!).filter(Boolean) };
 }
 
-export async function buscarParaOndeDa(origem: string, noites: number, pessoas: number): Promise<ParaOndeDaResposta | null> {
+// Uma busca por origem na sessão (Descobrir e a ficha do lugar usam a mesma).
+const memoria = new Map<string, Promise<ParaOndeDaResposta | null>>();
+export function buscarParaOndeDa(origem: string, noites: number, pessoas: number): Promise<ParaOndeDaResposta | null> {
+  const k = `${origem}|${noites}|${pessoas}|${hojeLocal()}`;
+  if (!memoria.has(k)) memoria.set(k, buscarSemMemoria(origem, noites, pessoas).then((r) => { if (!r) memoria.delete(k); return r; }));
+  return memoria.get(k)!;
+}
+async function buscarSemMemoria(origem: string, noites: number, pessoas: number): Promise<ParaOndeDaResposta | null> {
   const { data, error } = await supabase.functions.invoke('voos', { body: { origem, lat: 0, lon: 0, ida: hojeLocal(), noites, pessoas, destinos: true } });
   if (error || !data || !Array.isArray(data.destinos)) return null;
   const alt = data.alternativa as { cidade: string; lat: number; lon: number; km: number; destinos: Bruto[] } | null;

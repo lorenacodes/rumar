@@ -55,7 +55,7 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   const rest = await p.locator('main ul li').count();
   confere(`${cidade}: categoria Restaurantes (${rest} na 1ª página)`, rest > 0);
   // Nome: usa a primeira palavra do primeiro restaurante
-  const primeiro = await p.locator('main ul li').first().locator('span[style*="Lexend"]').first().innerText();
+  const primeiro = (await p.locator('main ul li').first().innerText()).split('\n').map((l) => l.trim()).find((l) => l.length >= 4) ?? '';
   const palavra = primeiro.split(' ').find((w) => w.length >= 4) ?? primeiro.slice(0, 4);
   await p.locator('#busca-lugar').fill(palavra); await p.waitForTimeout(2000);
   confere(`${cidade}: busca por nome "${palavra}"`, (await p.locator('main ul li').count()) > 0);
@@ -81,9 +81,10 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   confere(`${cidade}: página do lugar com fonte`, /OpenStreetMap|curadoria/.test(t));
   const fotos = await p.locator('main img').count();
   // Pode já estar salvo (conta de teste reaproveitada): tira e salva de novo.
-  if (await p.getByRole('button', { name: 'Quero ir', exact: true }).count()) { await p.getByRole('button', { name: 'Quero ir', exact: true }).first().click(); await p.waitForTimeout(800); }
-  await p.getByRole('button', { name: '+ Quero ir' }).first().click(); await p.waitForTimeout(1500);
-  confere(`${cidade}: salvar lugar`, (await p.getByRole('button', { name: 'Quero ir', exact: true }).count()) > 0);
+  // 29/12: Quero ir virou o coração da ficha.
+  if (await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).count()) { await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).first().click(); await p.waitForTimeout(800); }
+  await p.getByRole('button', { name: /^Quero ir: / }).first().click(); await p.waitForTimeout(1500);
+  confere(`${cidade}: salvar lugar`, (await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).count()) > 0);
   await foto(`${cidade}-lugar`);
   resumo.push(`${cidade}: ${total} lugares, ${rest} restaurantes na 1ª página, ${marcadores} no mapa, foto no lugar: ${fotos ? 'sim' : 'não'}`);
 }

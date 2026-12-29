@@ -2,7 +2,13 @@ import { MapaGoogle } from '../../ui/mapaGoogle';
 import React, { useEffect, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { Check } from '../../ui/check';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { supabase } from '../../lib/supabase';
+import { buscarParaOndeDa } from '../../lib/paraOndeDa';
+import { usePlano } from '../../state/plano';
+import { carregarPerfil } from '../../conta/servico';
+import { FotoMini } from '../../ui/fotoMini';
+import { nomeLugar } from '../../lib/nomeLugar';
 
 import PRECOS from '../../dados/precos-paris.json';
 import type { Precos } from '../../lib/orcamento';
@@ -209,65 +215,155 @@ function LugarDaBase() {
   const preco = b.preco_min_centavos != null && b.preco_moeda
     ? `${dinheiro(b.preco_min_centavos, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}${b.preco_fonte ? ` (${b.preco_fonte})` : ''}`
     : b.gratuito ? 'Grátis' : null;
+  const fone = (b.telefone ?? '').split(/[;,]/).map((t) => t.trim()).filter(Boolean)[0] ?? null;
+  const zap = fone ? linkWhatsApp(fone, b.destino_id.startsWith('br')) : null;
+  const site = linkSeguro(b.site);
+  const comoChegar = `https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.nome, b.endereco, b.bairro, cidade].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}&dir_action=navigate`;
+  const onde = [b.endereco, b.endereco && b.bairro && !b.endereco.includes(b.bairro) ? b.bairro : null].filter(Boolean).join(' · ') || b.bairro;
+  const opcoes = b.dieta_opcoes?.length ? b.dieta_opcoes.map((o) => ({ vegetariano: 'vegetariana', vegano: 'vegana', so_vegetariano: 'só vegetariano', so_vegano: 'só vegano', sem_gluten: 'sem glúten' } as Record<string, string>)[o] ?? o).join(' · ') : null;
+  const coracao = paraAvaliar ? null : (
+              <button type="button" className="r-btn lugar-coracao raio-proprio" aria-pressed={salvo} aria-label={salvo ? `Tirar ${b.nome} do Quero ir` : `Quero ir: ${b.nome}`} onClick={() => void alternarSalvo(id)}>
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" fill={salvo ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+              </button>
+  );
+  const fato = (icone: React.ReactNode, texto: React.ReactNode) => <li>{icone}<span>{texto}</span></li>;
   return (
-    <main className="tela" data-tela="lugar" data-real="lugar">
+    <main className="tela lugar-ficha" data-tela="lugar" data-real="lugar">
+      {/* 29/12 (fundadora: "dá pra melhorar"): foto grande com o nome por cima, Quero ir como coração, ações em ícones. */}
       {b.foto ? (
-        <div style={{ position: 'relative', maxHeight: '320px', overflow: 'hidden' }}>
-          <FotoLugar id={id} proporcao="4 / 3" />
-          <div style={{ position: 'absolute', top: 'calc(10px + env(safe-area-inset-top))', left: '14px', zIndex: 2 }}><Voltar sobreFoto /></div>
+        <div className="lugar-capa">
+          <FotoLugar id={id} proporcao="4 / 5" credito={false} />
+          <div className="lugar-capa-topo">
+            <Voltar sobreFoto />
+            {coracao}
+          </div>
+          <div className="lugar-capa-texto">
+            <h1>{b.nome}</h1>
+            <p>{[cidade, nomeTipo(b.tipo)].filter(Boolean).join(' · ')}</p>
+          </div>
         </div>
-      ) : <><div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}><Voltar /></div><CapaAlternativa placeId={id} nome={b.nome} /></>}
-      <div style={{ padding: '14px 20px 24px' }}>
-        <div style={{ font: "500 14px/18px 'Inter'", color: 'var(--texto-sec)' }}>{nomeTipo(b.tipo)}{cidade ? ` · ${cidade}` : ''}</div>
-        <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
-        {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? (
-          <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 10px', borderRadius: '999px', background: 'var(--fundo-escuro)', color: '#fff', font: "700 12px 'Inter'", letterSpacing: '0.02em' }}>{SELO_POPULARIDADE[b.popularidade]}</span>
-        ) : null}
+      ) : <><div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><Voltar />{coracao}</div><CapaAlternativa placeId={id} nome={b.nome} /></>}
+      <div style={{ padding: '16px 20px 28px' }}>
+        {b.foto ? null : <>
+          <h1 style={{ margin: '0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
+          <p style={{ margin: '4px 0 0', font: "500 14px/18px 'Inter'", color: 'var(--texto-sec)' }}>{[cidade, nomeTipo(b.tipo)].filter(Boolean).join(' · ')}</p>
+        </>}
+        {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? <span className="lugar-selo">{SELO_POPULARIDADE[b.popularidade]}</span> : null}
         {b.selo ? (
           <p className="selo-curadoria" style={{ margin: '10px 0 0' }}>
             <span className="selo-texto">{b.selo}</span>
             {b.selo_fonte ? <Info rotulo="Fonte do prêmio"><a href={b.selo_fonte} target="_blank" rel="noreferrer">Ver a matéria</a>. Escolhido pela curadoria do Voalar.</Info> : null}
           </p>
         ) : null}
-        {b.destaque ? <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '23px' }}>{b.destaque}</p> : null}
-        {!b.destaque && exp ? <p style={{ margin: '8px 0 0', fontSize: '16px', lineHeight: '23px' }}>{exp.resumo}</p> : null}
-        {exp?.dica ? <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>{exp.dica}</p> : null}
-        {b.historia ? <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>{b.historia}</p> : null}
+        {b.destaque ? <p className="lugar-resumo">{b.destaque}</p> : null}
+        {!b.destaque && b.porque ? <p className="lugar-resumo">{b.porque}</p> : null}
+        {!b.destaque && !b.porque && exp ? <p className="lugar-resumo">{exp.resumo}</p> : null}
+        {exp?.dica ? <p className="lugar-dica">{exp.dica}</p> : null}
+        {b.historia ? <p className="lugar-dica">{b.historia}</p> : null}
         <GastoDeQuemFoi placeId={id} comida={COMIDA.includes(b.categoria)} />
-        <dl style={{ margin: '14px 0 0', display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: '12px', rowGap: '8px', fontSize: '15px', lineHeight: '21px' }}>
-          {b.endereco ?? b.bairro ? linha('Onde', [b.endereco, b.endereco && b.bairro && !b.endereco.includes(b.bairro) ? b.bairro : null].filter(Boolean).join(' · ') || b.bairro) : null}
-          {b.melhor_horario ? linha('Melhor hora', b.melhor_horario) : null}
-          {b.cozinha ? linha('Cozinha', b.cozinha) : null}
-          {b.dieta_opcoes?.length ? linha('Opções', b.dieta_opcoes.map((o) => ({ vegetariano: 'vegetariana', vegano: 'vegana', so_vegetariano: 'só vegetariano', so_vegano: 'só vegano', sem_gluten: 'sem glúten' } as Record<string, string>)[o] ?? o).join(' · ')) : null}
-          {b.estrelas ? linha('Categoria', `${b.estrelas} estrelas`) : null}
-          {b.horario ? linha('Horário', horarioLegivel(b.horario)) : null}
-          {preco ? linha('Preço', preco) : null}
-          {b.telefone ? linha('Telefone', <>{b.telefone.split(/[;,]/).map((t) => t.trim()).filter(Boolean).slice(0, 2).map((t, i) => <React.Fragment key={t}>{i ? ' · ' : ''}<a href={`tel:${t.replace(/[^\d+]/g, '')}`} style={{ color: 'var(--azul)' }}>{t}</a>{linkWhatsApp(t, b.destino_id.startsWith('br')) ? <BotaoWhatsApp href={linkWhatsApp(t, b.destino_id.startsWith('br'))!} nome={b.nome} /> : null}</React.Fragment>)}</>) : null}
-        </dl>
+        <ul className="lugar-fatos">
+          {preco ? fato(<IconeFicha d="M3 9V6h18v3a3 3 0 000 6v3H3v-3a3 3 0 000-6z" />, <b className={b.gratuito && !b.preco_min_centavos ? 'lugar-gratis' : undefined}>{preco}</b>) : null}
+          {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, horarioLegivel(b.horario)) : null}
+          {b.melhor_horario ? fato(<IconeFicha d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />, `Melhor hora: ${b.melhor_horario}`) : null}
+          {onde ? fato(<IconeFicha d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />, onde) : null}
+          {b.cozinha ? fato(<IconeFicha d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3" />, b.cozinha) : null}
+          {opcoes ? fato(<IconeFicha d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zM5 19l7-7" />, opcoes) : null}
+          {b.estrelas ? fato(<IconeFicha d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />, `Hotel ${b.estrelas} estrelas`) : null}
+        </ul>
+        <nav className="lugar-acoes" aria-label="Ações">
+          <a href={comoChegar} target="_blank" rel="noreferrer" aria-label={`Ir até ${b.nome} com o Google Maps`}><span><IconeFicha d="M3 11l18-8-8 18-2-8-8-2z" /></span>Como chegar</a>
+          {fone ? <a href={`tel:${fone.replace(/[^\d+]/g, '')}`}><span><IconeFicha d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" /></span>Ligar</a> : null}
+          {zap ? <a href={zap} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${b.nome}`}><span><IconeFicha d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1l-4 1z" /></span>WhatsApp</a> : null}
+          {site ? <a href={site} target="_blank" rel="noreferrer"><span><IconeFicha d="M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" /></span>Site</a> : null}
+        </nav>
         {/* 28/12 (fundadora): quem chega para postar ou avaliar não vê planejar nem Quero ir. */}
         {paraAvaliar ? null : <>
-        {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
-        {/* D-138: a ação principal (planejar / pôr na viagem) vem antes; Quero ir e Como chegar são secundárias. */}
-        <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-          <button type="button" className="r-btn" aria-pressed={salvo} onClick={() => void alternarSalvo(id)} style={{ flex: 1, height: '50px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: salvo ? 'var(--fundo-escuro)' : '#f1f2f4', color: salvo ? '#fff' : 'var(--texto)', font: "600 16px 'Inter'" }}>{salvo ? <><Check />Quero ir</> : '+ Quero ir'}</button>
-        </div>
+          <PassagemAte destinoId={b.destino_id} />
+          {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
         </>}
-        {/* 27/12: mapa do Google dentro do app; o botão abre o Google Maps já navegando (voz só existe lá). */}
+        {/* 27/12: mapa do Google dentro do app; "Como chegar" abre o Google Maps já navegando. */}
         {b.local_preciso !== false
-          ? <div style={{ marginTop: '16px' }}><MapaGoogle ponto={{ lat: b.lat, lon: b.lon }} titulo={`Mapa: ${b.nome}`} altura="220px" /></div>
-          : b.endereco ? <div style={{ marginTop: '16px' }}><MapaGoogle busca={[b.nome, b.endereco, cidade].filter(Boolean).join(', ')} titulo={`Mapa: ${b.nome}`} altura="220px" /></div> : null}
-        <a className="botao-ir contorno" href={`${`https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.nome, b.endereco, b.bairro, cidade].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}`}&dir_action=navigate`} target="_blank" rel="noreferrer" aria-label={`Ir até ${b.nome} com o Google Maps`}>Ir com o Google Maps</a>
+          ? <div style={{ marginTop: '18px' }}><MapaGoogle ponto={{ lat: b.lat, lon: b.lon }} titulo={`Mapa: ${b.nome}`} altura="200px" plano /></div>
+          : b.endereco ? <div style={{ marginTop: '18px' }}><MapaGoogle busca={[b.nome, b.endereco, cidade].filter(Boolean).join(', ')} titulo={`Mapa: ${b.nome}`} altura="200px" plano /></div> : null}
         <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
         <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
-        {linkSeguro(b.site) ? <a href={linkSeguro(b.site)!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '12px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Site</a> : null}
-        <Info style={{ marginTop: '14px' }}>
+        {paraAvaliar ? null : <MaisNaCidade destinoId={b.destino_id} cidade={cidade} fora={id} />}
+        <Info style={{ marginTop: '16px' }} rotulo="Fonte">
+          {b.foto && b.foto_pagina ? <><a href={b.foto_pagina} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>Foto: {b.foto_credito ?? 'Wikimedia Commons'}</a> (autor e licença). </> : null}
+          {b.porque && b.porque_url ? <>Frase: <a href={b.porque_url} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{/wikivoyage/.test(b.porque_url) ? 'Wikivoyage' : 'Wikipédia'}</a> (CC BY-SA). </> : null}
           {fontes.length ? <>Pesquisa: {fontes.map((f, i) => <React.Fragment key={f.url}>{i ? ' · ' : ''}<a href={f.url} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{f.titulo ?? new URL(f.url).hostname.replace(/^www\./, '')}</a></React.Fragment>)}. </> : null}
           {b.fonte === 'cnpj' ? `Cadastro de empresas da Receita Federal (CNPJ ativo${b.dados_de ? `, ${b.dados_de.slice(5, 7)}/${b.dados_de.slice(0, 4)}` : ''}). ${b.local_preciso ? 'Local pelo endereço.' : 'Local aproximado, pela rua.'} Pode ter fechado: confira antes de ir.`
             : b.fonte === 'curadoria' ? 'Escolhido pela curadoria do Voalar. Endereço pela fonte do prêmio; distância aproximada, pela rua. Confira antes de ir.'
             : b.fonte === 'pesquisa' ? 'Lugar achado pela pesquisa do Voalar; localização pelo endereço no OpenStreetMap. Confira antes de ir.' : <>Dados: <a href={`https://www.openstreetmap.org/${b.fonte_id}`} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>OpenStreetMap</a> (© colaboradores, ODbL){b.dados_de ? `, ${b.dados_de.split('-').reverse().join('/')}` : ''}. Mapa colaborativo{b.verificado ? ', conferido pela curadoria do Voalar' : ''}: confira horário e preço antes de ir. Estrelas de hotel são a classificação oficial, não nota de clientes.</>}
         </Info>
-        {paraAvaliar ? null : <button type="button" className="r-btn" onClick={() => navegar(`/descobrir?d=${b.destino_id}`)} style={{ marginTop: '4px', minHeight: '44px', color: 'var(--azul)', fontWeight: 600 }}>Ver mais lugares desta cidade</button>}
       </div>
     </main>
+  );
+}
+
+function IconeFicha({ d }: { d: string }) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+/** Ida e volta saindo da cidade da pessoa (mesma busca do Descobrir; Aviasales). Só aparece se houver preço. */
+function PassagemAte({ destinoId }: { destinoId: string }) {
+  const { origem } = usePlano();
+  const [r, setR] = useState<{ de: string; preco: number } | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    const de = (c: typeof origem) => (c?.aeroportos?.[0]?.iata ? { nome: c.nome, iata: c.aeroportos[0].iata } : null);
+    void (async () => {
+      const s = de(origem) ?? de((await carregarPerfil().catch(() => null))?.origem ?? null);
+      if (!s) return;
+      const v = await buscarParaOndeDa(s.iata, 5, 1).catch(() => null);
+      const d = v?.lista.find((x) => x.destino.id === destinoId);
+      if (vivo && d) setR({ de: s.nome, preco: d.voo.preco });
+    })();
+    return () => { vivo = false; };
+  }, [origem, destinoId]);
+  if (!r) return null;
+  return (
+    <p className="lugar-passagem">
+      <IconeFicha d="M2 16l20-6-2-3-7 2-6-5-2 1 4 6-5 1.5-2-1.5-1 1z" />
+      <span>Ida e volta de {r.de} <b>R$&nbsp;{Math.round(r.preco / 100).toLocaleString('pt-BR')}</b></span>
+      <Info rotulo="Fonte">Menor preço de ida e volta achado pela Aviasales para os próximos meses, por pessoa. Muda a toda hora: confira antes de comprar.</Info>
+    </p>
+  );
+}
+
+/** Outros lugares da mesma cidade, com foto (troca o link "Ver mais lugares desta cidade"). */
+function MaisNaCidade({ destinoId, cidade, fora }: { destinoId: string; cidade: string | null; fora: string }) {
+  const navegar = useNavigate();
+  const [lista, setLista] = useState<{ id: string; nome: string; foto: string; categoria: string }[]>([]);
+  const [falhas, setFalhas] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let vivo = true;
+    void supabase.from('lugares').select('id, nome, foto, categoria').eq('ativo', true).eq('destino_id', destinoId).not('foto', 'is', null)
+      .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura', 'restaurantes', 'mercados', 'lazer'])
+      .neq('id', fora).order('fama', { ascending: false, nullsFirst: false }).limit(12)
+      .then(({ data }) => { if (vivo) setLista((data ?? []) as typeof lista); });
+    return () => { vivo = false; };
+  }, [destinoId, fora]);
+  // A base tem duplicatas (ex.: MASP duas vezes): mesma foto ou mesmo começo de nome entra uma vez só.
+  const vistos = new Set<string>();
+  const visiveis = lista.filter((x) => {
+    const k1 = x.foto; const k2 = nomeLugar(x.nome).toLowerCase().split(/\s[-–(]/)[0]!;
+    if (falhas.has(x.id) || vistos.has(k1) || vistos.has(k2)) return false;
+    vistos.add(k1); vistos.add(k2); return true;
+  });
+  if (visiveis.length < 2) return null;
+  return (
+    <section className="lugar-mais">
+      <h2>Mais em {cidade ?? 'perto daqui'}</h2>
+      <div className="lugar-mais-fila">
+        {visiveis.map((x) => (
+          <Link key={x.id} to={`/lugar/${x.id}`} className="lugar-mais-cartao">
+            <FotoMini url={x.foto} aoFalhar={() => setFalhas((f) => new Set(f).add(x.id))} />
+            <span>{nomeLugar(x.nome)}</span>
+          </Link>
+        ))}
+        <button type="button" className="r-btn lugar-mais-todos" onClick={() => navegar(`/descobrir?d=${destinoId}`)}>Ver todos</button>
+      </div>
+    </section>
   );
 }

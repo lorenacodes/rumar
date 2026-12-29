@@ -34,6 +34,9 @@ export interface LugarBase {
   fama?: number | null;
   /** Por que é curioso (catacumba, cripta, ruínas…), quando a coleta marcou (D-038). */
   curioso?: string | null;
+  /** Por que vale a pena: trecho do artigo da Wikipédia/Wikivoyage em português, com o link (29/12). */
+  porque?: string | null;
+  porque_url?: string | null;
   /** Opções de dieta informadas no mapa: vegetariano, vegano, so_vegetariano, so_vegano, sem_gluten (D-042). */
   dieta_opcoes?: string[] | null;
   /** Pesquisa (Fase 1): quão conhecido é, o que torna especial, história e melhor hora. */
@@ -163,7 +166,7 @@ export const NOME_PAIS: Record<string, string> = { BR: 'Brasil', FR: 'França', 
 export const NOME_TIPO_DESTINO: Record<string, string> = { praia: 'Praia', historica: 'Histórica', natureza: 'Natureza', gastronomia: 'Gastronomia', cultural: 'Cultural', rural: 'Rural', aventura: 'Aventura', entretenimento: 'Diversão' };
 
 // ---------------------------------------------------------------- lugares
-const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte';
+const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
 const bases = new Map<string, LugarBase>();
 export const basePorId = (id: string) => bases.get(id) ?? null;
 

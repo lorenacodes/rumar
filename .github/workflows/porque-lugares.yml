@@ -1,0 +1,38 @@
+name: Por que vale a pena
+
+# Frase de cada lugar tirada do artigo da Wikipédia/Wikivoyage em português (29/12). Todo dia até esgotar.
+# Autenticação por OIDC do GitHub; nenhuma chave guardada.
+on:
+  workflow_dispatch:
+    inputs:
+      meta:
+        description: 'Quantos lugares procurar'
+        default: '3000'
+      amostra:
+        description: 'Só mostrar exemplos, sem gravar'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '43 16 * * *'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: porque-lugares
+  cancel-in-progress: false
+
+jobs:
+  porque:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          META: ${{ inputs.meta || '3000' }}
+          AMOSTRA: ${{ inputs.amostra && '--amostra' || '' }}
+        run: node tools/dados/porque-lugares.mjs --meta "$META" $AMOSTRA

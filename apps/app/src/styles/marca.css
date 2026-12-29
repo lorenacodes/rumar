@@ -516,3 +516,38 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .vit-bolso-chip { padding-left: 2px; }
 .hoje-texto small { -webkit-line-clamp: 1; }
 .hoje-texto small { -webkit-line-clamp: 2; }
+
+/* 29/12: ficha do lugar (foto grande com nome, coração, fatos com ícone, ações em ícones, mais na cidade). */
+.lugar-capa { position: relative; max-height: 62dvh; overflow: hidden; }
+.lugar-capa::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(20,14,10,.28) 0%, rgba(20,14,10,0) 22%, rgba(20,14,10,0) 50%, rgba(20,14,10,.72) 100%); }
+.lugar-capa-topo { position: absolute; z-index: 2; top: calc(10px + env(safe-area-inset-top)); left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; }
+html:not(.modo-design) .tela button.r-btn.lugar-coracao { width: 44px; height: 44px; padding: 0 !important; border-radius: 50% !important; display: grid; place-items: center; background: rgba(20,14,10,.42); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform .2s; }
+html:not(.modo-design) .tela button.r-btn.lugar-coracao[aria-pressed='true'] { color: #C8553D; background: #fff; }
+html:not(.modo-design) .tela button.r-btn.lugar-coracao:active { transform: scale(.9); }
+.lugar-capa-texto { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 18px; color: #fff; }
+.lugar-capa-texto h1 { margin: 0; font: 700 30px/34px 'Inter'; letter-spacing: -0.02em; text-shadow: 0 1px 12px rgba(0,0,0,.3); }
+.lugar-capa-texto p { margin: 6px 0 0; font: 500 15px/20px 'Inter'; opacity: .92; }
+.lugar-selo { display: inline-block; margin-top: 2px; padding: 4px 10px; border-radius: 999px; background: #F6E3DC; color: #A8432F; font: 700 12px 'Inter'; }
+.lugar-resumo { margin: 10px 0 0; font-size: 17px; line-height: 25px; }
+.lugar-dica { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--texto-sec); }
+.lugar-fatos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 21px; }
+.lugar-fatos li { display: flex; gap: 10px; align-items: flex-start; }
+.lugar-fatos svg { flex: none; color: #C8553D; margin-top: 1px; }
+.lugar-fatos b { font-weight: 600; }
+.lugar-gratis { color: var(--verde); }
+.lugar-acoes { display: flex; gap: 6px; margin-top: 18px; }
+.lugar-acoes a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; font: 600 12px/14px 'Inter'; color: var(--texto); text-decoration: none; }
+.lugar-acoes a span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #F6E3DC; color: #C8553D; }
+.lugar-acoes a:active span { transform: scale(.92); }
+.lugar-passagem { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; padding: 12px 14px; border-radius: 12px; background: #FBEFE9; font-size: 15px; line-height: 20px; }
+.lugar-passagem > svg { flex: none; color: #C8553D; }
+.lugar-passagem > span { flex: 1; }
+.lugar-passagem b { color: #A8432F; font-weight: 700; white-space: nowrap; }
+.lugar-mais { margin-top: 26px; }
+.lugar-mais h2 { margin: 0 0 10px; font: 600 20px/25px 'Inter'; letter-spacing: -0.01em; }
+.lugar-mais-fila { display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scroll-padding-inline: 20px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.lugar-mais-fila::-webkit-scrollbar { display: none; }
+.lugar-mais-cartao { flex: none; width: 136px; scroll-snap-align: start; color: var(--texto); text-decoration: none; }
+.lugar-mais-cartao > :first-child { width: 136px; height: 170px; border-radius: 12px; overflow: hidden; display: block; object-fit: cover; }
+.lugar-mais-cartao > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font: 600 14px/18px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.lugar-mais-todos { flex: none; width: 96px; height: 170px; border-radius: 12px; background: #F6E3DC; color: #A8432F; font: 600 14px 'Inter'; }

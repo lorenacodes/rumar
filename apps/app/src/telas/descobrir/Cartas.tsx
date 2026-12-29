@@ -18,6 +18,7 @@ export interface CartaLugar {
   foto: string | null;
   curadoria: boolean;
   curioso?: string | null;
+  porque?: string | null;
   gratuito?: boolean;
   /** Categoria e tipo do lugar: o baralho aprende o gosto por eles. */
   categoria?: string | null;
@@ -263,7 +264,7 @@ function Carta({ c, camada, subir = 0, aoFalhar }: { c: CartaLugar; camada: 0 | 
         <div className="carta-texto">
           <small>{[c.cidade, c.tipo].filter(Boolean).join(' · ')}{c.gratuito ? ' · Grátis' : ''}</small>
           <h3>{c.nome}</h3>
-          {c.curioso && !/^curios/i.test(c.curioso) ? <p>{c.curioso}</p> : null}
+          {c.porque ? <p className="carta-porque">{c.porque} <span>Wikipédia</span></p> : c.curioso && !/^curios/i.test(c.curioso) ? <p>{c.curioso}</p> : null}
         </div>
       ) : null}
     </article>

@@ -25,6 +25,8 @@
 //   { acao: 'descobertas_pendentes', limite }                  → descobertas da pesquisa ainda sem lugar no mapa
 //   { acao: 'descoberta_localizar', id, lat, lon }             → vira lugar (fonte "pesquisa") com a fonte da descoberta
 //   { acao: 'lugares_da_cidade', destino_id, de }              → id, nome, lat, lon (1.000 por vez; para não duplicar)
+//   { acao: 'porque_pendentes', limite }                      → lugares turísticos com Wikidata e foto sem "por que vale" procurado
+//   { acao: 'porque_gravar', itens: [{ id, porque?, porque_url? }] } → trecho do artigo em português (ou só "procurado")
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
@@ -295,6 +297,24 @@ Deno.serve(async (req) => {
     const de = Math.max(0, Number(p.de) || 0);
     const { data, error } = await db.from('lugares').select('id, nome, lat, lon').eq('destino_id', String(p.destino_id ?? '')).order('id').range(de, de + 999);
     return error ? json({ erro: error.message }, 400) : json({ lugares: data ?? [] });
+  }
+  if (p.acao === 'porque_pendentes') {
+    const limite = Math.min(Math.max(Number(p.limite) || 500, 1), 2000);
+    const { data, error } = await db.from('lugares').select('id, nome, wikidata').eq('ativo', true).not('wikidata', 'is', null).not('foto', 'is', null).is('porque_tentada_em', null)
+      .in('categoria', ['praias', 'museus', 'parques', 'atracoes', 'historico', 'cultura', 'mercados', 'lazer', 'compras']).order('fama', { ascending: false, nullsFirst: false }).limit(limite);
+    return error ? json({ erro: error.message }, 500) : json({ itens: data ?? [] });
+  }
+  if (p.acao === 'porque_gravar') {
+    const itens = ((p.itens ?? []) as { id: string; porque?: string | null; porque_url?: string | null }[]).filter((i) => typeof i.id === 'string').slice(0, 2000);
+    const agora = new Date().toISOString();
+    let ok = 0;
+    for (const i of itens) {
+      const url = typeof i.porque_url === 'string' && /^https:\/\/pt\.(wikipedia|wikivoyage)\.org\//.test(i.porque_url) ? i.porque_url : null;
+      const frase = typeof i.porque === 'string' && url ? i.porque.trim().slice(0, 160) : null;
+      const { error } = await db.from('lugares').update(frase ? { porque: frase, porque_url: url, porque_tentada_em: agora } : { porque_tentada_em: agora }).eq('id', i.id);
+      if (!error) ok++;
+    }
+    return json({ ok });
   }
   return json({ erro: 'acao_desconhecida' }, 400);
 });

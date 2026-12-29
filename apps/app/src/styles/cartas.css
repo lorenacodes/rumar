@@ -71,3 +71,7 @@ html:not(.modo-design) .tela button.r-btn.cartas-desfazer:disabled { opacity: .4
 html:not(.modo-design) .tela .cartas-cheia button.r-btn.cartas-desfazer { width: 44px; height: 44px; padding: 0 !important; justify-content: center; gap: 0; font-size: 0; border: 0; border-radius: 50% !important; background: rgba(20, 14, 10, .45); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 html:not(.modo-design) .tela .cartas-cheia button.r-btn.cartas-desfazer svg { width: 20px; height: 20px; }
 html:not(.modo-design) .tela .cartas-cheia button.r-btn.cartas-desfazer:disabled { display: none; }
+
+/* 29/12: por que vale a pena (trecho da Wikipédia; o crédito fica discreto no fim). */
+.carta-texto p.carta-porque { -webkit-line-clamp: 3; font-size: 16px; line-height: 21px; }
+.carta-porque span { opacity: .65; font-size: 12px; }
