@@ -1686,3 +1686,13 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Cada lugar avaliado mostra o comentário e as fotos daquela avaliação (qualquer pessoa que pode ver o perfil).
 - A dona tem "+ Avaliar mais um lugar" (busca na cidade, marca como visitado na viagem e abre a avaliação)
   e "Quanto custou": passagem e hospedagem, total em reais, só ela vê; a hospedagem entra sem nome na média por noite.
+
+## D-179 — Descobrir vira feed; cartas de arrastar num botão (29/12/2026)
+- Fundadora: "a principal funcionalidade dessa página [deve ser] um feed" com posts e avaliações de perfis públicos.
+- Feed (`feed_publico`): avaliações com foto aprovada ou comentário, só de perfil público, sem bloqueados e sem contas de teste.
+- Entre os posts entram fileiras com o que mais se procura em viagem. Ordem pela pesquisa MTur/Nexus e IBGE 2025: praia, depois comida e cultura, depois natureza.
+- As fileiras são: praias (com selo Tripadvisor Travellers' Choice 2025 e fonte), premiados para comer e beber, lugares com história (curiosidades), natureza e "mais salvos no voalar".
+- "Mais salvos" só aparece com 4 ou mais lugares salvos por 2 ou mais pessoas reais.
+- Cartas de arrastar: botão ao lado da busca (`?arrastar=1`).
+- O "não quero" das cartas fica na conta (tabela `lugares_pulados`, RLS própria), não só no aparelho. Fundadora: "arrastei e continua aparecendo".
+- Lacuna: nenhum dos 87 premiados de comer e beber tem foto. Até ter foto, o cartão vira uma medalha com o prêmio.

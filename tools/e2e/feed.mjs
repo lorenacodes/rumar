@@ -29,10 +29,15 @@ let p = await pagina();
 // Descobrir sem escolher cidade (D-036): mural de várias cidades.
 // 28/12 (fundadora): o mural geral virou cartas de arrastar. Direita: Quero ir; esquerda: pula; Desfazer volta.
 await p.evaluate(() => localStorage.setItem('bovair.descobrir.dica', '1'));
-await p.goto(URL + '#/descobrir'); await todasCidades(p); await p.locator('.cartas-arrastar article.carta').first().waitFor({ timeout: 30000 }).catch(() => {}); await p.waitForTimeout(800);
+// 29/12 (fundadora): o Descobrir é um feed (avaliações públicas e fileiras); as cartas abrem pelo botão ao lado da busca.
+await p.goto(URL + '#/descobrir'); await todasCidades(p);
+await p.locator('.vit-fileira').first().waitFor({ timeout: 30000 }).catch(() => {});
+confere('Descobrir mostra o feed com fileiras', (await p.locator('.vit-fileira').count()) >= 2);
+await p.getByRole('button', { name: 'Escolher lugares arrastando' }).click();
+await p.locator('.cartas-arrastar article.carta').first().waitFor({ timeout: 30000 }).catch(() => {}); await p.waitForTimeout(800);
 const carta = () => p.locator('.cartas-arrastar article.carta').first();
 const primeira = await carta().getAttribute('aria-label').catch(() => null);
-confere(`Descobrir abre com uma carta com foto (${primeira})`, Boolean(primeira) && (await carta().locator('img').count()) === 1);
+confere(`O botão abre as cartas, com foto (${primeira})`, Boolean(primeira) && (await carta().locator('img').count()) === 1);
 await p.getByRole('button', { name: `Quero ir: ${primeira}` }).evaluate((e) => e.click()); await p.waitForTimeout(900);
 confere('direita salva em Quero ir e passa para a próxima', (await p.locator('.cartas-aviso').innerText()).includes('Quero ir') && (await carta().getAttribute('aria-label')) !== primeira);
 await p.getByRole('button', { name: 'Desfazer o último' }).click(); await p.waitForTimeout(600);
