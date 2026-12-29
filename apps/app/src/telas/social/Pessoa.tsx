@@ -67,6 +67,8 @@ export function Pessoa() {
   const [amados, setAmados] = useState<LugarAmado[] | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
   const [verAmigos, setVerAmigos] = useState(false);
+  // 29/12 (fundadora): carimbo que veio de avaliação/foto abre uma folha igual à da viagem (não o Descobrir).
+  const [carimboLugar, setCarimboLugar] = useState<CidadePorLugar | null>(null);
   const [carimbo, setCarimbo] = useState<string | null>(null);
   // 28/12: a bio se edita pela Configuração (Perfil > Bio), que abre aqui com ?bio=1.
   const [busca] = useSearchParams();
@@ -335,7 +337,7 @@ export function Pessoa() {
               })}
               {extras.map((c, i) => (
                 <li key={c.destinoId} className={`c${(grade.length + i) % 3}`}>
-                  <button type="button" className="r-btn" onClick={() => navegar(`/descobrir?d=${c.destinoId}`)} aria-label={`${c.cidade}: abrir`}>
+                  <button type="button" className="r-btn" onClick={() => setCarimboLugar(c)} aria-label={`${c.cidade}: abrir`}>
                     <span className="perfil-carimbo-foto">{c.foto ? <img src={c.foto} alt="" loading="lazy" /> : <FotoLugar id={c.cidade} proporcao="1" credito={false} compacto />}</span>
                     <span className="perfil-carimbo-t">
                       <b>{c.cidade}</b>
@@ -368,6 +370,7 @@ export function Pessoa() {
         <CarimboAberto v={aberto} eu={p.eu} dona={id} fotos={capas.get(aberto.id) ?? []} roteiro={roteiros.get(aberto.id)} nota={notas.get(aberto.id) ?? null}
           onFechar={() => setCarimbo(null)} onSalvou={() => void notasDaCidade(id, vividas.map((v) => v.id)).then(setNotas)} />
       ) : null}
+      {carimboLugar ? <CarimboDeLugares c={carimboLugar} userId={id} primeiro={p.eu ? '' : primeiro} onFechar={() => setCarimboLugar(null)} /> : null}
       <Abas ativa="passaporte" />
     </main>
   );
@@ -402,6 +405,60 @@ async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
     .filter((d) => typeof d.lat === 'number' && typeof d.lon === 'number')
     .map((d) => ({ destinoId: d.id, cidade: d.nome, lat: d.lat!, lon: d.lon!, pais: d.pais, data: primeira.get(d.id)!, foto: urls.get(d.id) ?? null }))
     .sort((a, b) => b.data.localeCompare(a.data));
+}
+
+/** Folha do carimbo de uma cidade sem viagem: fotos da pessoa ali e os lugares que ela avaliou. */
+function CarimboDeLugares({ c, userId, primeiro, onFechar }: { c: CidadePorLugar; userId: string; primeiro: string; onFechar: () => void }) {
+  const navegar = useNavigate();
+  const [lugares, setLugares] = useState<{ id: string; nome: string; nota: number | null }[] | null>(null);
+  const [fotos, setFotos] = useState<string[]>([]);
+  useEffect(() => {
+    void (async () => {
+      const [av, ft] = await Promise.all([
+        supabase.from('avaliacoes').select('place_id, nota').eq('user_id', userId).limit(500),
+        supabase.from('fotos_enviadas').select('place_id, caminho, tipo').eq('user_id', userId).eq('status', 'aprovada').limit(500),
+      ]);
+      const notas = new Map(((av.data ?? []) as { place_id: string; nota: number | null }[]).map((a) => [a.place_id, a.nota]));
+      const fts = (ft.data ?? []) as { place_id: string; caminho: string; tipo: string | null }[];
+      const ids = [...new Set([...notas.keys(), ...fts.map((f) => f.place_id)])].slice(0, 400);
+      const { data: lug } = ids.length ? await supabase.from('lugares').select('id, nome').eq('destino_id', c.destinoId).in('id', ids) : { data: [] };
+      const daqui = (lug ?? []) as { id: string; nome: string }[];
+      setLugares(daqui.map((l) => ({ id: l.id, nome: l.nome, nota: notas.get(l.id) ?? null })).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)));
+      const aqui = new Set(daqui.map((l) => l.id));
+      const caminhos = fts.filter((f) => aqui.has(f.place_id) && f.tipo !== 'video').map((f) => f.caminho).slice(0, 6);
+      if (caminhos.length) {
+        const { data: ass } = await supabase.storage.from('fotos-enviadas').createSignedUrls(caminhos, 60 * 60 * 6);
+        setFotos((ass ?? []).map((x) => x.signedUrl).filter((u): u is string => Boolean(u)));
+      }
+    })();
+  }, [c.destinoId, userId]);
+  const quando = new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  return (
+    <div className="perfil-folha-fundo" onClick={onFechar}>
+      <div role="dialog" aria-modal="true" aria-label={c.cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+          <div>
+            <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{c.cidade}</h2>
+            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{primeiro ? `${primeiro} esteve aqui em ${quando}` : `Você esteve aqui em ${quando}`}</span>
+          </div>
+          <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M5 5l14 14M19 5L5 19" /></svg>
+          </button>
+        </div>
+        {fotos.length ? <div className="carimbo-lugar-fotos">{fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}</div> : null}
+        {lugares === null ? <p aria-busy="true" style={{ color: 'var(--texto-sec)' }}>Carregando…</p> : lugares.length ? (
+          <ul className="carimbo-lugar-lista" aria-label={`Lugares em ${c.cidade}`}>
+            {lugares.map((l) => (
+              <li key={l.id}><button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)}>
+                <b>{l.nome}</b>{l.nota ? <Pontos nota={l.nota} /> : null}
+              </button></li>
+            ))}
+          </ul>
+        ) : null}
+        <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/descobrir?d=${c.destinoId}`)}>Ver {c.cidade}</button>
+      </div>
+    </div>
+  );
 }
 
 async function coordenadas(lista: Viagem[]): Promise<Map<string, { lat: number; lon: number; pais: string }>> {
@@ -531,7 +588,7 @@ function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, nota, onFechar, onS
             </div>
             <label htmlFor="comentario-cidade" style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '12px' }}>Em uma frase (opcional)</label>
             <input id="comentario-cidade" value={texto} maxLength={MAX_COMENTARIO_CIDADE} onChange={(e) => setTexto(e.target.value)} placeholder="O que mais marcou?"
-              style={{ width: '100%', minHeight: '44px', marginTop: '4px', padding: '0 12px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--fundo)', color: 'var(--texto)', fontSize: '15px' }} />
+              style={{ boxSizing: 'border-box', width: '100%', minHeight: '44px', marginTop: '4px', padding: '0 12px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--fundo)', color: 'var(--texto)', fontSize: '15px' }} />
             {erro ? <p role="alert" style={{ margin: '8px 0 0', color: 'var(--vermelho)', fontSize: '14px' }}>{erro}</p> : null}
             <div style={{ marginTop: '12px' }}><BotaoPrincipal onClick={() => void salvar()}>Salvar nota</BotaoPrincipal></div>
             <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--texto-sec)' }}>Quem vê esta viagem vê sua nota.</p>

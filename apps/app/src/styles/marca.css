@@ -323,3 +323,11 @@ button.r-btn.amigos-folha-x { width: 36px; height: 36px; display: grid; place-it
 .amigos-folha li b { font: 600 15px/20px 'Inter'; color: #2A211B; }
 .amigos-folha li span { font: 400 13px/17px 'Inter'; color: #75675B; }
 .amigos-folha p { margin: 12px 0 0; font: 400 14px/20px 'Inter'; color: #75675B; }
+
+/* Carimbo de cidade sem viagem (29/12): fotos e lugares avaliados. */
+.carimbo-lugar-fotos { display: flex; gap: 8px; margin: 14px -20px 0; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+.carimbo-lugar-fotos img { flex: none; width: 120px; height: 150px; object-fit: cover; border-radius: 14px; }
+.carimbo-lugar-lista { list-style: none; margin: 12px 0 0; padding: 0; }
+.carimbo-lugar-lista button.r-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 0; border-bottom: 1px solid #E6D6BF; text-align: left; }
+.carimbo-lugar-lista b { font: 600 15px/20px 'Inter'; color: #2A211B; }
+html:not(.modo-design) .tela button.r-btn.carimbo-lugar-cidade, button.r-btn.carimbo-lugar-cidade { width: 100%; min-height: 48px; margin-top: 14px; border-radius: 14px; background: #fff; border: 1px solid #E6D6BF; font: 600 15px 'Inter'; color: #2A211B; text-align: center; justify-content: center; }
