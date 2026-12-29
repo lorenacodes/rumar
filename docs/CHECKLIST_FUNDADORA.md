@@ -10,6 +10,9 @@
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
+- [ ] **0.10 Seções do Início antigo que sumiram (29/12).** "Onde seus amigos estiveram", "Viagens da galera" e "Curiosos"
+      continuam no código, mas ninguém vê: o Início agora leva ao perfil. Decidir: (a) levar para o Descobrir (recomendado:
+      conteúdo real que dá vontade de ir); (b) apagar. Junto: quem tem perfil privado não aparece em nenhum feed, nem para amigos.
 - [x] **0.2 Nome: voltar para "Rumar"? (25/12).** Resolvido: o nome escolhido é Voalá (ver 8.0). Risco: "RUMAR" tem registro em vigor da RUMAR VIAGENS LTDA no INPI,
       classe 39 (viagens), e rumar.com.br tem dono (D-013). Usar no app publicado pode gerar notificação e troca forçada.
       Hoje "rumar" está só nas telas do Figma. Decidir: (a) manter Bo Vair; (b) consultar advogado de marcas antes; (c) assumir o risco.
