@@ -67,6 +67,7 @@ async function licenca(titulo) {
 
 async function porWikidata(l, cidade) {
   const r = await wikidata({ action: 'wbsearchentities', search: l.nome, language: 'pt', uselang: 'pt', limit: '7' });
+  if (process.env.DEPURAR) console.log(`    wikidata ${l.nome}: ${r === null ? 'ERRO' : (r.search ?? []).map((e) => `${e.label} (${e.description ?? '-'})`).join(' | ') || 'nada'}`);
   for (const e of r?.search ?? []) {
     const desc = sem(`${e.description ?? ''}`);
     if (!/restaura|bar\b|cafe|cafeteria|bistr|confeitaria|padaria|cervejaria|food|eatery/.test(desc)) continue;
@@ -87,6 +88,7 @@ async function porWikidata(l, cidade) {
 async function porCommons(l, cidade) {
   const s = await commons({ action: 'query', generator: 'search', gsrsearch: `"${l.nome}" ${cidade ?? ''}`.trim(), gsrnamespace: '6', gsrlimit: '15', prop: 'coordinates' });
   const cid = cidade ? sem(cidade) : null;
+  if (process.env.DEPURAR) console.log(`    commons ${l.nome}: ${s === null ? 'ERRO' : (s.query?.pages ?? []).map((x) => x.title).slice(0, 5).join(' | ') || 'nada'}`);
   for (const x of s?.query?.pages ?? []) {
     if (!EXT.test(x.title) || RUIM.test(x.title) || !cita(x.title, l.nome, l.categoria)) continue;
     const t = sem(x.title);

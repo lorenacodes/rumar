@@ -24,4 +24,5 @@ jobs:
       - name: Buscar por nome no Wikidata e no Commons
         env:
           AMOSTRA: ${{ inputs.amostra || '1' }}
+          DEPURAR: ${{ inputs.amostra == '1' && '1' || '' }}
         run: node tools/dados/fotos-premiados.mjs --amostra "$AMOSTRA"
