@@ -1702,3 +1702,19 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - O banco agora exige o lugar: `viagem_fotos.place_id` é NOT NULL. O app já pedia o lugar ao postar.
 - A folha do carimbo não tem mais "álbum" solto no topo. A foto da viagem aparece dentro do lugar dela.
 - Se a avaliação do lugar já tem fotos, a do álbum não aparece de novo (em geral é a mesma imagem).
+
+## D-181 — Um caminho só para foto de viagem; Descobrir pelo bolso (29/12/2026)
+- Fundadora achou "muito confuso onde se deve colocar o lugar" (a mesma foto aparecia duas vezes).
+  - "Postar fotos" na viagem só pergunta o lugar. Depois abre a avaliação dele, e a foto vai junto com a nota.
+  - O cartão da viagem ("Viagens da galera") e a página da viagem mostram o álbum antigo e as fotos das avaliações de quem viajou, em lugares daquela cidade.
+  - No perfil, a foto do álbum não aparece de novo se o lugar já tem foto da avaliação.
+- Fundadora: o Descobrir é o único lugar dos posts, avaliações e recomendações. Precisa servir a quem tem pouco e a quem não tem limite.
+  - "Seu bolso: Pouco / No meio / Sem limite" é o mesmo orçamento do perfil de viajante. A escolha muda a ordem das fileiras:
+    - Pouco: passagens baratas saindo da cidade da pessoa, de graça e lindo, experiências baratas.
+    - Sem limite: experiências que valem a viagem e estrelas Michelin primeiro.
+  - Passagens: menor preço visto no Aviasales (função "voos"), com fonte no ⓘ.
+  - O post mostra "Gastou R$ X por pessoa" quando a pessoa contou.
+- Lacunas, sem inventar nada:
+  - só 1 experiência "conforto" no Brasil;
+  - premiados de comer e beber sem foto;
+  - feed com poucas avaliações públicas.

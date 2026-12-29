@@ -11,14 +11,16 @@ export interface PostViagem {
 export async function feedViagens(limite = 20, antes: string | null = null): Promise<PostViagem[]> {
   const { data, error } = await supabase.rpc('feed_viagens', { limite, antes });
   if (error || !data?.length) return [];
-  const linhas = data as (Omit<PostViagem, 'url' | 'fotos' | 'lugares'> & { caminho: string | null; foto_lugar: string | null; fotos: number | string; lugares: number | string })[];
-  const caminhos = linhas.map((l) => l.caminho).filter((c): c is string => Boolean(c));
+  const linhas = data as (Omit<PostViagem, 'url' | 'fotos' | 'lugares'> & { caminho: string | null; foto_lugar: string | null; fotos: number | string; lugares: number | string; balde: string | null })[];
+  // 29/12: a capa pode vir do álbum antigo (fotos-viagem) ou da avaliação de um lugar da cidade (fotos-enviadas).
   const urls = new Map<string, string>();
-  if (caminhos.length) {
-    const { data: assinadas } = await supabase.storage.from('fotos-viagem').createSignedUrls(caminhos, 60 * 60 * 6);
-    for (const a of assinadas ?? []) if (a.signedUrl && a.path) urls.set(a.path, a.signedUrl);
+  for (const balde of ['fotos-viagem', 'fotos-enviadas']) {
+    const caminhos = linhas.filter((l) => l.caminho && (l.balde ?? 'fotos-viagem') === balde).map((l) => l.caminho!);
+    if (!caminhos.length) continue;
+    const { data: assinadas } = await supabase.storage.from(balde).createSignedUrls(caminhos, 60 * 60 * 6);
+    for (const a of assinadas ?? []) if (a.signedUrl && a.path) urls.set(`${balde}/${a.path}`, a.signedUrl);
   }
   return linhas
-    .map(({ caminho, foto_lugar, ...l }) => ({ ...l, fotos: Number(l.fotos), lugares: Number(l.lugares), foto_id: caminho ? l.foto_id : null, url: (caminho ? urls.get(caminho) : null) ?? foto_lugar ?? '' }))
+    .map(({ caminho, foto_lugar, balde, ...l }) => ({ ...l, fotos: Number(l.fotos), lugares: Number(l.lugares), foto_id: caminho ? l.foto_id : null, url: (caminho ? urls.get(`${balde ?? 'fotos-viagem'}/${caminho}`) : null) ?? foto_lugar ?? '' }))
     .filter((l) => l.url);
 }

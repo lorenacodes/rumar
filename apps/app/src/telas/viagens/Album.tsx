@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 
-import { apagarDaViagem, fotosDaViagem, postarNaViagem, type FotoDaViagem } from '../../lib/album';
+import { useNavigate } from 'react-router-dom';
+import { apagarDaViagem, fotosDaViagem, type FotoDaViagem } from '../../lib/album';
+import { fotosDasViagens } from '../../lib/fotosPessoa';
 import { atualizarViagem } from '../../lib/viagens';
 import { supabase } from '../../lib/supabase';
 import { denunciar } from '../../lib/avaliacoes';
@@ -12,18 +14,18 @@ import type { ViagemCompleta } from '../../lib/viagens';
 export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompleta; lugares: Lugar[]; pode: boolean; recarregar?: () => void }) {
   const [fotos, setFotos] = useState<FotoDaViagem[] | null | undefined>(undefined);
   const [aberto, setAberto] = useState(false);
-  const [arquivos, setArquivos] = useState<File[]>([]);
-  const [lugar, setLugar] = useState('');
-  const [nomeLugar, setNomeLugar] = useState('');
-  const [legenda, setLegenda] = useState('');
-  const [noLugar, setNoLugar] = useState(false);
-  const [declaro, setDeclaro] = useState(false);
-  const [progresso, setProgresso] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [vendo, setVendo] = useState<FotoDaViagem | null>(null);
-  const campo = useRef<HTMLInputElement>(null);
+  const navegar = useNavigate();
   const participa = v.papel !== null;
-  const carregar = () => void fotosDaViagem(v.viagem.id).then(setFotos);
+  // 29/12: além do álbum antigo, as fotos das avaliações que o dono da viagem fez em lugares da cidade.
+  const carregar = () => void Promise.all([fotosDaViagem(v.viagem.id), fotosDasViagens([v.viagem.id], 10), supabase.auth.getSession()]).then(([album, todas, sessao]) => {
+    if (album === null) { setFotos(null); return; }
+    const dono = v.viagem.user_id;
+    const extras: (FotoDaViagem & { daAvaliacao?: boolean })[] = (todas.get(v.viagem.id) ?? []).filter((f) => !album.some((a) => a.id === f.id))
+      .map((f) => ({ id: f.id, user_id: dono, caminho: '', tipo: 'foto', legenda: null, place_id: f.place_id, created_at: '', url: f.url, minha: dono === sessao.data.session?.user.id, daAvaliacao: true }));
+    setFotos([...album, ...extras]);
+  });
   useEffect(carregar, [v.viagem.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Voltou do cadastro de um lugar novo: abre o álbum com ele marcado.
   useEffect(() => {
@@ -31,7 +33,7 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
     const g = sessionStorage.getItem(k);
     if (!g) return;
     sessionStorage.removeItem(k);
-    try { const l = JSON.parse(g) as { id: string; nome: string }; setLugar(l.id); setNomeLugar(l.nome); setAberto(true); } catch { /* ignora */ }
+    try { const l = JSON.parse(g) as { id: string; nome: string }; navegar(`/lugar/${l.id}?viagem=${v.viagem.id}#avaliar=1`); } catch { /* ignora */ }
   }, [v.viagem.id]);
 
   const hoje = hojeLocal();
@@ -39,21 +41,6 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
   if (!participa && !fotos?.length) return null;
   const nome = (uid: string) => v.membros.find((m) => m.user_id === uid)?.nome ?? 'Alguém do grupo';
   const opcoesLugar = [...new Map(lugares.map((l) => [l.id, l])).values()];
-
-  const postar = async () => {
-    if (!arquivos.length || !lugar || (noLugar && !declaro)) return;
-    let ok = 0;
-    let erro: string | null = null;
-    for (let i = 0; i < arquivos.length; i++) {
-      setProgresso(`Enviando ${i + 1} de ${arquivos.length}…`);
-      const r = await postarNaViagem(v.viagem.id, arquivos[i]!, { legenda, placeId: lugar || null, tambemNoLugar: noLugar });
-      if (r.ok) ok++; else erro = r.mensagem;
-    }
-    setProgresso(null);
-    setMsg(erro ? `${ok} de ${arquivos.length} postadas. ${erro}` : ok === 1 ? 'Foto postada.' : `${ok} fotos postadas.`);
-    setArquivos([]); setLegenda(''); setLugar(''); setNomeLugar(''); setNoLugar(false); setDeclaro(false); setAberto(false);
-    carregar();
-  };
 
   return (
     <section aria-label="Fotos da viagem" style={{ marginTop: '14px' }}>
@@ -69,36 +56,13 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
       {msg ? <p role="status" style={{ fontSize: '14px', fontWeight: 600, color: msg.includes('postad') && !msg.includes(' de ') ? 'var(--verde)' : 'var(--texto)', margin: '6px 0 0' }}>{msg}</p> : null}
 
       {aberto ? (
+        // 29/12 (fundadora: "muito confuso onde se deve colocar o lugar"): um caminho só. Escolhe o lugar e a foto
+        // entra na avaliação dele (nota, comentário e fotos juntos), nunca solta num álbum à parte.
         <div style={{ marginTop: '10px', padding: '12px', borderRadius: '12px', background: 'var(--cartao-2)' }}>
-          <input ref={campo} type="file" multiple accept="image/*,video/mp4,video/quicktime,video/webm" onChange={(e) => setArquivos([...(e.target.files ?? [])].slice(0, 20))} style={{ display: 'none' }} aria-label="Escolher fotos e vídeos" />
-          <button type="button" className="r-btn" onClick={() => campo.current?.click()} style={{ width: '100%', height: '46px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Inter'" }}>
-            {arquivos.length ? `${arquivos.length} ${arquivos.length === 1 ? 'arquivo escolhido' : 'arquivos escolhidos'} · trocar` : 'Escolher fotos e vídeos'}
-          </button>
-          {/* 28/12 (fundadora): toda foto diz o lugar. */}
-          <OndeFoiNaViagem destinoId={v.viagem.destino_id ?? null} sugestoes={opcoesLugar} valor={lugar} nomeValor={nomeLugar} aoEscolher={(id, n) => { setLugar(id); setNomeLugar(n); }} tripId={v.viagem.id} />
-          <label style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)', marginTop: '10px' }}>Legenda (opcional)
-            <input className="r-input" maxLength={200} value={legenda} onChange={(e) => setLegenda(e.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Inter'", color: 'var(--texto)', background: 'transparent' }} />
-          </label>
-          {lugar ? (
-            <>
-              <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: '19px', marginTop: '10px' }}>
-                <input type="checkbox" checked={noLugar} onChange={(e) => setNoLugar(e.target.checked)} style={{ width: '22px', height: '22px', flex: 'none' }} />
-                <span>Mostrar também na página do lugar, para todos</span>
-              </label>
-              {noLugar ? (
-                <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '13px', lineHeight: '18px', marginTop: '8px' }}>
-                  <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} style={{ width: '22px', height: '22px', flex: 'none' }} />
-                  <span>A foto é minha e não mostra rostos de outras pessoas. <a href="#/termos" style={{ color: 'var(--azul)' }}>Regras</a></span>
-                </label>
-              ) : null}
-            </>
-          ) : null}
-          <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>No álbum, só o grupo e os amigos que veem a viagem.</p>
-          <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-            <button type="button" className="r-btn" onClick={() => { setAberto(false); setArquivos([]); }} style={{ flex: 1, height: '48px', borderRadius: '10px', background: 'var(--fundo)', font: "600 15px 'Inter'" }}>Cancelar</button>
-            <button type="button" className="r-btn" disabled={!arquivos.length || !lugar || Boolean(progresso) || (noLugar && !declaro)} onClick={() => void postar()}
-              style={{ flex: 2, height: '48px', borderRadius: '10px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'", opacity: !arquivos.length || !lugar || (noLugar && !declaro) ? 0.5 : 1 }}>{progresso ?? (lugar ? 'Postar' : 'Diga onde foi')}</button>
-          </div>
+          <p style={{ margin: 0, font: "600 15px/20px 'Inter'" }}>Onde foi a foto?</p>
+          <OndeFoiNaViagem destinoId={v.viagem.destino_id ?? null} sugestoes={opcoesLugar} valor="" nomeValor="" tripId={v.viagem.id}
+            aoEscolher={(id) => { if (id) navegar(`/lugar/${id}?viagem=${v.viagem.id}#avaliar=1`); }} />
+          <button type="button" className="r-btn" onClick={() => setAberto(false)} style={{ width: '100%', height: '44px', marginTop: '10px', borderRadius: '8px', background: 'var(--fundo)', font: "600 15px 'Inter'" }}>Cancelar</button>
         </div>
       ) : null}
 
@@ -125,7 +89,8 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
             {vendo.place_id ? <span style={{ display: 'block', opacity: 0.8 }}>{lugares.find((l) => l.id === vendo.place_id)?.nome ?? ''}</span> : null}
             <div style={{ display: 'flex', gap: '16px', marginTop: '8px' }}>
               <button type="button" className="r-btn" onClick={() => setVendo(null)} style={{ color: '#fff', fontWeight: 600, minHeight: '44px' }}>Fechar</button>
-              {vendo.minha || v.papel === 'dono' ? <button type="button" className="r-btn" onClick={() => { if (window.confirm('Apagar esta foto da viagem?')) void apagarDaViagem(vendo).then(() => { setVendo(null); carregar(); }); }} style={{ color: '#ff9b9b', fontWeight: 600, minHeight: '44px' }}>Apagar</button> : null}
+              {(vendo as { daAvaliacao?: boolean }).daAvaliacao && vendo.place_id ? <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${vendo.place_id}`)} style={{ color: '#fff', fontWeight: 600, minHeight: '44px' }}>Ver o lugar</button> : null}
+              {!(vendo as { daAvaliacao?: boolean }).daAvaliacao && (vendo.minha || v.papel === 'dono') ? <button type="button" className="r-btn" onClick={() => { if (window.confirm('Apagar esta foto da viagem?')) void apagarDaViagem(vendo).then(() => { setVendo(null); carregar(); }); }} style={{ color: '#ff9b9b', fontWeight: 600, minHeight: '44px' }}>Apagar</button> : null}
               {!vendo.minha ? <button type="button" className="r-btn" onClick={() => { if (window.confirm('Denunciar esta foto? A moderação vai olhar.')) void denunciar('foto', vendo.id, 'álbum').then(() => setVendo(null)); }} style={{ color: '#fff', opacity: 0.8, minHeight: '44px' }}>Denunciar</button> : null}
             </div>
           </div>

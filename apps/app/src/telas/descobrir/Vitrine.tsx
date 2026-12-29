@@ -10,6 +10,12 @@ import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
+import { buscarParaOndeDa } from '../../lib/paraOndeDa';
+import { fotoDoDestino } from '../../lib/storyViagem';
+import { carregarPerfil } from '../../conta/servico';
+import { useViajante } from '../../state/viajante';
+import { usePlano } from '../../state/plano';
+import type { Preferencias } from '../../lib/planejador';
 
 /**
  * Descobrir (29/12, fundadora): a página é um feed. O que gente de perfil público viveu (foto, nota, comentário),
@@ -18,7 +24,7 @@ import { Info } from '../../ui/info';
  */
 type Post = {
   avaliacao_id: string; user_id: string; nome: string | null; username: string | null; place_id: string; lugar: string;
-  destino_id: string; nota: number; comentario: string | null; criada_em: string; fotos: string[];
+  destino_id: string; nota: number; comentario: string | null; criada_em: string; fotos: string[]; gasto_centavos: number | null;
 };
 type Cartao = { id: string; nome: string; categoria: CategoriaLugar | null; foto: string | null; selo?: string | null; linha?: string | null; rota?: string };
 type Fileira = { chave: string; titulo: string; sub: string; info?: string; itens: Cartao[] };
@@ -37,36 +43,94 @@ function embaralhar<T>(l: T[]): T[] {
 
 async function cidadesDe(linhas: { destino_id: string }[]) { return nomesDestinos(linhas.map((l) => l.destino_id)); }
 
-async function carregarFileiras(): Promise<Fileira[]> {
-  const [prem, praias, natureza, cur, salvos] = await Promise.all([
+export type Bolso = 'economico' | 'intermediario' | 'conforto';
+const reais = (c: number) => `R$ ${Math.round(c / 100).toLocaleString('pt-BR')}`;
+const mes = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+
+/** Passagens de verdade saindo da cidade da pessoa (Aviasales, função "voos"), a mais barata de cada destino. */
+async function fileiraPassagens(saida: { nome: string; iata: string } | null, bolso: Bolso): Promise<Fileira | null> {
+  if (!saida) return null;
+  const r = await buscarParaOndeDa(saida.iata, 5, 1).catch(() => null);
+  const lista = (r?.lista ?? []).slice(0, 14);
+  if (lista.length < 3) return null;
+  const fotos = await Promise.all(lista.map((d) => fotoDoDestino(d.destino.id).catch(() => null)));
+  return {
+    chave: 'passagens',
+    titulo: bolso === 'conforto' ? `Para onde voar saindo de ${saida.nome}` : `Passagens baratas saindo de ${saida.nome}`,
+    sub: bolso === 'conforto' ? 'Ida e volta, com data marcada.' : 'Ida e volta pelo menor preço visto.',
+    info: 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a toda hora: confira antes de comprar.',
+    itens: lista.map((d, i) => ({ id: d.destino.id, nome: d.destino.nome, categoria: null, foto: fotos[i]?.url ?? null,
+      selo: `Ida e volta ${reais(d.voo.preco)}`, linha: `Em ${mes(d.voo.ida)}`, rota: `/cidade/${d.destino.id}` })),
+  };
+}
+
+type Exp = { id: string; destino_id: string; titulo: string; nivel: Bolso; gratis: boolean; preco_min_centavos: number | null; preco_texto: string | null; place_id: string | null };
+async function fileiraExperiencias(bolso: Bolso): Promise<Fileira | null> {
+  // Brasil e mundo. "Conforto" ainda tem poucas na base: entra junto com as de nível médio.
+  let q = supabase.from('experiencias').select('id, destino_id, titulo, nivel, gratis, preco_min_centavos, preco_texto, place_id').limit(300);
+  q = bolso === 'economico' ? q.or('gratis.eq.true,nivel.eq.economico') : bolso === 'conforto' ? q.in('nivel', ['conforto', 'intermediario']) : q.eq('nivel', bolso);
+  const todas = ((await q).data ?? []) as Exp[];
+  const lista = bolso === 'conforto' ? [...todas.filter((e) => e.nivel === 'conforto'), ...embaralhar(todas.filter((e) => e.nivel !== 'conforto'))] : embaralhar(todas);
+  const v = new Set<string>();
+  const escolhidas = lista.filter((e) => (v.has(e.destino_id) ? false : (v.add(e.destino_id), true))).slice(0, 12);
+  if (escolhidas.length < 3) return null;
+  const ids = escolhidas.map((e) => e.place_id).filter((x): x is string => Boolean(x));
+  const { data: lug } = ids.length ? await supabase.from('lugares').select('id, foto').in('id', ids) : { data: [] };
+  const fotoLugar = new Map(((lug ?? []) as { id: string; foto: string | null }[]).map((l) => [l.id, l.foto]));
+  const [nomes, fotosCidade] = await Promise.all([cidadesDe(escolhidas), Promise.all(escolhidas.map((e) => (e.place_id && fotoLugar.get(e.place_id) ? null : fotoDoDestino(e.destino_id).catch(() => null))))]);
+  const titulo = { economico: 'Experiências que cabem no bolso', intermediario: 'Experiências que valem cada real', conforto: 'Experiências que valem a viagem' }[bolso];
+  return {
+    chave: 'experiencias', titulo, sub: 'O que só dá para viver lá.', info: 'Preço com fonte em cada experiência (site oficial ou guia). Confira antes de ir.',
+    itens: escolhidas.map((e, i) => ({ id: e.id, nome: e.titulo, categoria: null, foto: (e.place_id ? fotoLugar.get(e.place_id) : null) ?? fotosCidade[i]?.url ?? null,
+      selo: e.gratis ? 'De graça' : e.preco_min_centavos ? `A partir de ${reais(e.preco_min_centavos)}` : e.preco_texto, linha: nomes.get(e.destino_id) ?? null,
+      rota: e.place_id ? `/lugar/${e.place_id}` : `/descobrir?d=${e.destino_id}` })),
+  };
+}
+
+async function carregarFileiras(bolso: Bolso, saida: { nome: string; iata: string } | null): Promise<Fileira[]> {
+  const [prem, praias, natureza, gratis, cur, salvos, passagens, exps] = await Promise.all([
     supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').not('selo', 'is', null).in('categoria', COMER).limit(80),
     supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').eq('categoria', 'praias').not('foto', 'is', null).not('fama', 'is', null).order('fama', { ascending: false }).limit(40),
     supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').eq('categoria', 'parques').not('foto', 'is', null).not('fama', 'is', null).order('fama', { ascending: false }).limit(40),
+    supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').eq('gratuito', true).not('foto', 'is', null).not('categoria', 'in', '(transporte,trabalho,hospedagem)').order('fama', { ascending: false, nullsFirst: false }).limit(60),
     curiosidades(0, 14),
     supabase.rpc('mais_salvos_no_app', { limite: 14 }),
+    fileiraPassagens(saida, bolso),
+    fileiraExperiencias(bolso),
   ]);
   const p = (prem.data ?? []) as Linha[];
   const pr = (praias.data ?? []) as Linha[];
   const na = (natureza.data ?? []) as Linha[];
+  const gr = (gratis.data ?? []) as Linha[];
   const sv = (salvos.data ?? []) as { place_id: string; pessoas: number }[];
   const lugaresSalvos = sv.length >= 4 ? ((await supabase.from('lugares').select(COLS).in('id', sv.map((x) => x.place_id))).data ?? []) as Linha[] : [];
-  const nomes = await cidadesDe([...p, ...pr, ...na, ...lugaresSalvos]);
+  const nomes = await cidadesDe([...p, ...pr, ...na, ...gr, ...lugaresSalvos]);
   const cartao = (l: Linha, extra: Partial<Cartao> = {}): Cartao => ({ id: l.id, nome: nomeLugar(l.nome), categoria: l.categoria, foto: l.foto, selo: l.selo, linha: nomes.get(l.destino_id) ?? null, ...extra });
-  // Premiados: com foto primeiro; no máximo dois da mesma cidade, para o Brasil inteiro aparecer.
+  // Premiados: no "sem limite", estrelas Michelin na frente; no máximo dois da mesma cidade.
+  const michelin = (l: Linha) => /michelin/i.test(l.selo ?? '');
   const porCidade = new Map<string, number>();
-  const premiados = [...embaralhar(p.filter((l) => l.foto)), ...embaralhar(p.filter((l) => !l.foto))]
+  const premiados = (bolso === 'conforto' ? [...p.filter(michelin), ...embaralhar(p.filter((l) => !michelin(l)))] : embaralhar(p))
     .filter((l) => { const n = porCidade.get(l.destino_id) ?? 0; porCidade.set(l.destino_id, n + 1); return n < 2; }).slice(0, 14);
-  // Praias: as premiadas na frente, depois as mais conhecidas (uma por cidade).
   const umaPorCidade = (l: Linha[]) => { const v = new Set<string>(); return l.filter((x) => (v.has(x.destino_id) ? false : (v.add(x.destino_id), true))); };
   const praiasOrd = umaPorCidade([...pr.filter((l) => l.selo), ...pr.filter((l) => !l.selo)]).slice(0, 14);
   const ordem = new Map(sv.map((x, i) => [x.place_id, i]));
-  return [
-    { chave: 'praias', titulo: 'Praias para sonhar', sub: 'As premiadas e as mais famosas do Brasil.', info: 'Selo com fonte: Tripadvisor Travellers\' Choice 2025. As outras seguem a fama na Wikipédia.', itens: praiasOrd.map((l) => cartao(l)) },
-    { chave: 'premiados', titulo: 'Premiados para comer e beber', sub: 'Cada um com o prêmio que ganhou.', info: 'Prêmios de guias e votações públicas (Michelin, Comida di Buteco, guias locais). Fonte em cada lugar.', itens: premiados.map((l) => cartao(l)) },
-    { chave: 'historias', titulo: 'Lugares com história', sub: 'Cada um tem algo que só existe lá.', info: 'Resumo e foto da Wikipédia e da Wikimedia Commons.', itens: cur.map((c: Curiosidade) => ({ id: c.id, nome: c.nome, categoria: null, foto: c.foto, linha: c.porque ?? c.pais, rota: `/curiosos?c=${c.id}` })) },
-    { chave: 'natureza', titulo: 'Natureza que vale a viagem', sub: 'Parques, trilhas e paisagens do Brasil.', itens: umaPorCidade(na).slice(0, 14).map((l) => cartao(l)) },
-    { chave: 'salvos', titulo: 'Os mais salvos no voalar', sub: 'Onde a galera do app quer ir.', itens: lugaresSalvos.sort((a, b) => (ordem.get(a.id) ?? 0) - (ordem.get(b.id) ?? 0)).map((l) => cartao(l)) },
-  ].filter((f) => f.itens.length >= 3);
+  const f: Record<string, Fileira | null> = {
+    passagens,
+    experiencias: exps,
+    gratis: { chave: 'gratis', titulo: 'De graça e lindo', sub: 'Não custa nada e vale a viagem.', itens: umaPorCidade(gr).slice(0, 14).map((l) => cartao(l, { selo: 'De graça' })) },
+    praias: { chave: 'praias', titulo: 'Praias para sonhar', sub: 'As premiadas e as mais famosas do Brasil.', info: 'Selo com fonte: Tripadvisor Travellers\' Choice 2025. As outras seguem a fama na Wikipédia.', itens: praiasOrd.map((l) => cartao(l)) },
+    premiados: { chave: 'premiados', titulo: bolso === 'conforto' ? 'Estrelas e prêmios para comer' : 'Premiados para comer e beber', sub: 'Cada um com o prêmio que ganhou.', info: 'Prêmios de guias e votações públicas (Michelin, Comida di Buteco, guias locais). Fonte em cada lugar.', itens: premiados.map((l) => cartao(l)) },
+    historias: { chave: 'historias', titulo: 'Lugares com história', sub: 'Cada um tem algo que só existe lá.', info: 'Resumo e foto da Wikipédia e da Wikimedia Commons.', itens: cur.map((c: Curiosidade) => ({ id: c.id, nome: c.nome, categoria: null, foto: c.foto, linha: c.porque ?? c.pais, rota: `/curiosos?c=${c.id}` })) },
+    natureza: { chave: 'natureza', titulo: 'Natureza que vale a viagem', sub: 'Parques, trilhas e paisagens do Brasil.', itens: umaPorCidade(na).slice(0, 14).map((l) => cartao(l)) },
+    salvos: { chave: 'salvos', titulo: 'Os mais salvos no voalar', sub: 'Onde a galera do app quer ir.', itens: lugaresSalvos.sort((a, b) => (ordem.get(a.id) ?? 0) - (ordem.get(b.id) ?? 0)).map((l) => cartao(l)) },
+  };
+  // A ordem muda com o bolso: quem tem pouco vê primeiro o que é barato ou de graça; quem tem muito, o luxo.
+  const ORDEM: Record<Bolso, string[]> = {
+    economico: ['passagens', 'gratis', 'experiencias', 'praias', 'historias', 'natureza', 'premiados', 'salvos'],
+    intermediario: ['passagens', 'praias', 'experiencias', 'premiados', 'gratis', 'historias', 'natureza', 'salvos'],
+    conforto: ['experiencias', 'premiados', 'praias', 'passagens', 'historias', 'natureza', 'gratis', 'salvos'],
+  };
+  return ORDEM[bolso].map((k) => f[k]).filter((x): x is Fileira => Boolean(x && x.itens.length >= 3));
 }
 
 async function urlsDasFotos(posts: Post[]): Promise<Map<string, string>> {
@@ -105,6 +169,7 @@ function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; c
         <Estrelas nota={p.nota} tamanho={15} />
       </Link>
       {p.comentario ? <p className="vit-post-texto">{p.comentario}</p> : null}
+      {p.gasto_centavos ? <p className="vit-post-gasto">Gastou {reais(p.gasto_centavos)} por pessoa</p> : null}
     </article>
   );
 }
@@ -145,7 +210,25 @@ export function Vitrine() {
   const carregando = useRef(false);
   const fundo = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { void carregarFileiras().then(setFileiras); }, []);
+  // Bolso (29/12, fundadora): o mesmo "orçamento" do perfil de viajante; sem perfil, fica no aparelho.
+  const { preferencias, definirPreferencias } = useViajante();
+  const [bolso, setBolsoLocal] = useState<Bolso>(() => preferencias?.orcamento ?? ((localStorage.getItem('voalar.bolso') as Bolso | null) ?? 'economico'));
+  const escolherBolso = (b: Bolso) => {
+    setBolsoLocal(b); localStorage.setItem('voalar.bolso', b);
+    if (preferencias) void definirPreferencias({ ...preferencias, orcamento: b } as Preferencias);
+  };
+  const { origem } = usePlano();
+  const [saida, setSaida] = useState<{ nome: string; iata: string } | null | undefined>(undefined);
+  useEffect(() => {
+    const de = (c: typeof origem) => (c?.aeroportos?.[0]?.iata ? { nome: c.nome, iata: c.aeroportos[0].iata } : null);
+    if (de(origem)) { setSaida(de(origem)); return; }
+    void carregarPerfil().then((pf) => setSaida(de(pf?.origem ?? null))).catch(() => setSaida(null));
+  }, [origem]);
+  useEffect(() => {
+    if (saida === undefined) return;
+    setFileiras(null);
+    void carregarFileiras(bolso, saida).then(setFileiras);
+  }, [bolso, saida]);
   const mais = async () => {
     if (carregando.current || fim) return;
     carregando.current = true;
@@ -179,10 +262,15 @@ export function Vitrine() {
   });
   while (fs.length) fileira();
 
-  if (!fileiras) return <div className="mural-esqueleto" aria-label="Carregando" />;
   return (
     <div className="vitrine">
-      {blocos}
+      <div className="vit-bolso" role="radiogroup" aria-label="Seu bolso">
+        <span>Seu bolso</span>
+        {([['economico', 'Pouco'], ['intermediario', 'No meio'], ['conforto', 'Sem limite']] as const).map(([k, n]) => (
+          <button key={k} type="button" role="radio" aria-checked={bolso === k} className="r-btn raio-proprio" onClick={() => escolherBolso(k)}>{n}</button>
+        ))}
+      </div>
+      {fileiras ? blocos : <div className="mural-esqueleto" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
     </div>
   );

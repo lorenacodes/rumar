@@ -18,13 +18,18 @@ await t.locator('ul[aria-label="Cidades encontradas"] button').first().click(); 
 await t.getByRole('radio', { name: 'Evento' }).click(); await t.getByLabel('Qual evento?').fill('Carnaval teste');
 await t.getByRole('radio', { name: 'Todos' }).click();
 await t.getByRole('button', { name: 'Salvar viagem' }).click(); await t.waitForTimeout(5000);
+// 29/12: foto da viagem entra pela avaliação do lugar.
 await t.getByRole('button', { name: 'Postar fotos' }).click();
-await t.getByLabel('Escolher fotos e vídeos').setInputFiles(['tools/e2e/foto-teste.jpg', 'tools/e2e/foto-teste.jpg']);
-// 28/12: foto de álbum sempre diz o lugar.
 await t.getByLabel('Procure o lugar da foto').fill('Olinda Art'); await t.waitForTimeout(2500);
-await t.locator('li button').filter({ hasText: /Olinda Art/ }).first().click(); await t.waitForTimeout(400);
-await t.getByRole('button', { name: 'Postar', exact: true }).click(); await t.waitForTimeout(6000);
-confere('foto postada na viagem pública', /postad/i.test((await t.locator('[role=status]').first().textContent().catch(() => '')) ?? ''));
+await t.locator('li button').filter({ hasText: /Olinda Art/ }).first().click(); await t.waitForTimeout(4000);
+const lugarDoTeste = t.url();
+const viagemDoTempo = await t.evaluate(() => new URLSearchParams(location.hash.split('?')[1]?.split('#')[0] ?? '').get('viagem'));
+await t.getByRole('radio', { name: '5 de 5' }).click();
+await t.getByLabel('Escolher fotos ou vídeos').setInputFiles(['tools/e2e/foto-teste.jpg', 'tools/e2e/foto-teste.jpg']);
+await t.getByLabel(/São minhas/).check();
+await t.getByRole('button', { name: 'Publicar' }).click(); await t.waitForTimeout(8000);
+confere('foto postada pela avaliação', (await t.getByRole('region', { name: 'Avaliações' }).locator('li img').count()) >= 2);
+await t.goto(URL + `#/viagem/${viagemDoTempo}`); await t.waitForTimeout(5000);
 
 const bia = await entrar('e2e.bia@bovair.com.br');
 await bia.goto(URL + '#/descobrir'); await bia.waitForTimeout(6000);
@@ -67,5 +72,18 @@ await t.getByRole('button', { name: 'Apagar viagem' }).click(); await t.waitForT
 confere('viagem apagada', /#\/viagens$/.test(t.url()));
 await bia.goto(URL + '#/viagens/galera'); await bia.waitForTimeout(4000);
 confere('sumiu do feed', !(await bia.locator('article', { hasText: 'Carnaval teste' }).count()));
+// Limpa a avaliação de teste e as fotos dela (direto, sem depender da tela).
+const lugarId = lugarDoTeste.match(/#\/lugar\/([^?#]+)/)?.[1];
+const limpou = await t.evaluate(async (lugar) => {
+  const k = Object.keys(localStorage).find((x) => x.includes('auth-token'));
+  const s = k ? JSON.parse(localStorage.getItem(k)) : null;
+  if (!s || !lugar) return false;
+  const SB = 'https://iunrivtuhwaytmwclmui.supabase.co'; const H = { apikey: 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG', Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' };
+  const fotos = await (await fetch(`${SB}/rest/v1/fotos_enviadas?select=caminho&user_id=eq.${s.user.id}&place_id=eq.${lugar}`, { headers: H })).json();
+  if (fotos.length) await fetch(`${SB}/storage/v1/object/fotos-enviadas`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: fotos.map((f) => f.caminho) }) });
+  await fetch(`${SB}/rest/v1/fotos_enviadas?user_id=eq.${s.user.id}&place_id=eq.${lugar}`, { method: 'DELETE', headers: H });
+  return (await fetch(`${SB}/rest/v1/avaliacoes?user_id=eq.${s.user.id}&place_id=eq.${lugar}`, { method: 'DELETE', headers: H })).ok;
+}, lugarId);
+confere('avaliação de teste apagada', limpou);
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');
 await b.close(); process.exit(erros.length ? 1 : 0);

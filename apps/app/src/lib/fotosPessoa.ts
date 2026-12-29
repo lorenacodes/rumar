@@ -17,18 +17,23 @@ export async function fotosDaPessoa(userId: string, limite = 60): Promise<FotoDa
   for (const balde of ['fotos-viagem', 'fotos-enviadas']) {
     for (const [k, v] of await assinar(balde, linhas.filter((l) => l.balde === balde).map((l) => l.caminho))) urls.set(k, v);
   }
-  return linhas.filter((l) => urls.has(`${l.balde}/${l.caminho}`)).map((l) => ({ ...l, url: urls.get(`${l.balde}/${l.caminho}`)! }));
+  // 29/12 (fundadora viu a mesma foto duas vezes): se o lugar já tem foto da avaliação, a do álbum da viagem não repete.
+  const comFotoNaAvaliacao = new Set(linhas.filter((l) => l.origem === 'lugar' && l.place_id).map((l) => l.place_id));
+  return linhas.filter((l) => urls.has(`${l.balde}/${l.caminho}`) && !(l.origem === 'viagem' && l.place_id && comFotoNaAvaliacao.has(l.place_id)))
+    .map((l) => ({ ...l, url: urls.get(`${l.balde}/${l.caminho}`)! }));
 }
 
 /** Até 5 fotos por viagem (para o feed deslizar no cartão). */
 export async function fotosDasViagens(ids: string[], porViagem = 5): Promise<Map<string, { id: string; url: string; place_id: string | null }[]>> {
   if (!ids.length) return new Map();
   const { data } = await supabase.rpc('fotos_das_viagens', { ids: ids.slice(0, 50), por_viagem: porViagem });
-  const linhas = (data ?? []) as { id: string; trip_id: string; caminho: string; place_id: string | null }[];
-  const urls = await assinar('fotos-viagem', linhas.map((l) => l.caminho));
+  const linhas = (data ?? []) as { id: string; trip_id: string; caminho: string; place_id: string | null; balde: string | null }[];
+  const balde = (l: { balde: string | null }) => l.balde ?? 'fotos-viagem';
+  const urls = new Map<string, string>();
+  for (const b of ['fotos-viagem', 'fotos-enviadas']) for (const [k, v] of await assinar(b, linhas.filter((l) => balde(l) === b).map((l) => l.caminho))) urls.set(k, v);
   const m = new Map<string, { id: string; url: string; place_id: string | null }[]>();
   for (const l of linhas) {
-    const u = urls.get(`fotos-viagem/${l.caminho}`); if (!u) continue;
+    const u = urls.get(`${balde(l)}/${l.caminho}`); if (!u) continue;
     m.set(l.trip_id, [...(m.get(l.trip_id) ?? []), { id: l.id, url: u, place_id: l.place_id ?? null }]);
   }
   return m;

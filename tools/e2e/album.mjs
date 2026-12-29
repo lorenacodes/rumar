@@ -13,24 +13,13 @@ await p.goto(URL + '#/viagens'); await p.waitForTimeout(3000);
 const feitas = p.getByRole('tab', { name: /Já feitas/ });
 if (await feitas.count()) { await feitas.click(); await p.waitForTimeout(800); }
 await p.getByRole('button', { name: /Recife/ }).first().click(); await p.waitForTimeout(4000);
-const antes = await p.locator('section[aria-label="Fotos da viagem"] img').count();
+// 29/12 (fundadora): um caminho só. "Postar fotos" pergunta o lugar e abre a avaliação dele (foto vai junto com a nota).
 await p.getByRole('button', { name: 'Postar fotos' }).click();
-await p.getByLabel('Escolher fotos e vídeos').setInputFiles('tools/e2e/foto-teste.jpg');
-// 28/12: toda foto do álbum diz o lugar.
+confere('pergunta onde foi a foto', await p.getByText('Onde foi a foto?').isVisible());
+confere('não tem mais envio solto no álbum', !(await p.getByLabel('Escolher fotos e vídeos').count()));
 await p.getByLabel('Procure o lugar da foto').fill('Marco Zero'); await p.waitForTimeout(2500);
-await p.locator('section[aria-label="Fotos da viagem"] li button, li button').filter({ hasText: /Marco Zero/ }).first().click(); await p.waitForTimeout(400);
-await p.getByLabel(/Legenda/).fill('Teste automático do álbum');
-await p.getByRole('button', { name: 'Postar', exact: true }).click(); await p.waitForTimeout(6000);
-confere('foto postada', /Foto postada/.test((await p.locator('[role=status]').first().textContent().catch(() => '')) ?? ''));
-confere('miniatura aparece', (await p.locator('section[aria-label="Fotos da viagem"] img').count()) === antes + 1);
-// Minhas fotos (D-082): a foto aparece na grade do perfil.
-const voltar = p.url();
-await p.goto(URL + '#/perfil/fotos'); await p.waitForTimeout(4000);
-confere('aparece em Minhas fotos', (await p.getByRole('list', { name: 'Fotos' }).locator('img').count()) >= 1);
-await p.goto(voltar); await p.waitForTimeout(5000);
-p.on('dialog', (d) => d.accept());
-await p.locator('section[aria-label="Fotos da viagem"] button[aria-label="Teste automático do álbum"]').first().click(); await p.waitForTimeout(800);
-await p.getByRole('button', { name: 'Apagar', exact: true }).click(); await p.waitForTimeout(3000);
-confere('foto apagada', (await p.locator('section[aria-label="Fotos da viagem"] img').count()) === antes);
+await p.locator('section[aria-label="Fotos da viagem"] li button').filter({ hasText: /Marco Zero/ }).first().click(); await p.waitForTimeout(4000);
+confere('abre a avaliação do lugar', /#\/lugar\/.+viagem=/.test(p.url()) && (await p.getByRole('radiogroup', { name: 'Nota' }).count()) === 1);
+confere('a avaliação aceita fotos', (await p.getByLabel('Escolher fotos ou vídeos').count()) === 1);
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');
 await b.close(); process.exit(erros.length ? 1 : 0);
