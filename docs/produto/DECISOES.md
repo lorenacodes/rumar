@@ -1696,3 +1696,9 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Cartas de arrastar: botão ao lado da busca (`?arrastar=1`).
 - O "não quero" das cartas fica na conta (tabela `lugares_pulados`, RLS própria), não só no aparelho. Fundadora: "arrastei e continua aparecendo".
 - Lacuna: nenhum dos 87 premiados de comer e beber tem foto. Até ter foto, o cartão vira uma medalha com o prêmio.
+
+## D-180 — Foto da viagem só com lugar (29/12/2026)
+- Fundadora: "só dê pra colocar uma foto da viagem se estiver associado a um local".
+- O banco agora exige o lugar: `viagem_fotos.place_id` é NOT NULL. O app já pedia o lugar ao postar.
+- A folha do carimbo não tem mais "álbum" solto no topo. A foto da viagem aparece dentro do lugar dela.
+- Se a avaliação do lugar já tem fotos, a do álbum não aparece de novo (em geral é a mesma imagem).

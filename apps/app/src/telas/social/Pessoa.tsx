@@ -460,7 +460,7 @@ async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
 }
 
 /** Folha do carimbo: média, cada lugar com a nota, o comentário e as fotos daquela avaliação. */
-type ExtraViagem = { id: string; ida: string; noites: number; quemVe?: string; nomes: string[]; total: number; fotos: { id: string; url: string }[]; roteiro: () => void; seguir?: () => void };
+type ExtraViagem = { id: string; ida: string; noites: number; quemVe?: string; nomes: string[]; total: number; fotos: { id: string; url: string; place_id?: string | null }[]; roteiro: () => void; seguir?: () => void };
 type LugarDoCarimbo = { id: string; nome: string; nota: number | null; comentario: string | null; fotos: string[] };
 function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: CidadePorLugar; userId: string; primeiro: string; onFechar: () => void; viagem?: ExtraViagem }) {
   const navegar = useNavigate();
@@ -475,7 +475,9 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
       ]);
       const avs = new Map(((av.data ?? []) as { place_id: string; nota: number | null; comentario: string | null }[]).map((a) => [a.place_id, a]));
       const fts = ((ft.data ?? []) as { place_id: string; caminho: string; tipo: string | null }[]).filter((f) => f.tipo !== 'video');
-      const ids = [...new Set([...avs.keys(), ...fts.map((f) => f.place_id)])].slice(0, 400);
+      // 29/12 (fundadora): foto da viagem só existe ligada a um lugar; aparece dentro do lugar, nunca solta no topo.
+      const daViagem = (viagem?.fotos ?? []).filter((f): f is { id: string; url: string; place_id: string } => Boolean(f.place_id));
+      const ids = [...new Set([...avs.keys(), ...fts.map((f) => f.place_id), ...daViagem.map((f) => f.place_id)])].slice(0, 400);
       const { data: lug } = ids.length ? await supabase.from('lugares').select('id, nome').eq('destino_id', c.destinoId).in('id', ids) : { data: [] };
       const daqui = (lug ?? []) as { id: string; nome: string }[];
       const aqui = new Set(daqui.map((l) => l.id));
@@ -483,18 +485,19 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
       const { data: ass } = minhas.length ? await supabase.storage.from('fotos-enviadas').createSignedUrls(minhas.map((f) => f.caminho), 60 * 60 * 6) : { data: [] };
       const urls = new Map<string, string[]>();
       (ass ?? []).forEach((x, k) => { if (x.signedUrl) urls.set(minhas[k]!.place_id, [...(urls.get(minhas[k]!.place_id) ?? []), x.signedUrl]); });
+      // Se a avaliação já tem fotos, a do álbum (em geral a mesma imagem) não repete.
+      for (const f of daViagem) if (aqui.has(f.place_id) && !urls.has(f.place_id)) urls.set(f.place_id, [f.url]);
+      for (const f of daViagem) if (aqui.has(f.place_id) && urls.get(f.place_id)?.[0] !== f.url && !fts.some((x) => x.place_id === f.place_id)) urls.set(f.place_id, [...new Set([...(urls.get(f.place_id) ?? []), f.url])]);
       setLugares(daqui.map((l) => ({ id: l.id, nome: l.nome, nota: avs.get(l.id)?.nota ?? null, comentario: avs.get(l.id)?.comentario?.trim() || null, fotos: urls.get(l.id) ?? [] }))
         .sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || b.fotos.length - a.fotos.length));
     })();
-  }, [c.destinoId, userId]);
+  }, [c.destinoId, userId, (viagem?.fotos ?? []).map((f) => f.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const quando = new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   // 29/12 (fundadora): a cidade não recebe nota direta; vale a média das notas dos lugares.
   const notasLugares = (lugares ?? []).map((l) => l.nota).filter((n): n is number => typeof n === 'number' && n > 0);
   const media = notasLugares.length ? Math.round((notasLugares.reduce((a, b) => a + b, 0) / notasLugares.length) * 10) / 10 : 0;
   const nomesAvaliados = new Set((lugares ?? []).map((l) => l.nome.toLowerCase()));
   const soRoteiro = (viagem?.nomes ?? []).filter((n) => !nomesAvaliados.has(n.toLowerCase()));
-  // No topo, só as fotos do álbum da viagem; as dos lugares ficam em cada avaliação (29/12).
-  const album = (viagem?.fotos ?? []).map((f) => f.url).slice(0, 8);
   return (
     <div className="perfil-folha-fundo" onClick={onFechar}>
       <div role="dialog" aria-modal="true" aria-label={c.cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
@@ -508,7 +511,6 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M5 5l14 14M19 5L5 19" /></svg>
           </button>
         </div>
-        {album.length ? <div className="carimbo-lugar-fotos">{album.map((u) => <button key={u} type="button" className="r-btn raio-proprio" onClick={() => setGrande(u)} aria-label="Ver foto"><img src={u} alt="" loading="lazy" /></button>)}</div> : null}
         {lugares === null ? <p aria-busy="true" style={{ color: 'var(--texto-sec)' }}>Carregando…</p> : (
           <ul className="carimbo-lugar-lista" aria-label={`Lugares em ${c.cidade}`}>
             {lugares.map((l) => (

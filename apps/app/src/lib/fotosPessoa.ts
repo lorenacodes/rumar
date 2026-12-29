@@ -21,15 +21,15 @@ export async function fotosDaPessoa(userId: string, limite = 60): Promise<FotoDa
 }
 
 /** Até 5 fotos por viagem (para o feed deslizar no cartão). */
-export async function fotosDasViagens(ids: string[], porViagem = 5): Promise<Map<string, { id: string; url: string }[]>> {
+export async function fotosDasViagens(ids: string[], porViagem = 5): Promise<Map<string, { id: string; url: string; place_id: string | null }[]>> {
   if (!ids.length) return new Map();
   const { data } = await supabase.rpc('fotos_das_viagens', { ids: ids.slice(0, 50), por_viagem: porViagem });
-  const linhas = (data ?? []) as { id: string; trip_id: string; caminho: string }[];
+  const linhas = (data ?? []) as { id: string; trip_id: string; caminho: string; place_id: string | null }[];
   const urls = await assinar('fotos-viagem', linhas.map((l) => l.caminho));
-  const m = new Map<string, { id: string; url: string }[]>();
+  const m = new Map<string, { id: string; url: string; place_id: string | null }[]>();
   for (const l of linhas) {
     const u = urls.get(`fotos-viagem/${l.caminho}`); if (!u) continue;
-    m.set(l.trip_id, [...(m.get(l.trip_id) ?? []), { id: l.id, url: u }]);
+    m.set(l.trip_id, [...(m.get(l.trip_id) ?? []), { id: l.id, url: u, place_id: l.place_id ?? null }]);
   }
   return m;
 }
