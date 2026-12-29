@@ -69,15 +69,19 @@ export function CabeEmQuanto({ lista, fotos, saida, inicial, fora }: { lista: De
   if (!saida) return null;
   const abas = (
     <div className="cabe-modo" role="tablist" aria-label="Como ir">
-      <button type="button" role="tab" className="r-btn raio-proprio" aria-selected={modo === 'aviao'} onClick={() => setModo('aviao')}>Avião</button>
-      <button type="button" role="tab" className="r-btn raio-proprio" aria-selected={modo === 'terra'} onClick={() => setModo('terra')}>Ônibus ou carona</button>
+      <button type="button" role="tab" className="r-btn raio-proprio" aria-selected={modo === 'aviao'} aria-label="Avião" onClick={() => setModo('aviao')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5.2l-2 1.5V21l3.5-1 3.5 1v-1.3l-2-1.5V13z" fill="currentColor" /></svg>
+      </button>
+      <button type="button" role="tab" className="r-btn raio-proprio" aria-selected={modo === 'terra'} aria-label="Ônibus ou carona" onClick={() => setModo('terra')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2v1.5a1 1 0 0 1-2 0V18H7v1.5a1 1 0 0 1-2 0V18a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 3v5h14V7zm2 7.5a1.2 1.2 0 1 0 0 .01zm10 0a1.2 1.2 0 1 0 0 .01z" fill="currentColor" /></svg>
+      </button>
     </div>
   );
   if (modo === 'terra' || !comFoto.length) {
     return (
       <section className="cabe vit-fileira" aria-label={`Por terra saindo de ${saida}`}>
-        <h2>Ida e volta saindo de {saida}</h2>
-        {abas}
+        <h2>Ida e volta saindo de {saida}<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>Distância em linha reta; pela estrada é um pouco mais. Ainda não há preço público de ônibus nem de carona no Brasil: os botões abrem a busca no Google e no BlaBlaCar.</Info></h2>
+        <div className="cabe-linha">{abas}<span className="cabe-nota">Até 700 km</span></div>
         <PorTerra saida={saida} />
       </section>
     );
@@ -86,15 +90,15 @@ export function CabeEmQuanto({ lista, fotos, saida, inicial, fora }: { lista: De
   const cabe = comFoto.filter((d) => d.voo.preco <= valor * 100).sort((a, b) => a.voo.preco - b.voo.preco);
   return (
     <section className="cabe vit-fileira" aria-label={`Passagens saindo de ${saida}`}>
-      <h2>Ida e volta saindo de {saida}</h2>
-      {abas}
-      <label className="cabe-filtro">
-        <span>Até <b>R$ {valor.toLocaleString('pt-BR')}</b></span>
+      <h2>Ida e volta saindo de {saida}<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{FONTE}</Info></h2>
+      <div className="cabe-linha">
+        {abas}
         <input type="range" min={min} max={max} step={50} value={valor} aria-label="Valor máximo da passagem de ida e volta"
           style={{ ['--pct' as string]: `${max > min ? ((valor - min) / (max - min)) * 100 : 100}%` }}
           onChange={(e) => setTeto(Number(e.target.value))} />
-      </label>
-      <p>{cabe.length ? `${cabe.length} ${cabe.length === 1 ? 'destino' : 'destinos'}, menor preço visto.` : 'Nada até esse valor. Arraste para mais.'}<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{FONTE}</Info></p>
+        <b className="cabe-valor">até R$ {valor.toLocaleString('pt-BR')}</b>
+      </div>
+      {cabe.length ? null : <p className="cabe-nota">Nada até esse valor. Arraste para mais.</p>}
       {cabe.length ? (
         <div role="list" className="fileira perto-fileira">
           {cabe.slice(0, 12).map((c) => (
@@ -143,7 +147,6 @@ function PorTerra({ saida }: { saida: string }) {
   if (!perto.length) return <p>Ainda não achamos cidades perto de {saida}.</p>;
   return (
     <>
-      <p>Até 700 km, de ônibus ou carona.<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>Distância em linha reta; pela estrada é um pouco mais. Ainda não há preço público de ônibus no Brasil: os botões abrem a busca no Google e no BlaBlaCar.</Info></p>
       <div role="list" className="fileira perto-fileira">
         {perto.map((d) => (
           <div key={d.id} role="listitem" className="perto-cartao terra-cartao">

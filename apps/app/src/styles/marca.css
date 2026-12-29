@@ -487,3 +487,25 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .terra-links { display: flex; gap: 6px; margin-top: 8px; }
 .terra-links a { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; border-radius: 8px; background: #fff; border: 1px solid rgba(60,40,20,.12); color: #C4532D; font: 600 13px/1 'Inter', sans-serif; text-decoration: none; }
 .perto-cartao .perto-foto.vit-medalha { background: linear-gradient(160deg, #D9764E 0%, #6E2C1E 100%); }
+.cabe-linha { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; }
+.cabe-linha .cabe-modo { margin: 0; flex: none; }
+.cabe-modo button { min-height: 32px; width: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.cabe-linha input[type=range] { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; height: 32px; background: transparent; }
+.cabe-linha input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #2F7D4F var(--pct), #E6DCD2 var(--pct)); }
+.cabe-linha input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #2F7D4F var(--pct), #E6DCD2 var(--pct)); }
+.cabe-linha input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: #fff; border: 2px solid #2F7D4F; box-shadow: 0 1px 5px rgba(0,0,0,.18); }
+.cabe-linha input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid #2F7D4F; }
+.cabe-valor { flex: none; font: 700 15px/1 'Inter', sans-serif; color: #2F7D4F; white-space: nowrap; }
+.cabe-nota { font-size: 14px; color: var(--texto-sec); }
+.cabe h2 .r-btn, .cabe h2 > span { font-weight: 400; }
+/* 29/12, fundadora: "cadê o terracota". Nada de marrom escuro no Descobrir. */
+.hoje { background: linear-gradient(150deg, #D9694C 0%, #C8553D 55%, #A8432F 100%); }
+.hoje h2 span, .hoje-texto small { color: rgba(255, 246, 236, .85); }
+.hoje-tile span.hoje-foto { background: rgba(255,255,255,.18); }
+.vit-bolso button[aria-checked='true'] { background: #C8553D; border-color: #C8553D; color: #fff; }
+.cabe-modo button[aria-selected='true'] { color: #C8553D; }
+.cabe-linha input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(to right, #C8553D var(--pct), #E6DCD2 var(--pct)); }
+.cabe-linha input[type=range]::-moz-range-track { background: linear-gradient(to right, #C8553D var(--pct), #E6DCD2 var(--pct)); }
+.cabe-linha input[type=range]::-webkit-slider-thumb { border-color: #C8553D; }
+.cabe-linha input[type=range]::-moz-range-thumb { border-color: #C8553D; }
+.cabe-valor { color: #C8553D; }
