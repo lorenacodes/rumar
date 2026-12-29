@@ -21,7 +21,7 @@ const FONTE = 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a to
 const dia = Math.floor(Date.now() / 864e5);
 
 type Foto = { url: string } | null;
-export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string; cidade?: string | null };
+export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string; cidade?: string | null; destino?: string | null };
 
 /**
  * Escolhe os três do dia: uma passagem, um lugar com história e um passeio de graça.
@@ -35,8 +35,13 @@ export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>
   if (m.dia !== dia) m = { dia, hoje: [], vistos: [...m.vistos, ...m.hoje].slice(-400) };
   const vistos = new Set(m.vistos);
   const voosItens: ItemHoje[] = (voos ?? []).filter((d) => fotos.get(d.destino.id)?.url).map((v) => ({
-    id: v.destino.id, nome: v.destino.nome, foto: fotos.get(v.destino.id)!.url, linha: `Ida e volta ${reais(v.voo.preco)}`, rota: `/cidade/${v.destino.id}`, cidade: v.destino.nome,
+    id: v.destino.id, nome: v.destino.nome, foto: fotos.get(v.destino.id)!.url, linha: v.destino.id.startsWith('br-') ? 'Brasil' : ((v.destino as { pais?: string }).pais ?? ''), rota: `/cidade/${v.destino.id}`, cidade: v.destino.nome, destino: v.destino.id,
   }));
+  // Os três no mesmo formato (29/12, fundadora): se temos a passagem para a cidade dos três, todos mostram
+  // "Ida e volta R$ X"; senão, nenhum mostra preço. Por isso, história e passeio grátis preferem cidades com passagem.
+  const preco = new Map((voos ?? []).map((d) => [d.destino.id, d.voo.preco]));
+  const comPreco = (l: ItemHoje[]) => { const c = l.filter((i) => i.destino && preco.has(i.destino)); return c.length ? c : l; };
+  historias = comPreco(historias); gratis = comPreco(gratis);
   const usadas = new Set<string>();
   const pegar = (lista: ItemHoje[]): ItemHoje | null => {
     if (!lista.length) return null;
@@ -51,7 +56,8 @@ export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>
   };
   const r = [voosItens, historias, gratis].map((l) => { const i = pegar(l); if (i?.cidade) usadas.add(i.cidade); return i; }).filter((x): x is ItemHoje => Boolean(x));
   if (r.length) localStorage.setItem('voalar.hoje', JSON.stringify(m));
-  return r;
+  const todosComPreco = r.length > 0 && r.every((i) => i.destino && preco.has(i.destino));
+  return r.map((i) => (todosComPreco ? { ...i, linha: `Ida e volta ${reais(preco.get(i.destino!)!)}` } : i));
 }
 
 export function HojeNoVoalar({ itens, temPreco }: { itens: ItemHoje[]; temPreco: boolean }) {

@@ -242,7 +242,6 @@ export function Descobrir() {
     <main className="tela" data-tela="descobrir" data-real="descobrir">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {destino && !trocando ? <Voltar rotulo="Todas as cidades" aoTocar={todasAsCidades} /> : null}
-        {!destino && !trocando && arrastar ? <Voltar rotulo="Descobrir" aoTocar={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('arrastar'); return n; }, { replace: false })} /> : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
           <div />
           {trocando ? <button type="button" className="r-btn" onClick={() => setTrocando(false)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Cancelar</button> : null}
@@ -278,7 +277,9 @@ export function Descobrir() {
             {arrastar ? (
               <>
                 {/* 29/12 (fundadora): as cartas de arrastar abrem só pelo botão ao lado da busca. */}
-                <div className="cartas-cheia">{cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}</div>
+                <div className="cartas-cheia">
+                  <span className="cartas-cheia-voltar"><Voltar rotulo="Descobrir" sobreFoto aoTocar={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('arrastar'); return n; }, { replace: false })} /></span>
+                  {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}</div>
               </>
             ) : (
               <>

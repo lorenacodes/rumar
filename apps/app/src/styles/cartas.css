@@ -62,3 +62,12 @@ html:not(.modo-design) .tela button.r-btn.cartas-desfazer:disabled { opacity: .4
 .cartas-cheia .cartas-mesa { height: calc(100dvh - 232px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; max-height: none; }
 .cartas-cheia .cartas-aviso { min-height: 0; margin: 0; }
 .cartas-cheia .cartas-acoes { margin-top: 10px; }
+/* 29/12 (2): carta do topo até o menu; voltar e desfazer flutuam sobre a foto. */
+.cartas-cheia { position: relative; margin-top: -8px; }
+.cartas-cheia .cartas { margin-top: 0; }
+.cartas-cheia .cartas-mesa { height: calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.cartas-cheia-voltar { position: absolute; z-index: 30; top: 14px; left: 14px; }
+.cartas-cheia .cartas-acoes { position: absolute; z-index: 30; top: 14px; right: 14px; margin: 0; }
+html:not(.modo-design) .tela .cartas-cheia button.r-btn.cartas-desfazer { width: 44px; height: 44px; padding: 0 !important; justify-content: center; gap: 0; font-size: 0; border: 0; border-radius: 50% !important; background: rgba(20, 14, 10, .45); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+html:not(.modo-design) .tela .cartas-cheia button.r-btn.cartas-desfazer svg { width: 20px; height: 20px; }
+html:not(.modo-design) .tela .cartas-cheia button.r-btn.cartas-desfazer:disabled { display: none; }

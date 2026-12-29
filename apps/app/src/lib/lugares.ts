@@ -482,3 +482,52 @@ export async function fontesDoLugar(id: string): Promise<{ url: string; titulo: 
   const { data } = await supabase.from('lugar_fontes').select('url, titulo, tipo').eq('lugar_id', id).order('consultado_em', { ascending: false }).limit(6);
   return (data ?? []) as { url: string; titulo: string | null; tipo: string }[];
 }
+
+/**
+ * Baralho do Descobrir (29/12, fundadora): a cada 5 cartas, 3 do Brasil e 2 de fora, e cada uma de um tema:
+ * praia, arte e cultura, natureza, muito visitado e lugar curioso. As 2 vagas de fora giram a cada bloco,
+ * para aparecer praia lá fora e lugar curioso aqui também.
+ */
+const TEMAS_BARALHO: (CategoriaLugar | 'curiosos')[] = ['praias', 'museus', 'parques', 'atracoes', 'curiosos'];
+let cidadesBaralho: Promise<{ br: string[]; fora: string[]; nomes: Map<string, string> }> | null = null;
+function cidadesDoBaralho() {
+  cidadesBaralho ??= (async () => {
+    const [br, fora] = await Promise.all([
+      supabase.from('destinos').select('id, nome').like('id', 'br-%').order('peso', { ascending: false }).limit(60),
+      supabase.from('destinos').select('id, nome').not('id', 'like', 'br-%').order('peso', { ascending: false }).limit(60),
+    ]);
+    const l = (r: { data: unknown }) => (r.data ?? []) as { id: string; nome: string }[];
+    return { br: l(br).map((d) => d.id), fora: l(fora).map((d) => d.id), nomes: new Map([...l(br), ...l(fora)].map((d) => [d.id, d.nome])) };
+  })();
+  return cidadesBaralho;
+}
+export async function baralhoMisto(pagina: number, temFotoBoa: (i: ItemFeed) => boolean): Promise<{ itens: ItemFeed[]; nomes: Map<string, string>; fim: boolean }> {
+  const { br, fora, nomes } = await cidadesDoBaralho();
+  const sorteio = (ids: string[]) => embaralhar(ids, GIRO + pagina).slice(0, 30);
+  const busca = (ids: string[], tema: CategoriaLugar | 'curiosos') => (tema === 'curiosos'
+    ? supabase.rpc('lugares_curiosos', { ids: sorteio(ids), pagina, por_pagina: 8 })
+    : supabase.rpc('mural_geral', { ids: sorteio(ids), cat: tema === 'museus' ? (['museus', 'cultura', 'historico'] as const)[pagina % 3] : tema, pagina, por_pagina: 8 }))
+    .then((r) => embaralhar(((r.data ?? []) as ItemFeed[]).filter(temFotoBoa), GIRO + pagina));
+  const pools = await Promise.all(TEMAS_BARALHO.flatMap((t) => [busca(br, t), busca(fora, t)]));
+  // Contra o "mais do mesmo": a ordem dos temas muda a cada bloco; nunca a mesma cidade duas vezes na página;
+  // nunca dois seguidos do mesmo país (fora) ou da mesma cidade (Brasil).
+  const itens: ItemFeed[] = [];
+  const usados = new Set<string>();
+  const cidadesUsadas = new Set<string>();
+  const regiao = (d: string) => (d.startsWith('br-') ? d : d.split('-')[0]!);
+  for (let bloco = 0; bloco < 2; bloco++) {
+    const n = pagina * 2 + bloco;
+    const deFora = new Set([(n * 2) % 5, (n * 2 + 1) % 5]);
+    const ordem = embaralhar([0, 1, 2, 3, 4], GIRO + n * 7);
+    for (const s of ordem) {
+      const anterior = itens.at(-1)?.destino_id;
+      const serve = (x: ItemFeed) => !usados.has(x.id) && !cidadesUsadas.has(x.destino_id) && (!anterior || regiao(x.destino_id) !== regiao(anterior));
+      const p = pools[s * 2 + (deFora.has(s) ? 1 : 0)]!;
+      const outro = pools[s * 2 + (deFora.has(s) ? 0 : 1)]!;
+      const i = p.find(serve) ?? outro.find(serve) ?? p.find((x) => !usados.has(x.id));
+      if (i) { usados.add(i.id); cidadesUsadas.add(i.destino_id); itens.push(i); }
+    }
+  }
+  guardar(itens);
+  return { itens, nomes, fim: pagina > 30 || itens.length === 0 };
+}

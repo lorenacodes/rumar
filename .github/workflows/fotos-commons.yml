@@ -19,8 +19,13 @@ on:
         description: 'Só estas cidades (ids separados por vírgula; vazio = por região)'
         required: false
         default: ''
+      mundo:
+        description: 'Fora do Brasil (true/false). 29/12: 8.221 lugares de fora nunca procurados'
+        required: false
+        default: 'false'
   schedule:
     - cron: '41 6 * * *' # 1 por dia: a busca no Commons esgotou (cada lugar é revisto a cada 90 dias)
+    - cron: '17 15 * * *' # fora do Brasil (29/12), até esgotar
   push:
     branches: [main]
     paths:
@@ -50,4 +55,10 @@ jobs:
           REGIAO: ${{ inputs.regiao || 'nordeste' }}
           META: ${{ inputs.meta || '1000' }}
           DESTINOS: ${{ inputs.destinos || '' }}
-        run: node tools/dados/fotos-commons.mjs --pais br --regiao "$REGIAO" --meta "$META" --destinos "$DESTINOS" --minutos 150
+          MUNDO: ${{ inputs.mundo == 'true' || github.event.schedule == '17 15 * * *' }}
+        run: |
+          if [ "$MUNDO" = "true" ]; then
+            node tools/dados/fotos-commons.mjs --meta "$META" --minutos 150
+          else
+            node tools/dados/fotos-commons.mjs --pais br --regiao "$REGIAO" --meta "$META" --destinos "$DESTINOS" --minutos 150
+          fi

@@ -1744,3 +1744,11 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   - Cada item do "Hoje no voalar" tem nome e uma linha curta: preço, país ou "De graça, cidade".
   - Os itens do "Hoje no voalar" nunca se repetem: o aparelho guarda o que a pessoa já viu, e um item só volta depois que todos do mesmo tipo passaram. Nunca dois da mesma cidade no mesmo dia.
   - Premiados: a busca pelo nome acha os restaurantes no Wikidata, mas nenhum tem foto livre. Continua a medalha com o prêmio.
+- Ajuste 4 (29/12, fundadora):
+  - **Cartas de arrastar ocupam a tela.** A carta vai do topo até o menu, sem título. O voltar e o desfazer (só o ícone, só depois da 1ª carta) ficam por cima da foto.
+  - **Baralho misto.** A cada 5 cartas: 3 do Brasil e 2 de fora.
+    - Um tema por carta: praia, arte e cultura (alterna museu, centro cultural e histórico), natureza, muito visitado e lugar curioso.
+    - As vagas de fora giram a cada bloco, e a ordem dos temas também.
+    - Nunca a mesma cidade duas vezes na página, nem duas seguidas do mesmo país.
+  - **Hoje no voalar, sempre no mesmo formato.** Ou os três mostram "Ida e volta R$ X" (história e passeio grátis preferem cidades com passagem), ou nenhum mostra preço e os três mostram o lugar.
+  - **Fotos.** O Commons nunca tinha sido procurado fora do Brasil (8.221 lugares sem foto, 1.269 famosos). O workflow "Fotos por localização" ganhou a opção mundo e roda todo dia às 15h17 UTC até esgotar.

@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 import '../../styles/feed.css';
 import { DESTINO_CURADORIA, horarioLegivel, LUGARES } from '../../lib/catalogo';
-import { basePorId, capasPorCategoria, type CategoriaLugar, CATEGORIAS_LUGAR, type Destino, feedLugares, type LugarBase, lugaresCuriosos, muralGeral, nomeTipo, ORDEM_CATEGORIAS, paraLugar } from '../../lib/lugares';
+import { basePorId, capasPorCategoria, type CategoriaLugar, CATEGORIAS_LUGAR, type Destino, feedLugares, type LugarBase, baralhoMisto, lugaresCuriosos, muralGeral, nomeTipo, ORDEM_CATEGORIAS, paraLugar } from '../../lib/lugares';
 import { afinidade, filtrar, NOME_CATEGORIA, type Lugar } from '../../lib/planejador';
 import { listarViagens } from '../../lib/viagens';
 import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
@@ -300,6 +300,7 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
   const [fim, setFim] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const ids = cidades.map((c) => c.destino_id);
+  const nomesExtras = useRef(new Map<string, string>());
   const nome = useMemo(() => new Map(cidades.map((c) => [c.destino_id, c.nome])), [cidades]);
   const chave = ids.join(',');
 
@@ -308,15 +309,20 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
     if (fim || !ids.length) return;
     let vivo = true;
     setCarregando(true);
-    void (categoria === 'curiosos' ? lugaresCuriosos(ids, pagina) : muralGeral(ids, pagina, categoria)).then(({ itens, fim: acabou }) => {
+    // Sem filtro: baralho misto (3 do Brasil e 2 de fora a cada 5, um tema por carta).
+    const carregar = !categoria
+      ? baralhoMisto(pagina, (b) => Boolean(b.foto)).then((r) => { r.nomes.forEach((v, k) => nomesExtras.current.set(k, v)); return r; })
+      : categoria === 'curiosos' ? lugaresCuriosos(ids, pagina) : muralGeral(ids, pagina, categoria);
+    void carregar.then(({ itens, fim: acabou }) => {
       if (!vivo) return;
       // D-100: no mural geral só entra o que tem foto (as imagens são o principal); sem foto continua na lista da cidade.
       let novos = itens.map(deBase).filter((x) => (x.curadoria ? temFoto(x.id) : Boolean(x.foto || x.ilustrativa)));
       if (preferencias) {
-        if (!categoria) novos = novos.filter((x) => !x.lugar || filtrar([x.lugar], preferencias).length > 0);
-        // Dentro da página, o que combina com o jeito de viajar vem antes (sem juntar uma cidade só).
-        const pontos = (x: Post) => (x.lugar ? afinidade(x.lugar, preferencias).pontos : 0);
-        novos = [...novos].sort((a, b) => pontos(b) - pontos(a));
+        // No baralho misto a ordem é a regra (Brasil/fora e temas); o jeito de viajar só ordena os filtros.
+        if (categoria) {
+          const pontos = (x: Post) => (x.lugar ? afinidade(x.lugar, preferencias).pontos : 0);
+          novos = [...novos].sort((a, b) => pontos(b) - pontos(a));
+        }
       }
       setPosts((atual) => [...atual, ...novos.filter((x) => !atual.some((y) => y.id === x.id || (!!x.foto && y.foto === x.foto)))]);
       setFim(acabou);
@@ -327,7 +333,7 @@ export function FeedGeral({ cidades, aoAbrir }: { cidades: { destino_id: string;
 
 
   const cartas = useMemo<CartaLugar[]>(() => posts.map((p) => ({
-    id: p.id, nome: p.nome, cidade: nome.get(basePorId(p.id)?.destino_id ?? '') ?? '', tipo: p.tipo, foto: p.foto, curadoria: p.curadoria, curioso: p.curioso, gratuito: p.gratuito, categoria: p.categoria ?? p.lugar?.categoria ?? null, tipoBase: basePorId(p.id)?.tipo ?? null,
+    id: p.id, nome: p.nome, cidade: nome.get(basePorId(p.id)?.destino_id ?? '') ?? nomesExtras.current.get(basePorId(p.id)?.destino_id ?? '') ?? '', tipo: p.tipo, foto: p.foto, curadoria: p.curadoria, curioso: p.curioso, gratuito: p.gratuito, categoria: p.categoria ?? p.lugar?.categoria ?? null, tipoBase: basePorId(p.id)?.tipo ?? null,
   })), [posts, nome]);
   return (
     <section aria-label="Mural de lugares">
