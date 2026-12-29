@@ -14,7 +14,6 @@ export function Tela5_4() {
     <main className="tela" data-tela="5.4">
       <div style={{ padding: '22px 20px 0' }}>
         <Voltar />
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Guardar o plano</div>
         <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Esse e-mail já está no Voalar.</h1>
         <p style={{ margin: 0, fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', marginTop: '8px' }}>
           Achamos uma conta com {email}. Entre nela e escolha o que fazer com o plano deste aparelho.

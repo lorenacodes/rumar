@@ -4,7 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useSessao } from '../../conta/servico';
 import { acompanharMensagens, apagarMensagem, mensagensNaoLidas, conversaCom, enviarMensagem, marcarLidas, MAX_MENSAGEM, mensagensDaConversa, minhasConversas, podeMandarMensagem, type Conversa, type MensagemDireta } from '../../lib/mensagens';
 import { perfilPublico } from '../../lib/social';
-import { eu } from '../../lib/viagens';
+import { eu, viagensDoPerfil } from '../../lib/viagens';
+import { fotoDoDestino } from '../../lib/storyViagem';
 import { Avatar } from '../../ui/avatar';
 import { Voltar } from '../../ui/pecas';
 import '../../styles/mensagens.css';
@@ -97,6 +98,10 @@ export function ConversaDireta() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [apagar, setApagar] = useState<string | null>(null);
   const fim = useRef<HTMLDivElement>(null);
+  const campo = useRef<HTMLTextAreaElement>(null);
+  // 29/12 (fundadora: "toda parte é uma experiência"): a conversa começa como um cartão-postal da última cidade dela.
+  const [ultima, setUltima] = useState<{ cidade: string; foto: string | null } | null>(null);
+  const [voou, setVoou] = useState(false);
 
   useEffect(() => { if (sessao === null) navegar('/entrar'); }, [sessao]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -105,6 +110,13 @@ export function ConversaDireta() {
     void perfilPublico(outro).then((p) => setNome(p?.display_name ?? 'Viajante'));
     void podeMandarMensagem(outro).then(setPode);
     void conversaCom(outro).then((c) => { setConversa(c); if (!c) setMsgs([]); });
+    void viagensDoPerfil(outro).then(async (vs) => {
+      const hoje = new Date().toISOString().slice(0, 10);
+      const v = vs.filter((x) => x.data_ida <= hoje).sort((a, b) => b.data_ida.localeCompare(a.data_ida))[0];
+      if (!v) return;
+      const f = await fotoDoDestino(v.destino_id ?? null).catch(() => null);
+      setUltima({ cidade: v.destino.split(',')[0]!.trim(), foto: f?.url ?? null });
+    }).catch(() => undefined);
   }, [sessao, outro]);
   useEffect(() => {
     if (!conversa) return;
@@ -121,7 +133,7 @@ export function ConversaDireta() {
     const r = await enviarMensagem(outro, t);
     setEnviando(false);
     if (r.ok) {
-      setTexto('');
+      setTexto(''); setVoou(true); setTimeout(() => setVoou(false), 650);
       if (!conversa) { const c = await conversaCom(outro); setConversa(c); }
       else setMsgs((m) => [...(m ?? []), { id: r.id, conversa_id: conversa, autor: meuId ?? '', texto: t, criada_em: new Date().toISOString(), lida_em: null }]);
     } else setAviso(r.motivo === 'nao_pode' ? 'Não dá para mandar mensagem para esta pessoa.' : r.motivo === 'devagar' ? 'Muitas mensagens seguidas. Espere um pouco.' : 'Não foi. Tente de novo.');
@@ -139,8 +151,8 @@ export function ConversaDireta() {
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
         <button type="button" className="r-btn dm-quem" onClick={() => navegar(`/pessoa/${outro}`)}>
-          {nome ? <Avatar userId={outro} nome={nome} tamanho={36} /> : null}
-          <b>{nome}</b>
+          <span className="dm-quem-selo">{nome ? <Avatar userId={outro} nome={nome} tamanho={38} /> : null}</span>
+          <span className="dm-quem-t"><b>{nome}</b>{ultima ? <small>Esteve em {ultima.cidade}</small> : <small>Ver perfil</small>}</span>
         </button>
       </header>
       <div className="dm-fio" aria-live="polite">
@@ -162,9 +174,24 @@ export function ConversaDireta() {
           );
         }) : (
           <div className="dm-comeco">
-            {nome ? <Avatar userId={outro} nome={nome} tamanho={72} /> : null}
-            <b>{nome}</b>
-            <span>{pode === false ? '' : `Diga oi para ${primeiro}.`}</span>
+            <div className="dm-postal">
+              <div className="dm-postal-foto" style={ultima?.foto ? { backgroundImage: `url("${ultima.foto}")` } : undefined}>
+                <span className="dm-postal-carimbo" aria-hidden="true"><i>voalar</i><b>{new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')}</b></span>
+                <span className="dm-postal-cidade">{ultima ? `Saudações de ${ultima.cidade}` : 'Boa viagem'}</span>
+              </div>
+              <div className="dm-postal-verso">
+                <span className="dm-postal-selo">{nome ? <Avatar userId={outro} nome={nome} tamanho={44} /> : null}</span>
+                <span className="dm-postal-para">Para <b>{primeiro}</b></span>
+                <span className="dm-postal-linha" /><span className="dm-postal-linha" />
+              </div>
+            </div>
+            {pode !== false ? (
+              <div className="dm-ideias" role="group" aria-label="Ideias para começar">
+                {[ultima ? `Como foi em ${ultima.cidade}?` : 'Oi! Para onde vai a próxima viagem?', 'Me indica um lugar?', 'Bora viajar junto?'].map((t) => (
+                  <button key={t} type="button" className="r-btn raio-proprio" onClick={() => { setTexto(t); campo.current?.focus(); }}>{t}</button>
+                ))}
+              </div>
+            ) : null}
           </div>
         )}
         <div ref={fim} />
@@ -175,10 +202,10 @@ export function ConversaDireta() {
         <form className="dm-escrever" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
           {aviso ? <p role="alert">{aviso}</p> : null}
           <div>
-            <textarea value={texto} maxLength={MAX_MENSAGEM} rows={1} placeholder="Mensagem" aria-label="Escreva sua mensagem"
+            <textarea ref={campo} value={texto} maxLength={MAX_MENSAGEM} rows={1} placeholder={`Escreva para ${primeiro}`} aria-label="Escreva sua mensagem"
               onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void enviar(); } }} />
-            <button type="submit" className="r-btn dm-enviar raio-proprio" disabled={!texto.trim() || enviando || pode === null} aria-label="Enviar">
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor" /></svg>
+            <button type="submit" className={`r-btn dm-enviar raio-proprio${voou ? ' voou' : ''}`} disabled={!texto.trim() || enviando || pode === null} aria-label="Enviar">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
             </button>
           </div>
         </form>

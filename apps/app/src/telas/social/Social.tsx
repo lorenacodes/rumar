@@ -40,7 +40,6 @@ export function Social() {
       <main className="tela" data-tela="social" data-real="social">
         <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
           <Voltar para="/perfil" />
-          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Perfil · Amigos</div>
           <h1 style={titulo}>Viaje com amigos.</h1>
           <p style={{ fontSize: '16px', lineHeight: '24px' }}>Adicione amigos, veja os roteiros que eles compartilham e planejem a mesma viagem juntos.</p>
         </div>
@@ -61,7 +60,6 @@ export function Social() {
     <main className="tela" data-tela="social" data-real="social">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         <Voltar para="/perfil" />
-          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Perfil · Amigos</div>
         <h1 style={titulo}>Amigos e viagens.</h1>
         {meu ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)', marginTop: '4px' }}>Você é <b style={{ color: 'var(--texto)' }}>@{meu}</b>: passe esse nome para seus amigos te acharem.</div> : null}
         {meu === null ? (

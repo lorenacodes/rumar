@@ -95,7 +95,6 @@ export function Tela5_5() {
     <main className="tela" data-tela="5.5">
       <div style={{ padding: '22px 20px 0' }}>
         <Voltar />
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>{tipoCodigo === 'signup' ? 'Guardar o plano' : 'Trocar o e-mail'}</div>
         <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Digite o código.</h1>
         <p style={{ margin: 0, fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', marginTop: '8px' }}>
           Enviamos {digitos} números para {email}.

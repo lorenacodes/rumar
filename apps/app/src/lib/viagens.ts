@@ -582,3 +582,25 @@ export function textoMotivo(v: Pick<Viagem, 'motivo' | 'evento'>): string | null
   if (!v.motivo || v.motivo === 'passeio') return null;
   return v.motivo === 'evento' && v.evento ? `Evento: ${v.evento}` : NOME_MOTIVO[v.motivo];
 }
+
+// ---------------------------------------------------------------- quanto custou (29/12, fundadora)
+// Depois da viagem a pessoa diz quanto pagou de passagem e de hospedagem (total, em reais).
+// Fica em trip_spend: só quem está na viagem vê. A hospedagem entra, sem nome, na média por noite (D-114).
+const TOTAL_INFORMADO = { passagem: 'Passagem (total)', hospedagem: 'Hospedagem (total)' } as const;
+export type CustoInformado = { passagem: number; hospedagem: number };
+export async function custoInformado(tripId: string): Promise<CustoInformado> {
+  const { data } = await supabase.from('trip_spend').select('categoria, valor_centavos').eq('trip_id', tripId).in('descricao', Object.values(TOTAL_INFORMADO));
+  const r: CustoInformado = { passagem: 0, hospedagem: 0 };
+  for (const g of (data ?? []) as { categoria: keyof CustoInformado; valor_centavos: number }[]) if (g.categoria in r) r[g.categoria] = g.valor_centavos;
+  return r;
+}
+export async function informarCusto(tripId: string, cat: keyof CustoInformado, centavos: number, data: string): Promise<boolean> {
+  const apagou = await supabase.from('trip_spend').delete().eq('trip_id', tripId).eq('descricao', TOTAL_INFORMADO[cat]);
+  if (apagou.error) return false;
+  if (!centavos) return true;
+  const { error } = await supabase.from('trip_spend').insert({
+    trip_id: tripId, data, categoria: cat, descricao: TOTAL_INFORMADO[cat], valor_centavos: centavos,
+    moeda: 'BRL', moeda_ref: 'BRL', valor_ref_centavos: centavos, criado_por: await eu(),
+  });
+  return !error;
+}

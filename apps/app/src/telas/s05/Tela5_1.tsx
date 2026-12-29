@@ -76,7 +76,6 @@ export function Tela5_1() {
         <div style={{ padding: '24px 20px 0' }}>
         <Voltar />
         <MarcaQuadrada />
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '36px' }}>Que bom ver você de volta</div>
         <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Entrar.</h1>
         <Campo id="email" rotulo="E-mail" type="email" autoComplete="email" inputMode="email" placeholder="nome@exemplo.com" valor={email} aoMudar={(v) => (setErro(null), setEmail(v))} erro={erro === 'email'} />
         <Campo id="senha" rotulo="Senha" type="password" autoComplete="current-password" placeholder="••••••••" valor={senha} aoMudar={setSenha} />
@@ -141,7 +140,6 @@ export function Tela5_2(props: {
         }}>
         <div style={{ padding: '22px 20px 0' }}>
           <Voltar />
-          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>voalar</div>
           <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>Entrar.</h1>
           <div style={{ marginTop: '18px' }}>
             <Campo id="email" rotulo="E-mail" type="email" autoComplete="email" valor={props.email} aoMudar={props.setEmail} rotuloStyle={{ marginTop: 0 }} />

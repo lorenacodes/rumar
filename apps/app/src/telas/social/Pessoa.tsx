@@ -1,9 +1,13 @@
 import { Logo } from '../../ui/logo';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Estrelas } from '../../ui/estrelas';
 import { Info } from '../../ui/info';
 import { podeMandarMensagem } from '../../lib/mensagens';
+import { CATEGORIAS_LUGAR, nomeTipo, procurarNaCidade, type LugarBase } from '../../lib/lugares';
+import { adicionarVisitado, custoInformado, informarCusto } from '../../lib/viagens';
+import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useMensagensNaoLidas } from './Mensagens';
 
 import { hojeLocal } from '../../lib/datas';
@@ -453,30 +457,32 @@ async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
     .sort((a, b) => b.data.localeCompare(a.data));
 }
 
-/** Folha do carimbo de uma cidade sem viagem: fotos da pessoa ali e os lugares que ela avaliou. */
-type ExtraViagem = { noites: number; quemVe?: string; nomes: string[]; total: number; fotos: { id: string; url: string }[]; roteiro: () => void; seguir?: () => void };
+/** Folha do carimbo: média, cada lugar com a nota, o comentário e as fotos daquela avaliação. */
+type ExtraViagem = { id: string; ida: string; noites: number; quemVe?: string; nomes: string[]; total: number; fotos: { id: string; url: string }[]; roteiro: () => void; seguir?: () => void };
+type LugarDoCarimbo = { id: string; nome: string; nota: number | null; comentario: string | null; fotos: string[] };
 function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: CidadePorLugar; userId: string; primeiro: string; onFechar: () => void; viagem?: ExtraViagem }) {
   const navegar = useNavigate();
-  const [lugares, setLugares] = useState<{ id: string; nome: string; nota: number | null }[] | null>(null);
-  const [fotos, setFotos] = useState<string[]>([]);
+  const souEu = !primeiro;
+  const [lugares, setLugares] = useState<LugarDoCarimbo[] | null>(null);
+  const [grande, setGrande] = useState<string | null>(null);
   useEffect(() => {
     void (async () => {
       const [av, ft] = await Promise.all([
-        supabase.from('avaliacoes').select('place_id, nota').eq('user_id', userId).limit(500),
+        supabase.from('avaliacoes').select('place_id, nota, comentario').eq('user_id', userId).limit(500),
         supabase.from('fotos_enviadas').select('place_id, caminho, tipo').eq('user_id', userId).eq('status', 'aprovada').limit(500),
       ]);
-      const notas = new Map(((av.data ?? []) as { place_id: string; nota: number | null }[]).map((a) => [a.place_id, a.nota]));
-      const fts = (ft.data ?? []) as { place_id: string; caminho: string; tipo: string | null }[];
-      const ids = [...new Set([...notas.keys(), ...fts.map((f) => f.place_id)])].slice(0, 400);
+      const avs = new Map(((av.data ?? []) as { place_id: string; nota: number | null; comentario: string | null }[]).map((a) => [a.place_id, a]));
+      const fts = ((ft.data ?? []) as { place_id: string; caminho: string; tipo: string | null }[]).filter((f) => f.tipo !== 'video');
+      const ids = [...new Set([...avs.keys(), ...fts.map((f) => f.place_id)])].slice(0, 400);
       const { data: lug } = ids.length ? await supabase.from('lugares').select('id, nome').eq('destino_id', c.destinoId).in('id', ids) : { data: [] };
       const daqui = (lug ?? []) as { id: string; nome: string }[];
-      setLugares(daqui.map((l) => ({ id: l.id, nome: l.nome, nota: notas.get(l.id) ?? null })).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)));
       const aqui = new Set(daqui.map((l) => l.id));
-      const caminhos = fts.filter((f) => aqui.has(f.place_id) && f.tipo !== 'video').map((f) => f.caminho).slice(0, 6);
-      if (caminhos.length) {
-        const { data: ass } = await supabase.storage.from('fotos-enviadas').createSignedUrls(caminhos, 60 * 60 * 6);
-        setFotos((ass ?? []).map((x) => x.signedUrl).filter((u): u is string => Boolean(u)));
-      }
+      const minhas = fts.filter((f) => aqui.has(f.place_id)).slice(0, 60);
+      const { data: ass } = minhas.length ? await supabase.storage.from('fotos-enviadas').createSignedUrls(minhas.map((f) => f.caminho), 60 * 60 * 6) : { data: [] };
+      const urls = new Map<string, string[]>();
+      (ass ?? []).forEach((x, k) => { if (x.signedUrl) urls.set(minhas[k]!.place_id, [...(urls.get(minhas[k]!.place_id) ?? []), x.signedUrl]); });
+      setLugares(daqui.map((l) => ({ id: l.id, nome: l.nome, nota: avs.get(l.id)?.nota ?? null, comentario: avs.get(l.id)?.comentario?.trim() || null, fotos: urls.get(l.id) ?? [] }))
+        .sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || b.fotos.length - a.fotos.length));
     })();
   }, [c.destinoId, userId]);
   const quando = new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -485,7 +491,8 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
   const media = notasLugares.length ? Math.round((notasLugares.reduce((a, b) => a + b, 0) / notasLugares.length) * 10) / 10 : 0;
   const nomesAvaliados = new Set((lugares ?? []).map((l) => l.nome.toLowerCase()));
   const soRoteiro = (viagem?.nomes ?? []).filter((n) => !nomesAvaliados.has(n.toLowerCase()));
-  const todasFotos = [...(viagem?.fotos ?? []).map((f) => f.url), ...fotos].slice(0, 8);
+  // No topo, só as fotos do álbum da viagem; as dos lugares ficam em cada avaliação (29/12).
+  const album = (viagem?.fotos ?? []).map((f) => f.url).slice(0, 8);
   return (
     <div className="perfil-folha-fundo" onClick={onFechar}>
       <div role="dialog" aria-modal="true" aria-label={c.cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
@@ -499,26 +506,107 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M5 5l14 14M19 5L5 19" /></svg>
           </button>
         </div>
-        {todasFotos.length ? <div className="carimbo-lugar-fotos">{todasFotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}</div> : null}
-        {lugares === null ? <p aria-busy="true" style={{ color: 'var(--texto-sec)' }}>Carregando…</p> : lugares.length || soRoteiro.length ? (
+        {album.length ? <div className="carimbo-lugar-fotos">{album.map((u) => <button key={u} type="button" className="r-btn raio-proprio" onClick={() => setGrande(u)} aria-label="Ver foto"><img src={u} alt="" loading="lazy" /></button>)}</div> : null}
+        {lugares === null ? <p aria-busy="true" style={{ color: 'var(--texto-sec)' }}>Carregando…</p> : (
           <ul className="carimbo-lugar-lista" aria-label={`Lugares em ${c.cidade}`}>
             {lugares.map((l) => (
-              <li key={l.id}><button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)}>
-                <b>{l.nome}</b>{l.nota ? <Pontos nota={l.nota} /> : null}<svg className="seta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </button></li>
+              <li key={l.id} className="carimbo-av">
+                <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)}>
+                  <b>{l.nome}</b>{l.nota ? <Estrelas nota={l.nota} tamanho={15} /> : null}<svg className="seta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
+                {l.comentario ? <p className="carimbo-av-texto">{l.comentario}</p> : null}
+                {l.fotos.length ? (
+                  <div className="carimbo-av-fotos">
+                    {l.fotos.map((u) => <button key={u} type="button" className="r-btn raio-proprio" onClick={() => setGrande(u)} aria-label={`Foto em ${l.nome}`}><img src={u} alt="" loading="lazy" /></button>)}
+                  </div>
+                ) : null}
+              </li>
             ))}
             {soRoteiro.map((n) => <li key={n} className="carimbo-lugar-nome"><b>{n}</b></li>)}
             {viagem && viagem.total > viagem.nomes.length ? <li className="carimbo-lugar-nome"><span>e mais {viagem.total - viagem.nomes.length} {viagem.total - viagem.nomes.length === 1 ? 'parada' : 'paradas'}</span></li> : null}
+            {souEu ? <AvaliarMaisUm destinoId={c.destinoId} cidade={c.cidade} tripId={viagem?.id} /> : null}
           </ul>
-        ) : null}
+        )}
+        {souEu && viagem ? <QuantoCustou tripId={viagem.id} ida={viagem.ida} /> : null}
         {viagem ? (
           <>
             <button type="button" className="r-btn carimbo-lugar-cidade" onClick={viagem.roteiro}>Ver roteiro por dia</button>
             {viagem.seguir ? <button type="button" className="r-btn perfil-secundario" style={{ width: '100%', marginTop: '8px' }} onClick={viagem.seguir}>Seguir este roteiro</button> : null}
           </>
         ) : <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/descobrir?d=${c.destinoId}`)}>Ver a cidade</button>}
+        {grande ? createPortal(
+          <div className="carimbo-grande" aria-label="Foto ampliada" onClick={() => setGrande(null)} style={{ background: 'rgba(20,14,10,.94)', zIndex: 1000 }}>
+            <img src={grande} alt="" />
+            <button type="button" className="r-btn perfil-icone claro" aria-label="Fechar foto" onClick={() => setGrande(null)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M5 5l14 14M19 5L5 19" /></svg>
+            </button>
+          </div>, document.body,
+        ) : null}
       </div>
     </div>
+  );
+}
+
+/** "+ Avaliar mais um lugar" (29/12): busca na cidade, marca como visitado na viagem e abre a avaliação. */
+function AvaliarMaisUm({ destinoId, cidade, tripId }: { destinoId: string; cidade: string; tripId?: string }) {
+  const navegar = useNavigate();
+  const [aberto, setAberto] = useState(false);
+  const [termo, setTermo] = useState('');
+  const [achados, setAchados] = useState<LugarBase[]>([]);
+  useEffect(() => {
+    const t = setTimeout(() => void procurarNaCidade(destinoId, termo).then(setAchados), 300);
+    return () => clearTimeout(t);
+  }, [termo, destinoId]);
+  const escolher = async (b: LugarBase) => {
+    if (tripId) await adicionarVisitado(tripId, b.id, CATEGORIAS_LUGAR[b.categoria]?.roteiro?.slots[0] ?? 'afternoon').catch(() => false);
+    navegar(`/lugar/${b.id}${tripId ? `?viagem=${tripId}` : ''}#avaliar=1`);
+  };
+  if (!aberto) {
+    return (
+      <li className="carimbo-mais"><button type="button" className="r-btn" onClick={() => setAberto(true)}>
+        <span className="carimbo-mais-icone" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>
+        <b>Avaliar mais um lugar</b>
+      </button></li>
+    );
+  }
+  return (
+    <li className="carimbo-busca">
+      <input className="r-input" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} placeholder={`Onde você foi em ${cidade}?`} aria-label="Nome do lugar" />
+      {achados.slice(0, 6).map((b) => (
+        <button key={b.id} type="button" className="r-btn" onClick={() => void escolher(b)}>
+          <b>{b.nome}</b><span>{[nomeTipo(b.tipo), b.bairro].filter(Boolean).join(' · ')}</span>
+        </button>
+      ))}
+      {termo.trim().length >= 3 && !achados.length ? <p>Não achamos. <button type="button" className="r-btn" onClick={() => navegar(`/cadastrar-lugar?d=${destinoId}&nome=${encodeURIComponent(termo.trim())}`)}>Cadastrar lugar</button></p> : null}
+    </li>
+  );
+}
+
+/** Quanto custou (29/12): passagem e hospedagem, total em reais. Só a dona vê; salva ao sair do campo. */
+function QuantoCustou({ tripId, ida }: { tripId: string; ida: string }) {
+  const [v, setV] = useState<{ passagem: string; hospedagem: string } | null>(null);
+  const [salvo, setSalvo] = useState<string | null>(null);
+  useEffect(() => void custoInformado(tripId).then((c) => setV({ passagem: c.passagem ? textoDeCentavos(c.passagem) : '', hospedagem: c.hospedagem ? textoDeCentavos(c.hospedagem) : '' })), [tripId]);
+  if (!v) return null;
+  const salvar = async (cat: 'passagem' | 'hospedagem') => {
+    const ok = await informarCusto(tripId, cat, centavosDoTexto(v[cat]), ida);
+    setSalvo(ok ? 'Salvo.' : 'Não deu para salvar. Confira a internet.');
+  };
+  return (
+    <section className="carimbo-custo" aria-label="Quanto custou">
+      <div className="carimbo-custo-topo"><b>Quanto custou</b><Info rotulo="quem vê">Só você vê. A hospedagem ajuda, sem seu nome, a média por noite da cidade.</Info></div>
+      {(['passagem', 'hospedagem'] as const).map((cat) => (
+        <label key={cat}>
+          <span>{cat === 'passagem' ? 'Passagem' : 'Hospedagem'}</span>
+          <CampoDinheiro rotulo={cat === 'passagem' ? 'Quanto pagou de passagem' : 'Quanto pagou de hospedagem'} valor={v[cat]}
+            aoMudar={(x) => { setV({ ...v, [cat]: x }); setSalvo(null); }} />
+        </label>
+      ))}
+      <div className="carimbo-custo-pe">
+        <span role="status">{salvo}</span>
+        <button type="button" className="r-btn" onClick={() => void Promise.all([salvar('passagem'), salvar('hospedagem')])}>Salvar</button>
+      </div>
+    </section>
   );
 }
 
@@ -615,7 +703,7 @@ function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, primeiro, onFechar 
   const c: CidadePorLugar = { destinoId: v.destino_id ?? '', cidade: v.destino.split(',')[0]!, data: `${v.data_ida}T12:00:00`, lat: 0, lon: 0, pais: '', foto: null };
   return (
     <CarimboDeLugares c={c} userId={dona} primeiro={souEu ? '' : primeiro} onFechar={onFechar} viagem={{
-      noites: v.noites, quemVe: souEu ? QUEM_VE[v.visibilidade] : undefined, nomes: roteiro?.nomes ?? [], total: roteiro?.total ?? 0, fotos,
+      id: v.id, ida: v.data_ida, noites: v.noites, quemVe: souEu ? QUEM_VE[v.visibilidade] : undefined, nomes: roteiro?.nomes ?? [], total: roteiro?.total ?? 0, fotos,
       roteiro: () => navegar(`/viagem/${v.id}?aba=roteiro`),
       seguir: !souEu && v.destino_id && roteiro?.total ? () => navegar(`/viagens/nova?d=${v.destino_id}&roteiro=${v.id}&noites=${v.noites}`) : undefined,
     }} />

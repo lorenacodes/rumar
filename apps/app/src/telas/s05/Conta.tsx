@@ -15,7 +15,6 @@ function Pagina({ titulo, sobre, voltar = '/perfil', children }: { titulo: strin
     <main className="tela" data-real="conta">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 32px' }}>
         <Voltar para={voltar === '-1' ? undefined : voltar} />
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>{sobre}</div>
         <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{titulo}</h1>
         {children}
       </div>

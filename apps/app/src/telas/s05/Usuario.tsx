@@ -75,7 +75,6 @@ export function Usuario({ primeiraVez = false }: { primeiraVez?: boolean }) {
     <main className="tela" data-tela="usuario" data-real="usuario">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {!primeiraVez ? <Voltar para="/perfil" /> : null}
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: primeiraVez ? '8px' : 0 }}>{primeiraVez ? 'Sua conta' : 'Perfil'}</div>
         <h1 style={{ margin: '6px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{atual ? 'Seu nome de usuário' : 'Escolha seu nome de usuário'}</h1>
         <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>É assim que amigos encontram você no Voalar. Cada nome é único.</p>
 

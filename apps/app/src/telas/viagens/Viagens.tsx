@@ -334,7 +334,6 @@ function ViagensSemConta() {
   return (
     <main className="tela" data-tela="viagens" data-real="viagens">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Viagens</div>
         <h1 style={titulo}>Para onde vai a próxima viagem?</h1>
         <p style={{ fontSize: '16px', lineHeight: '24px', margin: '6px 0 0' }}>Escolha um destino e monte tudo. A conta fica para o fim.</p>
         <div role="list" aria-label="Destinos para começar" className="viagens-destinos">

@@ -121,7 +121,6 @@ export function Tela5_3() {
         }}>
         <div style={{ padding: '20px 20px 0' }}>
           <Voltar />
-          {demo ? <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Seu plano está pronto</div> : null}
           <h1 style={{ margin: 0, font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '6px' }}>{demo ? 'Guarde seu plano.' : 'Crie sua conta.'}</h1>
           {/* O destino entra com a Fase 1 (Descobrir); até lá o cartão só aparece no modo demonstração. */}
           {demo ? <CartaoViagem /> : mensal > 0 ? <CartaoPlano mensal={mensal} guardado={guardadoPlano} /> : null}

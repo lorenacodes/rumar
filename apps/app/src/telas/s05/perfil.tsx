@@ -82,7 +82,6 @@ function Cabecalho({ children }: { children?: ReactNode }) {
     <>
       {/* No app, as configurações abrem a partir do perfil (feed): voltar leva a ele. */}
       <Voltar para={demo ? '/inicio' : '/pessoa/eu'} rotulo={demo ? undefined : 'Meu perfil'} />
-      <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Perfil</div>
       <Titulo marginTop="4px">{demo ? 'Seu perfil.' : 'Ajustes.'}</Titulo>
       {children}
     </>
@@ -390,7 +389,6 @@ export function Tela5_15() {
       <form onSubmit={(e) => (e.preventDefault(), void enviar())}>
         <div style={{ padding: '22px 20px 0' }}>
           <Voltar />
-          <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Meu perfil</div>
           <Titulo marginTop="6px">Trocar o e-mail.</Titulo>
           <div style={{ marginTop: '18px' }}>
             <Campo id="atual" rotulo="E-mail atual" valor={perfil?.email ?? ''} aoMudar={() => undefined} readOnly rotuloStyle={{ marginTop: 0 }} />
@@ -431,7 +429,6 @@ export function Tela5_17() {
     <main className="tela" data-tela="5.17">
       <div style={{ padding: '22px 20px 0', opacity: '.35' }} aria-hidden>
         <div style={{ width: '48px', height: '48px', display: 'flex', alignItems: 'center', fontSize: '24px', marginLeft: '-4px' }}>←</div>
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)', marginTop: '2px' }}>Perfil</div>
         <div style={{ font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em', marginTop: '4px' }}>Seu perfil.</div>
       </div>
       <div style={{ position: 'absolute', inset: '0', background: 'rgba(11,31,75,.55)' }} onClick={() => navegar(-1)} />

@@ -33,7 +33,6 @@ export function Idioma() {
     <main className="tela" data-tela="idioma" data-real="idioma">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
         <Voltar para={`/viagem/${id}`} />
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>{destino.nome} · idioma</div>
         <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>{portugues ? 'Aqui se fala português.' : 'Ainda sem aulas para este idioma.'}</h1>
         <p style={{ fontSize: '15px', lineHeight: '22px', color: 'var(--texto-sec)' }}>{portugues ? 'Não precisa de aula de idioma para esta viagem.' : 'Temos aulas de inglês, espanhol, francês, italiano e alemão.'}</p>
         <div style={{ marginTop: '12px' }}><BotaoContorno onClick={() => navegar(`/idiomas?viagem=${id}`)}>Ver as aulas de idiomas</BotaoContorno></div>

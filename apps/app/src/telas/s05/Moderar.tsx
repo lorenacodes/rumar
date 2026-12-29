@@ -21,7 +21,6 @@ export function Moderar() {
     <main className="tela" data-tela="moderar" data-real="moderar">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 24px' }}>
         <Voltar para="/perfil" />
-        <div style={{ font: "600 15px 'Inter'", color: 'var(--azul)' }}>Perfil · Moderação</div>
         <h1 style={{ margin: '4px 0 0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>Moderação</h1>
         <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)' }}>Fotos aparecem na hora. Aqui chegam as denunciadas. Na dúvida, recuse.</p>
         {denunciadas.length ? (
