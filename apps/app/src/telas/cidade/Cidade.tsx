@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { supabase } from '../../lib/supabase';
 import { destinoPorId, NOME_PAIS, type Destino } from '../../lib/lugares';
@@ -19,7 +19,7 @@ import '../../styles/cidade.css';
  * Lugares imperdíveis (curadoria + fama, RPC mapinha_da_cidade) com "+" direto para o roteiro,
  * dicas das experiências (com fonte) e recados de quem foi. Vale para qualquer cidade (por destino_id).
  */
-interface Dica { id: string; titulo: string; dica: string; fonte: string | null; url: string | null }
+interface Dica { id: string; titulo: string; dica: string; fonte: string | null; url: string | null; lugar: string | null }
 interface Recado { id: string; nota: number; comentario: string; usuario: string | null; lugar: string }
 
 const ORDEM: TipoMapinha[] = ['famoso', 'praia', 'escondido', 'noite', 'gratis'];
@@ -31,6 +31,7 @@ export function Cidade() {
   const [lugares, setLugares] = useState<LugarMapinha[] | null>(null);
   const [dicas, setDicas] = useState<Dica[]>([]);
   const [recados, setRecados] = useState<Recado[]>([]);
+  const dicaDe = new Map(dicas.filter((d) => d.lugar).map((d) => [d.lugar!, d.dica] as const));
   const [viagem, setViagem] = useState<Viagem | null>(null);
   const [noRoteiro, setNoRoteiro] = useState<Set<string>>(new Set());
   const [filtro, setFiltro] = useState<TipoMapinha | 'todos'>('todos');
@@ -40,9 +41,9 @@ export function Cidade() {
     let vivo = true;
     void destinoPorId(id).then((d) => vivo && setDestino(d));
     void lugaresDoMapinha(id).then((l) => vivo && setLugares(l));
-    void supabase.from('experiencias').select('id, titulo, dica, preco_fonte, preco_fonte_url').eq('destino_id', id).eq('ativo', true).not('dica', 'is', null).limit(8)
-      .then(({ data }) => vivo && setDicas(((data ?? []) as { id: string; titulo: string; dica: string; preco_fonte: string | null; preco_fonte_url: string | null }[])
-        .map((e) => ({ id: e.id, titulo: e.titulo, dica: e.dica, fonte: e.preco_fonte, url: e.preco_fonte_url }))));
+    void supabase.from('experiencias').select('id, titulo, dica, preco_fonte, preco_fonte_url, place_id').eq('destino_id', id).eq('ativo', true).not('dica', 'is', null).limit(40)
+      .then(({ data }) => vivo && setDicas(((data ?? []) as { id: string; titulo: string; dica: string; preco_fonte: string | null; preco_fonte_url: string | null; place_id: string | null }[])
+        .map((e) => ({ id: e.id, titulo: e.titulo, dica: e.dica, fonte: e.preco_fonte, url: e.preco_fonte_url, lugar: e.place_id }))));
     void supabase.rpc('recados_da_cidade', { p_destino: id }).then(({ data }) => vivo && setRecados((data ?? []) as Recado[]));
     // Quem tem viagem marcada para cá: o "+" põe direto no roteiro dela.
     void listarViagens().then(async ({ minhas }) => {
@@ -64,6 +65,7 @@ export function Cidade() {
     return c;
   }, [lugares]);
   const lista = (lugares ?? []).filter((l) => filtro === 'todos' || l.tipo === filtro);
+  const soltas = dicas.filter((d) => !d.lugar); // dica de um lugar fica dentro dele (aqui na lista e na página do lugar)
   const visiveis = todos ? lista : lista.slice(0, 6);
   const chave = (l: LugarMapinha) => l.place_id ?? `n:${l.nome}`;
 
@@ -125,12 +127,16 @@ export function Cidade() {
                 return (
                   <li key={l.id}>
                     <span className="n">{i + 1}</span>
+                    {/* 29/12 (fundadora): tocar no lugar abre os detalhes. */}
+                    <Link to={`/lugar/${l.id}`} className="cidade-abrir" aria-label={`Ver detalhes de ${l.nome}`}>
                     <Miniatura l={l} />
                     <span className="t">
                       <b>{l.nome}</b>
-                      <span className="frase">{fraseDoLugar(l) || ROTULO_TIPO[l.tipo]}</span>
+                      {/* 29/12 (fundadora): a dica "antes de ir" fica dentro do lugar, não num bloco separado. */}
+                      {dicaDe.get(l.id) ? <span className="frase dica">{dicaDe.get(l.id)}</span> : <span className="frase">{fraseDoLugar(l) || ROTULO_TIPO[l.tipo]}</span>}
                       {dentro ? <span className="ok"><Check /> No roteiro</span> : <span className={`tag ${l.tipo}`}>{ROTULO_TIPO[l.tipo]}</span>}
                     </span>
+                    </Link>
                     <button type="button" className={`r-btn cidade-mais ${dentro ? 'dentro' : ''}`} style={{ borderRadius: '50%' }} aria-pressed={dentro} aria-label={dentro ? `${l.nome} está no roteiro` : `Adicionar ${l.nome} ao roteiro`} onClick={() => void alternar(l)}>
                       {dentro ? <Check /> : <span aria-hidden="true">+</span>}
                     </button>
@@ -143,12 +149,12 @@ export function Cidade() {
           ) : <p className="cidade-sub">Ainda estamos escolhendo os lugares daqui.</p>}
         </section>
 
-        {dicas.length ? (
+        {soltas.length ? (
           <section>
-            <div className="cidade-cab"><h2>Antes de ir<span className="qtd">{dicas.length}</span></h2></div>
+            <div className="cidade-cab"><h2>Antes de ir<span className="qtd">{soltas.length}</span></h2></div>
             <p className="cidade-sub">Dicas que poupam tempo e dinheiro.</p>
             <div className="cidade-bilhetes">
-              {dicas.map((d, k) => (
+              {soltas.map((d, k) => (
                 <article key={d.id} className={`cidade-bilhete c${k % 3}`}>
                   <small>{d.titulo}</small>
                   <p>{d.dica}</p>
