@@ -1663,3 +1663,12 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   aos lugares daquele `destino_id`, mostrada em estrelas na folha do carimbo ("média dos lugares").
 - Carimbo de viagem e carimbo sem viagem abrem a mesma folha (fotos, média, lugares). Notas antigas em
   `avaliacoes_cidade` ficam no banco, mas não aparecem mais.
+
+## D-175 — Mensagens diretas (29/12/2026)
+- Pedido da fundadora. Conversa de uma pessoa com outra, ao vivo, texto até 2000 letras.
+- Cada pessoa escolhe em Ajustes quem pode escrever: só amigos (padrão) ou qualquer pessoa com conta.
+  Responder é sempre possível em conversa que a outra pessoa começou. Bloqueio corta tudo nos dois sentidos.
+- Regras no banco (migração 20261229100000): escrever só por função; limite de 30 mensagens por minuto e
+  20 conversas novas sem resposta por dia (contra spam). Quem escreveu pode apagar a própria mensagem.
+- Ícone de avião no topo do perfil com o número de não lidas. O olho ("ver como") foi para o cartão do perfil.
+- Falta: aviso no celular (push) quando chega mensagem, junto com as outras notificações do celular.
