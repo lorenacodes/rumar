@@ -10,7 +10,6 @@ import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
-import { Check } from '../../ui/check';
 import { adicionarItem, listarViagens } from '../../lib/viagens';
 import { guardarPendentes } from '../../lib/mapinha';
 import { hojeLocal } from '../../lib/datas';
@@ -168,7 +167,7 @@ function quando(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
 }
 
-function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, passagem }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void; viagem: string | null; passagem: { de: string; preco: number } | null }) {
+function CartaoPost({ p, urls, cidade, social, aoSocial, viagem }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void; viagem: string | null }) {
   const { salvos, alternarSalvo } = useViajante();
   const sessao = useSessao();
   const navegar = useNavigate();
@@ -205,11 +204,19 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, passagem }: { p
     const ok = await adicionarItem(viagem, p.place_id, 1, 'afternoon');
     setLevado(ok ? 'sim' : 'nao');
   };
+  // 29/12 (fundadora: "muito gritando"): ícone discreto, na cor das outras ações; o texto fica só para leitor de tela.
   const levarBotao = (
-    <button type="button" className={`r-btn vit-post-levar${levado === 'sim' ? ' feito' : ''}`} onClick={() => void levar()} disabled={levado === 'indo'}>
-      {levado === 'sim'
-        ? <><Check /> Na viagem</>
-        : <><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>{viagem ? 'Na minha viagem' : 'Viajar para cá'}</>}
+    <button type="button" className={`r-btn vit-post-levar${levado === 'sim' ? ' feito' : ''}`} onClick={() => void levar()} disabled={levado === 'indo'}
+      aria-label={levado === 'sim' ? 'Está na sua viagem. Abrir roteiro' : viagem ? 'Pôr na minha viagem' : 'Planejar viagem para cá'}>
+      {/* O mesmo ícone da aba Viagens, com "+" (ou visto) no canto. */}
+      <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="2.5" y="8" width="16" height="11.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M7.5 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 13.5 6v2M2.5 13h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="19.5" cy="18.5" r="5" fill={levado === 'sim' ? '#2F7D4F' : '#C8553D'} stroke="#fff" strokeWidth="1.6" />
+        {levado === 'sim'
+          ? <path d="m17.4 18.6 1.5 1.5 2.7-2.9" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          : <path d="M19.5 16.4v4.2M17.4 18.5h4.2" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" />}
+      </svg>
     </button>
   );
   const lugar = (
@@ -223,10 +230,6 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, passagem }: { p
       {n > 0 ? <p className="vit-post-querem">{n === 1 ? '1 pessoa quer ir' : `${n} pessoas querem ir`}</p> : null}
       {p.comentario ? <p className="vit-post-texto"><b>{nome.split(' ')[0]}</b> {p.comentario}</p> : null}
       {detalhes.length ? <p className="vit-post-detalhes">{detalhes.join('  ·  ')}</p> : null}
-      {passagem && cidade && passagem.de !== cidade ? (
-        <p className="vit-post-passagem">De {passagem.de}: ida e volta a partir de <b>{reais(passagem.preco)}</b>
-          <Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '6px' }}>Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a toda hora: confira antes de comprar.</Info></p>
-      ) : null}
       {roteiro}
     </>
   );
@@ -437,8 +440,7 @@ export function Vitrine() {
   fileira();
   posts.forEach((p, i) => {
     blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} social={p.foto_ids?.[0] ? social.get(p.foto_ids[0]) ?? { curtidas: 0, euCurti: false, comentarios: 0 } : null} aoSocial={(x) => setSocial((m) => new Map(m).set(p.foto_ids[0]!, x))}
-      viagem={minhas.get(p.destino_id) ?? null}
-      passagem={(() => { const v = voos?.lista.find((d) => d.destino.id === p.destino_id); return v && saida ? { de: saida.nome, preco: v.voo.preco } : null; })()} />);
+      viagem={minhas.get(p.destino_id) ?? null} />);
     if (i % 2 === 1) fileira();
   });
   while (fs.length) fileira();

@@ -643,9 +643,7 @@ html:not(.modo-design) .tela .vit-post .vit-quero.ativo { background: none; colo
 .vit-post .lf-comentarios { padding: 0 10px 12px; }
 .vit-post-foto .vit-post-n { right: auto; left: 12px; }
 
-.vit-post-levar { margin-left: auto; margin-right: 6px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 8px; background: #C8553D; color: #fff; font: 700 14px 'Inter'; }
-.vit-post-levar.feito { background: #E8F3EC; color: #2F7D4F; }
-.vit-post-levar:active { transform: scale(.95); }
-.vit-post-passagem { margin: -8px 10px 12px; font: 500 13px/19px 'Inter'; color: #2F7D4F; }
-.vit-post-passagem b { font-weight: 700; }
 .vit-post-roteiro { display: inline-block; margin: -6px 10px 14px; font: 700 14px 'Inter'; color: #C8553D; text-decoration: none; }
+html:not(.modo-design) .tela .vit-post .vit-post-levar { margin-left: auto; margin-right: 4px; min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; background: none; color: var(--texto); }
+html:not(.modo-design) .tela .vit-post .vit-post-levar.feito { color: #2F7D4F; }
+.vit-post-levar:active svg { transform: scale(.9); }
