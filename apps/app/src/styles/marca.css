@@ -562,3 +562,21 @@ html:not(.modo-design) .tela button.r-btn.lugar-mais-todos { flex: none; width: 
 .sua-cidade-foto b { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; font: 600 14px/18px 'Inter'; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sua-cidade-fui { display: flex; align-items: center; justify-content: center; height: 36px; margin-top: 8px; border-radius: 8px; background: #F6E3DC; color: #A8432F; font: 600 14px 'Inter'; text-decoration: none; }
 .sua-cidade-fui:active { background: #C8553D; color: #fff; }
+.sua-cidade-foto b small { display: block; margin-top: 2px; font: 500 12px/15px 'Inter'; opacity: .85; }
+.sua-cidade-foto b { display: block; -webkit-line-clamp: unset; }
+/* 29/12: hospedagem por noite x noites, com o total. */
+.carimbo-custo label > span small, .carimbo-custo-noites > span small { display: block; font: 500 12px/15px 'Inter'; color: var(--texto-sec); }
+.carimbo-custo-noites { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 15px 'Inter'; color: #2A211B; }
+.carimbo-custo-noites [role='group'] { width: 172px; display: flex; align-items: center; justify-content: space-between; }
+html:not(.modo-design) .carimbo-custo-noites button.r-btn { width: 44px; height: 44px; padding: 0 !important; border-radius: 50% !important; background: #F6E3DC; color: #A8432F; font: 600 22px/1 'Inter'; }
+html:not(.modo-design) .carimbo-custo-noites button.r-btn:disabled { opacity: .4; }
+.carimbo-custo-noites b { font: 700 17px 'Inter'; }
+.carimbo-custo-total { margin: 0; text-align: right; font-size: 14px; color: var(--texto-sec); }
+.carimbo-custo-total b { color: #2A211B; }
+html:not(.modo-design) .carimbo-custo .carimbo-custo-noites button.r-btn.raio-proprio { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0 !important; border-radius: 50% !important; }
+.carimbo-custo-onde { display: grid; gap: 8px; padding-top: 6px; border-top: 1px solid #F0E6DA; }
+.carimbo-custo-onde > b { font: 600 15px 'Inter'; color: #2A211B; }
+.carimbo-custo-plat { display: flex; flex-wrap: wrap; gap: 6px; }
+html:not(.modo-design) .carimbo-custo-plat button.r-btn { min-height: 36px; padding: 6px 14px !important; border-radius: 999px !important; background: #F6EFE6; color: #2A211B; font: 500 14px 'Inter'; border: 1px solid transparent; }
+html:not(.modo-design) .carimbo-custo-plat button.r-btn.ativo { background: #F6E3DC; color: #A8432F; border-color: #C8553D; }
+.carimbo-custo-onde > span { font-size: 13px; color: var(--texto-sec); }

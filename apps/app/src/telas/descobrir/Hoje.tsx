@@ -241,25 +241,36 @@ export function FicouMaisBarato({ lista }: { lista: DestinoVoo[] | null }) {
  */
 export function NaSuaCidade({ cidade }: { cidade: string }) {
   const sessao = useSessao();
-  const [lista, setLista] = useState<{ id: string; nome: string; foto: string; porque: string | null }[] | null>(null);
+  const [lista, setLista] = useState<{ id: string; nome: string; foto: string; porque: string | null; onde: string | null }[] | null>(null);
   const [falhas, setFalhas] = useState<Set<string>>(new Set());
   useEffect(() => {
     let vivo = true;
     void (async () => {
-      const { data: d } = await supabase.from('destinos').select('id').ilike('nome', cidade).order('peso', { ascending: false }).limit(1).maybeSingle();
+      const { data: d } = await supabase.from('destinos').select('id, lat, lon').ilike('nome', cidade).order('peso', { ascending: false }).limit(1).maybeSingle();
       if (!d) { if (vivo) setLista([]); return; }
+      const o = d as { id: string; lat: number | null; lon: number | null };
+      // 29/12 (fundadora: "só tem coisa entediante"): entram as cidades vizinhas (até ~120 km) e os temas se alternam.
+      const { data: viz } = o.lat == null ? { data: [] } : await supabase.from('destinos').select('id, nome, lat, lon')
+        .gte('lat', o.lat - 1.1).lte('lat', o.lat + 1.1).gte('lon', o.lon! - 1.1).lte('lon', o.lon! + 1.1).order('peso', { ascending: false }).limit(30);
+      const vizinhas = ((viz ?? []) as { id: string; nome: string; lat: number; lon: number }[]).filter((v) => v.id !== o.id && km({ lat: o.lat!, lon: o.lon! }, v) <= 120);
+      const nomeDe = new Map(vizinhas.map((v) => [v.id, v.nome]));
+      const ids = [o.id, ...vizinhas.map((v) => v.id)];
       const [{ data }, minhas] = await Promise.all([
-        supabase.from('lugares').select('id, nome, foto, porque').eq('ativo', true).eq('destino_id', (d as { id: string }).id).not('foto', 'is', null)
+        supabase.from('lugares').select('id, nome, foto, porque, categoria, destino_id, fama, selo').eq('ativo', true).in('destino_id', ids).not('foto', 'is', null)
           .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura', 'mercados', 'restaurantes', 'bares', 'cafes', 'lazer'])
-          .order('fama', { ascending: false, nullsFirst: false }).limit(40),
+          .or('fama.not.is.null,selo.not.is.null').order('fama', { ascending: false, nullsFirst: false }).limit(150),
         sessao ? supabase.from('avaliacoes').select('place_id').eq('user_id', sessao.user.id).limit(1000) : Promise.resolve({ data: [] }),
       ]);
       const feitas = new Set(((minhas.data ?? []) as { place_id: string }[]).map((a) => a.place_id));
+      type L = { id: string; nome: string; foto: string; porque: string | null; categoria: string; destino_id: string };
       const vistos = new Set<string>();
-      const itens = ((data ?? []) as { id: string; nome: string; foto: string; porque: string | null }[])
-        .filter((l) => !feitas.has(l.id) && !vistos.has(l.foto) && vistos.add(l.foto))
-        .map((l) => ({ ...l, nome: nomeLugar(l.nome) })).slice(0, 14);
-      if (vivo) setLista(itens);
+      const bons = ((data ?? []) as L[]).filter((l) => !feitas.has(l.id) && !vistos.has(l.foto) && vistos.add(l.foto));
+      // Um de cada tema por vez: praia, natureza, passeio, história, comida, mercado, arte (museu no máximo um por rodada).
+      const TEMAS: string[][] = [['praias'], ['parques', 'lazer'], ['atracoes'], ['historico'], ['restaurantes', 'bares', 'cafes'], ['mercados'], ['museus', 'cultura']];
+      const filas = TEMAS.map((t) => bons.filter((l) => t.includes(l.categoria)));
+      const itens: L[] = [];
+      for (let r = 0; itens.length < 14 && filas.some((f) => f.length); r++) for (const f of filas) { const x = f.shift(); if (x) itens.push(x); if (itens.length >= 14) break; }
+      if (vivo) setLista(itens.map((l) => ({ id: l.id, nome: nomeLugar(l.nome), foto: l.foto, porque: l.porque, onde: nomeDe.get(l.destino_id) ?? null })));
     })();
     return () => { vivo = false; };
   }, [cidade, sessao]);
@@ -267,14 +278,14 @@ export function NaSuaCidade({ cidade }: { cidade: string }) {
   if (visiveis.length < 3) return null;
   return (
     <section className="vit-fileira sua-cidade" aria-label={`O que viver em ${cidade}`}>
-      <h2>O que viver em {cidade}</h2>
+      <h2>O que viver em {cidade} e arredores</h2>
       <p>Já foi? Conte como foi.</p>
       <div className="sua-cidade-fila">
         {visiveis.map((l) => (
           <article key={l.id} className="sua-cidade-cartao">
             <Link to={`/lugar/${l.id}`} className="sua-cidade-foto">
               <FotoMini url={l.foto} aoFalhar={() => setFalhas((f) => new Set(f).add(l.id))} />
-              <b>{l.nome}</b>
+              <b>{l.nome}{l.onde ? <small>{l.onde}</small> : null}</b>
             </Link>
             <Link to={sessao ? `/lugar/${l.id}?avaliar=1` : '/conta/criar'} className="sua-cidade-fui">Já fui</Link>
           </article>

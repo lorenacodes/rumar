@@ -6,6 +6,7 @@
 import { nivelDoOrcamento, type Nivel, type NivelDoOrcamento } from './nivel';
 import { regrasDaDieta } from './comida';
 import { supabase } from './supabase';
+import { pontoDoLink } from './endereco';
 import { lugarPorId, LUGARES, DESTINO_CURADORIA } from './catalogo';
 import { candidatosRoteiro, lugaresPorIds, reporLugares, type LugarBase } from './lugares';
 import { apagarOffline, copiasOffline, guardarOffline, lerOffline, semRede } from './offline';
@@ -601,6 +602,26 @@ export async function informarCusto(tripId: string, cat: keyof CustoInformado, c
   const { error } = await supabase.from('trip_spend').insert({
     trip_id: tripId, data, categoria: cat, descricao: TOTAL_INFORMADO[cat], valor_centavos: centavos,
     moeda: 'BRL', moeda_ref: 'BRL', valor_ref_centavos: centavos, criado_por: await eu(),
+  });
+  return !error;
+}
+
+/** 29/12 (fundadora): no "Quanto custou" da viagem que passou, onde ficou, o link e onde reservou. Ajuda quem vai depois. */
+export type Plataforma = 'booking' | 'airbnb' | 'direto' | 'decolar' | 'hoteis' | 'outro';
+export interface OndeFiquei { nome: string; link: string | null; plataforma: Plataforma | null }
+export async function ondeFiquei(tripId: string): Promise<OndeFiquei | null> {
+  const { data } = await supabase.from('trip_lodging').select('nome, link_mapa, plataforma').eq('trip_id', tripId).maybeSingle();
+  const d = data as { nome: string; link_mapa: string | null; plataforma: Plataforma | null } | null;
+  return d ? { nome: d.nome, link: d.link_mapa, plataforma: d.plataforma } : null;
+}
+export async function salvarOndeFiquei(tripId: string, o: OndeFiquei, diaria: number, noites: number, checkin: string): Promise<boolean> {
+  const uid = await eu();
+  const ponto = o.link ? pontoDoLink(o.link) : null;
+  const checkout = new Date(Date.parse(checkin + 'T12:00:00Z') + noites * 864e5).toISOString().slice(0, 10);
+  const { error } = await supabase.from('trip_lodging').upsert({
+    trip_id: tripId, hotel_id: ponto ? `informado:${ponto.lat.toFixed(5)},${ponto.lon.toFixed(5)}` : `informado:${o.nome.toLowerCase().slice(0, 80)}`,
+    nome: o.nome, lat: ponto?.lat ?? null, lon: ponto?.lon ?? null, checkin, checkout, total_centavos: diaria * noites, moeda: 'BRL',
+    fonte: 'informado por você', cotado_em: new Date().toISOString(), escolhido_por: uid, link_mapa: o.link, diaria_centavos: diaria || null, plataforma: o.plataforma,
   });
   return !error;
 }

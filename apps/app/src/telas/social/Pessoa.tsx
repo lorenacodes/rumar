@@ -7,7 +7,8 @@ import { StoryCarimbo, type TelaStory } from './StoryCarimbo';
 import { Info } from '../../ui/info';
 import { podeMandarMensagem } from '../../lib/mensagens';
 import { CATEGORIAS_LUGAR, nomeTipo, procurarNaCidade, type LugarBase } from '../../lib/lugares';
-import { adicionarVisitado, custoInformado, informarCusto } from '../../lib/viagens';
+import { adicionarVisitado, custoInformado, informarCusto, ondeFiquei, salvarOndeFiquei, type Plataforma } from '../../lib/viagens';
+import { LINK_MAPA, nomeDoLink } from '../../lib/endereco';
 import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useMensagensNaoLidas } from './Mensagens';
 
@@ -543,7 +544,7 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
             {souEu ? <AvaliarMaisUm destinoId={c.destinoId} cidade={c.cidade} tripId={viagem?.id} /> : null}
           </ul>
         )}
-        {souEu && viagem ? <QuantoCustou tripId={viagem.id} ida={viagem.ida} /> : null}
+        {souEu && viagem ? <QuantoCustou tripId={viagem.id} ida={viagem.ida} noites={viagem.noites} /> : null}
         {viagem ? (
           <>
             <button type="button" className="r-btn carimbo-lugar-cidade" onClick={viagem.roteiro}>Ver roteiro por dia</button>
@@ -599,32 +600,72 @@ function AvaliarMaisUm({ destinoId, cidade, tripId }: { destinoId: string; cidad
 }
 
 /** Quanto custou (29/12): passagem e hospedagem, total em reais. Só a dona vê; salva ao sair do campo. */
-function QuantoCustou({ tripId, ida }: { tripId: string; ida: string }) {
-  const [v, setV] = useState<{ passagem: string; hospedagem: string } | null>(null);
+const PLATAFORMAS: { v: Plataforma; t: string }[] = [{ v: 'booking', t: 'Booking' }, { v: 'airbnb', t: 'Airbnb' }, { v: 'direto', t: 'Direto' }, { v: 'outro', t: 'Outro' }];
+function QuantoCustou({ tripId, ida, noites: noitesViagem }: { tripId: string; ida: string; noites: number }) {
+  // 29/12 (fundadora): a hospedagem é por noite x quantas noites, e pergunta onde ficou, o link e onde reservou.
+  type Estado = { passagem: string; noite: string; noites: number; nome: string; link: string; plataforma: Plataforma | null };
+  const [v, setV] = useState<Estado | null>(null);
   const [salvo, setSalvo] = useState<string | null>(null);
-  useEffect(() => void custoInformado(tripId).then((c) => setV({ passagem: c.passagem ? textoDeCentavos(c.passagem) : '', hospedagem: c.hospedagem ? textoDeCentavos(c.hospedagem) : '' })), [tripId]);
+  useEffect(() => void Promise.all([custoInformado(tripId), ondeFiquei(tripId)]).then(([c, o]) => {
+    const n = Math.max(1, noitesViagem || 1);
+    setV({ passagem: c.passagem ? textoDeCentavos(c.passagem) : '', noite: c.hospedagem ? textoDeCentavos(Math.round(c.hospedagem / n)) : '', noites: n,
+      nome: o?.nome ?? '', link: o?.link ?? '', plataforma: o?.plataforma ?? null });
+  }), [tripId, noitesViagem]);
   if (!v) return null;
-  const salvar = async (cat: 'passagem' | 'hospedagem') => {
-    const ok = await informarCusto(tripId, cat, centavosDoTexto(v[cat]), ida);
-    setSalvo(ok ? 'Salvo.' : 'Não deu para salvar. Confira a internet.');
+  const diaria = centavosDoTexto(v.noite);
+  const total = diaria * v.noites;
+  const link = v.link.trim();
+  const linkRuim = Boolean(link) && !LINK_MAPA.test(link);
+  const nome = v.nome.trim() || (link && !linkRuim ? nomeDoLink(link) ?? '' : '');
+  const salvar = async () => {
+    if (linkRuim) return setSalvo('Cole o link do Google Maps.');
+    const feitos = await Promise.all([
+      informarCusto(tripId, 'passagem', centavosDoTexto(v.passagem), ida), informarCusto(tripId, 'hospedagem', total, ida),
+      nome.length >= 2 ? salvarOndeFiquei(tripId, { nome, link: link || null, plataforma: v.plataforma }, diaria, v.noites, ida) : Promise.resolve(true),
+    ]);
+    setSalvo(feitos.every(Boolean) ? 'Salvo.' : 'Não deu para salvar. Confira a internet.');
   };
+  const mudar = (x: Partial<Estado>) => { setV({ ...v, ...x }); setSalvo(null); };
   return (
     <section className="carimbo-custo" aria-label="Quanto custou">
-      <div className="carimbo-custo-topo"><b>Quanto custou</b><Info rotulo="quem vê">Só você vê. A hospedagem ajuda, sem seu nome, a média por noite da cidade.</Info></div>
-      {(['passagem', 'hospedagem'] as const).map((cat) => (
-        <label key={cat}>
-          <span>{cat === 'passagem' ? 'Passagem' : 'Hospedagem'}</span>
-          <CampoDinheiro rotulo={cat === 'passagem' ? 'Quanto pagou de passagem' : 'Quanto pagou de hospedagem'} valor={v[cat]}
-            aoMudar={(x) => { setV({ ...v, [cat]: x }); setSalvo(null); }} />
-        </label>
-      ))}
+      <div className="carimbo-custo-topo"><b>Quanto custou</b><Info rotulo="quem vê">Só você vê os valores. A hospedagem vira dica para quem for à cidade, sem seu nome.</Info></div>
+      <label>
+        <span>Passagem<small>ida e volta</small></span>
+        <CampoDinheiro rotulo="Quanto pagou de passagem, ida e volta" valor={v.passagem} aoMudar={(x) => mudar({ passagem: x })} />
+      </label>
+      <label>
+        <span>Hospedagem<small>por noite</small></span>
+        <CampoDinheiro rotulo="Quanto pagou de hospedagem por noite" valor={v.noite} aoMudar={(x) => mudar({ noite: x })} />
+      </label>
+      <div className="carimbo-custo-noites">
+        <span>Noites</span>
+        <div role="group" aria-label="Quantas noites">
+          <button type="button" className="r-btn raio-proprio" aria-label="Uma noite a menos" disabled={v.noites <= 1} onClick={() => mudar({ noites: v.noites - 1 })}>−</button>
+          <b aria-live="polite">{v.noites}</b>
+          <button type="button" className="r-btn raio-proprio" aria-label="Uma noite a mais" disabled={v.noites >= 90} onClick={() => mudar({ noites: v.noites + 1 })}>+</button>
+        </div>
+      </div>
+      {total ? <p className="carimbo-custo-total">Hospedagem no total: <b>{dinheiroBR(total)}</b></p> : null}
+      <div className="carimbo-custo-onde">
+        <b>Onde ficou</b>
+                <input className="r-input" aria-label="Nome da hospedagem" placeholder="Nome do hotel, pousada ou casa" value={v.nome} onChange={(e) => mudar({ nome: e.target.value })} />
+        <input className="r-input" inputMode="url" aria-label="Link do Google Maps da hospedagem" placeholder="Link do Google Maps" value={v.link} aria-invalid={linkRuim} onChange={(e) => mudar({ link: e.target.value })} />
+        <span>Onde reservou?</span>
+        <div className="carimbo-custo-plat" role="radiogroup" aria-label="Onde reservou">
+          {PLATAFORMAS.map((p) => (
+            <button key={p.v} type="button" role="radio" aria-checked={v.plataforma === p.v} className={`r-btn ovf-tipo${v.plataforma === p.v ? ' ativo' : ''}`}
+              onClick={() => mudar({ plataforma: v.plataforma === p.v ? null : p.v })}>{p.t}</button>
+          ))}
+        </div>
+      </div>
       <div className="carimbo-custo-pe">
         <span role="status">{salvo}</span>
-        <button type="button" className="r-btn" onClick={() => void Promise.all([salvar('passagem'), salvar('hospedagem')])}>Salvar</button>
+        <button type="button" className="r-btn" onClick={() => void salvar()}>Salvar</button>
       </div>
     </section>
   );
 }
+const dinheiroBR = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 async function coordenadas(lista: Viagem[]): Promise<Map<string, { lat: number; lon: number; pais: string }>> {
   type D = { id: string; nome: string; lat: number | null; lon: number | null; pais: string; peso: number | null };

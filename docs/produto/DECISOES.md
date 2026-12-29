@@ -1758,3 +1758,5 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   - **O que viver na sua cidade.** No Descobrir, os lugares da cidade da pessoa com "Já fui" para avaliar na hora. Some o que ela já avaliou.
   - **Destaque de outra pessoa vira story.** Tela cheia: capa da cidade, uma tela por foto de cada lugar (nome, nota, comentário), e no fim "Planejar viagem". Toque avança ou volta, segurar pausa. A dona continua vendo a folha (para editar).
   - **Hoje no voalar volta ao fundo marrom escuro** ("acho que o marrom fica melhor mesmo").
+  - **O que viver em {cidade} e arredores.** Entram cidades a até ~120 km e os temas se alternam (praia, natureza, passeio, história, comida, mercado, arte), no máximo um museu por rodada.
+  - **Quanto custou:** passagem é ida e volta; hospedagem é por noite, com noites (− +) e o total. "Onde ficou": nome, link do Google Maps e onde reservou (Booking, Airbnb, Direto, Outro), guardado em `trip_lodging.plataforma`.
