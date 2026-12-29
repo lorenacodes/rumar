@@ -503,13 +503,20 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: Cidade
   // 29/12 (fundadora): o destaque de outra pessoa abre como story em tela cheia; a dona continua com a folha (editar, avaliar mais).
   if (!souEu && !lugares) return null;
   if (!souEu && lugares) {
+    // 29/12 (fundadora: "tá repetindo a foto duas vezes no story"): capa e fim só usam fotos que não aparecem nos lugares;
+    // sem foto livre, a capa sai e o nome da cidade vai no topo, ao lado do nome da pessoa.
+    const semToken = (u: string) => u.split('?')[0]!.replace(/.*\/object\/(sign|public)\/[^/]+\//, '');
+    const usadas = new Set(lugares.flatMap((l) => (l.fotos.length ? l.fotos.slice(0, 4) : l.fotoBase ? [l.fotoBase] : [])).map(semToken));
+    const livres = [...new Set([c.foto, ...lugares.map((l) => l.fotoBase)].filter((u): u is string => Boolean(u) && !usadas.has(semToken(u!))))];
+    const capaStory = livres[0] ?? null;
+    const fimStory = livres[1] ?? null;
     const telas: TelaStory[] = [
-      { tipo: 'capa', foto: c.foto ?? lugares.find((l) => l.fotos[0])?.fotos[0] ?? lugares.find((l) => l.fotoBase)?.fotoBase ?? null, titulo: c.cidade, linha: [`${primeiro} esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · '), media },
+      { tipo: 'capa', foto: capaStory, titulo: c.cidade, linha: [`${primeiro} esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · '), media },
       ...lugares.flatMap((l): TelaStory[] => (l.fotos.length ? l.fotos.slice(0, 4) : [l.fotoBase ?? null])
         .map((foto, k) => ({ tipo: 'lugar', id: l.id, foto, nome: l.nome, nota: k === 0 ? l.nota : null, comentario: k === 0 ? l.comentario : null }))),
-      { tipo: 'fim', foto: [...lugares].reverse().find((l) => l.fotoBase)?.fotoBase ?? c.foto ?? null, cidade: c.cidade, destinoId: c.destinoId, roteiro: viagem?.roteiro, seguir: viagem?.seguir },
+      { tipo: 'fim', foto: fimStory, cidade: c.cidade, destinoId: c.destinoId, roteiro: viagem?.roteiro, seguir: viagem?.seguir },
     ];
-    return <StoryCarimbo telas={telas} autor={primeiro} aoFechar={onFechar} />;
+    return <StoryCarimbo telas={capaStory ? telas : telas.filter((t) => t.tipo !== 'capa')} autor={capaStory ? primeiro : `${primeiro} · ${c.cidade}`} aoFechar={onFechar} />;
   }
   return (
     <div className="perfil-folha-fundo" onClick={onFechar}>

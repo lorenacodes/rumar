@@ -276,3 +276,4 @@
   preciso de um serviço grátis que transforma endereço em ponto no mapa (Nominatim, do OpenStreetMap; uso
   limitado a 1 por segundo, sem custo). Decidir se libero o endereço nominatim.openstreetmap.org no ambiente.
   Andamento dos selos: 26 lugares em 6 de 208 cidades.
+- [ ] (29/12, opcional) Apagar no painel do Supabase (Storage, balde `fotos-viagem`) o arquivo órfão `a07eb0d4-…/e579f5ca-…_9aaaa3ef-….jpg`: a foto duplicada do álbum já saiu do banco; o arquivo (~200 KB) não aparece em lugar nenhum, só ocupa espaço. O banco não deixa apagar por SQL.
