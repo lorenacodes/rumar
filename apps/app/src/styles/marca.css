@@ -341,8 +341,11 @@ html:not(.modo-design) .tela button.r-btn.carimbo-lugar-cidade, button.r-btn.car
 html:not(.modo-design) .tela .carimbo-nota-pontos button.r-btn, .carimbo-nota-pontos button.r-btn { width: 28px; min-width: 0; height: 36px; display: grid; place-items: center; padding: 0 !important; }
 .carimbo-nota-pontos button.r-btn::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #E6D6BF; }
 .carimbo-nota-pontos button.r-btn.cheio::before { background: #E9A23B; }
-.carimbo-frase-editar input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid #E6D6BF; background: #FBF4E9; font: 400 15px 'Inter'; color: #2A211B; box-sizing: border-box; }
-.carimbo-frase-editar button.r-btn { flex: none; height: 40px; padding: 0 14px !important; border-radius: 10px; background: #2A211B; color: #fff; font: 600 14px 'Inter'; }
 .carimbo-nota-estrelas [role="radiogroup"] { gap: 0 !important; }
 html:not(.modo-design) .tela .carimbo-nota-estrelas button.r-btn, .carimbo-nota-estrelas button.r-btn { width: 36px !important; height: 44px !important; min-width: 0; padding: 0 !important; }
 .carimbo-nota-estrelas svg { width: 26px; height: 26px; }
+/* Frase do carimbo (29/12, "mal formatado"): campo na largura toda e Salvar pequeno à direita. */
+html:not(.modo-design) .tela .carimbo-lugar-lista li.carimbo-frase-editar, .carimbo-lugar-lista li.carimbo-frase-editar { padding: 10px 12px; gap: 8px; }
+html:not(.modo-design) .tela .carimbo-frase-editar input#comentario-cidade, .carimbo-frase-editar input#comentario-cidade { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 44px !important; margin: 0 !important; padding: 0 12px !important; border-radius: 12px !important; border: 1px solid #E6D6BF !important; background: #FBF4E9 !important; font: 400 15px 'Inter' !important; color: #2A211B !important; box-sizing: border-box !important; outline: none; box-shadow: none !important; }
+html:not(.modo-design) .tela .carimbo-frase-editar input#comentario-cidade:focus { border-color: #C8553D !important; }
+html:not(.modo-design) .tela .carimbo-lugar-lista .carimbo-frase-editar button.r-btn, .carimbo-lugar-lista .carimbo-frase-editar button.r-btn { flex: 0 0 auto !important; width: auto !important; min-height: 44px !important; height: 44px; padding: 0 16px !important; border-radius: 12px !important; background: #C8553D !important; color: #fff !important; font: 700 14px 'Inter' !important; justify-content: center; }
