@@ -20,6 +20,7 @@ import { DESTINO_CURADORIA, enderecoCurto, lugarPorId, lugaresDoDestino } from '
 import { basePorId, candidatosRoteiro, destinoPorId, type Destino } from '../../lib/lugares';
 import { mesclar, paraQuem } from '../../lib/grupo';
 import { calcular, faltaNoCusto, sugerirAjustes, textoFalta, type Precos } from '../../lib/orcamento';
+import { corDoDia, MapaPorDia } from '../../ui/MapaPorDia';
 import { linkGoogleMaps, melhorAPe, modoDaRota, temposDosTrechos, textoMinutos, trechoEstimado, type Rota, type Trecho } from '../../lib/rotas';
 import { afinidade, distanciaKm, NOME_CATEGORIA, rotaMapa, textoDistancia, type Gosto, type Lugar, type Periodo } from '../../lib/planejador';
 import { minhasAmizades, type Amizade } from '../../lib/social';
@@ -288,7 +289,7 @@ export function Viagem() {
         {aba === 'roteiro' && registrada ? <LugaresOndeFui v={v} itens={itens} pode={pode} recarregar={recarregar} /> : null}
         {aba === 'roteiro' && !registrada ? <EventosNaViagem destinoId={v.viagem.destino_id} ida={v.viagem.data_ida} volta={dataMais(v.viagem.data_ida, v.viagem.noites)} /> : null}
         {aba === 'roteiro' && !registrada ? <AbaRoteiro v={v} dia={dia} itens={itens} pode={pode} grupo={grupo} recarregar={recarregar} clima={clima} /> : null}
-        {aba === 'mapa' ? (registrada ? <MapaOndeEstive v={v} itens={itens} /> : <AbaMapa v={v} dia={dia} itens={itens} />) : null}
+        {aba === 'mapa' ? (registrada ? <MapaOndeEstive v={v} itens={itens} /> : <AbaMapa v={v} dia={dia} itens={itens} setDia={setDia} />) : null}
         {aba === 'hospedagem' ? <AbaHospedagem v={v} itens={itens} pode={pode} recarregar={recarregar} destino={destino} /> : null}
         {aba === 'dinheiro' && orc && j ? <AbaDinheiro v={v} j={j} orc={orc.o} pode={pode} recarregar={recarregar} resumo={<AbaOrcamento v={v} orc={orc} itens={itens} pode={pode} recarregar={recarregar} moeda={j.moedaPlano} cotacao={textoCotacao(j.moedaDestino, j.moedaPlano)} />} /> : null}
         {aba === 'grupo' ? <GrupoDaViagem v={v} pode={pode} recarregar={recarregar} /> : null}
@@ -811,10 +812,37 @@ function MapaOndeEstive({ v, itens }: { v: ViagemCompleta; itens: { it: Item; l:
   );
 }
 
-function AbaMapa({ v, dia, itens }: { v: ViagemCompleta; dia: number; itens: { it: Item; l: Lugar }[] }) {
+function AbaMapa({ v, dia, itens, setDia }: { v: ViagemCompleta; dia: number; itens: { it: Item; l: Lugar }[]; setDia: (n: number) => void }) {
   const navegar = useNavigate();
   const [sel, setSel] = useState<string | null>(null);
   const [todos, setTodos] = useState(false);
+  // 29/12 (fundadora): todos os dias num mapa só, cada um com sua cor; tocar "Dia N" abre aquele dia.
+  const diasComLugar = Array.from({ length: v.viagem.noites + 1 }, (_, i) => i + 1)
+    .map((n) => ({ dia: n, pontos: itens.filter((x) => x.it.dia === n && temCoord(x.l)).sort((a, b) => a.it.ordem - b.it.ordem).map((x) => ({ lat: x.l.lat!, lon: x.l.lon! })) }))
+    .filter((d) => d.pontos.length);
+  const [geral, setGeral] = useState(diasComLugar.length > 1);
+  const [rota, setRota] = useState<Rota | null>(null);
+  const diaAntes = useRef(dia);
+  useEffect(() => { if (diaAntes.current !== dia) { diaAntes.current = dia; setGeral(false); } }, [dia]);
+  const hotelGeral = v.hospedagem?.lat != null && v.hospedagem?.lon != null ? { lat: v.hospedagem.lat, lon: v.hospedagem.lon } : null;
+  if (geral && diasComLugar.length > 1 && !todos) {
+    return (
+      <section style={{ marginTop: '12px' }}>
+        <div className="mapa-visao">
+          <button type="button" className="r-btn raio-proprio" aria-pressed="true">Todos os dias</button>
+          <button type="button" className="r-btn raio-proprio" aria-pressed="false" onClick={() => setGeral(false)}>Dia {dia}</button>
+        </div>
+        <MapaPorDia dias={diasComLugar} hotel={hotelGeral} altura="min(64vh, 520px)" aoDia={(n) => { diaAntes.current = n; setDia(n); setGeral(false); }} />
+        <div className="mapa-legenda">
+          {diasComLugar.map((d) => (
+            <button key={d.dia} type="button" className="r-btn" onClick={() => { diaAntes.current = d.dia; setDia(d.dia); setGeral(false); }}>
+              <i style={{ background: corDoDia(d.dia) }} />Dia {d.dia} · {d.pontos.length} {d.pontos.length === 1 ? 'lugar' : 'lugares'}
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
   const doDia = itens.filter((x) => x.it.dia === dia).sort((a, b) => a.it.ordem - b.it.ordem);
   const pontos: Ponto[] = [
     ...(todos
@@ -826,11 +854,16 @@ function AbaMapa({ v, dia, itens }: { v: ViagemCompleta; dia: number; itens: { i
   const naViagem = escolhido ? itens.some((x) => x.l.id === escolhido.id) : false;
   let somaKm = 0;
   for (let i = 0; i < doDia.length - 1; i++) if (temCoord(doDia[i]!.l) && temCoord(doDia[i + 1]!.l)) somaKm += distanciaKm(doDia[i]!.l as never, doDia[i + 1]!.l as never);
-  const [rota, setRota] = useState<Rota | null>(null);
   const comCoord = doDia.filter((x) => temCoord(x.l)).map((x) => ({ lat: x.l.lat!, lon: x.l.lon! }));
   const google = !todos ? linkGoogleMaps(comCoord, rota?.modo ?? modoDaRota(comCoord.map((c) => [c.lon, c.lat]))) : null;
   return (
     <section style={{ marginTop: '12px' }}>
+      {diasComLugar.length > 1 && !todos ? (
+        <div className="mapa-visao">
+          <button type="button" className="r-btn raio-proprio" aria-pressed="false" onClick={() => setGeral(true)}>Todos os dias</button>
+          <button type="button" className="r-btn raio-proprio" aria-pressed="true">Dia {dia}</button>
+        </div>
+      ) : null}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
         <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{todos ? 'Todos os lugares conferidos da cidade' : rota ? `Dia ${dia}: ${doDia.length} paradas · ${textoDistancia(rota.km)} ${rota.modo === 'a-pe' ? 'a pé' : 'de carro'}, cerca de ${rota.minutos < 60 ? `${rota.minutos} min` : `${Math.floor(rota.minutos / 60)} h ${rota.minutos % 60} min`}` : `Dia ${dia}: ${doDia.length} paradas · ${textoDistancia(somaKm)} no total`}</span>
         <button type="button" className="r-btn" onClick={() => (setTodos(!todos), setSel(null))} style={botaoTexto}>{todos ? 'Só o dia' : 'Explorar a cidade'}</button>
