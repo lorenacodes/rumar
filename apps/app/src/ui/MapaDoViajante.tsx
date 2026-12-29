@@ -41,7 +41,7 @@ function arco(a: LonLat, b: LonLat, n = 48): LonLat[] {
  * cada cidade é uma polaroide com a foto e o nome; quilômetros em linha reta. Navegável (dois dedos no celular),
  * com Mapa, Satélite e 3D. Mapas abertos e grátis (OpenFreeMap, Sentinel-2, relevo da AWS).
  */
-export function MapaDoViajante({ pontos, aoEscolher, resumo, casa }: { pontos: PontoViajante[]; aoEscolher?: (id: string) => void; resumo: string; casa?: Casa | null }) {
+export function MapaDoViajante({ pontos, aoEscolher, resumo, casa, titulo = 'Meu mapa' }: { pontos: PontoViajante[]; aoEscolher?: (id: string) => void; resumo: string; casa?: Casa | null; titulo?: string }) {
   const caixa = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLibre | null>(null);
   const [erro, setErro] = useState(false);
@@ -130,9 +130,9 @@ export function MapaDoViajante({ pontos, aoEscolher, resumo, casa }: { pontos: P
 
   const kmTexto = total >= 1 ? `${Math.round(total).toLocaleString('pt-BR')} km` : null;
   return (
-    <section className="mapa-viajante-bloco" aria-label="Meu mapa">
+    <section className="mapa-viajante-bloco" aria-label={titulo}>
       <div className="mapa-viajante-cab">
-        <h2 className="perfil-h2">Meu mapa</h2>
+        <h2 className="perfil-h2">{titulo}</h2>
           {/* 28/12 (fundadora): só a vista de mapa (sem Satélite e 3D). */}
       </div>
       <div className="mapa-viajante">

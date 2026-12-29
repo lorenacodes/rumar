@@ -70,6 +70,8 @@ export function Pessoa() {
   // 28/12: a bio se edita pela Configuração (Perfil > Bio), que abre aqui com ?bio=1.
   const [busca] = useSearchParams();
   const [editando, setEditando] = useState(busca.get('bio') === '1');
+  // 29/12 (fundadora): o olho mostra o meu perfil como uma pessoa com conta (que não é amiga) vê.
+  const como = param === 'eu' && busca.get('como') === 'visitante';
   useEffect(() => { if (busca.get('bio') === '1') setEditando(true); }, [busca]);
   const [pedido, setPedido] = useState<'nada' | 'enviado' | 'recebido'>('nada');
   // No meu perfil: quem pediu para ser meu amigo e espera resposta.
@@ -84,8 +86,8 @@ export function Pessoa() {
 
   const carregar = () => {
     if (!id) return;
-    void perfilVitrine(id).then(setP);
-    void privacidadeDoPerfil(id).then(setPriv);
+    void perfilVitrine(id).then((v) => setP(v && como ? { ...v, eu: false, amigos: false } : v));
+    void privacidadeDoPerfil(id).then((x) => setPriv(x && como ? { ...x, posso_ver: !x.privado, bloqueei: false, me_bloqueou: false } : x));
     void fotosDePerfil([id]).then((m) => setSemFoto(!m.get(id)));
     void lugaresAmados(id).then(setAmados);
     void amigosDoPerfil(id).then(setConexoes);
@@ -101,6 +103,8 @@ export function Pessoa() {
       const lista: ViagemPerfil[] = souEu
         ? v.minhas.filter((x) => x.status === 'ativo')
         : await viagensDoPerfil(id);
+      // Visitante não vê viagens de perfil privado, nem as que ainda vão acontecer.
+      if (como) { const pv = await privacidadeDoPerfil(id); setViagens(pv?.privado ? [] : lista.filter((x) => x.data_ida <= new Date().toISOString().slice(0, 10))); return; }
       setViagens(lista);
       if (lista.length) {
         const ids = lista.map((x) => x.id);
@@ -123,7 +127,7 @@ export function Pessoa() {
       }
     });
   };
-  useEffect(carregar, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(carregar, [id, como]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (p && viagens && !viagens.length && p.fotos) setAba('fotos'); }, [p, viagens]);
 
   if (p === undefined) return <main className="tela" aria-busy="true" />;
@@ -174,6 +178,9 @@ export function Pessoa() {
               <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
               {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
             </button>
+            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/pessoa/eu?como=visitante')} aria-label="Ver como as pessoas veem meu perfil" style={{ borderRadius: '50%' }}>
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+            </button>
             <BotaoFavoritos quantos={nFavs} sessao />
             {/* 28/12 (fundadora): editar perfil é um lápis, como a engrenagem. */}
             <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil/nome')} aria-label="Editar perfil" style={{ borderRadius: '50%' }}>
@@ -183,6 +190,13 @@ export function Pessoa() {
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
             </button>
           </span>
+        </div>
+      ) : como ? (
+        <div className="perfil-como">
+          <button type="button" className="r-btn perfil-como-sair" onClick={() => navegar('/pessoa/eu')} aria-label="Sair da visualização">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+          <span><b>Assim as pessoas veem seu perfil</b><small>{priv?.privado ? 'Perfil privado: só amigos veem viagens e fotos.' : 'Perfil público: quem tem conta vê tudo.'}</small></span>
         </div>
       ) : (
         <div className="perfil-barra"><Voltar para="/perfil/amigos" /><span /><span /></div>
@@ -235,12 +249,12 @@ export function Pessoa() {
               {!p.eu && p.amigos ? (
                 <button type="button" className="r-btn" onClick={() => { if (window.confirm(`Desfazer a amizade com ${primeiro}?`)) void desfazerAmizade(id).then(() => navegar('/perfil/amigos')); }} aria-label="Amigos. Toque para desfazer a amizade">Amigos</button>
               ) : null}
-              {!p.eu && !p.amigos && !priv?.bloqueei ? (
+              {!como && !p.eu && !p.amigos && !priv?.bloqueei ? (
                 pedido === 'enviado' ? <button type="button" className="r-btn" disabled>Pedido enviado</button>
                   : <button type="button" className="r-btn forte" onClick={() => void pedir()}>{pedido === 'recebido' ? 'Aceitar amizade' : 'Pedir amizade'}</button>
               ) : null}
               {/* 28/12 (fundadora): bloquear e desbloquear. Bloquear desfaz a amizade. */}
-              {!p.eu ? (
+              {!como && !p.eu ? (
                 <button type="button" className="r-btn perfil-bloquear" onClick={() => {
                   const sim = !priv?.bloqueei;
                   if (sim && !window.confirm(`Bloquear ${primeiro}? Vocês deixam de ser amigos e ${primeiro} não vê mais seu perfil.`)) return;
@@ -251,7 +265,7 @@ export function Pessoa() {
             {!p.eu && priv && !priv.posso_ver && !priv.bloqueei ? (
               <div className="perfil-privado">
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-                <span><b>Perfil privado</b><small>Peça amizade para ver viagens e fotos de {primeiro}.</small></span>
+                <span><b>Perfil privado</b><small>{como ? 'Quem não é seu amigo vê só isto.' : `Peça amizade para ver viagens e fotos de ${primeiro}.`}</small></span>
               </div>
             ) : null}
             {priv?.bloqueei ? <p className="perfil-ig-sub" style={{ marginTop: '8px' }}>Você bloqueou {primeiro}.</p> : null}
@@ -320,7 +334,7 @@ export function Pessoa() {
         ) : null}
 
         {pontosMapa.length ? (
-          <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
+          <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante titulo={p.eu ? 'Meu mapa' : `Mapa de ${primeiro}`} pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
             resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
         ) : null}
 
