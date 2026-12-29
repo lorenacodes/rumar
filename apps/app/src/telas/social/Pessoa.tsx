@@ -309,7 +309,7 @@ export function Pessoa() {
         {viagens === null ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
         {grade.length || extras.length ? (
           <section id="perfil-viagens" aria-label="Viagens feitas" className="perfil-bloco">
-            <div className="perfil-secao-cab"><h2 className="perfil-h2">Carimbos</h2><span className="qtd">{grade.length + extras.length}</span></div>
+            {/* 29/12 (fundadora): sem título; os círculos já dizem o que são, como os destaques do Instagram. */}
             <ul className="perfil-carimbos" aria-label="Viagens feitas">
               {/* 28/12 (fundadora): como os destaques do Instagram, o "Novo" vem primeiro. */}
               {p.eu ? (
