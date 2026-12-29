@@ -344,8 +344,10 @@ export function Vitrine() {
   const [saida, setSaida] = useState<{ nome: string; iata: string } | null | undefined>(undefined);
   useEffect(() => {
     const de = (c: typeof origem) => (c?.aeroportos?.[0]?.iata ? { nome: c.nome, iata: c.aeroportos[0].iata } : null);
-    if (de(origem)) { setSaida(de(origem)); return; }
-    void carregarPerfil().then((pf) => setSaida(de(pf?.origem ?? null))).catch(() => setSaida(null));
+    // 29/12 (desempenho): a mesma cidade em objeto novo não refaz as fileiras (antes, tudo era buscado 2 vezes).
+    const trocar = (n: { nome: string; iata: string } | null) => setSaida((a) => (a && n && a.iata === n.iata && a.nome === n.nome ? a : n));
+    if (de(origem)) { trocar(de(origem)); return; }
+    void carregarPerfil().then((pf) => trocar(de(pf?.origem ?? null))).catch(() => setSaida(null));
   }, [origem]);
   // 29/12: viagens da pessoa por cidade, para o "Levar para a viagem" dos posts.
   const sessaoV = useSessao();

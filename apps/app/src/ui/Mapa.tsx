@@ -7,6 +7,7 @@ import type { Map as MapaLibre, Marker } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
 import { rotaPelasRuas, type Rota } from '../lib/rotas';
+import { mapaQuandoVisivel } from '../lib/mapaQuandoVisivel';
 
 /**
  * Mapa interativo de verdade: MapLibre (código aberto) com o mapa do OpenFreeMap
@@ -36,7 +37,7 @@ export function Mapa({ pontos, linha = false, altura = '320px', aoEscolher, sele
 
   useEffect(() => {
     let vivo = true;
-    void import('maplibre-gl').then((maplibregl) => {
+    void mapaQuandoVisivel(caixa.current).then((maplibregl) => {
       if (!vivo || !caixa.current || mapa.current) return;
       maplibregl.setWorkerUrl(urlDoWorker);
       try {

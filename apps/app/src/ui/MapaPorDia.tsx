@@ -5,6 +5,7 @@ import type { Map as MapaLibre, Marker } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
 import { rotaPelasRuas } from '../lib/rotas';
+import { mapaQuandoVisivel } from '../lib/mapaQuandoVisivel';
 
 /**
  * Todos os dias da viagem num mapa só (29/12, fundadora): cada dia com sua cor, o caminho pelas ruas
@@ -27,7 +28,7 @@ export function MapaPorDia({ dias, hotel, altura = '420px', aoDia }: { dias: Dia
 
   useEffect(() => {
     let vivo = true;
-    void import('maplibre-gl').then((maplibregl) => {
+    void mapaQuandoVisivel(caixa.current).then((maplibregl) => {
       if (!vivo || !caixa.current || mapa.current) return;
       maplibregl.setWorkerUrl(urlDoWorker);
       try {

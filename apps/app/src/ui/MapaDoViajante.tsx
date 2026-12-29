@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { FotoLugar, temFoto } from './foto';
+import { mapaQuandoVisivel } from '../lib/mapaQuandoVisivel';
 
 /** Um ponto no mapa do viajante: a cidade, com a foto da viagem (se houver) e a data da ida (ordem da rota). */
 export interface PontoViajante { id: string; lat: number; lon: number; cidade: string; foto?: string | null; data?: string | null }
@@ -55,7 +56,7 @@ export function MapaDoViajante({ pontos, aoEscolher, resumo, casa, titulo = 'Meu
   useEffect(() => {
     let vivo = true;
     let quadro = 0;
-    void import('maplibre-gl').then((maplibregl) => {
+    void mapaQuandoVisivel(caixa.current).then((maplibregl) => {
       if (!vivo || !caixa.current) return;
       maplibregl.setWorkerUrl(urlDoWorker);
       try {

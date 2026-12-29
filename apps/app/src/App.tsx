@@ -9,25 +9,10 @@ import { ouvirLinks } from './conta/deepLink';
 import { sessaoTerminouSozinha } from './conta/servico';
 import { supabase } from './lib/supabase';
 import { EmBreve } from './telas/provisorias';
-import { Tela1_1 } from './telas/s01/Tela1_1';
-import { Tela1_2 } from './telas/s01/Tela1_2';
-import { Tela1_3 } from './telas/s01/Tela1_3';
-import { Tela1_4 } from './telas/s01/Tela1_4';
-import { Tela1_5 } from './telas/s01/Tela1_5';
-import { Tela3_1 } from './telas/s03/Tela3_1';
-import { Tela5_1 } from './telas/s05/Tela5_1';
-import { Tela5_3 } from './telas/s05/Tela5_3';
-import { Tela5_4 } from './telas/s05/Tela5_4';
-import { Tela5_5 } from './telas/s05/Tela5_5';
-import { Tela5_7 } from './telas/s05/Tela5_7';
-import { Tela5_13, Tela5_14, Tela5_15, Tela5_17, Tela5_18 } from './telas/s05/perfil';
-import { Tela5_10, Tela5_11, Tela5_12, Tela5_16, Tela5_8, Tela5_9 } from './telas/s05/senha';
-import { Tela28_7 } from './telas/s28/Tela28_7';
 import { AvisoAtualizar } from './ui/atualizar';
 import { SemInternet } from './ui/semInternet';
 import { InstalarApp } from './ui/instalarApp';
 import { Viagens } from './telas/viagens/Viagens';
-import { Inicio } from './telas/s25/Inicio';
 import { Capacitor } from '@capacitor/core';
 import { useSessao } from './conta/servico';
 import { PainelConta, Site } from './telas/site/Site';
@@ -35,12 +20,7 @@ import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './li
 
 /** Rotas que abrem sem conta (D-128; 28/12: o app abre sem conta e pede a conta ao salvar a viagem). */
 const PUBLICAS = ['/inicio', '/descobrir', '/mapinha', '/lugar', '/destinos', '/para-onde-da', '/curiosos', '/idiomas', '/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r', '/cidade'];
-import { Moeda } from './telas/s05/Moeda';
-import { Usuario } from './telas/s05/Usuario';
-import { Bloqueados } from './telas/social/Bloqueados';
-import { ConversaDireta, Mensagens } from './telas/social/Mensagens';
 import { perfilCompleto } from './lib/perfilCompleto';
-import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
 
 /** Raiz: links dos e-mails e sessão que terminou sozinha (28.7). */
 function Raiz() {
@@ -108,6 +88,41 @@ function Raiz() {
 // Telas carregadas sob demanda (desempenho): baixam só quando a pessoa entra nelas.
 const sob = <T extends Record<string, unknown>>(carregar: () => Promise<T>, nome: keyof T) =>
   lazy(async () => ({ default: (await carregar())[nome] as ComponentType<Record<string, unknown>> }));
+// 29/12 (desempenho): telas que não são a primeira de ninguém saíram do arquivo principal.
+const Tela1_1 = sob(() => import('./telas/s01/Tela1_1'), 'Tela1_1');
+const Tela1_2 = sob(() => import('./telas/s01/Tela1_2'), 'Tela1_2');
+const Tela1_3 = sob(() => import('./telas/s01/Tela1_3'), 'Tela1_3');
+const Tela1_4 = sob(() => import('./telas/s01/Tela1_4'), 'Tela1_4');
+const Tela1_5 = sob(() => import('./telas/s01/Tela1_5'), 'Tela1_5');
+const Tela3_1 = sob(() => import('./telas/s03/Tela3_1'), 'Tela3_1');
+const Tela5_1 = sob(() => import('./telas/s05/Tela5_1'), 'Tela5_1');
+const Tela5_3 = sob(() => import('./telas/s05/Tela5_3'), 'Tela5_3');
+const Tela5_4 = sob(() => import('./telas/s05/Tela5_4'), 'Tela5_4');
+const Tela5_5 = sob(() => import('./telas/s05/Tela5_5'), 'Tela5_5');
+const Tela5_7 = sob(() => import('./telas/s05/Tela5_7'), 'Tela5_7');
+const Tela5_13 = sob(() => import('./telas/s05/perfil'), 'Tela5_13');
+const Tela5_14 = sob(() => import('./telas/s05/perfil'), 'Tela5_14');
+const Tela5_15 = sob(() => import('./telas/s05/perfil'), 'Tela5_15');
+const Tela5_17 = sob(() => import('./telas/s05/perfil'), 'Tela5_17');
+const Tela5_18 = sob(() => import('./telas/s05/perfil'), 'Tela5_18');
+const Tela5_10 = sob(() => import('./telas/s05/senha'), 'Tela5_10');
+const Tela5_11 = sob(() => import('./telas/s05/senha'), 'Tela5_11');
+const Tela5_12 = sob(() => import('./telas/s05/senha'), 'Tela5_12');
+const Tela5_16 = sob(() => import('./telas/s05/senha'), 'Tela5_16');
+const Tela5_8 = sob(() => import('./telas/s05/senha'), 'Tela5_8');
+const Tela5_9 = sob(() => import('./telas/s05/senha'), 'Tela5_9');
+const Tela28_7 = sob(() => import('./telas/s28/Tela28_7'), 'Tela28_7');
+const Inicio = sob(() => import('./telas/s25/Inicio'), 'Inicio');
+const Moeda = sob(() => import('./telas/s05/Moeda'), 'Moeda');
+const Usuario = sob(() => import('./telas/s05/Usuario'), 'Usuario');
+const Bloqueados = sob(() => import('./telas/social/Bloqueados'), 'Bloqueados');
+const ConversaDireta = sob(() => import('./telas/social/Mensagens'), 'ConversaDireta');
+const Mensagens = sob(() => import('./telas/social/Mensagens'), 'Mensagens');
+const Ajuda = sob(() => import('./telas/s05/Conta'), 'Ajuda');
+const AvisoPrivacidade = sob(() => import('./telas/s05/Conta'), 'AvisoPrivacidade');
+const Privacidade = sob(() => import('./telas/s05/Conta'), 'Privacidade');
+const Sobre = sob(() => import('./telas/s05/Conta'), 'Sobre');
+const Termos = sob(() => import('./telas/s05/Conta'), 'Termos');
 const Descobrir = sob(() => import('./telas/descobrir/Descobrir'), 'Descobrir');
 const Lugar = sob(() => import('./telas/descobrir/Lugar'), 'Lugar');
 const CadastrarLugar = sob(() => import('./telas/descobrir/CadastrarLugar'), 'CadastrarLugar');

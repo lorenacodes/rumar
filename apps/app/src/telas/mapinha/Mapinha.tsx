@@ -14,6 +14,7 @@ import { Check } from '../../ui/check';
 import { desenhoDoLugar } from '../../lib/desenhos';
 import { Globo } from './Globo';
 import '../../styles/mapinha.css';
+import { mapaQuandoVisivel } from '../../lib/mapaQuandoVisivel';
 
 const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
 const GIRO = ['-6deg', '5deg', '-4deg', '6deg', '-5deg', '4deg', '-3deg', '5deg'];
@@ -219,7 +220,7 @@ function MapaGirando({ lugares, visivel, guardados, aberto, aoTocar, chave }: { 
     let passo = 0;
     let intervalo = 0;
     let observador: ResizeObserver | null = null;
-    void import('maplibre-gl').then((maplibregl) => {
+    void mapaQuandoVisivel(caixa.current).then((maplibregl) => {
       if (!vivo || !caixa.current) return;
       maplibregl.setWorkerUrl(urlDoWorker);
       // Enquadra o miolo da cidade; um lugar longe (ex.: uma lagoa a 20 km) não afasta o mapa todo.

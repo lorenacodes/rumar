@@ -1812,3 +1812,9 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Sessão que falha ao ler não fica "carregando" para sempre; Descobrir para de girar sem internet.
 - Lógica dos avisos em `lib/avisos.ts` (fim do ciclo abas ↔ tela de avisos).
 - Teste novo: `tools/e2e/troca-rapida.mjs`.
+
+## 29/12/2026 — Desempenho
+- Telas que não abrem o app saíram do arquivo principal (913 → 790 KB; 267 → 236 KB comprimido).
+- Leituras iguais ao mesmo tempo dividem uma resposta (`lib/emVoo.ts`); qualquer escrita ou troca de conta invalida. Não é cache.
+- Fotos locais: JPEG progressivo sem perda (mesmos pixels) e miniatura de 320 px (`fotos/mini`) para pinos, selos e cartões pequenos (`srcset`, `sizes=auto`).
+- Porta baixa só a foto da vez e a próxima. Mapa (maplibre) só baixa quando o espaço dele chega perto da tela.

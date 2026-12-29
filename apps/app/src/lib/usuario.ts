@@ -4,6 +4,7 @@
  * 14 dias); aqui o app só ajuda a escrever certo e avisa antes de salvar.
  */
 import { supabase } from './supabase';
+import { emVoo } from './emVoo';
 
 export type Situacao = 'livre' | 'em_uso' | 'invalido' | 'reservado' | 'seu';
 
@@ -61,11 +62,16 @@ export async function sugerir(nome: string, tentativa: string): Promise<string[]
   return livres;
 }
 
-export async function meuUsuario(): Promise<{ username: string | null; alteradoEm: string | null; nome: string } | null> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return null;
+export function meuUsuario(): Promise<{ username: string | null; alteradoEm: string | null; nome: string } | null> {
+  return emVoo('meuUsuario', buscarMeuUsuario);
+}
+
+async function buscarMeuUsuario(): Promise<{ username: string | null; alteradoEm: string | null; nome: string } | null> {
+  // getSession lê a sessão guardada (sem ida ao servidor como getUser); o banco confere o token de qualquer jeito.
+  const uid = (await supabase.auth.getSession()).data.session?.user.id;
+  if (!uid) return null;
   // select('*'): funciona antes e depois da migração do @ (coluna username_alterado_em).
-  const { data } = await supabase.from('profiles').select('*').eq('user_id', u.user.id).maybeSingle();
+  const { data } = await supabase.from('profiles').select('*').eq('user_id', uid).maybeSingle();
   return data ? { username: (data.username as string | null) ?? null, alteradoEm: ((data as { username_alterado_em?: string | null }).username_alterado_em ?? null), nome: data.display_name as string } : null;
 }
 

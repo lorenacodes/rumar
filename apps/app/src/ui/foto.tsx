@@ -25,6 +25,10 @@ interface Foto {
 }
 
 const embutidas = FOTOS_EMBUTIDAS as Record<string, Foto>;
+
+/** Miniatura (320 px) da foto embutida, para pinos, selos e cartões pequenos (29/12, desempenho:
+ *  um pino de 46 px baixava a foto de 1280 px, até 600 KB). Gerada ao lado da original, em fotos/mini. */
+export const fotoMini = (arquivo: string) => `${import.meta.env.BASE_URL}${arquivo.replace(/^fotos\//, 'fotos/mini/')}`;
 let doBanco: Promise<Record<string, Foto>> | null = null;
 
 /** Lê a tabela uma vez por abertura do app (fotos novas sem precisar de APK novo). */
@@ -68,6 +72,9 @@ export function FotoDestino({ nome, credito = true }: { nome: string; credito?: 
     <>
       <img
         src={src}
+        // Cartão pequeno leva a miniatura; o tamanho é decidido pelo navegador (sizes=auto, Chrome 126+ e WebView atual).
+        // Onde "auto" não existe, vale 100vw: baixa a grande, como antes.
+        {...(tentativa === 0 && foto.arquivo?.startsWith('fotos/') ? { srcSet: `${fotoMini(foto.arquivo)} 320w, ${src} 1280w`, sizes: 'auto, 100vw' } : {})}
         alt={`Foto de ${nome}`}
         loading="lazy"
         decoding="async"

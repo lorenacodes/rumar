@@ -10,6 +10,7 @@ import { supabase } from '../../lib/supabase';
 import { usePlano } from '../../state/plano';
 import { Info } from '../../ui/info';
 import '../../styles/porta.css';
+import { fotoMini } from '../../ui/foto';
 
 /**
  * Porta de entrada (D-157): primeira tela de quem ainda não tem conta aberta no app.
@@ -35,6 +36,9 @@ export function Porta() {
   const navegar = useNavigate();
   const maior18 = usePlano((p) => p.maior18);
   const [i, setI] = useState(0);
+  // Maior foto já mostrada: as que passaram continuam carregadas quando a roda volta ao começo.
+  const [ate, setAte] = useState(0);
+  useEffect(() => setAte((x) => Math.max(x, i)), [i]);
   const [google, setGoogle] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -83,7 +87,8 @@ export function Porta() {
     <main className="porta" data-tela="porta">
       <div className="porta-fotos" aria-hidden="true">
         {CIDADES.map((c, k) => (
-          <div key={c.nome} className={`porta-foto${k === i ? ' on' : ''}`} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${fotoDe(c.nome).arquivo})` }} />
+          // 29/12 (desempenho): só baixa a foto da vez e a próxima (antes as 6 vinham juntas, 1,7 MB, e atrasavam a primeira).
+          <div key={c.nome} className={`porta-foto${k === i ? ' on' : ''}`} style={k <= ate + 1 ? { backgroundImage: `url(${import.meta.env.BASE_URL}${fotoDe(c.nome).arquivo})` } : undefined} />
         ))}
       </div>
 
@@ -101,7 +106,7 @@ export function Porta() {
       <section className={`porta-postal${saindo ? ' batido' : ''}`}>
         <div className="porta-postal-frente">
           <div className="porta-selo" aria-hidden="true">
-            <div key={cidade.nome} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${fotoDe(cidade.nome).arquivo})` }} />
+            <div key={cidade.nome} style={{ backgroundImage: `url(${fotoMini(fotoDe(cidade.nome).arquivo)})` }} />
             <small>BRASIL</small>
           </div>
           <svg key={'c' + cidade.nome} className="porta-carimbo" viewBox="0 0 120 120" aria-hidden="true">

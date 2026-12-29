@@ -1,6 +1,7 @@
 /** Amigos e destinos favoritos (Supabase, com RLS). */
 import { supabase } from './supabase';
 import { eu } from './viagens';
+import { emVoo } from './emVoo';
 
 export interface PessoaPublica { user_id: string; display_name: string; username: string | null; origin_city: string | null }
 export interface Amizade { outro: PessoaPublica; status: 'pendente' | 'aceita' | 'recusada'; enviadaPorMim: boolean }
@@ -16,7 +17,9 @@ export async function perfilPublico(id: string): Promise<(PessoaPublica & { amig
   return ((data as (PessoaPublica & { amigos: boolean })[] | null)?.[0]) ?? null;
 }
 
-export async function minhasAmizades(): Promise<Amizade[]> {
+export function minhasAmizades(): Promise<Amizade[]> { return emVoo('minhasAmizades', buscarAmizades); }
+
+async function buscarAmizades(): Promise<Amizade[]> {
   const uid = await eu();
   if (!uid) return [];
   const { data } = await supabase.from('friendships').select('requester, addressee, status');
@@ -53,7 +56,9 @@ export async function desfazerAmizade(id: string) {
 // ---------------------------------------------------------------- destinos favoritos
 export interface Favorito { chave: string; nome: string; regiao: string | null; pais: string; destino_id?: string | null }
 
-export async function meusFavoritos(): Promise<Favorito[]> {
+export function meusFavoritos(): Promise<Favorito[]> { return emVoo('meusFavoritos', buscarFavoritos); }
+
+async function buscarFavoritos(): Promise<Favorito[]> {
   if (!(await supabase.auth.getSession()).data.session) return [];
   const { data } = await supabase.from('favorite_destinations').select('chave, nome, regiao, pais, destino_id').order('created_at');
   return (data ?? []) as Favorito[];

@@ -15,6 +15,7 @@ import { mesclar, type Pessoa } from './grupo';
 import { planejar, REGRAS_ROTEIRO, type Preferencias } from './planejador';
 import { guardarPendente } from './pendentes';
 import type { Diagnostico } from './linhaDoTempo';
+import { emVoo } from './emVoo';
 
 export type Companhia = 'sozinho' | 'casal' | 'familia' | 'amigos' | 'trabalho';
 export const NOME_COMPANHIA: Record<Companhia, string> = { sozinho: 'Sozinho', casal: 'Casal', familia: 'Família', amigos: 'Amigos', trabalho: 'Trabalho' };
@@ -120,7 +121,11 @@ function listaOffline(): { minhas: (Viagem & { papel: string; status: string })[
 }
 
 /** Viagens em que participo (dono, editor, leitor ou convite pendente) e as compartilhadas por amigos. */
-export async function listarViagens(): Promise<{ minhas: (Viagem & { papel: string; status: string })[]; deAmigos: Viagem[] }> {
+export function listarViagens(): Promise<{ minhas: (Viagem & { papel: string; status: string })[]; deAmigos: Viagem[] }> {
+  return emVoo('listarViagens', buscarViagens);
+}
+
+async function buscarViagens(): Promise<{ minhas: (Viagem & { papel: string; status: string })[]; deAmigos: Viagem[] }> {
   const uid = await eu();
   if (!uid) return { minhas: [], deAmigos: [] };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return listaOffline();

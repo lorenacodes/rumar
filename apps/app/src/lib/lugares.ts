@@ -13,6 +13,7 @@ import { lugaresDeExperiencia, lugaresDeNoite } from './experiencias';
 import { registrarLugares } from './catalogo';
 import type { Categoria, Lugar, Periodo } from './planejador';
 import { nomeLugar } from './nomeLugar';
+import { emVoo } from './emVoo';
 
 export interface Destino {
   id: string;
@@ -144,7 +145,11 @@ export async function buscarDestinos(termo: string, limite = 8, tipo?: string): 
   return lista;
 }
 
-export async function destinoPorId(id: string): Promise<Destino | null> {
+export function destinoPorId(id: string): Promise<Destino | null> {
+  return emVoo(`destino:${id}`, () => buscarDestinoPorId(id));
+}
+
+async function buscarDestinoPorId(id: string): Promise<Destino | null> {
   if (cacheDestinos.has(id)) return cacheDestinos.get(id)!;
   const { data } = await supabase.from('destinos').select(COLS_DEST).eq('id', id).maybeSingle();
   if (data) cacheDestinos.set(id, data as Destino);
@@ -324,7 +329,12 @@ export async function lugaresPorIds(ids: string[]): Promise<LugarBase[]> {
 }
 
 /** Candidatos para montar um roteiro automático: os mais documentados de cada categoria. */
-export async function candidatosRoteiro(destino: string, nivel?: 'economico' | 'intermediario' | 'conforto', cozinhas: Cozinha[] = [], diferente = false): Promise<Lugar[]> {
+export function candidatosRoteiro(destino: string, nivel?: 'economico' | 'intermediario' | 'conforto', cozinhas: Cozinha[] = [], diferente = false): Promise<Lugar[]> {
+  // 29/12 (desempenho): o Descobrir pedia a mesma lista 2 vezes seguidas (efeito refeito ao chegar preferências).
+  return emVoo(`candidatos:${destino}:${nivel ?? ''}:${cozinhas.join(',')}:${diferente}`, () => buscarCandidatos(destino, nivel, cozinhas, diferente));
+}
+
+async function buscarCandidatos(destino: string, nivel: 'economico' | 'intermediario' | 'conforto' | undefined, cozinhas: Cozinha[], diferente: boolean): Promise<Lugar[]> {
   const cats = ORDEM_CATEGORIAS.filter((c) => CATEGORIAS_LUGAR[c].roteiro);
   const consultas = cats.map((c) => supabase.from('lugares').select(COLS).eq('destino_id', destino).eq('categoria', c).gte('relevancia', 0).not('tipo', 'in', `(${TIPOS_FORA.join(',')})`).order('fama', { ascending: false, nullsFirst: false }).order('relevancia', { ascending: false }).limit(c === 'restaurantes' || c === 'atracoes' ? 40 : 20));
   // Viagem de nível conforto: traz também restaurantes de cozinha especial e programas pagos

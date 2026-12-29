@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import '../../styles/mapinha.css';
 import FOTOS from '../../dados/fotos.json';
 import { supabase } from '../../lib/supabase';
+import { fotoMini } from '../../ui/foto';
 
 /**
  * Planeta girando com as cidades que têm foto de destaque (D-163): "Para onde você quer ir?" vira um mundo de
@@ -52,7 +53,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
       for (const d of (data ?? []) as { id: string; nome: string; lat: number; lon: number }[]) {
         if (vistos.has(d.nome)) continue; // nomes repetidos (ex.: Santiago): fica o primeiro com coordenada
         vistos.add(d.nome);
-        pontos.push({ ...d, foto: `${import.meta.env.BASE_URL}${(FOTOS as Record<string, { arquivo: string }>)[d.nome]!.arquivo}` });
+        pontos.push({ ...d, foto: fotoMini((FOTOS as Record<string, { arquivo: string }>)[d.nome]!.arquivo) });
       }
       const usados = new Set(pontos.map((p) => p.id));
       const pontinhos: { id: string; nome: string; lat: number; lon: number }[] = [];

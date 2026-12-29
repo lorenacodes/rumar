@@ -4,6 +4,7 @@ import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 import type { Map as MapaLibre, Marker } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
+import { mapaQuandoVisivel } from '../lib/mapaQuandoVisivel';
 
 const ESTILO = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -19,7 +20,7 @@ export function MarcarNoMapa({ centro, ponto, aoMarcar, altura = '280px' }: { ce
 
   useEffect(() => {
     let vivo = true;
-    void import('maplibre-gl').then((maplibregl) => {
+    void mapaQuandoVisivel(caixa.current).then((maplibregl) => {
       if (!vivo || !caixa.current || mapa.current) return;
       lib.current = maplibregl;
       maplibregl.setWorkerUrl(urlDoWorker);
