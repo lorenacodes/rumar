@@ -555,66 +555,57 @@ function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, nota, onFechar, onS
   onFechar: () => void; onSalvou: () => void;
 }) {
   const navegar = useNavigate();
-  const [editar, setEditar] = useState(souEu && !nota);
+  const [frase, setFrase] = useState(false);
   const [valor, setValor] = useState(nota?.nota ?? 0);
   const [texto, setTexto] = useState(nota?.comentario ?? '');
   const [erro, setErro] = useState('');
   const cidade = v.destino.split(',')[0];
-  const salvar = async () => {
-    if (!valor) { setErro('Escolha uma nota de 1 a 5.'); return; }
-    if (await salvarNotaCidade(dona, v.id, valor, texto)) { onSalvou(); setEditar(false); setErro(''); } else setErro('Não deu para salvar. Tente de novo.');
+  // 29/12 (fundadora): mesma folha do carimbo sem viagem. A nota é tocar nos pontos (salva na hora).
+  const salvar = async (n = valor, t = texto) => {
+    if (!n) { setErro('Toque numa nota de 1 a 5 antes.'); return; }
+    if (await salvarNotaCidade(dona, v.id, n, t)) { onSalvou(); setFrase(false); setErro(''); } else setErro('Não deu para salvar. Tente de novo.');
   };
+  const quando = new Date(`${v.data_ida}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   return (
     <div className="perfil-folha-fundo" onClick={onFechar}>
       <div role="dialog" aria-modal="true" aria-label={cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div>
             <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{cidade}</h2>
-            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[periodo(v.data_ida, v.noites), `${v.noites} ${v.noites === 1 ? 'noite' : 'noites'}`, souEu ? QUEM_VE[v.visibilidade] : null].filter(Boolean).join(' · ')}</span>
+            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[`${souEu ? 'Você esteve' : 'Esteve'} aqui em ${quando}`, `${v.noites} ${v.noites === 1 ? 'noite' : 'noites'}`].join(' · ')}</span>
           </div>
           <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M5 5l14 14M19 5L5 19" /></svg>
           </button>
         </div>
-
-        {editar ? (
-          <div style={{ marginTop: '14px' }}>
-            <b style={{ display: 'block', fontSize: '15px' }}>Que nota você dá para {cidade}?</b>
-            <div role="radiogroup" aria-label="Nota da cidade" style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-              {[1, 2, 3, 4, 5].map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={valor === k} className="r-btn" onClick={() => setValor(k)}
-                  style={{ flex: 1, minHeight: '44px', borderRadius: '12px', textAlign: 'center', fontWeight: 700, fontSize: '16px', background: k <= valor ? 'var(--amarelo)' : 'var(--cartao-2)', color: 'var(--marinho)' }}>{k}</button>
-              ))}
-            </div>
-            <label htmlFor="comentario-cidade" style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '12px' }}>Em uma frase (opcional)</label>
-            <input id="comentario-cidade" value={texto} maxLength={MAX_COMENTARIO_CIDADE} onChange={(e) => setTexto(e.target.value)} placeholder="O que mais marcou?"
-              style={{ boxSizing: 'border-box', width: '100%', minHeight: '44px', marginTop: '4px', padding: '0 12px', borderRadius: '12px', border: '1px solid var(--linha)', background: 'var(--fundo)', color: 'var(--texto)', fontSize: '15px' }} />
-            {erro ? <p role="alert" style={{ margin: '8px 0 0', color: 'var(--vermelho)', fontSize: '14px' }}>{erro}</p> : null}
-            <div style={{ marginTop: '12px' }}><BotaoPrincipal onClick={() => void salvar()}>Salvar nota</BotaoPrincipal></div>
-            <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--texto-sec)' }}>Quem vê esta viagem vê sua nota.</p>
-          </div>
-        ) : nota ? (
-          <div style={{ marginTop: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Pontos nota={nota.nota} /><b style={{ fontSize: '15px' }}>{nota.nota} de 5 para a cidade</b></div>
-            {nota.comentario ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '21px' }}>"{nota.comentario}"</p> : null}
-            {souEu ? <button type="button" className="r-btn" onClick={() => setEditar(true)} style={{ minHeight: '40px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Mudar nota</button> : null}
-          </div>
-        ) : null}
-
-        {fotos.length ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', marginTop: '14px', borderRadius: '12px', overflow: 'hidden' }}>
-            {fotos.slice(0, 3).map((f) => <img key={f.id} src={f.url} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }} />)}
-          </div>
-        ) : null}
-        {roteiro?.nomes.length ? (
-          <p style={{ margin: '12px 0 0', fontSize: '15px', lineHeight: '21px' }}>
-            {souEu ? 'Passei por ' : 'Passou por '}<b>{roteiro.nomes.join(', ')}</b>{roteiro.total > roteiro.nomes.length ? ` e mais ${roteiro.total - roteiro.nomes.length}` : ''}.
-          </p>
-        ) : null}
-        <div style={{ display: 'grid', gap: '8px', marginTop: '14px' }}>
-          <button type="button" className="r-btn perfil-secundario" onClick={() => navegar(`/viagem/${v.id}?aba=roteiro`)}>Ver roteiro por dia</button>
-          {!souEu && v.destino_id && roteiro?.total ? <BotaoPrincipal onClick={() => navegar(`/viagens/nova?d=${v.destino_id}&roteiro=${v.id}&noites=${v.noites}`)}>Seguir este roteiro</BotaoPrincipal> : null}
-        </div>
+        {fotos.length ? <div className="carimbo-lugar-fotos">{fotos.slice(0, 6).map((f) => <img key={f.id} src={f.url} alt="" loading="lazy" />)}</div> : null}
+        <ul className="carimbo-lugar-lista" aria-label={`${cidade}: nota e lugares`}>
+          {souEu || nota ? (
+            <li className="carimbo-nota">
+              <b>{souEu ? 'Sua nota' : 'Nota'}</b>
+              {souEu ? (
+                <span role="radiogroup" aria-label="Nota da cidade" className="carimbo-nota-pontos">
+                  {[1, 2, 3, 4, 5].map((k) => (
+                    <button key={k} type="button" role="radio" aria-checked={valor === k} aria-label={`${k} de 5`} className={`r-btn${k <= valor ? ' cheio' : ''}`} onClick={() => { setValor(k); void salvar(k); }} />
+                  ))}
+                </span>
+              ) : <Pontos nota={nota!.nota} />}
+            </li>
+          ) : null}
+          {nota?.comentario && !frase ? <li className="carimbo-frase"><span>"{nota.comentario}"</span>{souEu ? <button type="button" className="r-btn" onClick={() => setFrase(true)}>Mudar</button> : null}</li> : null}
+          {souEu && !nota?.comentario && !frase ? <li><button type="button" className="r-btn" onClick={() => setFrase(true)}><b>Escrever o que mais marcou</b><svg className="seta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button></li> : null}
+          {frase ? (
+            <li className="carimbo-frase-editar">
+              <input id="comentario-cidade" value={texto} maxLength={MAX_COMENTARIO_CIDADE} onChange={(e) => setTexto(e.target.value)} placeholder="O que mais marcou?" aria-label="O que mais marcou" autoFocus />
+              <button type="button" className="r-btn" onClick={() => void salvar()}>Salvar</button>
+            </li>
+          ) : null}
+          {(roteiro?.nomes ?? []).map((n) => <li key={n} className="carimbo-lugar-nome"><b>{n}</b></li>)}
+          {roteiro && roteiro.total > roteiro.nomes.length ? <li className="carimbo-lugar-nome"><span>e mais {roteiro.total - roteiro.nomes.length} {roteiro.total - roteiro.nomes.length === 1 ? 'parada' : 'paradas'}</span></li> : null}
+        </ul>
+        {erro ? <p role="alert" style={{ margin: '8px 0 0', color: 'var(--vermelho)', fontSize: '14px' }}>{erro}</p> : null}
+        <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/viagem/${v.id}?aba=roteiro`)}>Ver roteiro por dia</button>
+        {!souEu && v.destino_id && roteiro?.total ? <button type="button" className="r-btn perfil-secundario" style={{ width: '100%', marginTop: '8px' }} onClick={() => navegar(`/viagens/nova?d=${v.destino_id}&roteiro=${v.id}&noites=${v.noites}`)}>Seguir este roteiro</button> : null}
       </div>
     </div>
   );

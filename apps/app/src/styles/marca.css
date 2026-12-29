@@ -333,3 +333,13 @@ html:not(.modo-design) .tela .carimbo-lugar-lista button.r-btn, .carimbo-lugar-l
 .carimbo-lugar-lista b { flex: 1; min-width: 0; font: 600 15px/20px 'Inter'; color: #2A211B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .carimbo-lugar-lista svg.seta { flex: none; color: #B6A796; }
 html:not(.modo-design) .tela button.r-btn.carimbo-lugar-cidade, button.r-btn.carimbo-lugar-cidade { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 14px; padding: 0 16px !important; border-radius: 14px !important; background: #C8553D; color: #fff; font: 700 15px 'Inter'; text-align: center; }
+.carimbo-lugar-lista li.carimbo-nota, .carimbo-lugar-lista li.carimbo-lugar-nome, .carimbo-lugar-lista li.carimbo-frase, .carimbo-lugar-lista li.carimbo-frase-editar { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; box-sizing: border-box; }
+.carimbo-lugar-nome span, .carimbo-frase span { flex: 1; font: 400 14px/19px 'Inter'; color: #75675B; }
+.carimbo-frase span { color: #2A211B; font-style: italic; padding: 10px 0; }
+.carimbo-frase button.r-btn { font: 600 14px 'Inter'; color: #B04A33; }
+.carimbo-nota-pontos { display: flex; gap: 2px; }
+html:not(.modo-design) .tela .carimbo-nota-pontos button.r-btn, .carimbo-nota-pontos button.r-btn { width: 28px; min-width: 0; height: 36px; display: grid; place-items: center; padding: 0 !important; }
+.carimbo-nota-pontos button.r-btn::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #E6D6BF; }
+.carimbo-nota-pontos button.r-btn.cheio::before { background: #E9A23B; }
+.carimbo-frase-editar input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid #E6D6BF; background: #FBF4E9; font: 400 15px 'Inter'; color: #2A211B; box-sizing: border-box; }
+.carimbo-frase-editar button.r-btn { flex: none; height: 40px; padding: 0 14px !important; border-radius: 10px; background: #2A211B; color: #fff; font: 600 14px 'Inter'; }
