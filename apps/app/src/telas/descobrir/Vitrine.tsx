@@ -192,6 +192,35 @@ function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; c
   );
 }
 
+const NOMES_BOLSO: Record<Bolso, string> = { economico: 'Pouco', intermediario: 'No meio', conforto: 'Sem limite' };
+/** "Seu bolso" compacto (29/12): um chip só; tocando, abre as três opções. */
+function SeuBolso({ bolso, escolher }: { bolso: Bolso; escolher: (b: Bolso) => void }) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) setAberto(false); };
+    document.addEventListener('pointerdown', fora);
+    return () => document.removeEventListener('pointerdown', fora);
+  }, [aberto]);
+  return (
+    <div className="vit-bolso" ref={caixa}>
+      <button type="button" className="r-btn raio-proprio vit-bolso-chip" aria-haspopup="true" aria-expanded={aberto} onClick={() => setAberto((x) => !x)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v2.5M4 7.5V17a2 2 0 0 0 2 2h14V9.5H6.5A2.5 2.5 0 0 1 4 7.5zM16.5 14.2h.01" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        Bolso: <b>{NOMES_BOLSO[bolso]}</b>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {aberto ? (
+        <div className="vit-bolso-menu" role="radiogroup" aria-label="Seu bolso">
+          {(Object.keys(NOMES_BOLSO) as Bolso[]).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={bolso === k} className="r-btn raio-proprio" onClick={() => { escolher(k); setAberto(false); }}>{NOMES_BOLSO[k]}</button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function FileiraCartoes({ f }: { f: Fileira }) {
   const navegar = useNavigate();
   // Cartão cuja foto não carrega some (cartão em branco parece quebrado).
@@ -320,12 +349,7 @@ export function Vitrine() {
 
   return (
     <div className="vitrine">
-      <div className="vit-bolso" role="radiogroup" aria-label="Seu bolso">
-        <span>Seu bolso</span>
-        {([['economico', 'Pouco'], ['intermediario', 'No meio'], ['conforto', 'Sem limite']] as const).map(([k, n]) => (
-          <button key={k} type="button" role="radio" aria-checked={bolso === k} className="r-btn raio-proprio" onClick={() => escolherBolso(k)}>{n}</button>
-        ))}
-      </div>
+      <SeuBolso bolso={bolso} escolher={escolherBolso} />
       <FicouMaisBarato lista={voos?.lista ?? null} />
       <HojeNoVoalar itens={itensHoje} temPreco={Boolean(voos)} />
       {fileiras ? blocos : <div className="mural-esqueleto" aria-label="Carregando" />}

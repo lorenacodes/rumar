@@ -420,10 +420,6 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .vit-fileira > p .info-botao, .vit-fileira > p button { margin-left: 4px; vertical-align: middle; }
 .perto-cartao .vit-medalha { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; box-sizing: border-box; text-align: center; background: radial-gradient(circle at 30% 20%, #D9764E 0%, #A8432A 55%, #6E2C1E 100%); }
 .perto-cartao .vit-medalha em { font: italic 600 13px/17px 'Inter', sans-serif; color: #FFF6EC; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.vit-bolso { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
-.vit-bolso > span { font: 600 13px/1 'Inter', sans-serif; color: var(--texto-sec); margin-right: 4px; }
-.vit-bolso button { min-height: 36px; padding: 0 14px; border-radius: 999px; font: 600 14px/1 'Inter', sans-serif; color: var(--texto); background: #fff; border: 1px solid rgba(60, 40, 20, .1); }
-.vit-bolso button[aria-checked='true'] { background: #2B211B; color: #FFF6EC; border-color: #2B211B; }
 .vit-post-gasto { margin: -6px 14px 14px; font: 600 14px/20px 'Inter', sans-serif; color: #2F7D4F; }
 
 /* Hoje no voalar, cabe no bolso, ficou mais barato (29/12). */
@@ -502,10 +498,19 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .hoje { background: linear-gradient(150deg, #D9694C 0%, #C8553D 55%, #A8432F 100%); }
 .hoje h2 span, .hoje-texto small { color: rgba(255, 246, 236, .85); }
 .hoje-tile span.hoje-foto { background: rgba(255,255,255,.18); }
-.vit-bolso button[aria-checked='true'] { background: #C8553D; border-color: #C8553D; color: #fff; }
 .cabe-modo button[aria-selected='true'] { color: #C8553D; }
 .cabe-linha input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(to right, #C8553D var(--pct), #E6DCD2 var(--pct)); }
 .cabe-linha input[type=range]::-moz-range-track { background: linear-gradient(to right, #C8553D var(--pct), #E6DCD2 var(--pct)); }
 .cabe-linha input[type=range]::-webkit-slider-thumb { border-color: #C8553D; }
 .cabe-linha input[type=range]::-moz-range-thumb { border-color: #C8553D; }
 .cabe-valor { color: #C8553D; }
+
+/* Chip "Bolso" (29/12, 2ª versão). Desfaz a barra segmentada. */
+.vit-bolso { position: relative; display: block; margin-top: 10px; color: inherit; }
+.vit-bolso-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: transparent; color: var(--texto-sec); font: 500 14px/1 'Inter', sans-serif; flex: none; }
+.vit-bolso-chip b { color: #C8553D; font-weight: 600; }
+.vit-bolso-chip > svg:first-child { color: #C8553D; }
+.vit-bolso-menu { position: absolute; z-index: 20; top: 38px; left: 0; display: grid; min-width: 180px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px rgba(60, 40, 20, .16); }
+.vit-bolso-menu button { display: block; width: 100%; min-height: 40px; padding: 0 12px; text-align: left; border-radius: 8px; background: none; color: var(--texto); font: 500 15px/1 'Inter', sans-serif; box-shadow: none; }
+.vit-bolso-menu button[aria-checked='true'] { background: #FBEDE6; color: #C8553D; font-weight: 600; }
+.vit-bolso-chip { padding-left: 2px; }
