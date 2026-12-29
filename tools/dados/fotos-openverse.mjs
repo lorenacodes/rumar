@@ -4,7 +4,7 @@
  * - o título da foto precisa citar o lugar (mesma regra do Commons, fotos-regras.mjs) E a cidade (título ou etiquetas);
  * - só CC0, CC BY, CC BY-SA ou domínio público; nunca mapa, logo, placa; só foto larga o bastante (>= 640 px).
  * Grava autor e licença (crédito exigido pela CC BY). Roda no GitHub Actions; grava pela função importar-lugares com OIDC.
- * Uso: node tools/dados/fotos-openverse.mjs [--amostra 40] [--regiao nordeste] [--meta 1000] [--minutos 150]
+ * Uso: node tools/dados/fotos-openverse.mjs [--amostra 40] [--regiao nordeste] [--meta 1000] [--minutos 150] [--premiados]
  */
 import { aceitaOpenverse, cita } from './fotos-regras.mjs';
 
@@ -111,7 +111,13 @@ async function pelaCommons(l) {
   };
 }
 
-async function pendentes([a, b], limite) {
+// --premiados (29/12, fundadora): só os premiados para comer e beber (selo com fonte) ainda sem foto, no Brasil todo.
+const soPremiados = process.argv.includes('--premiados');
+async function pendentes([a, b], limite) { // eslint-disable-line
+  if (soPremiados) {
+    return rest(`lugares?select=id,nome,categoria,tipo,destino_id,lat,lon&ativo=eq.true&foto=is.null&foto_ov_tentada_em=is.null`
+      + `&selo=not.is.null&categoria=in.(restaurantes,cafes,bares,mercados)&destino_id=like.br-*&limit=${limite}`);
+  }
   // Lido direto da tabela pública: turísticos sem foto, os mais famosos primeiro.
   // Pracinhas e parquinhos de bairro ("park" no mapa, sem fama) ficam de fora: não são programa de viagem.
   return rest(`lugares?select=id,nome,categoria,tipo,destino_id,lat,lon&ativo=eq.true&foto=is.null&foto_ov_tentada_em=is.null`

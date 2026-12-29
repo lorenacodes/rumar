@@ -17,6 +17,10 @@ on:
         description: 'Fotos novas a buscar'
         required: false
         default: '1000'
+      premiados:
+        description: 'Só os premiados para comer e beber sem foto (true/false)'
+        required: false
+        default: 'false'
   schedule:
     - cron: '23 9 * * *' # todo dia, depois da busca por localização
 
@@ -42,4 +46,5 @@ jobs:
           AMOSTRA: ${{ inputs.amostra || '0' }}
           REGIAO: ${{ inputs.regiao || 'nordeste' }}
           META: ${{ inputs.meta || '1000' }}
-        run: node tools/dados/fotos-openverse.mjs --amostra "$AMOSTRA" --regiao "$REGIAO" --meta "$META" --minutos 150
+          PREMIADOS: ${{ inputs.premiados == 'true' && '--premiados' || '' }}
+        run: node tools/dados/fotos-openverse.mjs --amostra "$AMOSTRA" --regiao "$REGIAO" --meta "$META" --minutos 150 $PREMIADOS
