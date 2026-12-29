@@ -3,6 +3,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { fotoIlustrativa, ILUSTRATIVAS_LIGADAS } from '../../lib/ilustrativa';
 import { Check } from '../../ui/check';
+import { tipoDoNome, variar } from '../../lib/variar';
+
+/** Obra de trânsito não é passeio (29/12): rótula, viaduto, trevo, complexo viário, túnel, passarela. */
+const VIARIO = /^(r[oó]tula|viaduto|trevo|complexo vi[aá]rio|elevado|passarela|t[uú]nel|rodovia|anel vi[aá]rio|entroncamento)\b/i;
 import { Info } from '../../ui/info';
 import { useNavigate } from 'react-router-dom';
 
@@ -255,7 +259,8 @@ export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = nul
         // Sem repetir nome nem foto (26/12): o mesmo lugar às vezes vem duas vezes da base com nomes diferentes (MASP).
         const vistos = new Set(atual.flatMap((x) => [x.nome.toLowerCase(), x.foto ?? '']).filter(Boolean));
         const novo = (x: Post) => { const k = [x.nome.toLowerCase(), x.foto ?? ''].filter(Boolean); if (k.some((c) => vistos.has(c))) return false; k.forEach((c) => vistos.add(c)); return true; };
-        return [...atual, ...novos.filter(novo)];
+        // 29/12: variedade (nada de cinco fontes seguidas), considerando o que já está na tela.
+        return [...atual, ...variar(novos.filter((x) => !VIARIO.test(x.nome)).filter(novo), atual, (x) => ({ tipo: tipoDoNome(x.nome, x.tipo && x.tipo !== 'Lugar' ? x.tipo : null), categoria: x.categoria ?? null }))];
       });
       setFim(acabou);
       setCarregando(false);
