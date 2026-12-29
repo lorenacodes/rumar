@@ -234,8 +234,14 @@ async function coletar(d) {
   const inicio = new Date().toISOString();
   // UMA consulta por cidade: um conjunto e um limite por categoria (vários "out" no mesmo pedido).
   const partes = Object.entries(CATEGORIAS).filter(([cat]) => !SO || SO.includes(cat)).map(([cat, { limite, filtros }], i) => `(${filtros.map((f) => `nwr[${f}][name];`).join('')})->.c${i};.c${i} out center tags ${limite};`);
-  const consulta = `[out:json][timeout:180][bbox:${caixa(d)}];${partes.join('')}`;
-  const dados = await overpass(consulta);
+  // Interior (29/12): o contorno oficial do município (etiqueta IBGE:GEOCODIGO no OpenStreetMap) em vez do raio em volta
+  // do centro: pega a cachoeira e a praia longe do centro e nunca o que é da cidade vizinha. Sem contorno: raio de 10 km.
+  const noMunicipio = arg('--interior') !== null && d.ibge;
+  const consulta = noMunicipio
+    ? `[out:json][timeout:180];area["boundary"="administrative"]["IBGE:GEOCODIGO"="${d.ibge}"]->.m;${partes.join('').replaceAll('[name];', '[name](area.m);')}`
+    : `[out:json][timeout:180][bbox:${caixa(d)}];${partes.join('')}`;
+  let dados = await overpass(consulta);
+  if (noMunicipio && !(dados.elements ?? []).length) dados = await overpass(`[out:json][timeout:180][bbox:${caixa({ ...d, raio_km: Math.max(10, d.raio_km) })}];${partes.join('')}`);
   const dadosDe = dados.osm3s?.timestamp_osm_base?.slice(0, 10) ?? null;
   console.log(`   overpass: ${(dados.elements ?? []).length} elementos em ${Math.round((Date.now() - t0) / 1000)} s`);
   const porCat = Object.fromEntries(Object.keys(CATEGORIAS).filter((c) => !SO || SO.includes(c)).map((c) => [c, []]));
@@ -289,7 +295,7 @@ if (arg('--turisticos') !== null) destinos.push(...(await banco({ acao: 'pendent
 if (arg('--interior') !== null) {
   const [k, n] = (arg('--fatia') ?? '0/1').split('/').map(Number);
   const fila = (await banco({ acao: 'osm_pendentes', limite: (Number(arg('--interior')) || 100) * n })).destinos;
-  destinos.push(...fila.filter((_, i) => i % n === k));
+  destinos.push(...fila.filter((d) => Number(d.ibge) % n === k).slice(0, Number(arg('--interior')) || 100));
 }
 if (args.includes('--coletadas')) destinos.push(...(await banco({ acao: 'coletadas' })).destinos.map((d) => ({ ...d, regiao: d.regiao ?? '', pais: d.pais ?? '' })));
 if (arg('--fila') !== null) destinos.push(...(await banco({ acao: 'fila', limite: Number(arg('--fila')) || 5 })).destinos);

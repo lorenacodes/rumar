@@ -315,14 +315,23 @@ Deno.serve(async (req) => {
       if ((data ?? []).length < 1000) break;
     }
     const fila: unknown[] = [];
-    for (let de = 0; de < 7000 && fila.length < limite; de += 1000) {
+    for (let de = 0; de < 7000; de += 1000) {
       const { data, error } = await db.from('destinos').select('*').eq('pais', 'BR').not('ibge', 'is', null)
         .order('peso', { ascending: false, nullsFirst: false }).order('id').range(de, de + 999);
       if (error) return json({ erro: error.message }, 400);
       fila.push(...(data ?? []).filter((d) => !ja.has(d.id)));
       if ((data ?? []).length < 1000) break;
     }
-    return json({ destinos: fila.slice(0, limite) });
+    // Mais procuradas primeiro; entre as sem procura, as que têm mais lugares conhecidos no Wikidata (mais turísticas).
+    const wd = new Map<string, number>();
+    for (let de = 0; de < 10000; de += 1000) {
+      const { data } = await db.from('cobertura').select('destino_id, quantidade').eq('categoria', 'wikidata').order('destino_id').range(de, de + 999);
+      for (const c of data ?? []) wd.set(c.destino_id, c.quantidade ?? 0);
+      if ((data ?? []).length < 1000) break;
+    }
+    const f = fila as { id: string; peso: number | null }[];
+    f.sort((a, b) => (b.peso ?? 0) - (a.peso ?? 0) || (wd.get(b.id) ?? 0) - (wd.get(a.id) ?? 0));
+    return json({ destinos: f.slice(0, limite) });
   }
   // 29/12: cidades por ordem de procura que ainda não passaram pelo Wikidata (ou há mais de 60 dias).
   if (p.acao === 'wikidata_pendentes') {

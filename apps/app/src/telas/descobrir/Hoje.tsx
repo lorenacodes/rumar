@@ -261,10 +261,17 @@ export function NaSuaCidade({ cidade }: { cidade: string }) {
           .or('fama.not.is.null,selo.not.is.null').order('fama', { ascending: false, nullsFirst: false }).limit(150),
         sessao ? supabase.from('avaliacoes').select('place_id').eq('user_id', sessao.user.id).limit(1000) : Promise.resolve({ data: [] }),
       ]);
+      // 29/12: cidade pequena quase não tem lugar com artigo na Wikipédia. Se faltar, completa com os lugares turísticos com foto.
+      let todos = (data ?? []) as unknown[];
+      if (todos.length < 40) {
+        const { data: mais } = await supabase.from('lugares').select('id, nome, foto, porque, categoria, destino_id, fama, selo').eq('ativo', true).in('destino_id', ids).not('foto', 'is', null)
+          .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura', 'mercados', 'lazer']).is('fama', null).is('selo', null).limit(150);
+        todos = [...todos, ...((mais ?? []) as unknown[])];
+      }
       const feitas = new Set(((minhas.data ?? []) as { place_id: string }[]).map((a) => a.place_id));
       type L = { id: string; nome: string; foto: string; porque: string | null; categoria: string; destino_id: string };
       const vistos = new Set<string>();
-      const bons = ((data ?? []) as L[]).filter((l) => !feitas.has(l.id) && !vistos.has(l.foto) && vistos.add(l.foto));
+      const bons = (todos as L[]).filter((l) => !feitas.has(l.id) && !vistos.has(l.foto) && vistos.add(l.foto));
       // Um de cada tema por vez: praia, natureza, passeio, história, comida, mercado, arte (museu no máximo um por rodada).
       const TEMAS: string[][] = [['praias'], ['parques', 'lazer'], ['atracoes'], ['historico'], ['restaurantes', 'bares', 'cafes'], ['mercados'], ['museus', 'cultura']];
       const filas = TEMAS.map((t) => bons.filter((l) => t.includes(l.categoria)));
