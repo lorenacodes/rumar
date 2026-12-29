@@ -1,0 +1,38 @@
+name: Lugares do interior
+
+# 29/12 (fundadora: "quero mais lugares, muito mais, de outras regiões e municípios"): para todas as cidades do Brasil
+# ainda sem coleta, só o que é turístico no OpenStreetMap (praias, cachoeiras, mirantes, parques, igrejas históricas,
+# museus, mercados). 4 buscas em paralelo, cidades mais procuradas primeiro. OIDC do GitHub; nenhuma chave.
+on:
+  workflow_dispatch:
+    inputs:
+      cidades:
+        description: 'Cidades por busca (são 4 buscas)'
+        default: '600'
+  schedule:
+    - cron: '7 */6 * * *'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: lugares-interior
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        fatia: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          CIDADES: ${{ inputs.cidades || '600' }}
+        run: node tools/dados/lugares.mjs --interior "$CIDADES" --fatia "${{ matrix.fatia }}/4"

@@ -10,6 +10,7 @@
  *   node tools/dados/lugares.mjs --fila 5                   # cidades que alguém pediu no app
  *   node tools/dados/lugares.mjs --padrao                   # lista inicial (capitais, testes, exterior)
  *   node tools/dados/lugares.mjs --turisticos 40            # capitais e destinos turísticos ainda sem coleta
+ *   node tools/dados/lugares.mjs --interior 600 --fatia 0/4 # todas as outras cidades, só o que é turístico (29/12)
  *
  * Fontes: OpenStreetMap (ODbL, © colaboradores do OpenStreetMap) e fotos do Wikimedia Commons
  * (pela etiqueta wikimedia_commons ou pela imagem P18 do Wikidata). Preço e avaliação: o OSM
@@ -224,7 +225,9 @@ const testes = Object.fromEntries(Object.entries(CATEGORIAS).map(([cat, { filtro
 })]));
 export const categoriaDe = (t) => Object.keys(testes).find((c) => testes[c].some((f) => f(t))) ?? null;
 
-const SO = arg('--so') ? arg('--so').split(',') : null;
+// --interior: só o que dá vontade de viajar (praias, cachoeiras, mirantes, igrejas históricas...), para todas as cidades.
+const TURISTICAS = ['museus', 'parques', 'praias', 'atracoes', 'historico', 'cultura', 'mercados', 'lazer'];
+const SO = arg('--so') ? arg('--so').split(',') : arg('--interior') !== null ? TURISTICAS : null;
 async function coletar(d) {
   const t0 = Date.now();
   console.log(`\n== ${d.nome} (${d.regiao}, ${d.pais}) · raio ${d.raio_km} km`);
@@ -257,7 +260,7 @@ async function coletar(d) {
     for (const l of lugares) delete l._tags;
     const atingiu = brutosPorCat[cat] >= CATEGORIAS[cat].limite;
     for (let i = 0; i < Math.max(1, lugares.length); i += 400) {
-      await banco({ acao: 'gravar', destino_id: d.id, categoria: cat, lugares: lugares.slice(i, i + 400), inicio, final: i + 400 >= lugares.length, raio_km: d.raio_km, limite_atingido: atingiu, dados_de: dadosDe });
+      await banco({ acao: 'gravar', destino_id: d.id, categoria: cat, lugares: lugares.slice(i, i + 400), inicio, final: i + 400 >= lugares.length, raio_km: d.raio_km, limite_atingido: atingiu, dados_de: dadosDe, manter_dono: arg('--interior') !== null });
     }
     resumo.push(`${cat}=${lugares.length}${atingiu ? '+' : ''}`);
   }
@@ -283,6 +286,11 @@ if (arg('--cidades')) alvo = arg('--cidades').split(',').map((s) => s.trim()).fi
 if (args.includes('--padrao')) alvo = [...alvo, ...PADRAO];
 const destinos = alvo.length ? (await banco({ acao: 'destino', ids: alvo })).destinos : [];
 if (arg('--turisticos') !== null) destinos.push(...(await banco({ acao: 'pendentes', limite: Number(arg('--turisticos')) || 40 })).destinos);
+if (arg('--interior') !== null) {
+  const [k, n] = (arg('--fatia') ?? '0/1').split('/').map(Number);
+  const fila = (await banco({ acao: 'osm_pendentes', limite: (Number(arg('--interior')) || 100) * n })).destinos;
+  destinos.push(...fila.filter((_, i) => i % n === k));
+}
 if (args.includes('--coletadas')) destinos.push(...(await banco({ acao: 'coletadas' })).destinos.map((d) => ({ ...d, regiao: d.regiao ?? '', pais: d.pais ?? '' })));
 if (arg('--fila') !== null) destinos.push(...(await banco({ acao: 'fila', limite: Number(arg('--fila')) || 5 })).destinos);
 const falhas = [];

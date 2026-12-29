@@ -8,7 +8,7 @@
 //   { acao: 'destinos', itens: Destino[] }                       → atualiza a tabela destinos
 //   { acao: 'fila', limite }                                     → cidades pedidas e ainda não buscadas
 //   { acao: 'destino', ids: string[] }                           → dados de destinos
-//   { acao: 'gravar', destino_id, categoria, lugares, inicio, final, raio_km, limite_atingido, dados_de }
+//   { acao: 'gravar', destino_id, categoria, lugares, inicio, final, raio_km, limite_atingido, dados_de, manter_dono? }
 //   { acao: 'concluir', destino_id, erro? }
 //   { acao: 'fama_pendentes', limite }                         → lugares com Wikidata sem fama recente (30 dias)
 //   { acao: 'fama_gravar', itens: [{ id, fama, curioso? }] }   → grava a fama (nº de Wikipédias) e se é curioso
@@ -27,6 +27,7 @@
 //   { acao: 'lugares_da_cidade', destino_id, de }              → id, nome, lat, lon, wikidata (1.000 por vez; para não duplicar)
 //   { acao: 'porque_pendentes', limite }                      → lugares turísticos com Wikidata e foto sem "por que vale" procurado
 //   { acao: 'porque_gravar', itens: [{ id, porque?, porque_url? }] } → trecho do artigo em português (ou só "procurado")
+//   { acao: 'osm_pendentes', limite }                         → cidades do Brasil sem coleta turística do OpenStreetMap
 //   { acao: 'wikidata_pendentes', limite }                    → cidades do Brasil (mais procuradas primeiro) sem passada no Wikidata há 60 dias
 //   { acao: 'wikidata_gravar', destino_id, itens, duplicados } → lugares turísticos com foto livre do Wikidata (novos ou completa foto e fama)
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6';
@@ -88,7 +89,16 @@ Deno.serve(async (req) => {
 
   if (p.acao === 'gravar') {
     if (!CATEGORIAS.has(p.categoria) || typeof p.destino_id !== 'string') return json({ erro: 'parametros' }, 400);
-    const lugares = ((p.lugares ?? []) as Record<string, unknown>[]).map((l) => ({ ...l, destino_id: p.destino_id, categoria: p.categoria, ativo: true, atualizado_em: new Date().toISOString() }));
+    let lugares = ((p.lugares ?? []) as Record<string, unknown>[]).map((l) => ({ ...l, destino_id: p.destino_id, categoria: p.categoria, ativo: true, atualizado_em: new Date().toISOString() }));
+    // 29/12: na coleta do interior, o raio de uma cidade pequena pode alcançar a vizinha: o que já é de outra cidade fica com ela.
+    if (p.manter_dono === true && lugares.length) {
+      const deOutra = new Set<string>();
+      for (let k = 0; k < lugares.length; k += 300) {
+        const { data } = await db.from('lugares').select('id').in('id', lugares.slice(k, k + 300).map((l) => String(l.id))).neq('destino_id', p.destino_id);
+        for (const e of data ?? []) deOutra.add(e.id);
+      }
+      lugares = lugares.filter((l) => !deOutra.has(String(l.id)));
+    }
     for (let i = 0; i < lugares.length; i += 500) {
       const { error } = await db.from('lugares').upsert(lugares.slice(i, i + 500), { onConflict: 'id' });
       if (error) return json({ erro: error.message, em: i }, 400);
@@ -294,6 +304,25 @@ Deno.serve(async (req) => {
     await db.from('lugar_fontes').upsert({ lugar_id: id, url: d.fonte_url, tipo: d.fonte_tipo }, { onConflict: 'lugar_id,url' });
     await db.from('descobertas').update({ situacao: 'localizado', lugar_id: id }).eq('id', d.id);
     return json({ ok: true, id });
+  }
+  // 29/12: cidades do Brasil ainda sem coleta dos lugares turísticos no OpenStreetMap (marca: linha "praias" na cobertura).
+  if (p.acao === 'osm_pendentes') {
+    const limite = Math.min(Number(p.limite) || 100, 6000);
+    const ja = new Set<string>();
+    for (let de = 0; de < 10000; de += 1000) {
+      const { data } = await db.from('cobertura').select('destino_id').eq('categoria', 'praias').like('destino_id', 'br-%').order('destino_id').range(de, de + 999);
+      for (const f of data ?? []) ja.add(f.destino_id);
+      if ((data ?? []).length < 1000) break;
+    }
+    const fila: unknown[] = [];
+    for (let de = 0; de < 7000 && fila.length < limite; de += 1000) {
+      const { data, error } = await db.from('destinos').select('*').eq('pais', 'BR').not('ibge', 'is', null)
+        .order('peso', { ascending: false, nullsFirst: false }).order('id').range(de, de + 999);
+      if (error) return json({ erro: error.message }, 400);
+      fila.push(...(data ?? []).filter((d) => !ja.has(d.id)));
+      if ((data ?? []).length < 1000) break;
+    }
+    return json({ destinos: fila.slice(0, limite) });
   }
   // 29/12: cidades por ordem de procura que ainda não passaram pelo Wikidata (ou há mais de 60 dias).
   if (p.acao === 'wikidata_pendentes') {
