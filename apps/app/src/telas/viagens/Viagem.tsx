@@ -626,7 +626,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       })()}
       {!doDia.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>Dia livre. Adicione lugares quando quiser.</p> : null}
 
-      {pode && !v.offline ? <ForaDoCaminho doDia={doDia} itens={itens} recarregar={recarregar} /> : null}
+      {pode && !v.offline ? <ForaDoCaminho doDia={doDia} itens={itens} dataIda={v.viagem.data_ida} recarregar={recarregar} /> : null}
       {pode && !v.offline ? <OrdemAutomatica doDia={doDia} hotel={hotel} dataDoDia={dataMais(v.viagem.data_ida, dia - 1)} recarregar={recarregar} /> : null}
       {pode && !v.offline ? <EntradaBaralho v={v} usados={usados} /> : null}
       {dia > 1 ? <CafeDaManha v={v} dia={dia} primeira={doDia[0]?.l ?? null} usados={usados} pode={pode} recarregar={recarregar} refeicoes={grupo?.refeicoes} /> : null}
@@ -710,7 +710,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                       <button type="button" className="r-btn" disabled={ultimo} aria-label="Descer" onClick={() => (marcarOrdemManual(it), void executar(Promise.all([moverItem(it, dia, doDia[i + 1]!.it.ordem), moverItem(doDia[i + 1]!.it, dia, it.ordem)])))} style={acao}>Descer</button>
                       <label style={{ ...acao, display: 'inline-flex', alignItems: 'center' }}>
                         <span className="visualmente-oculto">Mudar de dia</span>
-                        <select value={dia} onChange={(e) => void executar(moverItem(it, Number(e.target.value), 99))} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)' }}>
+                        <select value={dia} onChange={(e) => { try { localStorage.setItem(`dia-manual:${it.id}`, '1'); } catch { /* sem armazenamento */ } void executar(moverItem(it, Number(e.target.value), 99)); }} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)' }}>
                           {Array.from({ length: v.viagem.noites + 1 }, (_, n) => <option key={n} value={n + 1}>Dia {n + 1}</option>)}
                         </select>
                       </label>
@@ -752,26 +752,32 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
 }
 const acao = { minHeight: '36px', padding: '0 10px', border: '1px solid var(--linha)', font: "600 13px 'Inter'" } as const;
 
-/** 29/12: parada longe de todas as outras do dia, mas perto de outro dia: sugere levar para lá. */
-function ForaDoCaminho({ doDia, itens, recarregar }: { doDia: { it: Item; l: Lugar }[]; itens: { it: Item; l: Lugar }[]; recarregar: () => void }) {
-  const [fazendo, setFazendo] = useState(false);
-  if (doDia.length < 2) return null;
-  for (const { it, l } of doDia) {
-    if (!temCoord(l)) continue;
-    const outros = doDia.filter((x) => x.it.id !== it.id && temCoord(x.l));
-    if (!outros.length || Math.min(...outros.map((x) => distanciaKm(l, x.l as { lat: number; lon: number }))) < 4) continue;
-    const perto = itens.filter((x) => x.it.dia !== it.dia && temCoord(x.l))
-      .map((x) => ({ x, km: distanciaKm(l, x.l as { lat: number; lon: number }) })).filter((y) => y.km <= 2).sort((a, b) => a.km - b.km)[0];
-    if (!perto) continue;
-    return (
-      <button type="button" className="r-btn raio-proprio ordem-curta" disabled={fazendo}
-        onClick={() => { setFazendo(true); void moverItem(it, perto.x.it.dia, 99).then(recarregar).finally(() => setFazendo(false)); }}>
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        <span><b>{fazendo ? 'Levando...' : `Levar ${l.nome} para o dia ${perto.x.it.dia}`}</b><small>Fica perto de {perto.x.l.nome}.</small></span>
-      </button>
-    );
-  }
-  return null;
+/**
+ * 29/12 (fundadora: "automaticamente"): parada longe de todas as outras do dia, mas perto de outro dia, vai
+ * sozinha para lá, se estiver aberta naquele dia e hora. Quem mudou o lugar de dia com as próprias mãos manda.
+ */
+function ForaDoCaminho({ doDia, itens, dataIda, recarregar }: { doDia: { it: Item; l: Lugar }[]; itens: { it: Item; l: Lugar }[]; dataIda: string; recarregar: () => void }) {
+  const [feito, setFeito] = useState<string | null>(null);
+  const tentou = useRef('');
+  const chave = doDia.map((x) => x.it.id).join(',') + '|' + itens.length;
+  useEffect(() => {
+    if (tentou.current === chave || doDia.length < 2) return;
+    tentou.current = chave;
+    for (const { it, l } of doDia) {
+      if (!temCoord(l)) continue;
+      try { if (localStorage.getItem(`dia-manual:${it.id}`)) continue; } catch { /* segue */ }
+      const outros = doDia.filter((x) => x.it.id !== it.id && temCoord(x.l));
+      if (!outros.length || Math.min(...outros.map((x) => distanciaKm(l, x.l as { lat: number; lon: number }))) < 4) continue;
+      const perto = itens.filter((x) => x.it.dia !== it.dia && temCoord(x.l))
+        .map((x) => ({ x, km: distanciaKm(l, x.l as { lat: number; lon: number }) })).filter((y) => y.km <= 2)
+        .filter((y) => abertoEm(l.horario, new Date(`${dataMais(dataIda, y.x.it.dia - 1)}T12:00:00Z`).getUTCDay(), horaDoItem(it)) !== false)
+        .sort((x1, x2) => x1.km - x2.km)[0];
+      if (!perto) continue;
+      void moverItem(it, perto.x.it.dia, 99).then(() => { setFeito(`Levamos ${l.nome} para o dia ${perto.x.it.dia}: fica perto de ${perto.x.l.nome}.`); recarregar(); });
+      return;
+    }
+  }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
+  return feito ? <div className="ordem-aviso"><Check />{feito}</div> : null;
 }
 
 /** Hora de uma parada do roteiro ("09:30"). */
