@@ -10,6 +10,10 @@ import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
+import { Check } from '../../ui/check';
+import { adicionarItem, listarViagens } from '../../lib/viagens';
+import { guardarPendentes } from '../../lib/mapinha';
+import { hojeLocal } from '../../lib/datas';
 import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
 import { CabeEmQuanto, escolherHoje, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
@@ -164,7 +168,7 @@ function quando(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
 }
 
-function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void }) {
+function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, passagem }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void; viagem: string | null; passagem: { de: string; preco: number } | null }) {
   const { salvos, alternarSalvo } = useViajante();
   const sessao = useSessao();
   const navegar = useNavigate();
@@ -189,11 +193,25 @@ function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<
   );
   const n = (p.querem_ir ?? 0) + (quero && !salvoNoInicio.current ? 1 : 0) - (!quero && salvoNoInicio.current ? 1 : 0);
   const roteiro = p.roteiro_id ? (
-    <Link to={`/r/${p.roteiro_id}`} className="vit-post-roteiro" aria-label="Ver o roteiro dessa viagem">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-      Roteiro
-    </Link>
+    <Link to={`/r/${p.roteiro_id}`} className="vit-post-roteiro">Ver o roteiro dessa viagem</Link>
   ) : null;
+  // 29/12 (fundadora): do post para a viagem em um toque. Com viagem para a cidade, entra no roteiro; sem, abre uma nova com ele.
+  const [levado, setLevado] = useState<'nao' | 'indo' | 'sim'>('nao');
+  const levar = async () => {
+    if (!sessao) return navegar('/entrar');
+    if (levado === 'sim' && viagem) return navegar(`/viagem/${viagem}?aba=roteiro`);
+    if (!viagem) { guardarPendentes(p.destino_id, [{ place_id: p.place_id, nome: nomeLugar(p.lugar) } as never]); return navegar(`/viagens/nova?d=${p.destino_id}`); }
+    setLevado('indo');
+    const ok = await adicionarItem(viagem, p.place_id, 1, 'afternoon');
+    setLevado(ok ? 'sim' : 'nao');
+  };
+  const levarBotao = (
+    <button type="button" className={`r-btn vit-post-levar${levado === 'sim' ? ' feito' : ''}`} onClick={() => void levar()} disabled={levado === 'indo'}>
+      {levado === 'sim'
+        ? <><Check /> Na viagem</>
+        : <><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>{viagem ? 'Na minha viagem' : 'Viajar para cá'}</>}
+    </button>
+  );
   const lugar = (
     <Link to={`/lugar/${p.place_id}`} className="vit-post-sobre">
       <b>{nomeLugar(p.lugar)}</b>
@@ -205,6 +223,11 @@ function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<
       {n > 0 ? <p className="vit-post-querem">{n === 1 ? '1 pessoa quer ir' : `${n} pessoas querem ir`}</p> : null}
       {p.comentario ? <p className="vit-post-texto"><b>{nome.split(' ')[0]}</b> {p.comentario}</p> : null}
       {detalhes.length ? <p className="vit-post-detalhes">{detalhes.join('  ·  ')}</p> : null}
+      {passagem && cidade && passagem.de !== cidade ? (
+        <p className="vit-post-passagem">De {passagem.de}: ida e volta a partir de <b>{reais(passagem.preco)}</b>
+          <Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '6px' }}>Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a toda hora: confira antes de comprar.</Info></p>
+      ) : null}
+      {roteiro}
     </>
   );
   return (
@@ -224,8 +247,8 @@ function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<
       ) : <div className="vit-post-semfoto">{lugar}</div>}
       <div className="vit-post-reacoes">
         {p.foto_ids?.[0] && social
-          ? <Reacoes foto={p.foto_ids[0]} social={social} aoMudar={aoSocial} semConta={sessao ? undefined : () => navegar('/entrar')} coracao={queroBotao} extra={roteiro} curto meio={meio} />
-          : <div className="lf-reacoes"><div className="lf-reacoes-botoes">{queroBotao}{roteiro}</div>{meio}</div>}
+          ? <Reacoes foto={p.foto_ids[0]} social={social} aoMudar={aoSocial} semConta={sessao ? undefined : () => navegar('/entrar')} coracao={queroBotao} extra={levarBotao} curto meio={meio} />
+          : <div className="lf-reacoes"><div className="lf-reacoes-botoes">{queroBotao}{levarBotao}</div>{meio}</div>}
       </div>
     </article>
   );
@@ -313,6 +336,16 @@ export function Vitrine() {
     if (de(origem)) { setSaida(de(origem)); return; }
     void carregarPerfil().then((pf) => setSaida(de(pf?.origem ?? null))).catch(() => setSaida(null));
   }, [origem]);
+  // 29/12: viagens da pessoa por cidade, para o "Levar para a viagem" dos posts.
+  const sessaoV = useSessao();
+  const [minhas, setMinhas] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    if (!sessaoV) return;
+    const hoje = hojeLocal();
+    void listarViagens().then((v) => setMinhas(new Map(v.minhas
+      .filter((x) => x.status === 'ativo' && x.papel !== 'leitor' && x.destino_id && (!x.data_ida || new Date(Date.parse(x.data_ida) + (x.noites ?? 0) * 864e5).toISOString().slice(0, 10) >= hoje))
+      .map((x) => [x.destino_id!, x.id] as const)))).catch(() => {});
+  }, [sessaoV]);
   // A busca de voos é uma só por cidade de saída (serve à fileira, ao "Hoje", ao "cabe" e ao "ficou mais barato").
   const [voos, setVoos] = useState<Voos | null>(null);
   const cacheVoos = useRef(new Map<string, Promise<Voos | null>>());
@@ -403,7 +436,9 @@ export function Vitrine() {
   };
   fileira();
   posts.forEach((p, i) => {
-    blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} social={p.foto_ids?.[0] ? social.get(p.foto_ids[0]) ?? { curtidas: 0, euCurti: false, comentarios: 0 } : null} aoSocial={(x) => setSocial((m) => new Map(m).set(p.foto_ids[0]!, x))} />);
+    blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} social={p.foto_ids?.[0] ? social.get(p.foto_ids[0]) ?? { curtidas: 0, euCurti: false, comentarios: 0 } : null} aoSocial={(x) => setSocial((m) => new Map(m).set(p.foto_ids[0]!, x))}
+      viagem={minhas.get(p.destino_id) ?? null}
+      passagem={(() => { const v = voos?.lista.find((d) => d.destino.id === p.destino_id); return v && saida ? { de: saida.nome, preco: v.voo.preco } : null; })()} />);
     if (i % 2 === 1) fileira();
   });
   while (fs.length) fileira();
