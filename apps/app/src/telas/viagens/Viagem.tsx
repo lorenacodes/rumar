@@ -7,7 +7,7 @@ import { hospedagensDeQuemFoi, type HospedagemRecomendada } from '../../lib/quem
 import { BlocoNetworking } from '../descobrir/Networking';
 import { Experiencias } from '../descobrir/Experiencias';
 import { precosDeExperiencias } from '../../lib/experiencias';
-import { climaDaViagem, textoDoDia, type Clima } from '../../lib/clima';
+import { climaDaViagem, textoDoDia, type Clima, type DiaClima } from '../../lib/clima';
 import { internacional } from '../../lib/linhaDoTempo';
 import { Mala } from './Mala';
 import { compartilharTexto } from '../../lib/curiosidades';
@@ -636,6 +636,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       })()}
       {!doDia.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>Dia livre. Adicione lugares quando quiser.</p> : null}
 
+      {pode && !v.offline && clima?.fonte === 'previsao' ? <PlanoDeChuva v={v} doDia={doDia} usados={usados} diaClima={clima.dias.find((d) => d.data === dataDia) ?? null} dataDia={dataDia} recarregar={recarregar} /> : null}
       {pode && !v.offline ? <ForaDoCaminho doDia={doDia} itens={itens} dataIda={v.viagem.data_ida} recarregar={recarregar} /> : null}
       {pode && !v.offline ? <OrdemAutomatica doDia={doDia} hotel={hotel} dataDoDia={dataMais(v.viagem.data_ida, dia - 1)} recarregar={recarregar} /> : null}
       {pode && !v.offline ? <EntradaBaralho v={v} usados={usados} /> : null}
@@ -764,6 +765,67 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   );
 }
 const acao = { minHeight: '36px', padding: '0 10px', border: '1px solid var(--linha)', font: "600 13px 'Inter'" } as const;
+
+/** Lugar ao ar livre: com chuva forte perde a graça. */
+const aoArLivre = (l: Lugar) => l.tags.includes('beach') || l.categoria === 'natureza' || /\b(praia|parque|mirante|trilha|cachoeira|lagoa|jardim)\b/i.test(l.nome);
+/** Lugar coberto que segura um dia de chuva. */
+// Teatro, cinema e casa de show só valem à noite (de dia não há o que ver); de dia: museu, mercado, galeria, igreja.
+const coberto = (l: Lugar, noite: boolean) => !aoArLivre(l) && (/\b(teatro|cinema|casa de show)\b/i.test(l.nome) || l.categoria === 'entretenimento' || l.categoria === 'bares'
+  ? noite && l.categoria !== 'bares'
+  : l.tags.includes('museums_art') || l.categoria === 'compras' || /\b(museu|mercado|galeria|centro cultural|shopping|aqu[aá]rio|memorial|igreja|bas[ií]lica|catedral|convento|mosteiro|pal[aá]cio|solar)\b/i.test(l.nome));
+
+/**
+ * Plano de chuva (29/12, fundadora: "tem que ficar padrão"): só com previsão de verdade (até 15 dias), nunca com
+ * clima típico. Chuva provável no dia: cada parada ao ar livre troca sozinha por um lugar coberto perto (até 3 km),
+ * aberto naquela hora. Uma linha avisa, com "Voltar" para desfazer. Vale para qualquer cidade.
+ */
+function PlanoDeChuva({ v, doDia, usados, diaClima, dataDia, recarregar }: { v: ViagemCompleta; doDia: { it: Item; l: Lugar }[]; usados: Set<string>; diaClima: DiaClima | null; dataDia: string; recarregar: () => void }) {
+  const [trocas, setTrocas] = useState<{ it: Item; de: Lugar; para: Lugar; km: number }[]>([]);
+  const tentou = useRef('');
+  const chuvoso = Boolean(diaClima && ((diaClima.chuva ?? 0) >= 60 || (diaClima.codigo !== null && ((diaClima.codigo >= 61 && diaClima.codigo <= 67) || (diaClima.codigo >= 80 && diaClima.codigo <= 82) || diaClima.codigo >= 95))));
+  const chave = doDia.map((x) => x.it.place_id).join(',') + chuvoso;
+  useEffect(() => {
+    if (!chuvoso || tentou.current === chave) return;
+    tentou.current = chave;
+    const dow = new Date(`${dataDia}T12:00:00Z`).getUTCDay();
+    const ja = new Set(usados);
+    const recusados = new Set(v.viagem.roteiro_tirados ?? []);
+    const feitas: { it: Item; de: Lugar; para: Lugar; km: number }[] = [];
+    for (const { it, l } of doDia) {
+      if (it.feito || !aoArLivre(l) || !temCoord(l)) continue;
+      try { if (localStorage.getItem(`chuva-feito:${it.id}`)) continue; } catch { /* segue */ }
+      const opcao = lugaresDoDestino(destinoDe(v))
+        .filter((o) => !ja.has(o.id) && !recusados.has(o.id) && coberto(o, it.periodo === 'evening' || it.periodo === 'night') && temCoord(o) && abertoEm(o.horario, dow, horaDoItem(it)) !== false)
+        .map((o) => ({ o, km: distanciaKm(l as { lat: number; lon: number }, o as { lat: number; lon: number }) }))
+        .filter((x) => x.km <= 3)
+        .sort((a, b) => Number(Boolean(basePorId(b.o.id)?.foto)) - Number(Boolean(basePorId(a.o.id)?.foto)) || (b.o.fama ?? 0) - (a.o.fama ?? 0) || a.km - b.km)[0];
+      if (!opcao) continue;
+      ja.add(opcao.o.id);
+      try { localStorage.setItem(`chuva-feito:${it.id}`, l.id); } catch { /* segue */ }
+      feitas.push({ it, de: l, para: opcao.o, km: opcao.km });
+    }
+    if (!feitas.length) return;
+    void Promise.all(feitas.map((f) => trocarItem(f.it, f.para.id))).then(() => { setTrocas(feitas); recarregar(); });
+  }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!trocas.length) return null;
+  return (
+    <div className="chuva-aviso">
+      <IconeChuva />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <b>Previsão de chuva. Trocamos o que era ao ar livre.</b>
+        {trocas.map((t) => (
+          <div key={t.it.id} className="chuva-troca">
+            <span>{t.de.nome} por <b>{t.para.nome}</b></span>
+            <button type="button" className="r-btn" onClick={() => void trocarItem(t.it, t.de.id).then(() => { setTrocas((x) => x.filter((y) => y.it.id !== t.it.id)); recarregar(); })}>Voltar</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function IconeChuva() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}><path d="M7 15a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8a3.5 3.5 0 0 1 0 7z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+}
 
 /**
  * 29/12 (fundadora: "automaticamente"): parada longe de todas as outras do dia, mas perto de outro dia, vai

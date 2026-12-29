@@ -613,3 +613,7 @@ html:not(.modo-design) .tela button.r-btn.ordem-curta { display: flex; align-ite
 .ordem-aviso { display: flex; align-items: center; gap: 6px; margin-top: 10px; font: 600 13px 'Inter'; color: #3E8E5E; }
 .parada-fechada { display: flex; align-items: center; gap: 4px; margin-top: 6px; font: 700 13px 'Inter'; color: #B3261E; }
 .parada-sol { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: linear-gradient(90deg, #FBE3C8, #F7D2C4); color: #8A3B22; font: 700 13px 'Inter'; }
+.chuva-aviso { display: flex; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 12px; background: #E8EEF5; color: #24405E; font: 500 14px/1.35 'Inter'; }
+.chuva-aviso > div > b { display: block; font-weight: 700; margin-bottom: 4px; }
+.chuva-troca { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.chuva-troca button { flex: none; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #A9BDD3; background: #fff; color: #24405E; font: 600 13px 'Inter'; }
