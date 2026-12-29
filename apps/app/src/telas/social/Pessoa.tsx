@@ -66,6 +66,7 @@ export function Pessoa() {
   const [notas, setNotas] = useState<Map<string, NotaCidade>>(new Map());
   const [amados, setAmados] = useState<LugarAmado[] | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
+  const [verAmigos, setVerAmigos] = useState(false);
   const [carimbo, setCarimbo] = useState<string | null>(null);
   // 28/12: a bio se edita pela Configuração (Perfil > Bio), que abre aqui com ?bio=1.
   const [busca] = useSearchParams();
@@ -168,6 +169,24 @@ export function Pessoa() {
 
   return (
     <main className="tela perfil-ig" data-tela="pessoa" data-real="pessoa">
+      {verAmigos && p && !p.eu ? (
+        <div className="amigos-folha-fundo" onClick={() => setVerAmigos(false)}>
+          <div role="dialog" aria-label={`Amigos de ${primeiro}`} className="amigos-folha" onClick={(e) => e.stopPropagation()}>
+            <div className="amigos-folha-cab"><h2>Amigos de {primeiro}</h2>
+              <button type="button" className="r-btn amigos-folha-x" aria-label="Fechar" onClick={() => setVerAmigos(false)}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></button>
+            </div>
+            {conexoes?.pessoas.length ? <>
+              <small>{como ? 'Cada pessoa vê só os amigos que tem em comum com você.' : 'Em comum com você'}</small>
+              <ul>{conexoes.pessoas.map((x) => (
+                <li key={x.user_id}><button type="button" className="r-btn" onClick={() => { setVerAmigos(false); navegar(`/pessoa/${x.user_id}`); }}>
+                  <b>{x.display_name}</b>{x.username ? <span>@{x.username}</span> : null}
+                </button></li>
+              ))}</ul>
+            </> : <p>Nenhum amigo em comum com você.</p>}
+            {nAmigos > (conexoes?.pessoas.length ?? 0) && conexoes?.pessoas.length ? <p>e mais {nAmigos - (conexoes?.pessoas.length ?? 0)}.</p> : null}
+          </div>
+        </div>
+      ) : null}
       {/* D-119: perfil no jeito de rede social. Topo curto, números numa linha e a grade de fotos das viagens. */}
       {p.eu ? (
         // 28/12 (fundadora): o perfil é o Início. Topo com avisos, favoritos e ajustes; o @ vai para o cartão.
@@ -232,7 +251,10 @@ export function Pessoa() {
             <div>
               {p.eu ? (
                 <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{nAmigos}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
-              ) : <><dd>{nAmigos}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></>}
+              ) : (
+                // 29/12 (fundadora): os amigos aparecem só quando a pessoa toca no número.
+                <button type="button" className="r-btn" onClick={() => setVerAmigos(true)} aria-label={`Ver amigos de ${primeiro}`}><dd>{nAmigos}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
+              )}
             </div>
           </dl>
 
@@ -241,14 +263,14 @@ export function Pessoa() {
           <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP); }} />
         ) : (
           <section aria-label="Sobre">
-            {/* 28/12: no Início (meu perfil) a bio e os gostos não aparecem; amigos veem. */}
-            {!p.eu && p.bio ? <p className="perfil-ig-bio">{p.bio}</p> : null}
-            {!p.eu && p.gostos_viagem.length ? <ul className="perfil-ig-gostos" aria-label="Gosta numa viagem">{p.gostos_viagem.map((g) => <li key={g}>{GOSTOS_VIAGEM[g]}</li>)}</ul> : null}
-            {!p.eu && conexoes?.pessoas.length ? <p className="perfil-ig-sub" style={{ marginTop: '4px' }}>Amigo de {conexoes.pessoas.slice(0, 2).map((x) => x.display_name.split(' ')[0]).join(' e ')}</p> : null}
+            {/* 29/12 (fundadora): a bio aparece também para a própria pessoa; gostos e "amigo de" saíram (amigos só no número). */}
+            {p.bio ? <p className="perfil-ig-bio">{p.bio}</p> : null}
             <div className="perfil-ig-botoes">
               {!p.eu && p.amigos ? (
                 <button type="button" className="r-btn" onClick={() => { if (window.confirm(`Desfazer a amizade com ${primeiro}?`)) void desfazerAmizade(id).then(() => navegar('/perfil/amigos')); }} aria-label="Amigos. Toque para desfazer a amizade">Amigos</button>
               ) : null}
+              {/* 29/12: no "ver como" o botão aparece (como os outros veem), sem ação. */}
+              {como ? <button type="button" className="r-btn forte" aria-disabled="true" tabIndex={-1}>Pedir amizade</button> : null}
               {!como && !p.eu && !p.amigos && !priv?.bloqueei ? (
                 pedido === 'enviado' ? <button type="button" className="r-btn" disabled>Pedido enviado</button>
                   : <button type="button" className="r-btn forte" onClick={() => void pedir()}>{pedido === 'recebido' ? 'Aceitar amizade' : 'Pedir amizade'}</button>
