@@ -108,38 +108,16 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
   const pendentes = minhas.filter((m) => m.status === 'pendente').length;
   const recusadas = minhas.filter((m) => m.status === 'recusada');
 
-  if (avaliando) return null;
+  // 29/12 (fundadora): foto do lugar só entra pela avaliação e só aparece nela. Aqui ficam apenas
+  // os avisos das minhas fotos (em análise, recusadas).
+  if (avaliando || (!pendentes && !recusadas.length && !msg && !aberto)) return null;
   return (
-    <section aria-label="Fotos de quem foi" style={{ marginTop: '20px' }}>
-      <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Fotos de quem foi</h2>
-      {fotos.length ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', marginTop: '8px' }}>
-          {fotos.filter((f) => !denunciadas.includes(f.id)).slice(0, 12).map((f) => (
-            <figure key={f.id} style={{ margin: 0, position: 'relative' }}>
-              {f.tipo === 'video'
-                ? <video src={f.url} controls playsInline preload="metadata" aria-label={f.legenda ?? `Vídeo em ${nome}`} style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block', background: '#000' }} />
-                : <img src={f.url} alt={f.legenda ?? `${f.tipo === 'prato' ? 'Prato' : 'Foto'} em ${nome}`} loading="lazy" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />}
-              <figcaption style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '10px 4px 2px', background: 'linear-gradient(transparent, rgba(0,0,0,.6))', color: '#fff', fontSize: '10px', lineHeight: '13px' }}>{f.tipo === 'prato' ? 'Prato · ' : ''}{f.usuario ? `@${f.usuario}` : ''}</figcaption>
-              {sessao && !minhas.some((m) => m.id === f.id) ? (
-                <button type="button" className="r-btn" aria-label="Denunciar foto"
-                  onClick={() => { if (window.confirm('Denunciar esta foto? A moderação vai olhar.')) void denunciar('foto', f.id, 'página do lugar').then((ok) => ok && setDenunciadas((d) => [...d, f.id])); }}
-                  style={{ position: 'absolute', top: '2px', right: '2px', minHeight: '28px', padding: '0 6px', borderRadius: '6px', background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: '10px', fontWeight: 600 }}>Denunciar</button>
-              ) : null}
-            </figure>
-          ))}
-        </div>
-      ) : <p style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>{comida ? 'Mostre o que você comeu.' : 'Mande a primeira foto daqui.'}</p>}
-
+    <section aria-label="Minhas fotos daqui" style={{ marginTop: '12px' }}>
       {pendentes ? <p role="status" style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>{pendentes === 1 ? '1 foto sua está em análise.' : `${pendentes} fotos suas estão em análise.`}</p> : null}
       {recusadas.length ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '4px 0 0' }}>{recusadas.length === 1 ? '1 foto sua não foi aprovada.' : `${recusadas.length} fotos suas não foram aprovadas.`} <button type="button" className="r-btn" onClick={() => void Promise.all(recusadas.map((r) => apagarMinhaFoto(r.id, r.caminho))).then(carregar)} style={{ color: 'var(--azul)', fontWeight: 600 }}>Apagar</button></p> : null}
       {msg ? <p role="status" style={{ fontSize: '14px', fontWeight: 600, color: msg.startsWith('Foto publicada') ? 'var(--verde)' : 'var(--vermelho)', margin: '6px 0 0' }}>{msg}</p> : null}
 
-      {!aberto ? (
-        <button type="button" className="r-btn" onClick={() => (sessao ? window.dispatchEvent(new Event('bovair:mandar-foto')) : navegar('/entrar'))}
-          style={{ width: '100%', height: '48px', marginTop: '10px', border: '2px solid var(--texto)', font: "600 15px 'Inter'" }}>
-          {sessao ? 'Mandar foto ou vídeo' : 'Entre para mandar fotos'}
-        </button>
-      ) : (
+      {!aberto ? null : (
         <div id="mandar-foto" ref={caixaEnvio} className="mf">
           <input ref={campo} type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple onChange={(e) => { const novos = [...(e.target.files ?? [])]; setArquivos((v) => [...v, ...novos].slice(0, 10)); e.target.value = ''; }} style={{ display: 'none' }} aria-label="Escolher foto" />
           {/* 28/12 (fundadora: "mal formatada e muito texto"): uma caixa de foto, duas pílulas, um campo. */}

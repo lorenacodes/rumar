@@ -145,12 +145,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
       <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Avaliações</h2>
       {r ? (
         <div className="av-resumo">
-          {/* 28/12 (fundadora): gerar desejo. As fotos de quem foi abrem o resumo. */}
-          {todasFotos.length ? (
-            <div className="av-tira">
-              {todasFotos.slice(0, 12).map((m) => <a key={m.id} href={m.url} target="_blank" rel="noopener noreferrer">{m.tipo === 'video' ? <video src={m.url} muted playsInline preload="metadata" /> : <img src={m.url} alt="" loading="lazy" />}</a>)}
-            </div>
-          ) : null}
+          {/* 29/12 (fundadora): a foto aparece só na avaliação de quem postou, não repetida aqui. */}
           {destaque ? <p className="av-destaque">“{destaque}”</p> : null}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <b style={{ font: "600 32px/1 'Inter'" }}>{String(r.media).replace('.', ',')}</b>

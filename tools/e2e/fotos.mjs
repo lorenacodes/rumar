@@ -24,10 +24,10 @@ async function pagina(entrar) {
 if (ETAPA === '1') {
   const t = await pagina(true);
   await t.goto(URL + `#/lugar/${LUGAR}`); await t.waitForTimeout(3500);
-  confere('página do restaurante convida a mostrar o prato', await t.getByText('Mostre o que você comeu.').first().waitFor({ timeout: 10000 }).then(() => true, () => false));
-  // 28/12 (fundadora): um só lugar para mandar foto: o botão abre a avaliação.
-  await t.getByRole('button', { name: /Mandar foto/ }).click(); await t.waitForTimeout(800);
-  confere('mandar foto abre a avaliação', await t.locator('#avaliar').isVisible());
+  // 29/12 (fundadora): foto do lugar só entra pela avaliação e só aparece nela.
+  confere('sem "Fotos de quem foi" nem botão de mandar foto à parte', (await t.locator('section[aria-label="Fotos de quem foi"]').count()) === 0 && (await t.getByRole('button', { name: /Mandar foto/ }).count()) === 0);
+  await t.getByRole('button', { name: 'Avaliar este lugar' }).click(); await t.waitForTimeout(800);
+  confere('avaliar abre o formulário com foto', await t.locator('#avaliar input[type=file]').count() >= 1);
   await t.getByRole('radio', { name: '5 de 5' }).click();
   await t.locator('#avaliar input[type=file]').setInputFiles('apps/app/public/fotos/destaque-sao-paulo.jpg'); await t.waitForTimeout(800);
   await t.getByLabel(/São minhas/).check();
@@ -55,9 +55,9 @@ if (ETAPA === '1') {
   const a = await pagina(false);
   await a.goto(URL + `#/lugar/${LUGAR}`); await a.waitForTimeout(4500);
   confere('aprovada: aparece como capa com crédito @', (await a.getByText(/Foto: @/).count()) >= 1);
-  confere('aprovada: aparece em "Fotos de quem foi"', (await a.locator('section[aria-label="Fotos de quem foi"] img').count()) === 1);
+  confere('aprovada: aparece só na avaliação', (await a.locator('section[aria-label="Avaliações"] img').count()) >= 1);
   await a.screenshot({ path: `${OUT}/03-aprovada-sem-conta.png`, fullPage: true });
-  confere('sem conta, botão leva a entrar', (await a.getByRole('button', { name: 'Entre para mandar fotos' }).count()) === 1);
+  confere('sem conta, botão leva a entrar', (await a.getByRole('button', { name: 'Entre para avaliar' }).count()) === 1);
   await a.goto(URL + '#/descobrir?d=br-3304557'); await a.locator('article.postal').first().waitFor({ timeout: 20000 });
   await a.locator('.mural-selo', { hasText: 'Restaurantes' }).click(); await a.waitForTimeout(3000);
   for (let i = 0; i < 25 && !(await a.locator('article.postal[aria-label="Adega Pérola"]').count()); i++) { await a.mouse.wheel(0, 5000); await a.waitForTimeout(700); }
