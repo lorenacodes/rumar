@@ -196,8 +196,10 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }:
   ) : null;
   // 29/12 (fundadora): do post para a viagem em um toque. Com viagem para a cidade, entra no roteiro; sem, abre uma nova com ele.
   const [levado, setLevado] = useState<'nao' | 'indo' | 'sim'>('nao');
-  const [comDica, setComDica] = useState(() => dica && !localStorage.getItem('voalar.dica-levar'));
-  const fecharDica = () => { localStorage.setItem('voalar.dica-levar', '1'); setComDica(false); };
+  // 29/12 (fundadora): "Leve para sua viagem" só quando existe viagem para a cidade do post.
+  const [fechou, setFechou] = useState(() => Boolean(localStorage.getItem('voalar.dica-levar')));
+  const comDica = dica && Boolean(viagem) && !fechou;
+  const fecharDica = () => { localStorage.setItem('voalar.dica-levar', '1'); setFechou(true); };
   const levar = async () => {
     if (comDica) fecharDica();
     if (!sessao) return navegar('/entrar');
@@ -446,7 +448,7 @@ export function Vitrine() {
   fileira();
   posts.forEach((p, i) => {
     blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} social={p.foto_ids?.[0] ? social.get(p.foto_ids[0]) ?? { curtidas: 0, euCurti: false, comentarios: 0 } : null} aoSocial={(x) => setSocial((m) => new Map(m).set(p.foto_ids[0]!, x))}
-      viagem={minhas.get(p.destino_id) ?? null} dica={!blocos.some((x) => (x as { type?: unknown }).type === CartaoPost)} />);
+      viagem={minhas.get(p.destino_id) ?? null} dica={minhas.has(p.destino_id) && !blocos.some((x) => (x as { type?: unknown; props?: { viagem?: string | null } }).type === CartaoPost && Boolean((x as { props: { viagem?: string | null } }).props.viagem))} />);
     if (i % 2 === 1) fileira();
   });
   while (fs.length) fileira();
