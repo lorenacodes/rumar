@@ -41,6 +41,8 @@ await pb.goto(URL + '#/pessoa/eu'); await pb.waitForTimeout(5000);
 confere('futura não aparece no meu perfil', (await pb.locator('section[aria-label="Próximos destinos"]').count()) === 0 && (await pb.locator('article', { hasText: 'Gramado' }).count()) === 0);
 const cartao = pb.locator('section[aria-label="Viagens feitas"]').getByRole('button', { name: /Olinda.*abrir/ });
 confere('viagem feita aparece na grade', (await cartao.count()) === 1);
+// 29/12: o mapa fica na aba Mapa (ícone), ao lado da grade de lugares.
+await pb.getByRole('tab', { name: 'Mapa' }).click(); await pb.waitForTimeout(1500);
 confere('mapa de onde já esteve mostra Olinda', (await pb.getByRole('button', { name: /^Olinda: abrir/ }).waitFor({ timeout: 15000 }).then(() => true, () => false)));
 confere('sem foto de perfil: convite para pôr foto', await pb.getByRole('button', { name: 'Pôr foto de perfil' }).isVisible());
 await cartao.click(); await pb.waitForTimeout(800);

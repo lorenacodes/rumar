@@ -67,6 +67,7 @@ export function Pessoa() {
   useEffect(() => { if (param === 'eu') void meusFavoritos().then((f) => setNFavs(f.length)); }, [param]);
   // 29/12 (fundadora): estrelas do carimbo = média das notas dos lugares da cidade (por destino_id).
   const [medias, setMedias] = useState<Map<string, number>>(new Map());
+  const [vista, setVista] = useState<'lugares' | 'mapa'>('lugares');
   useEffect(() => { if (id) void mediasPorCidade(id).then(setMedias); }, [id]);
   const [amados, setAmados] = useState<LugarAmado[] | null>(null);
   const [conexoes, setConexoes] = useState<Conexoes | null>(null);
@@ -252,7 +253,7 @@ export function Pessoa() {
             {/* 27/12: número zero desanima e não diz nada; só aparece o que já existe (amigos fica: leva à lista). */}
             {/* 28/12 (fundadora): os números abrem algo. Viagens: a lista (minha) ou os carimbos; cidades: o mapa. */}
             {p.viagens ? <div><button type="button" className="r-btn" onClick={() => (p.eu ? navegar('/viagens') : document.getElementById('perfil-viagens')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} aria-label={`Ver ${p.viagens === 1 ? 'a viagem' : `as ${p.viagens} viagens`}`}><dd>{p.viagens}</dd><dt>{p.viagens === 1 ? 'viagem' : 'viagens'}</dt></button></div> : null}
-            {p.cidades ? <div><button type="button" className="r-btn" onClick={() => document.getElementById('perfil-mapa')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label={`Ver ${p.cidades === 1 ? 'a cidade' : `as ${p.cidades} cidades`} no mapa`}><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></button></div> : null}
+            {p.cidades ? <div><button type="button" className="r-btn" onClick={() => { setVista('mapa'); window.setTimeout(() => document.getElementById('perfil-mapa')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }} aria-label={`Ver ${p.cidades === 1 ? 'a cidade' : `as ${p.cidades} cidades`} no mapa`}><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></button></div> : null}
             <div>
               {p.eu ? (
                 <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{nAmigos}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
@@ -361,14 +362,23 @@ export function Pessoa() {
           <p className="perfil-ig-vazio">{viagens.length ? `${primeiro} ainda não mostrou viagens feitas.` : p.amigos ? `${primeiro} ainda não mostrou viagens.` : 'Viagens para amigos aparecem quando vocês forem amigos.'}</p>
         ) : null}
 
-        {/* 28/12 (fundadora): lugares e fotos num bloco só, com a foto em destaque. */}
-        <LugaresEFotos userId={id} eu={p.eu} amados={priv && !priv.posso_ver ? [] : amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
-
-        {/* 29/12 (fundadora): o mapa vem depois de Meus lugares. */}
+        {/* 29/12 (fundadora: "escalabilidade"): lugares e mapa em abas, como no Instagram; o mapa não fica no fim da página. */}
         {pontosMapa.length ? (
+          <div className="perfil-vistas" role="tablist" aria-label="Ver lugares ou mapa">
+            <button type="button" role="tab" aria-selected={vista === 'lugares'} aria-label="Lugares" className={`r-btn${vista === 'lugares' ? ' sel' : ''}`} onClick={() => setVista('lugares')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+            </button>
+            <button type="button" role="tab" aria-selected={vista === 'mapa'} aria-label="Mapa" className={`r-btn${vista === 'mapa' ? ' sel' : ''}`} onClick={() => setVista('mapa')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>
+            </button>
+          </div>
+        ) : null}
+        {vista === 'mapa' && pontosMapa.length ? (
           <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante titulo={p.eu ? 'Meu mapa' : `Mapa de ${primeiro}`} pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
             resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
-        ) : null}
+        ) : (
+          <LugaresEFotos userId={id} eu={p.eu} amados={priv && !priv.posso_ver ? [] : amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
+        )}
 
 
       </div>
