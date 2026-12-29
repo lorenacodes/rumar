@@ -365,3 +365,5 @@ html:not(.modo-design) .tela .perfil-vistas button.r-btn.raio-proprio, .perfil-v
 html:not(.modo-design) .tela .perfil-vistas button.r-btn.sel { color: #2A211B; }
 .perfil-vistas button.r-btn.sel::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -1px; height: 2px; background: #2A211B; }
 .perfil-vistas svg { width: 24px; height: 24px; }
+/* Bio no cartão do perfil (29/12, "mais espaçado"): respiro acima dos números e abaixo, antes da borda. */
+html:not(.modo-design) .tela .perfil-ig-bio { margin: 16px 4px 6px; font-size: 15px; line-height: 23px; color: #3A2F27; }
