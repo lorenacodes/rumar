@@ -326,8 +326,10 @@ button.r-btn.amigos-folha-x { width: 36px; height: 36px; display: grid; place-it
 
 /* Carimbo de cidade sem viagem (29/12): fotos e lugares avaliados. */
 .carimbo-lugar-fotos { display: flex; gap: 8px; margin: 14px -20px 0; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
-.carimbo-lugar-fotos img { flex: none; width: 120px; height: 150px; object-fit: cover; border-radius: 14px; }
-.carimbo-lugar-lista { list-style: none; margin: 12px 0 0; padding: 0; }
-.carimbo-lugar-lista button.r-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 0; border-bottom: 1px solid #E6D6BF; text-align: left; }
-.carimbo-lugar-lista b { font: 600 15px/20px 'Inter'; color: #2A211B; }
-html:not(.modo-design) .tela button.r-btn.carimbo-lugar-cidade, button.r-btn.carimbo-lugar-cidade { width: 100%; min-height: 48px; margin-top: 14px; border-radius: 14px; background: #fff; border: 1px solid #E6D6BF; font: 600 15px 'Inter'; color: #2A211B; text-align: center; justify-content: center; }
+.carimbo-lugar-fotos img { flex: none; width: 110px; height: 138px; object-fit: cover; border-radius: 14px; }
+.carimbo-lugar-lista { list-style: none; margin: 14px 0 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+.carimbo-lugar-lista li + li { border-top: 1px solid #F0E6D8; }
+html:not(.modo-design) .tela .carimbo-lugar-lista button.r-btn, .carimbo-lugar-lista button.r-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 14px !important; text-align: left; }
+.carimbo-lugar-lista b { flex: 1; min-width: 0; font: 600 15px/20px 'Inter'; color: #2A211B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carimbo-lugar-lista svg.seta { flex: none; color: #B6A796; }
+html:not(.modo-design) .tela button.r-btn.carimbo-lugar-cidade, button.r-btn.carimbo-lugar-cidade { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 14px; padding: 0 16px !important; border-radius: 14px !important; background: #C8553D; color: #fff; font: 700 15px 'Inter'; text-align: center; }

@@ -450,12 +450,12 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar }: { c: CidadePorLugar
           <ul className="carimbo-lugar-lista" aria-label={`Lugares em ${c.cidade}`}>
             {lugares.map((l) => (
               <li key={l.id}><button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)}>
-                <b>{l.nome}</b>{l.nota ? <Pontos nota={l.nota} /> : null}
+                <b>{l.nome}</b>{l.nota ? <Pontos nota={l.nota} /> : null}<svg className="seta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button></li>
             ))}
           </ul>
         ) : null}
-        <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/descobrir?d=${c.destinoId}`)}>Ver {c.cidade}</button>
+        <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/descobrir?d=${c.destinoId}`)}>Ver a cidade</button>
       </div>
     </div>
   );
