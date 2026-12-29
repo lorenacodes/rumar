@@ -294,3 +294,54 @@ export function NaSuaCidade({ cidade }: { cidade: string }) {
     </section>
   );
 }
+
+/**
+ * 29/12 (fundadora: "tá perto do Carnaval"): especial da época. Qualquer festa da nossa agenda que acontece em 3 cidades
+ * ou mais nos próximos 75 dias vira uma fileira (Carnaval, São João, Réveillon...). Ordem: cidades mais procuradas.
+ * Sem ranking de "melhor carnaval": não temos fonte para isso. Sem preço: a passagem que temos não é da data da festa.
+ */
+type Festa = { destino_id: string; nome: string; inicio: string; fim: string | null; resumo: string | null; fonte_url: string | null; cidade: string; foto: string | null };
+export function EspecialDaEpoca() {
+  const [festa, setFesta] = useState<{ nome: string; ano: number; dias: number; lista: Festa[] } | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      const hoje = new Date();
+      const ate = new Date(hoje.getTime() + 75 * 864e5).toISOString().slice(0, 10);
+      const { data } = await supabase.from('eventos_destino').select('destino_id, nome, inicio, fim, resumo, fonte_url').gte('inicio', hoje.toISOString().slice(0, 10)).lte('inicio', ate).limit(200);
+      const grupos = new Map<string, Omit<Festa, 'cidade' | 'foto'>[]>();
+      for (const e of (data ?? []) as Omit<Festa, 'cidade' | 'foto'>[]) grupos.set(e.nome, [...(grupos.get(e.nome) ?? []), e]);
+      const [nome, eventos] = [...grupos].filter(([, l]) => l.length >= 3).sort((a, b) => a[1][0]!.inicio.localeCompare(b[1][0]!.inicio))[0] ?? [];
+      if (!nome || !eventos) return;
+      const { data: ds } = await supabase.from('destinos').select('id, nome, peso').in('id', eventos.map((e) => e.destino_id));
+      const dest = new Map(((ds ?? []) as { id: string; nome: string; peso: number | null }[]).map((d) => [d.id, d]));
+      const ordem = eventos.filter((e) => dest.has(e.destino_id)).sort((a, b) => (dest.get(b.destino_id)!.peso ?? 0) - (dest.get(a.destino_id)!.peso ?? 0));
+      const fotos = await Promise.all(ordem.map((e) => fotoDoDestino(e.destino_id).catch(() => null)));
+      const lista = ordem.map((e, i) => ({ ...e, cidade: dest.get(e.destino_id)!.nome, foto: fotos[i]?.url ?? null })).filter((e) => e.foto);
+      const primeiro = ordem.map((e) => e.inicio).sort()[0]!;
+      const dias = Math.max(0, Math.ceil((Date.parse(primeiro + 'T00:00:00') - hoje.getTime()) / 864e5));
+      if (vivo && lista.length >= 3) setFesta({ nome, ano: Number(primeiro.slice(0, 4)), dias, lista });
+    })();
+    return () => { vivo = false; };
+  }, []);
+  if (!festa) return null;
+  const periodo = (e: Festa) => {
+    const f = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '').replace(' de ', ' ');
+    return e.fim && e.fim !== e.inicio ? `${f(e.inicio).split(' ')[0]} a ${f(e.fim)}` : f(e.inicio);
+  };
+  return (
+    <section className="vit-fileira sua-cidade epoca" aria-label={`${festa.nome} ${festa.ano}`}>
+      <h2>{festa.nome} {festa.ano}</h2>
+      <p>{festa.dias ? `Faltam ${festa.dias} dias. Escolha onde curtir.` : 'É agora. Escolha onde curtir.'}</p>
+      <div className="sua-cidade-fila">
+        {festa.lista.map((e) => (
+          <Link key={e.destino_id} to={`/cidade/${e.destino_id}`} className="sua-cidade-cartao epoca-cartao">
+            <span className="sua-cidade-foto"><FotoMini url={e.foto} /><b>{e.cidade}<small>{periodo(e)}</small></b></span>
+            {e.resumo ? <span className="epoca-resumo">{e.resumo}</span> : null}
+          </Link>
+        ))}
+      </div>
+      <Info rotulo="Fonte">Datas e descrições da Wikipédia (CC BY-SA). Confira a programação oficial de cada cidade antes de comprar.</Info>
+    </section>
+  );
+}

@@ -580,3 +580,6 @@ html:not(.modo-design) .carimbo-custo .carimbo-custo-noites button.r-btn.raio-pr
 html:not(.modo-design) .carimbo-custo-plat button.r-btn { min-height: 36px; padding: 6px 14px !important; border-radius: 999px !important; background: #F6EFE6; color: #2A211B; font: 500 14px 'Inter'; border: 1px solid transparent; }
 html:not(.modo-design) .carimbo-custo-plat button.r-btn.ativo { background: #F6E3DC; color: #A8432F; border-color: #C8553D; }
 .carimbo-custo-onde > span { font-size: 13px; color: var(--texto-sec); }
+/* 29/12: especial da época (Carnaval...). */
+.epoca-cartao { width: 168px; text-decoration: none; color: inherit; }
+.epoca-resumo { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font: 400 13px/18px 'Inter'; color: var(--texto-sec); }

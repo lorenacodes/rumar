@@ -11,7 +11,7 @@ import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
 import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
-import { CabeEmQuanto, escolherHoje, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
+import { CabeEmQuanto, escolherHoje, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
 import { carregarPerfil } from '../../conta/servico';
 import { useViajante } from '../../state/viajante';
@@ -372,6 +372,7 @@ export function Vitrine() {
       <SeuBolso bolso={bolso} escolher={escolherBolso} />
       <FicouMaisBarato lista={voos?.lista ?? null} />
       <HojeNoVoalar itens={itensHoje} temPreco={itensHoje.some((i) => i.linha.startsWith('Ida e volta'))} />
+      <EspecialDaEpoca />
       {saida ? <NaSuaCidade cidade={saida.nome} /> : null}
       {fileiras ? blocos : <div className="mural-esqueleto" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
