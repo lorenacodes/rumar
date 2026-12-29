@@ -454,3 +454,20 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .baixou-item small { display: block; font: 600 14px/18px 'Inter', sans-serif; }
 .baixou-item s { opacity: .6; font-weight: 500; margin-right: 4px; }
 .cabe-lista span.cabe-foto { display: block; background: linear-gradient(135deg, #F3D9C8, #E7B79C); }
+.vit-post-lugar > a { display: flex; flex-direction: column; gap: 3px; min-width: 0; color: var(--texto); text-decoration: none; }
+.vit-quero { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 999px; background: #FBEDE6; color: #C4532D; font: 600 14px/1 'Inter', sans-serif; transition: transform .15s; }
+.vit-quero.ativo { background: #C4532D; color: #fff; }
+.vit-quero:active { transform: scale(.94); }
+.cabe-chips { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.cabe-chips button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 999px; background: #F6EFE8; color: var(--texto); font: 600 13px/1 'Inter', sans-serif; }
+.cabe-chips button[aria-pressed='true'] { background: #2B211B; color: #FFF6EC; }
+.hoje-tile .hoje-foto { height: auto !important; }
+.hoje-tile span.hoje-foto { display: block; background: rgba(255,255,255,.1); }
+.perto-cartao .perto-foto { background: linear-gradient(135deg, #F3E3D6, #EAD2C1); }
+.cabe.vit-fileira { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.cabe .cabe-chips { margin: 10px 0 2px; }
+.cabe .cabe-chips button { background: #fff; border: 1px solid rgba(60,40,20,.1); }
+.cabe .cabe-chips button[aria-checked='true'] { background: #2B211B; border-color: #2B211B; }
+.cabe .cabe-preco { color: #2F7D4F; font-weight: 700; font-size: 14px; }
+.cabe-chips button[aria-checked='true'] { background: #2B211B; color: #FFF6EC; }
+.cabe .cabe-chips button { padding: 0 11px; font-size: 13px; }

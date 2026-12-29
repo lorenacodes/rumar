@@ -11,7 +11,7 @@ import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
 import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
-import { CabeEmQuanto, FicouMaisBarato, HojeNoVoalar, type Gratis } from './Hoje';
+import { CabeEmQuanto, escolherHoje, FicouMaisBarato, HojeNoVoalar, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
 import { carregarPerfil } from '../../conta/servico';
 import { useViajante } from '../../state/viajante';
@@ -161,6 +161,8 @@ function quando(iso: string): string {
 }
 
 function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; cidade: string | null }) {
+  const { salvos, alternarSalvo } = useViajante();
+  const quero = salvos.includes(p.place_id);
   const fotos = p.fotos.map((c) => urls.get(c)).filter((u): u is string => Boolean(u));
   const nome = p.nome?.trim() || (p.username ? `@${p.username}` : 'Viajante');
   return (
@@ -174,10 +176,16 @@ function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; c
           {fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
         </div>
       ) : null}
-      <Link to={`/lugar/${p.place_id}`} className="vit-post-lugar">
-        <b>{nomeLugar(p.lugar)}</b>
-        <Estrelas nota={p.nota} tamanho={15} />
-      </Link>
+      <div className="vit-post-lugar">
+        <Link to={`/lugar/${p.place_id}`}>
+          <b>{nomeLugar(p.lugar)}</b>
+          <Estrelas nota={p.nota} tamanho={15} />
+        </Link>
+        <button type="button" className={`r-btn vit-quero${quero ? ' ativo' : ''}`} aria-pressed={quero} aria-label={quero ? 'Tirar de Quero ir' : 'Quero ir'} onClick={() => void alternarSalvo(p.place_id)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={quero ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+          <span>{quero ? 'Salvo' : 'Quero ir'}</span>
+        </button>
+      </div>
       {p.comentario ? <p className="vit-post-texto">{p.comentario}</p> : null}
       {p.gasto_centavos ? <p className="vit-post-gasto">Gastou {reais(p.gasto_centavos)} por pessoa</p> : null}
     </article>
@@ -186,15 +194,17 @@ function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; c
 
 function FileiraCartoes({ f }: { f: Fileira }) {
   const navegar = useNavigate();
+  // Cartão cuja foto não carrega some (cartão em branco parece quebrado).
+  const [falhou, setFalhou] = useState<Set<string>>(new Set());
   return (
     <section aria-label={f.titulo} className="vit-fileira">
       <h2>{f.titulo}</h2>
       <p>{f.sub}{f.info ? <Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{f.info}</Info> : null}</p>
       <div role="list" className="fileira perto-fileira">
-        {f.itens.map((c) => (
+        {f.itens.filter((c) => !falhou.has(c.id)).map((c) => (
           <button key={c.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(c.rota ?? `/lugar/${c.id}`)}
             aria-label={[c.nome, c.selo, c.linha].filter(Boolean).join(', ')}>
-            {c.foto ? <FotoMini url={c.foto} className="perto-foto" /> : (
+            {c.foto ? <FotoMini url={c.foto} className="perto-foto" aoFalhar={() => setFalhou((x) => new Set(x).add(c.id))} /> : (
               // Premiado sem foto ainda: vira medalha com o prêmio (nada de foto inventada).
               <span className="perto-foto vit-medalha" aria-hidden="true">
                 <svg width="44" height="44" viewBox="0 0 48 48"><path d="M16 4h6l3 10h-6zM32 4h-6l-3 10h6z" fill="rgba(255,255,255,.55)" /><circle cx="24" cy="29" r="13" fill="none" stroke="#fff" strokeWidth="2.4" /><path d="m24 21.5 2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" fill="#fff" /></svg>
@@ -285,12 +295,23 @@ export function Vitrine() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
-  const gratisDeHoje: Gratis[] = (fileiras?.find((f) => f.chave === 'gratis')?.itens ?? []).map((c) => ({ id: c.id, nome: c.nome, foto: c.foto, cidade: c.linha ?? null }));
+  // "Hoje no voalar" tira um item de cada fileira; ele não se repete logo abaixo.
+  const deFileira = (k: string, linha: (c: Cartao) => string): ItemHoje[] =>
+    (fileiras?.find((f) => f.chave === k)?.itens ?? []).filter((c) => c.foto).map((c) => ({ id: c.id, nome: c.nome, foto: c.foto, linha: linha(c), rota: c.rota ?? `/lugar/${c.id}` }));
+  const itensHoje = escolherHoje(voos?.lista ?? null, voos?.fotos ?? new Map(),
+    deFileira('historias', (c) => c.linha ?? ''), deFileira('gratis', (c) => `De graça${c.linha ? `, em ${c.linha}` : ''}`));
+  const usadosHoje = new Set(itensHoje.map((i) => i.id));
   const blocos: React.ReactNode[] = [];
-  const fs = [...(fileiras ?? [])];
-  const fileira = () => { const f = fs.shift(); if (f) blocos.push(<FileiraCartoes key={f.chave} f={f} />); };
+  const fs = (fileiras ?? []).map((f) => ({ ...f, itens: f.itens.filter((c) => !usadosHoje.has(c.id)) })).filter((f) => f.itens.length >= 3);
+  // A fileira de passagens tem botões "Até R$ X" (só o preço da passagem, que é o que temos de verdade).
+  const fileira = () => {
+    const f = fs.shift();
+    if (!f) return;
+    blocos.push(f.chave === 'passagens' && saida
+      ? <CabeEmQuanto key="passagens" lista={voos?.lista ?? null} fotos={voos?.fotos ?? new Map()} saida={saida.nome} inicial={{ economico: 500, intermediario: 1200, conforto: 0 }[bolso]} />
+      : <FileiraCartoes key={f.chave} f={f} />);
+  };
   fileira();
-  if (saida) blocos.push(<CabeEmQuanto key="cabe" lista={voos?.lista ?? null} fotos={voos?.fotos ?? new Map()} saida={saida.nome} />);
   posts.forEach((p, i) => {
     blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} />);
     if (i % 2 === 1) fileira();
@@ -306,7 +327,7 @@ export function Vitrine() {
         ))}
       </div>
       <FicouMaisBarato lista={voos?.lista ?? null} />
-      <HojeNoVoalar lista={voos?.lista ?? null} fotos={voos?.fotos ?? new Map()} gratis={gratisDeHoje} />
+      <HojeNoVoalar itens={itensHoje} temPreco={Boolean(voos)} />
       {fileiras ? blocos : <div className="mural-esqueleto" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
     </div>

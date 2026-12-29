@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { cabeNoBolso, type DestinoVoo } from '../../lib/paraOndeDa';
-import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
+import type { DestinoVoo } from '../../lib/paraOndeDa';
 import { supabase } from '../../lib/supabase';
 import { useViajante } from '../../state/viajante';
-import { CampoDinheiro, centavosDoTexto, paraUrl } from '../../ui/CampoDinheiro';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
 
 /**
  * Três motivos para voltar ao Descobrir (29/12, fundadora: "pode fazer todas"):
  * - Hoje no voalar: muda todo dia (a passagem mais barata de hoje, um lugar com história, um passeio de graça);
- * - Viagem que cabe em R$ X: digita quanto tem e vê passagem e quanto sobra por dia;
+ * - Passagem até R$ X: toca num valor e vê os destinos com passagem até ele (só o preço que temos);
  * - Ficou mais barato: a passagem para um destino salvo caiu desde a última vez que a pessoa viu.
  * Preço sempre do Aviasales (menor preço visto, ida e volta, 1 pessoa), com a fonte no Info. Nada inventado.
  */
@@ -21,65 +19,69 @@ const FONTE = 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a to
 const dia = Math.floor(Date.now() / 864e5);
 
 type Foto = { url: string } | null;
-export type Gratis = { id: string; nome: string; foto: string | null; cidade: string | null };
+export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string };
 
-export function HojeNoVoalar({ lista, fotos, gratis }: { lista: DestinoVoo[] | null; fotos: Map<string, Foto>; gratis: Gratis[] }) {
+/** Escolhe os três do dia (mudam a cada dia, iguais para todo mundo no mesmo dia). */
+export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>, historias: ItemHoje[], gratis: ItemHoje[]): ItemHoje[] {
+  const comFoto = (voos ?? []).filter((d) => fotos.get(d.destino.id)?.url).slice(0, 6);
+  const v = comFoto.length ? comFoto[dia % comFoto.length]! : null;
+  return [
+    v ? { id: v.destino.id, nome: v.destino.nome, foto: fotos.get(v.destino.id)!.url, linha: `Ida e volta por ${reais(v.voo.preco)}`, rota: `/cidade/${v.destino.id}` } : null,
+    historias.length ? historias[dia % historias.length]! : null,
+    gratis.length ? gratis[(dia + 3) % gratis.length]! : null,
+  ].filter((x): x is ItemHoje => Boolean(x));
+}
+
+export function HojeNoVoalar({ itens, temPreco }: { itens: ItemHoje[]; temPreco: boolean }) {
   const navegar = useNavigate();
-  const [cur, setCur] = useState<Curiosidade | null>(null);
-  useEffect(() => { void curiosidades(0, 1).then((l) => setCur(l[0] ?? null)); }, []);
-  const barata = lista?.[0] ?? null;
-  const livre = gratis.length ? gratis[dia % gratis.length]! : null;
   const hoje = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
-  const tiles = [
-    barata ? { k: 'voo', foto: fotos.get(barata.destino.id)?.url ?? null, titulo: barata.destino.nome, linha: `Passagem mais barata hoje: ${reais(barata.voo.preco)}`, ir: () => navegar(`/cidade/${barata.destino.id}`) } : null,
-    cur ? { k: 'cur', foto: cur.foto, titulo: cur.nome, linha: cur.porque ?? cur.pais ?? '', ir: () => navegar(`/curiosos?c=${cur.id}`) } : null,
-    livre ? { k: 'gratis', foto: livre.foto, titulo: livre.nome, linha: `De graça${livre.cidade ? `, em ${livre.cidade}` : ''}`, ir: () => navegar(`/lugar/${livre.id}`) } : null,
-  ].filter((t): t is NonNullable<typeof t> => Boolean(t));
-  if (tiles.length < 2) return null;
+  if (itens.length < 2) return null;
   return (
     <section className="hoje" aria-label="Hoje no voalar">
       <h2>Hoje no voalar<span>{hoje}</span></h2>
       <div className="hoje-tiles">
-        {tiles.map((t) => (
-          <button key={t.k} type="button" className="r-btn hoje-tile" onClick={t.ir} aria-label={`${t.titulo}. ${t.linha}`}>
+        {itens.map((t) => (
+          <button key={t.id} type="button" className="r-btn hoje-tile" onClick={() => navegar(t.rota)} aria-label={`${t.nome}. ${t.linha}`}>
             <FotoMini url={t.foto} className="hoje-foto" />
-            <span className="hoje-texto"><b>{t.titulo}</b><small>{t.linha}</small></span>
+            <span className="hoje-texto"><b>{t.nome}</b><small>{t.linha}</small></span>
           </button>
         ))}
       </div>
-      {barata ? <Info rotulo="Fonte do preço">{FONTE}</Info> : null}
+      {temPreco ? <Info rotulo="Fonte do preço">{FONTE}</Info> : null}
     </section>
   );
 }
 
-export function CabeEmQuanto({ lista, fotos, saida }: { lista: DestinoVoo[] | null; fotos: Map<string, Foto>; saida: string | null }) {
+/** Passagem até R$ X: só o preço que temos de verdade (ida e volta), sem chutar hotel ou comida. */
+const TETOS = [300, 500, 800, 1200, 0];
+export function CabeEmQuanto({ lista, fotos, saida, inicial }: { lista: DestinoVoo[] | null; fotos: Map<string, Foto>; saida: string | null; inicial: number }) {
   const navegar = useNavigate();
-  const [valor, setValor] = useState(() => localStorage.getItem('voalar.cabe') ?? '');
-  useEffect(() => { localStorage.setItem('voalar.cabe', valor); }, [valor]);
+  const salvo = localStorage.getItem('voalar.teto');
+  const [teto, setTeto] = useState(() => (salvo !== null && TETOS.includes(Number(salvo)) ? Number(salvo) : inicial));
+  useEffect(() => { localStorage.setItem('voalar.teto', String(teto)); }, [teto]);
   if (!lista?.length || !saida) return null;
-  const centavos = centavosDoTexto(valor);
-  const cabe = centavos ? cabeNoBolso(lista, { valor: centavos, pessoas: 1 }).sort((a, b) => b.sobraPorDia - a.sobraPorDia).slice(0, 3) : [];
+  const cabe = lista.filter((d) => (!teto || d.voo.preco <= teto * 100) && fotos.get(d.destino.id)?.url).sort((a, b) => a.voo.preco - b.voo.preco);
   return (
-    <section className="cabe" aria-label="Viagem que cabe no seu bolso">
-      <h2>Quanto você tem para viajar?</h2>
-      <p>Saindo de {saida}, 1 pessoa.</p>
-      <CampoDinheiro id="cabe-valor" valor={valor} aoMudar={setValor} rotulo="Quanto você tem para a viagem" placeholder="0,00" />
-      {centavos ? (
-        cabe.length ? (
-          <ul className="cabe-lista">
-            {cabe.map((c) => (
-              <li key={c.destino.id}>
-                <button type="button" className="r-btn" onClick={() => navegar(`/cidade/${c.destino.id}`)}>
-                  <FotoMini url={fotos.get(c.destino.id)?.url ?? null} className="cabe-foto" />
-                  <span><b>{c.destino.nome}</b><small>Passagem {reais(c.passagem)} · sobra {reais(c.sobraPorDia)} por dia</small></span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="cabe-nada">Ainda não cabe uma passagem. Tente um valor maior.</p>
+    <section className="cabe vit-fileira" aria-label={`Passagens saindo de ${saida}`}>
+      <h2>Ida e volta saindo de {saida}</h2>
+      <div className="cabe-chips" role="radiogroup" aria-label="Valor máximo da passagem de ida e volta">
+        {TETOS.map((r) => (
+          <button key={r} type="button" role="radio" className="r-btn raio-proprio" aria-checked={teto === r} onClick={() => setTeto(r)}>{r ? `Até R$ ${r.toLocaleString('pt-BR')}` : 'Qualquer valor'}</button>
+        ))}
+      </div>
+      <p>{cabe.length ? 'Passagem ida e volta, menor preço visto.' : 'Nada até esse valor. Tente o próximo.'}<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{FONTE}</Info></p>
+      {cabe.length ? (
+        <div role="list" className="fileira perto-fileira">
+          {cabe.slice(0, 12).map((c) => (
+            <button key={c.destino.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(`/cidade/${c.destino.id}`)} aria-label={`${c.destino.nome}, ida e volta ${reais(c.voo.preco)}`}>
+              <FotoMini url={fotos.get(c.destino.id)?.url ?? null} className="perto-foto" />
+              <b>{c.destino.nome}</b>
+              <small className="cabe-preco">Ida e volta {reais(c.voo.preco)}</small>
+              <small>Em {new Date(`${c.voo.ida}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small>
+            </button>
+          ))}
+        </div>
       ) : null}
-      {centavos ? <button type="button" className="r-btn cabe-todos" onClick={() => navegar(`/para-onde-da?v=${paraUrl(valor)}`)}>Ver todos os destinos que cabem</button> : null}
-      <Info rotulo="Como calculamos">{`${FONTE} A sobra é o que fica para hotel, comida e passeios, dividido pelas noites da passagem.`}</Info>
     </section>
   );
 }

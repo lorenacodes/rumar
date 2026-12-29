@@ -1726,3 +1726,10 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - **Ficou mais barato.** Compara a passagem de hoje com a da última vez que a pessoa abriu o Descobrir (guardada no aparelho). Vale para cidades de lugares salvos e destinos favoritos. Só avisa queda de 5% ou mais e de pelo menos R$ 20.
 - Os três usam uma só busca de voos por cidade de saída. Preço: menor visto no Aviasales, com a fonte no Info.
 - Depois: aviso no celular (push) quando cair o preço, junto com o de mensagens.
+- Ajuste (29/12, fundadora): "Quanto você tem para viajar" saiu. Não temos custo real de hotel e comida, então "sobra por dia" seria chute.
+  - No lugar ficou "Ida e volta saindo de {cidade}", com botões Até R$ 300 / 500 / 800 / 1.200 / Qualquer valor. Usa só o preço real da passagem.
+  - Essa fileira substitui a de passagens, para não repetir.
+  - O valor inicial segue o bolso: Pouco = R$ 500, No meio = R$ 1.200, Sem limite = qualquer valor.
+- O que aparece em "Hoje no voalar" sai das fileiras de baixo, para não se repetir.
+- Cartão com foto que não carrega some.
+- Post tem o botão "Quero ir", que salva o lugar.
