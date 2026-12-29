@@ -41,7 +41,7 @@ export function AvisoAtualizar() {
       <button type="button" className="r-btn" onClick={() => setNova(null)} style={{ height: '48px', padding: '0 12px', font: "600 15px 'Inter'", color: '#fff' }}>
         Depois
       </button>
-      <button type="button" className="r-btn" onClick={() => (window.location.href = nova.apk)} style={{ height: '48px', padding: '0 16px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>
+      <button type="button" className="r-btn" onClick={() => { if (/^https:\/\/github\.com\/lorenacodes\//.test(nova.apk)) window.location.href = nova.apk; }} style={{ height: '48px', padding: '0 16px', background: 'var(--amarelo)', color: 'var(--botao-principal-texto)', font: "600 15px 'Inter'" }}>
         Atualizar
       </button>
     </div>

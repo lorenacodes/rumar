@@ -192,6 +192,11 @@
 
 ## 7. Antes de publicar na Google Play
 
+- [ ] **7.0 Chave de assinatura do app (29/12, segurança).** Hoje o APK é assinado com uma chave de teste que está no
+      repositório público. Para a Play Store: gerar uma chave nova só sua, guardar fora do GitHub (com cópia de segurança)
+      e ativar a "Assinatura de apps do Google Play". Sem isso, qualquer pessoa pode publicar um APK falso "assinado igual".
+- [ ] **7.0b Painel do Supabase > Authentication (29/12, 5 min).** Conferir: proteção contra senhas vazadas ligada,
+      CAPTCHA (Turnstile, grátis) no cadastro e login, e limites de envio de e-mail. Daqui eu não consigo ver essas opções.
 - [ ] **7.1 Domínio `bovair.com.br`** (≈ R$ 40/ano, no seu CPF) — depois do dia 30. Também serve para o e-mail (1.1). Quando existir, eu troco o endereço do convite por link (hoje usa lorenacodes.github.io/rumar).
 - [ ] **7.2 Conta de desenvolvedor Google Play** (US$ 25 ≈ R$ 145, uma vez). Conta pessoal nova exige
       **teste fechado com 12 pessoas por 14 dias**.

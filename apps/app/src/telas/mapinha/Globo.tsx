@@ -106,7 +106,9 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
           el.className = 'globo-pino';
           el.setAttribute('aria-label', `Ir para ${p.nome}`);
           el.style.animationDelay = `${300 + i * 60}ms`;
-          el.innerHTML = `<img src="${p.foto}" alt="" loading="lazy" /><span></span>`;
+          // Montado sem innerHTML: o endereço da foto vem do banco e não pode virar HTML.
+          const img = document.createElement('img'); img.src = p.foto; img.alt = ''; img.loading = 'lazy';
+          el.append(img, document.createElement('span'));
           el.querySelector('img')!.onerror = () => el.remove();
           el.querySelector('span')!.textContent = p.nome;
           el.onclick = (e) => { e.stopPropagation(); mapa.easeTo({ center: [p.lon, p.lat], zoom: 4, duration: calmo() ? 0 : 900 }); window.setTimeout(() => escolher.current(p.id), calmo() ? 0 : 700); };

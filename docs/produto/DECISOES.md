@@ -1792,3 +1792,13 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
     - Limites diários (fotos, álbum e os de `limite_diario`) não furam mais com envios simultâneos (trava por pessoa).
     - Editar o perfil sem mexer na cidade não apaga mais a cidade de saída (antes gravava vazio e a pessoa caía em "completar cadastro"). `salvarPerfil`.
     - Conferido e certo: mensagens (bloqueio e "quem pode mandar"), feed sem perfil privado, viagens próximas/feitas, banco sem avaliação ou foto órfã.
+
+## 29/12/2026 — Auditoria de segurança pré-lançamento
+- Função `aulas` não devolve mais a mensagem de erro bruta (em falha de rede ela trazia o endereço com a chave do YouTube).
+- `erros_app` (aberto a quem não tem conta) com limite de tamanho em todos os campos.
+- "Onde quem foi ficou" (`hospedagens_de_quem_foi`) só mostra hotel, pousada, Airbnb e hostel: tipo "outro" pode ser casa de alguém.
+- Android: `allowBackup=false` (a sessão não vai para backup do Google nem sai por `adb backup`).
+- Planeta de fotos monta a imagem sem innerHTML; botão de atualizar o app só abre APK do nosso GitHub.
+- Dependências de desenvolvimento atualizadas (`npm audit fix`); as de produção não tinham falhas.
+- `tools/seguranca/ataque.mjs` ganhou 12 checagens (funções do banco e do servidor).
+

@@ -200,6 +200,22 @@ ok('busca de pessoas não aceita injeção (não devolve todo mundo)', inj.statu
 const filtro = await B(`/rest/v1/lugares?nome=ilike.*%27%3Bdrop%20table%20lugares%3B--*&select=id&limit=1`);
 ok('filtro com texto malicioso não quebra nem apaga nada', filtro.status < 500 && !vazio(await B('/rest/v1/lugares?select=id&limit=1')));
 
+// 29/12 (auditoria pré-lançamento)
+const errPilha = await anon('/rest/v1/erros_app', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ mensagem: 'teste', pilha: 'x'.repeat(5000) }) });
+ok('Sem conta NÃO grava erro gigante (limite de tamanho)', errPilha.status >= 400);
+ok('Sem conta NÃO vê preferências do grupo de uma viagem', vazio(await anon('/rest/v1/rpc/preferencias_do_grupo_v2', { method: 'POST', body: JSON.stringify({ t: trip }) })));
+ok('Bia NÃO vê preferências do grupo da viagem da Ana', vazio(await B('/rest/v1/rpc/preferencias_do_grupo_v2', { method: 'POST', body: JSON.stringify({ t: trip }) })));
+ok('Quem não é moderador NÃO vê fotos denunciadas', vazio(await B('/rest/v1/rpc/fotos_viagem_denunciadas', { method: 'POST', body: '{}' })));
+ok('Sem conta NÃO comenta foto', (await anon('/rest/v1/rpc/comentar_foto', { method: 'POST', body: JSON.stringify({ foto: '00000000-0000-0000-0000-000000000000', texto: 'oi' }) })).status >= 400);
+ok('Sem conta NÃO copia roteiro para viagem alheia', (await anon('/rest/v1/rpc/copiar_roteiro', { method: 'POST', body: JSON.stringify({ origem: trip, destino: trip }) })).status >= 400);
+ok('Bia NÃO cria convite para a viagem da Ana', (await B('/rest/v1/rpc/criar_convite_link', { method: 'POST', body: JSON.stringify({ p_trip: trip, p_papel: 'editor' }) })).status >= 400);
+const aulasRuim = await fetch(`${URL}/functions/v1/aulas`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ idioma: '../../etc' }) });
+ok('Função de aulas recusa entrada inválida sem expor detalhes', aulasRuim.status === 400 && !/key=|AIza/.test(await aulasRuim.text()));
+for (const f of ['remover-contas', 'importar-lugares', 'alerta-passagens']) {
+  const r = await fetch(`${URL}/functions/v1/${f}`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}' });
+  ok(`Função ${f} recusa quem não é o robô autorizado`, r.status === 401 || r.status === 405);
+}
+
 // Limpeza
 await A(`/rest/v1/trips?id=eq.${trip}`, { method: 'DELETE' });
 ok('viagem de teste apagada', vazio(await A(`/rest/v1/trips?id=eq.${trip}&select=id`)));

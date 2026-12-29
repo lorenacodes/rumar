@@ -92,7 +92,9 @@ Deno.serve(async (req) => {
           await db.from('aulas_video').insert(novos);
         }
       } catch (e) {
-        erro = String(e);
+        // 29/12 (segurança): a mensagem de erro de rede traz o endereço com a chave; só o log do servidor vê.
+        console.error('aulas: busca falhou', String(e).replace(/key=[^&\s)]+/g, 'key=***'));
+        erro = 'busca indisponível';
         break; // provável cota esgotada: tenta de novo noutro dia, mantém o cache
       }
     }
