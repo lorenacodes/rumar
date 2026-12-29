@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as PE } from 'react';
+import { supabase } from '../../lib/supabase';
 
 import { useViajante } from '../../state/viajante';
 import { FotoLugar, temFoto } from '../../ui/foto';
@@ -35,6 +36,14 @@ export const pontosDoGosto = (c: CartaLugar, g: Gosto) => (c.categoria ? g[`c:${
 const CHAVE = 'bovair.descobrir.pulados';
 const lerPulados = (): string[] => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '[]') as string[]; } catch { return []; } };
 const gravarPulados = (l: string[]) => { try { localStorage.setItem(CHAVE, JSON.stringify(l.slice(-800))); } catch { /* sem espaço: só não lembra */ } };
+// 29/12 (fundadora: "arrastei e continua aparecendo"): com conta, o "não quero" fica no banco, não só no aparelho.
+const pularNaConta = (id: string, sim: boolean) => void supabase.auth.getSession().then(({ data }) => {
+  const uid = data.session?.user.id;
+  if (!uid) return;
+  // O pedido ao banco só sai quando alguém espera a resposta (then).
+  const pedido = sim ? supabase.from('lugares_pulados').upsert({ user_id: uid, place_id: id }, { onConflict: 'user_id,place_id', ignoreDuplicates: true }) : supabase.from('lugares_pulados').delete().eq('user_id', uid).eq('place_id', id);
+  void pedido.then(() => undefined);
+});
 const DICA = 'bovair.descobrir.dica';
 
 type Feito = { id: string; acao: 'quero' | 'pular' };
@@ -42,11 +51,29 @@ type Feito = { id: string; acao: 'quero' | 'pular' };
 export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]; aoAbrir: (id: string) => void; pedirMais: () => void; fim: boolean }) {
   const { salvos, alternarSalvo } = useViajante();
   // Fora do baralho: o que a pessoa já pulou ou já salvou (fotografia do começo, para não sumir no meio do gesto).
-  const [fora] = useState(() => new Set([...lerPulados(), ...salvos]));
+  const [fora, setFora] = useState(() => new Set([...lerPulados(), ...salvos]));
+  // O que veio da conta (pulados e salvos de outro aparelho) entra depois, sem mexer nos cartões já vistos ou à vista.
+  const [daConta, setDaConta] = useState<string[]>([]);
+  useEffect(() => {
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) return;
+      const { data: l } = await supabase.from('lugares_pulados').select('place_id').limit(5000);
+      const ids = ((l ?? []) as { place_id: string }[]).map((x) => x.place_id);
+      setDaConta(ids);
+      // Pulados que só estavam neste aparelho sobem para a conta.
+      const naConta = new Set(ids);
+      const subir = lerPulados().filter((id) => !naConta.has(id)).slice(-500);
+      if (subir.length) void supabase.from('lugares_pulados').upsert(subir.map((place_id) => ({ user_id: data.session!.user.id, place_id })), { onConflict: 'user_id,place_id', ignoreDuplicates: true }).then(() => undefined);
+    });
+  }, []);
   const [falhou, setFalhou] = useState<Set<string>>(new Set());
   const [gosto, setGosto] = useState<Gosto>(lerGosto);
   // Os cartões já vistos (e os dois à vista) ficam na ordem; o resto se reordena pelo gosto a cada escolha.
   const fixos = useRef<string[]>([]);
+  useEffect(() => {
+    const novos = [...daConta, ...salvos].filter((id) => !fora.has(id) && !fixos.current.includes(id));
+    if (novos.length) setFora((f) => new Set([...f, ...novos]));
+  }, [daConta, salvos]); // eslint-disable-line react-hooks/exhaustive-deps
   const candidatos = useMemo(() => {
     const base = itens.filter((c) => !fora.has(c.id) && !falhou.has(c.id) && (c.curadoria ? temFoto(c.id) : Boolean(c.foto)));
     const porId = new Map(base.map((c) => [c.id, c]));
@@ -114,7 +141,7 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
       if (!salvos.includes(atual.id)) void alternarSalvo(atual.id);
       setAviso(`${atual.nome} está em Quero ir.`);
     } else {
-      gravarPulados([...lerPulados(), atual.id]);
+      gravarPulados([...lerPulados(), atual.id]); pularNaConta(atual.id, true);
       setAviso('');
     }
     setFeitos((f) => [...f, { id: atual.id, acao: dir === 1 ? 'quero' : 'pular' }]);
@@ -131,7 +158,7 @@ export function Cartas({ itens, aoAbrir, pedirMais, fim }: { itens: CartaLugar[]
     const u = feitos[feitos.length - 1];
     if (!u || saindo) return;
     if (u.acao === 'quero' && salvos.includes(u.id)) void alternarSalvo(u.id);
-    if (u.acao === 'pular') gravarPulados(lerPulados().filter((x) => x !== u.id));
+    if (u.acao === 'pular') { gravarPulados(lerPulados().filter((x) => x !== u.id)); pularNaConta(u.id, false); }
     const carta = candidatos.find((c) => c.id === u.id);
     if (carta) { const g = { ...gosto }; for (const k of chavesDo(carta)) g[k] = (g[k] ?? 0) - (u.acao === 'quero' ? 1 : -0.4); setGosto(g); gravarGosto(g); }
     setFeitos((f) => f.slice(0, -1));
