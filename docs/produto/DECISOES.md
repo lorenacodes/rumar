@@ -1657,3 +1657,9 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Decisão da fundadora sobre o kit da marca voalar: trocar a fonte (Open Sans e Lexend Exa saíram; tudo em Inter),
   mas manter a paleta atual do app (terracota #C8553D, terracota escuro #B04A33, creme #FBF4E9, tinta #2A211B).
 - O kit (docs/marca/GUIA_VOALAR.md) traz outra paleta (#B85C45...). Vale a nossa; o kit será refeito com ela pelo designer.
+
+## D-174 — Cidade não recebe nota direta; vale a média dos lugares (29/12/2026)
+- Decisão da fundadora: avaliar a cidade inteira é injusto. A nota da cidade é a média das notas que a pessoa deu
+  aos lugares daquele `destino_id`, mostrada em estrelas na folha do carimbo ("média dos lugares").
+- Carimbo de viagem e carimbo sem viagem abrem a mesma folha (fotos, média, lugares). Notas antigas em
+  `avaliacoes_cidade` ficam no banco, mas não aparecem mais.
