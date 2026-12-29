@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useSessao } from '../../conta/servico';
+import { nomeLugar } from '../../lib/nomeLugar';
 
 import type { DestinoVoo } from '../../lib/paraOndeDa';
 import { supabase } from '../../lib/supabase';
@@ -228,6 +230,56 @@ export function FicouMaisBarato({ lista }: { lista: DestinoVoo[] | null }) {
         </button>
       ))}
       <Info rotulo="Fonte do preço">{`${FONTE} Comparado com o preço da última vez que você abriu o Descobrir.`}</Info>
+    </section>
+  );
+}
+
+/**
+ * O que viver na sua cidade (29/12, fundadora): lugares da cidade da pessoa, com foto. Quem mora lá já foi em
+ * muitos, então cada cartão tem "Já fui" para avaliar na hora (mais avaliações reais no app).
+ * Fica de fora o que a pessoa já avaliou; os que ninguém avaliou ainda vêm primeiro.
+ */
+export function NaSuaCidade({ cidade }: { cidade: string }) {
+  const sessao = useSessao();
+  const [lista, setLista] = useState<{ id: string; nome: string; foto: string; porque: string | null }[] | null>(null);
+  const [falhas, setFalhas] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      const { data: d } = await supabase.from('destinos').select('id').ilike('nome', cidade).order('peso', { ascending: false }).limit(1).maybeSingle();
+      if (!d) { if (vivo) setLista([]); return; }
+      const [{ data }, minhas] = await Promise.all([
+        supabase.from('lugares').select('id, nome, foto, porque').eq('ativo', true).eq('destino_id', (d as { id: string }).id).not('foto', 'is', null)
+          .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura', 'mercados', 'restaurantes', 'bares', 'cafes', 'lazer'])
+          .order('fama', { ascending: false, nullsFirst: false }).limit(40),
+        sessao ? supabase.from('avaliacoes').select('place_id').eq('user_id', sessao.user.id).limit(1000) : Promise.resolve({ data: [] }),
+      ]);
+      const feitas = new Set(((minhas.data ?? []) as { place_id: string }[]).map((a) => a.place_id));
+      const vistos = new Set<string>();
+      const itens = ((data ?? []) as { id: string; nome: string; foto: string; porque: string | null }[])
+        .filter((l) => !feitas.has(l.id) && !vistos.has(l.foto) && vistos.add(l.foto))
+        .map((l) => ({ ...l, nome: nomeLugar(l.nome) })).slice(0, 14);
+      if (vivo) setLista(itens);
+    })();
+    return () => { vivo = false; };
+  }, [cidade, sessao]);
+  const visiveis = (lista ?? []).filter((l) => !falhas.has(l.id));
+  if (visiveis.length < 3) return null;
+  return (
+    <section className="vit-fileira sua-cidade" aria-label={`O que viver em ${cidade}`}>
+      <h2>O que viver em {cidade}</h2>
+      <p>Já foi? Conte como foi.</p>
+      <div className="sua-cidade-fila">
+        {visiveis.map((l) => (
+          <article key={l.id} className="sua-cidade-cartao">
+            <Link to={`/lugar/${l.id}`} className="sua-cidade-foto">
+              <FotoMini url={l.foto} aoFalhar={() => setFalhas((f) => new Set(f).add(l.id))} />
+              <b>{l.nome}</b>
+            </Link>
+            <Link to={sessao ? `/lugar/${l.id}?avaliar=1` : '/conta/criar'} className="sua-cidade-fui">Já fui</Link>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
