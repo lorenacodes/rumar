@@ -76,15 +76,17 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   await p.getByRole('button', { name: 'Voltar', exact: true }).click(); await p.waitForTimeout(2500);
   // Abrir e salvar
   await p.locator('main ul li button').first().click(); await p.waitForTimeout(2500);
-  if (await p.getByRole('button', { name: 'Fonte', exact: true }).count()) { await p.getByRole('button', { name: 'Fonte', exact: true }).first().click(); await p.waitForTimeout(300); }
+  // 29/12: a página tem mais de um "Fonte" (passagem, dados do lugar); abre todos.
+  { const f = p.getByRole('button', { name: 'Fonte', exact: true }); for (let i = 0; i < await f.count(); i++) { await f.nth(i).scrollIntoViewIfNeeded(); await f.nth(i).click(); await p.waitForTimeout(300); } }
   t = await texto();
   confere(`${cidade}: página do lugar com fonte`, /OpenStreetMap|curadoria/.test(t));
   const fotos = await p.locator('main img').count();
   // Pode já estar salvo (conta de teste reaproveitada): tira e salva de novo.
   // 29/12: Quero ir virou o coração da ficha.
   if (await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).count()) { await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).first().click(); await p.waitForTimeout(800); }
-  await p.getByRole('button', { name: /^Quero ir: / }).first().click(); await p.waitForTimeout(1500);
-  confere(`${cidade}: salvar lugar`, (await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).count()) > 0);
+  // Página da curadoria (Paris) ainda é a antiga: botão "Quero ir" que vira "Salvo".
+  await p.getByRole('button', { name: /^Quero ir(: |$)/ }).first().click(); await p.waitForTimeout(1500);
+  confere(`${cidade}: salvar lugar`, (await p.getByRole('button', { name: /^Tirar .* do Quero ir$|^Salvo|Tirar de Quero ir/ }).count()) > 0);
   await foto(`${cidade}-lugar`);
   resumo.push(`${cidade}: ${total} lugares, ${rest} restaurantes na 1ª página, ${marcadores} no mapa, foto no lugar: ${fotos ? 'sim' : 'não'}`);
 }

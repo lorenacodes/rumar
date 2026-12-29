@@ -35,7 +35,7 @@ await t.getByRole('button', { name: 'Tirar este arquivo' }).first().click();
 await t.getByLabel(/São minhas/).check();
 await t.getByLabel(/Gastou por pessoa/).fill('25');
 await t.screenshot({ path: `${OUT}/01-formulario.png`, fullPage: true });
-await t.getByRole('button', { name: 'Publicar' }).click(); await t.waitForTimeout(3000);
+await t.getByRole('button', { name: /^(Publicar|Salvar)$/ }).click(); await t.waitForTimeout(3000);
 await t.waitForTimeout(5000);
 confere('agradece quem conta o valor', (await t.getByText('Seu valor ajuda quem vem depois.', { exact: false }).count()) >= 1);
 await t.getByRole('region', { name: 'Avaliações' }).screenshot({ path: `${OUT}/02-publicada.png` }).catch(() => {});

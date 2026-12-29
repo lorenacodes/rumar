@@ -1787,4 +1787,7 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
     - Curtir e comentar foto de avaliação agora respeita perfil privado (só amigos e a própria pessoa); antes bastava a foto estar aprovada. `privado.pode_ver_foto` (migração `pode_ver_foto_respeita_privado`).
     - Viagem em andamento conta como viagem válida no mural da cidade ("No roteiro") e nas "minhas cidades" do Descobrir; antes só viagens futuras. `fimDaViagem()` em `lib/datas.ts`.
     - "Hoje" em UTC trocado por `hojeLocal()` no perfil visto por outra pessoa, nas mensagens e no remontar do roteiro (das 21h à meia-noite contava como amanhã).
+    - Números públicos sem contas de teste: notas (também a visão `v_notas_lugares`), gastos, "bem avaliados", "mais queridos", tempo de visita e "querem ir" do feed contam só pessoas reais (contas e2e.* continuam vendo os próprios dados de teste, para os testes). `privado.e_teste`, `public.conta_de_teste`.
+    - Aeroporto e rodoviária saem do "Tudo" da cidade (no Rio o 1º lugar era o Aeroporto Santos Dumont); aparecem se a pessoa buscar pelo nome.
+    - Limites diários (fotos, álbum e os de `limite_diario`) não furam mais com envios simultâneos (trava por pessoa).
     - Conferido e certo: mensagens (bloqueio e "quem pode mandar"), feed sem perfil privado, viagens próximas/feitas, banco sem avaliação ou foto órfã.

@@ -200,6 +200,8 @@ export async function buscarLugares(f: Filtros): Promise<{ lugares: LugarBase[];
   const pagina = f.pagina ?? 0;
   let q = supabase.from('lugares').select(COLS, { count: 'exact' }).eq('destino_id', f.destino);
   if (f.categoria) q = q.eq('categoria', f.categoria);
+  // 29/12: aeroporto e rodoviária não são passeio; no "Tudo" só aparecem se a pessoa buscar pelo nome.
+  else if (!f.termo?.trim()) q = q.neq('categoria', 'transporte');
   q = q.not('tipo', 'in', `(${TIPOS_FORA.join(',')})`);
   if (f.termo?.trim()) q = q.ilike('busca', `%${normalizar(f.termo)}%`);
   if (f.soGratis) q = q.eq('gratuito', true);

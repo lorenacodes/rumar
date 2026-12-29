@@ -31,11 +31,6 @@ export async function comConta(contexto, conta = 'e2e.tempo') {
 }
 
 /** Tira a cidade de saída do perfil da conta de teste (o app guarda a cidade escolhida; testes que pedem a cidade começam sem). */
-export async function semCidade(conta) {
-  const s = await sessaoDe(conta);
-  const r = await fetch(`${URL_SB}/rest/v1/profiles?user_id=eq.${s.user.id}`, {
-    method: 'PATCH', headers: { apikey: CHAVE, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ origin: null, origin_city: null }),
-  });
-  if (!r.ok) throw new Error(`semCidade ${conta}: ${r.status} ${await r.text()}`);
-}
+// 29/12: a cidade de onde sai é obrigatória (D: cadastro exige @ e cidade). Conta sem cidade não existe mais e,
+// se a gente apagasse, o app mandaria completar o cadastro e quebraria os outros testes. Fica sem efeito.
+export async function semCidade(_conta) {}
