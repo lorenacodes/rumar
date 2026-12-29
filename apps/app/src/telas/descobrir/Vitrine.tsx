@@ -164,6 +164,9 @@ function quando(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
 }
 
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+function mesAno(iso: string): string { const d = new Date(iso); return `${MESES[d.getMonth()]} ${d.getFullYear()}`; }
+
 function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<string, string>; cidade: string | null; social: SocialDaFoto | null; aoSocial: (s: SocialDaFoto) => void }) {
   const { salvos, alternarSalvo } = useViajante();
   const sessao = useSessao();
@@ -211,13 +214,19 @@ function CartaoPost({ p, urls, cidade, social, aoSocial }: { p: Post; urls: Map<
     <article className="vit-post" aria-label={`${nome} em ${nomeLugar(p.lugar)}`}>
       <Link to={`/pessoa/${p.user_id}`} className="vit-post-quem">
         <Avatar userId={p.user_id} nome={nome} tamanho={38} />
-        <span><b>{nome}</b><small>{cidade ? `${cidade} · ` : ''}{quando(p.criada_em)}</small></span>
+        <span><b>{nome}</b><small>{cidade && !(fotos.length && p.destino_id) ? `${cidade} · ` : ''}{quando(p.criada_em)}</small></span>
       </Link>
       {fotos.length ? (
         <div className="vit-post-foto">
           <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`}>
             {fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
           </div>
+          {/* 29/12: o selo da cidade, como carimbo de cartão-postal; toque abre a cidade. */}
+          {cidade && p.destino_id ? (
+            <Link to={`/descobrir?d=${p.destino_id}`} className="vit-post-carimbo" aria-label={`Ver ${cidade}`}>
+              <small>{mesAno(p.criada_em)}</small><b>{cidade.length > 14 ? cidade.slice(0, 13) + '.' : cidade}</b><small>voalar</small>
+            </Link>
+          ) : null}
           {fotos.length > 1 ? <span className="vit-post-n">1/{fotos.length}</span> : null}
           {lugar}
         </div>
