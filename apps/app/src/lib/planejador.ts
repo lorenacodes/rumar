@@ -18,6 +18,8 @@
  * (link de rota), nunca de um chute.
  */
 
+import { abertoEm } from './horario';
+import { melhorOrdem } from './ordem';
 import { costumaTerSemCarne, cozinhaLocal, informaOpcao, NOME_COZINHA, regrasDaDieta, type Cozinha, type Dieta } from './comida';
 
 export type Categoria = 'cultura' | 'gastronomia' | 'cafes' | 'bares' | 'natureza' | 'compras' | 'entretenimento' | 'passeios' | 'locais';
@@ -440,7 +442,9 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
   // D-121: cada dia cheio fica numa região da cidade. Os passeios que combinam com a pessoa são agrupados pela
   // distância (um grupo por dia) e cada dia puxa para o centro do seu grupo: o que é perto vai no mesmo dia.
   const diasCheios = Math.max(0, viagem.noites - 1);
-  const regioes = regioesDosDias(candidatos.filter((c) => c.pontos > 0 && c.l.categoria !== 'gastronomia' && c.l.categoria !== 'bares' && temCoord(c.l)), diasCheios);
+  const passeios = candidatos.filter((c) => c.pontos > 0 && c.l.categoria !== 'gastronomia' && c.l.categoria !== 'bares' && temCoord(c.l));
+  const regioes = regioesDosDias(passeios, diasCheios);
+  const regiaoPrincipal = regioes[0] ?? regioesDosDias(passeios, 1)[0] ?? null;
 
   for (let n = 1; n <= total; n++) {
     const tipo: Dia['tipo'] = n === 1 ? 'chegada' : n === total ? 'partida' : 'cheio';
@@ -450,14 +454,19 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
     let doHotel = Boolean(viagem.inicio);
     let bairro: string | null = null;
     const noDia = new Map<string, number>();
-    const centro = tipo === 'cheio' ? regioes[n - 2] ?? null : null;
+    // 29/12 (fundadora): chegada e volta também ficam numa região: perto da hospedagem ou, sem ela, na região mais forte.
+    const [ai, mi, di] = viagem.dataIda.split('-').map(Number);
+    const dow = new Date(Date.UTC(ai!, mi! - 1, di! + n - 1)).getUTCDay();
+    // 29/12 (fundadora): confere o horário de funcionamento (OpenStreetMap) no dia da semana e na hora da parada.
+    const abre = (l: Lugar, sl: Slot) => abertoEm(l.horario, dow, sl.hora, sl.papel === 'almoco' || sl.papel === 'jantar' ? 75 : 90) !== false;
+    const centro = tipo === 'cheio' ? regioes[n - 2] ?? null : viagem.inicio ?? regiaoPrincipal;
 
     for (const slot of slots) {
       const per = slot.per;
       const refeicao = slot.papel === 'almoco' || slot.papel === 'jantar' || slot.papel === 'lanche';
       // Todo mundo come: refeição não precisa "combinar com o estilo", só não pode ser o que a pessoa evita.
       const opcoes = candidatos
-        .filter((c) => !usados.has(c.l.id) && !usados.has(nomeChave(c.l.nome)) && serve(c.l, slot) && (refeicao || c.pontos > 0))
+        .filter((c) => !usados.has(c.l.id) && !usados.has(nomeChave(c.l.nome)) && serve(c.l, slot) && abre(c.l, slot) && (refeicao || c.pontos > 0))
         // 26/12 (fundadora): ninguém viaja só para ver museu. No máximo 1 museu e 2 de cultura por dia.
         .filter((c) => refeicao || !((c.l.tags.includes('museums_art') && (noDia.get('museu') ?? 0) >= 1) || (c.l.categoria === 'cultura' && (noDia.get('cultura') ?? 0) >= 2) || (c.l.tags.includes('beach') && (noDia.get('praia') ?? 0) >= 1 && p.estilo !== 'praia')))
         // Lanchonete (hot dog, fast food) não é almoço nem jantar de viagem, salvo no econômico.
@@ -469,7 +478,9 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
             + ((c.l as Lugar & { destaque?: boolean }).destaque ? 2 : 0)
             - 2.5 * Math.max(0, ...(c.l.cozinhas ?? []).map((z) => cozinhaNaViagem.get(z) ?? 0));
           const longe = centro && temCoord(c.l) ? distanciaKm(centro, c.l) : 0;
-          return { ...c, km, total: c.pontos + ajuste - longe * pesoDistancia * (anterior ? 0.6 : 1.2) };
+          // Pulo grande no meio do dia (atravessar a cidade) pesa muito mais que alguns quarteirões.
+          const pulo = km !== null ? Math.max(0, km - (p.deslocamento === 'transporte' ? 5 : 3)) * 3 : 0;
+          return { ...c, km, total: c.pontos + ajuste - pulo - longe * pesoDistancia * (anterior ? 0.6 : 1.2) };
         })
         .sort((a, b) => b.total - a.total || a.l.id.localeCompare(b.l.id));
       // 26/12 (fundadora): passeio é o que faz alguém ir até ali. Primeiro os reconhecidos (destaque, experiência,
@@ -497,6 +508,30 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
       paradas.push({ periodo: per, papel: slot.papel, hora: slot.hora, horario: horaTexto(slot.hora), lugar: escolha.l, motivo, proximo: null });
       anterior = escolha.l;
       doHotel = false;
+    }
+
+    // 29/12 (fundadora: "não parece um trajeto real"): depois de escolher, põe as paradas na ordem do caminho mais
+    // curto saindo da hospedagem. Refeições ficam na hora delas; cada lugar só vai para um horário em que funciona.
+    {
+      const idx = paradas.map((x, i) => (x.lugar && temCoord(x.lugar) ? i : -1)).filter((i) => i >= 0);
+      if (idx.length >= 3) {
+        const fixo = idx.map((i) => ['almoco', 'jantar', 'lanche', 'noite'].includes(String(paradas[i]!.papel)));
+        const slotDe = (i: number) => slots.find((sl) => sl.hora === paradas[i]!.hora && sl.papel === paradas[i]!.papel);
+        const ordem = melhorOrdem(idx.map((i) => paradas[i]!.lugar as { lat: number; lon: number }), {
+          inicio: viagem.inicio ?? null, fixo,
+          pode: (k, pos) => { const sl = slotDe(idx[pos]!); return !sl || (serve(paradas[idx[k]!]!.lugar!, sl) && abre(paradas[idx[k]!]!.lugar!, sl)); },
+        });
+        if (ordem.some((k, pos) => k !== pos)) {
+          const antes = idx.map((i) => ({ lugar: paradas[i]!.lugar, motivo: paradas[i]!.motivo }));
+          ordem.forEach((k, pos) => {
+            const alvo = paradas[idx[pos]!]!;
+            alvo.lugar = antes[k]!.lugar;
+            // A distância citada no motivo valia para a ordem antiga.
+            const m = antes[k]!.motivo.replace(/(, | e )?[\d.,]+ k?m d[oa] (hotel|anterior)|(, | e )?mesmo bairro/g, '').replace('porque , ', 'porque ').replace(/porque \.$/, '');
+            alvo.motivo = /porque$|porque \.?$/.test(m) || m === 'Escolhemos' ? 'Escolhemos para seguir o caminho mais curto do dia.' : m;
+          });
+        }
+      }
     }
 
     // Distância e rota até a próxima parada (só entre lugares com coordenadas).

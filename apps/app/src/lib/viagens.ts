@@ -625,3 +625,13 @@ export async function salvarOndeFiquei(tripId: string, o: OndeFiquei, diaria: nu
   });
   return !error;
 }
+
+/** Põe as paradas do dia numa nova ordem (29/12): cada uma assume a posição, o período e o horário da que estava ali. */
+export async function reordenarDia(doDia: Item[], ordem: number[]) {
+  await Promise.all(ordem.map((k, pos) => {
+    const it = doDia[k]!; const lugar = doDia[pos]!;
+    if (k === pos) return null;
+    return supabase.from('trip_items').update({ ordem: lugar.ordem, periodo: lugar.periodo, hora: lugar.hora ?? null, automatico: false }).eq('id', it.id);
+  }));
+  if (doDia[0]) await registrar(doDia[0].trip_id, `Reorganizou o dia ${doDia[0].dia} pelo caminho mais curto.`);
+}

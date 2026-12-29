@@ -89,7 +89,8 @@ export function Mapa({ pontos, linha = false, altura = '320px', aoEscolher, sele
         }
         m.setPaintProperty('percurso', 'line-dasharray', ruas ? [1, 0] : [2, 1.5]);
       };
-      desenhar(linha ? coords : [], false);
+      // 29/12 (fundadora): sem linha reta entre as paradas; só o caminho pelas ruas, quando chega.
+      desenhar([], false);
       const pedido = ++pedidoRota.current;
       if (linha && coords.length >= 2) {
         void rotaPelasRuas(coords).then((r) => {

@@ -56,7 +56,7 @@ export function MapaPorDia({ dias, hotel, altura = '420px', aoDia }: { dias: Dia
           m.addSource(id, { type: 'geojson', data: dados as never });
           m.addLayer({ id, type: 'line', source: id, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': corDoDia(n), 'line-width': 4, 'line-opacity': 0.9 } });
         }
-        m.setPaintProperty(id, 'line-dasharray', ruas ? [2, 1] : [1, 1.5]);
+        void ruas;
       };
       const b = new maplibregl.LngLatBounds();
       // Etiqueta no ponto do dia mais longe do centro de tudo: os dias se espalham e as etiquetas não se cobrem.
@@ -68,7 +68,7 @@ export function MapaPorDia({ dias, hotel, altura = '420px', aoDia }: { dias: Dia
       for (const d of dias) {
         const c = d.pontos.map((p) => [p.lon, p.lat] as [number, number]);
         if (!c.length) continue;
-        linha(d.dia, c, false);
+        // Só o caminho pelas ruas (29/12, fundadora): linha reta atravessa mar e prédios e não é trajeto.
         if (c.length >= 2) void rotaPelasRuas(c).then((r) => { if (vivo && r && mapa.current) linha(d.dia, r.coords, true); });
         for (const p of c) {
           b.extend(p);

@@ -16,17 +16,19 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 
 import CAMBIO from '../../dados/cambio.json';
 import PRECOS from '../../dados/precos-paris.json';
-import { DESTINO_CURADORIA, enderecoCurto, lugarPorId, lugaresDoDestino } from '../../lib/catalogo';
+import { DESTINO_CURADORIA, enderecoCurto, lugarPorId, lugaresDoDestino , horarioLegivel } from '../../lib/catalogo';
 import { basePorId, candidatosRoteiro, destinoPorId, type Destino } from '../../lib/lugares';
 import { mesclar, paraQuem } from '../../lib/grupo';
 import { calcular, faltaNoCusto, sugerirAjustes, textoFalta, type Precos } from '../../lib/orcamento';
 import { corDoDia, MapaPorDia } from '../../ui/MapaPorDia';
+import { abertoEm } from '../../lib/horario';
+import { comprimento, melhorOrdem } from '../../lib/ordem';
 import { linkGoogleMaps, melhorAPe, modoDaRota, temposDosTrechos, textoMinutos, trechoEstimado, type Rota, type Trecho } from '../../lib/rotas';
 import { afinidade, distanciaKm, NOME_CATEGORIA, rotaMapa, textoDistancia, type Gosto, type Lugar, type Periodo } from '../../lib/planejador';
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import {
   acompanhar, adicionarGasto, adicionarItem, informarHospedagem, marcarCafeIncluso, salvarHospedagem, hoteisLigados, atualizarViagem, buscarHoteis, carregarViagem, confirmarSugestao, convidar, escolherHotel,
-  marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, mudarHora, removerGasto, removerItem, trocarItem, outraOpcao, type Busca, type Item, type ViagemCompleta,
+  marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, mudarHora, reordenarDia, removerGasto, removerItem, trocarItem, outraOpcao, type Busca, type Item, type ViagemCompleta,
   textoMotivo,
   apagarViagem,
   copiaRapida,
@@ -624,6 +626,8 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       })()}
       {!doDia.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>Dia livre. Adicione lugares quando quiser.</p> : null}
 
+      {pode && !v.offline ? <ForaDoCaminho doDia={doDia} itens={itens} recarregar={recarregar} /> : null}
+      {pode && !v.offline ? <OrdemAutomatica doDia={doDia} hotel={hotel} dataDoDia={dataMais(v.viagem.data_ida, dia - 1)} recarregar={recarregar} /> : null}
       {pode && !v.offline ? <EntradaBaralho v={v} usados={usados} /> : null}
       {dia > 1 ? <CafeDaManha v={v} dia={dia} primeira={doDia[0]?.l ?? null} usados={usados} pode={pode} recarregar={recarregar} refeicoes={grupo?.refeicoes} /> : null}
       {doDia.length ? (hotel && trechos.get(`hotel>${doDia[0]!.l.id}`)
@@ -685,6 +689,8 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   {/* Uma linha só: para quem é, ou o motivo principal (ex.: "opção vegetariana"). */}
                   {quem || motivos.length ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? motivos[0]}</div> : null}
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
+                  {abertoEm(l.horario, new Date(`${dataMais(v.viagem.data_ida, dia - 1)}T12:00:00Z`).getUTCDay(), horaDoItem(it)) === false
+                    ? <div className="parada-fechada">Fechado nesse horário{l.horario ? <Info rotulo="Horário">{horarioLegivel(l.horario)} (OpenStreetMap).</Info> : null}</div> : null}
                   {l.tags.includes('beach') ? <div style={{ fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginTop: '6px' }}>Vá de roupa de banho e leve toalha.</div> : null}
                   {/* 28/12 (organização): uma ação à mostra; o resto fica em "Mais". */}
                   <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
@@ -698,10 +704,10 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                       {pode ? <button type="button" className="r-btn" aria-pressed={Boolean(it.feito)} onClick={() => void executar(marcarFeito(it, !it.feito))} style={{ ...acao, color: it.feito ? 'var(--verde)' : 'var(--texto)' }}>{it.feito ? <><Check />Feito</> : 'Feito'}</button> : null}
                       {temCoord(l) ? <a href={`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`} target="_blank" rel="noreferrer" style={{ ...acao, display: 'inline-flex', alignItems: 'center', color: 'var(--azul)', textDecoration: 'none' }}>Como chegar</a> : null}
                       <label style={{ ...acao, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Horário
-                        <input type="time" defaultValue={it.hora?.slice(0, 5) ?? ''} onBlur={(e) => { const h = e.target.value; if (h !== (it.hora?.slice(0, 5) ?? '')) void executar(mudarHora(it, h || null)); }} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)', width: '84px' }} />
+                        <input type="time" defaultValue={it.hora?.slice(0, 5) ?? ''} onBlur={(e) => { const h = e.target.value; if (h !== (it.hora?.slice(0, 5) ?? '')) { marcarOrdemManual(it); void executar(mudarHora(it, h || null)); } }} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)', width: '84px' }} />
                       </label>
-                      <button type="button" className="r-btn" disabled={i === 0} aria-label="Subir" onClick={() => void executar(Promise.all([moverItem(it, dia, doDia[i - 1]!.it.ordem), moverItem(doDia[i - 1]!.it, dia, it.ordem)]))} style={acao}>Subir</button>
-                      <button type="button" className="r-btn" disabled={ultimo} aria-label="Descer" onClick={() => void executar(Promise.all([moverItem(it, dia, doDia[i + 1]!.it.ordem), moverItem(doDia[i + 1]!.it, dia, it.ordem)]))} style={acao}>Descer</button>
+                      <button type="button" className="r-btn" disabled={i === 0} aria-label="Subir" onClick={() => (marcarOrdemManual(it), void executar(Promise.all([moverItem(it, dia, doDia[i - 1]!.it.ordem), moverItem(doDia[i - 1]!.it, dia, it.ordem)])))} style={acao}>Subir</button>
+                      <button type="button" className="r-btn" disabled={ultimo} aria-label="Descer" onClick={() => (marcarOrdemManual(it), void executar(Promise.all([moverItem(it, dia, doDia[i + 1]!.it.ordem), moverItem(doDia[i + 1]!.it, dia, it.ordem)])))} style={acao}>Descer</button>
                       <label style={{ ...acao, display: 'inline-flex', alignItems: 'center' }}>
                         <span className="visualmente-oculto">Mudar de dia</span>
                         <select value={dia} onChange={(e) => void executar(moverItem(it, Number(e.target.value), 99))} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)' }}>
@@ -745,6 +751,64 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   );
 }
 const acao = { minHeight: '36px', padding: '0 10px', border: '1px solid var(--linha)', font: "600 13px 'Inter'" } as const;
+
+/** 29/12: parada longe de todas as outras do dia, mas perto de outro dia: sugere levar para lá. */
+function ForaDoCaminho({ doDia, itens, recarregar }: { doDia: { it: Item; l: Lugar }[]; itens: { it: Item; l: Lugar }[]; recarregar: () => void }) {
+  const [fazendo, setFazendo] = useState(false);
+  if (doDia.length < 2) return null;
+  for (const { it, l } of doDia) {
+    if (!temCoord(l)) continue;
+    const outros = doDia.filter((x) => x.it.id !== it.id && temCoord(x.l));
+    if (!outros.length || Math.min(...outros.map((x) => distanciaKm(l, x.l as { lat: number; lon: number }))) < 4) continue;
+    const perto = itens.filter((x) => x.it.dia !== it.dia && temCoord(x.l))
+      .map((x) => ({ x, km: distanciaKm(l, x.l as { lat: number; lon: number }) })).filter((y) => y.km <= 2).sort((a, b) => a.km - b.km)[0];
+    if (!perto) continue;
+    return (
+      <button type="button" className="r-btn raio-proprio ordem-curta" disabled={fazendo}
+        onClick={() => { setFazendo(true); void moverItem(it, perto.x.it.dia, 99).then(recarregar).finally(() => setFazendo(false)); }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <span><b>{fazendo ? 'Levando...' : `Levar ${l.nome} para o dia ${perto.x.it.dia}`}</b><small>Fica perto de {perto.x.l.nome}.</small></span>
+      </button>
+    );
+  }
+  return null;
+}
+
+/** Hora de uma parada do roteiro ("09:30"). */
+const horaDoItem = (it: Item) => it.hora?.slice(0, 5) ?? ({ morning: '09:30', afternoon: '14:00', evening: '18:30', night: '21:30' } as Record<string, string>)[it.periodo] ?? '10:00';
+const chaveManual = (it: Item) => `ordem-manual:${it.trip_id}:${it.dia}`;
+/** Quem mexeu na ordem com as próprias mãos manda: a organização automática não desfaz. */
+const marcarOrdemManual = (it: Item) => { try { localStorage.setItem(chaveManual(it), '1'); } catch { /* sem armazenamento */ } };
+
+/**
+ * 29/12 (fundadora: "já seja automático" e "conferir o horário de funcionamento"): quando o dia vai e volta,
+ * reorganiza sozinho pelo caminho mais curto saindo da hospedagem. Refeições ficam na hora delas e nenhum lugar
+ * vai para um horário em que está fechado. Avisa numa linha, sem pedir nada.
+ */
+function OrdemAutomatica({ doDia, hotel, dataDoDia, recarregar }: { doDia: { it: Item; l: Lugar }[]; hotel: { lat: number; lon: number } | null; dataDoDia: string; recarregar: () => void }) {
+  const [feito, setFeito] = useState<number | null>(null);
+  const tentou = useRef('');
+  const chave = doDia.map((x) => x.it.id + x.it.ordem).join(',');
+  useEffect(() => {
+    if (tentou.current === chave) return;
+    tentou.current = chave;
+    const comCoord = doDia.filter(({ l }) => temCoord(l));
+    if (comCoord.length < 3 || comCoord.length !== doDia.length) return;
+    try { if (localStorage.getItem(chaveManual(doDia[0]!.it))) return; } catch { /* segue */ }
+    const dow = new Date(`${dataDoDia}T12:00:00Z`).getUTCDay();
+    const pts = comCoord.map(({ l }) => ({ lat: l.lat as number, lon: l.lon as number }));
+    const refeicao = (l: Lugar) => l.categoria === 'gastronomia' || l.categoria === 'bares' || l.categoria === 'cafes';
+    const ordem = melhorOrdem(pts, {
+      inicio: hotel, fixo: comCoord.map(({ l }) => refeicao(l)),
+      pode: (k, pos) => abertoEm(comCoord[k]!.l.horario, dow, horaDoItem(comCoord[pos]!.it)) !== false,
+    });
+    const agora = comprimento(pts, hotel); const depois = comprimento(ordem.map((k) => pts[k]!), hotel);
+    if (agora - depois < 0.8 || (agora - depois) / agora < 0.15) return;
+    void reordenarDia(comCoord.map((x) => x.it), ordem).then(() => { setFeito(agora - depois); recarregar(); });
+  }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (feito === null) return null;
+  return <div className="ordem-aviso"><Check />Organizamos pelo caminho mais curto: {feito.toFixed(1).replace('.', ',')} km a menos.</div>;
+}
 
 /** Trecho entre duas paradas: carro e a pé; o jeito que compensa vem primeiro e em destaque. Toque abre a rota no Google Maps. */
 function LinhaTrecho({ t, de, para }: { t: Trecho; de: { lat: number; lon: number }; para: { lat: number; lon: number } }) {

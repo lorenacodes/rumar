@@ -606,3 +606,9 @@ html:not(.modo-design) .tela button.r-btn.trecho-convite { display: flex; align-
 .mapa-legenda { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
 .mapa-legenda button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font: 600 13px 'Inter'; color: var(--texto); }
 .mapa-legenda i { width: 10px; height: 10px; border-radius: 50%; }
+html:not(.modo-design) .tela button.r-btn.ordem-curta { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 12px; padding: 10px 14px !important; border-radius: 12px; background: #2A211B; color: #fff; text-align: left; }
+.ordem-curta svg { flex: none; color: #F0B49F; }
+.ordem-curta b { display: block; font: 700 15px 'Inter'; }
+.ordem-curta small { display: block; font: 500 13px 'Inter'; color: #E9DCD2; }
+.ordem-aviso { display: flex; align-items: center; gap: 6px; margin-top: 10px; font: 600 13px 'Inter'; color: #3E8E5E; }
+.parada-fechada { display: flex; align-items: center; gap: 4px; margin-top: 6px; font: 700 13px 'Inter'; color: #B3261E; }
