@@ -1750,5 +1750,5 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
     - Um tema por carta: praia, arte e cultura (alterna museu, centro cultural e histórico), natureza, muito visitado e lugar curioso.
     - As vagas de fora giram a cada bloco, e a ordem dos temas também.
     - Nunca a mesma cidade duas vezes na página, nem duas seguidas do mesmo país.
-  - **Hoje no voalar, sempre no mesmo formato.** Ou os três mostram "Ida e volta R$ X" (história e passeio grátis preferem cidades com passagem), ou nenhum mostra preço e os três mostram o lugar.
+  - **Hoje no voalar sempre com preço (fundadora: "tem que ter os valores").** Os três mostram "Ida e volta R$ X". A história (curiosidade, ou um lugar histórico ou museu famoso) e o passeio grátis vêm só de cidades com passagem saindo da cidade da pessoa.
   - **Fotos.** O Commons nunca tinha sido procurado fora do Brasil (8.221 lugares sem foto, 1.269 famosos). O workflow "Fotos por localização" ganhou a opção mundo e roda todo dia às 15h17 UTC até esgotar.

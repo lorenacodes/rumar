@@ -282,6 +282,29 @@ export function Vitrine() {
     return cacheVoos.current.get(s.iata)!;
   };
   useEffect(() => { if (saida) void voosPromessa(saida).then(setVoos); }, [saida]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Hoje no voalar" com preço nos três (29/12, fundadora): história e passeio grátis vêm das cidades com passagem.
+  const [extrasHoje, setExtrasHoje] = useState<{ historias: ItemHoje[]; gratis: ItemHoje[] }>({ historias: [], gratis: [] });
+  useEffect(() => {
+    const ids = (voos?.lista ?? []).map((d) => d.destino.id).slice(0, 60);
+    if (!ids.length) return;
+    const nomeDe = new Map((voos?.lista ?? []).map((d) => [d.destino.id, d.destino.nome]));
+    void Promise.all([
+      supabase.from('curiosidades').select('id, nome, foto, pais, destino_id').in('destino_id', ids).not('foto', 'is', null).order('fama', { ascending: false }).limit(60),
+      supabase.from('lugares').select('id, nome, foto, destino_id').eq('ativo', true).in('destino_id', ids).eq('gratuito', true).not('foto', 'is', null)
+        .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura']).order('fama', { ascending: false, nullsFirst: false }).limit(80),
+      supabase.from('lugares').select('id, nome, foto, destino_id').eq('ativo', true).in('destino_id', ids).not('foto', 'is', null).not('fama', 'is', null)
+        .in('categoria', ['historico', 'museus']).order('fama', { ascending: false }).limit(80),
+    ]).then(([c, g, h]) => setExtrasHoje({
+      historias: [
+        ...embaralhar(((c.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
+          id: x.id, nome: x.nome, foto: x.foto, linha: '', rota: `/curiosos?c=${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
+        ...embaralhar(((h.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
+          id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
+      ],
+      gratis: embaralhar(((g.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
+        id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
+    }));
+  }, [voos]);
   useEffect(() => {
     if (saida === undefined) return;
     setFileiras(null);
@@ -325,10 +348,7 @@ export function Vitrine() {
 
   // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
   // "Hoje no voalar" tira um item de cada fileira; ele não se repete logo abaixo.
-  const deFileira = (k: string, linha: (c: Cartao) => string): ItemHoje[] =>
-    (fileiras?.find((f) => f.chave === k)?.itens ?? []).filter((c) => c.foto).map((c) => ({ id: c.id, nome: c.nome, foto: c.foto, linha: linha(c), rota: c.rota ?? `/lugar/${c.id}`, cidade: k === 'gratis' ? c.linha ?? null : null, destino: c.destino ?? null }));
-  const itensHoje = escolherHoje(voos?.lista ?? null, voos?.fotos ?? new Map(),
-    deFileira('historias', (c) => c.onde ?? 'Lugar com história'), deFileira('gratis', (c) => c.linha ?? 'Brasil'));
+  const itensHoje = escolherHoje(voos?.lista ?? null, voos?.fotos ?? new Map(), extrasHoje.historias, extrasHoje.gratis);
   const usadosHoje = new Set(itensHoje.map((i) => i.id));
   const blocos: React.ReactNode[] = [];
   const fs = (fileiras ?? []).map((f) => ({ ...f, itens: f.itens.filter((c) => !usadosHoje.has(c.id)) })).filter((f) => f.itens.length >= 3);

@@ -16,7 +16,7 @@ import { Info } from '../../ui/info';
  * - Ficou mais barato: a passagem para um destino salvo caiu desde a última vez que a pessoa viu.
  * Preço sempre do Aviasales (menor preço visto, ida e volta, 1 pessoa), com a fonte no Info. Nada inventado.
  */
-const reais = (c: number) => `R$ ${Math.round(c / 100).toLocaleString('pt-BR')}`;
+const reais = (c: number) => `R$\u00a0${Math.round(c / 100).toLocaleString('pt-BR')}`;
 const FONTE = 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a toda hora: confira antes de comprar.';
 const dia = Math.floor(Date.now() / 864e5);
 
@@ -40,7 +40,7 @@ export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>
   // Os três no mesmo formato (29/12, fundadora): se temos a passagem para a cidade dos três, todos mostram
   // "Ida e volta R$ X"; senão, nenhum mostra preço. Por isso, história e passeio grátis preferem cidades com passagem.
   const preco = new Map((voos ?? []).map((d) => [d.destino.id, d.voo.preco]));
-  const comPreco = (l: ItemHoje[]) => { const c = l.filter((i) => i.destino && preco.has(i.destino)); return c.length ? c : l; };
+  const comPreco = (l: ItemHoje[]) => l.filter((i) => i.destino && preco.has(i.destino));
   historias = comPreco(historias); gratis = comPreco(gratis);
   const usadas = new Set<string>();
   const pegar = (lista: ItemHoje[]): ItemHoje | null => {
