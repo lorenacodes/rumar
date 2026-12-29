@@ -10,7 +10,8 @@ import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
-import { buscarParaOndeDa } from '../../lib/paraOndeDa';
+import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
+import { CabeEmQuanto, FicouMaisBarato, HojeNoVoalar, type Gratis } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
 import { carregarPerfil } from '../../conta/servico';
 import { useViajante } from '../../state/viajante';
@@ -48,18 +49,26 @@ const reais = (c: number) => `R$ ${Math.round(c / 100).toLocaleString('pt-BR')}`
 const mes = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
 
 /** Passagens de verdade saindo da cidade da pessoa (Aviasales, função "voos"), a mais barata de cada destino. */
-async function fileiraPassagens(saida: { nome: string; iata: string } | null, bolso: Bolso): Promise<Fileira | null> {
+type Voos = { lista: DestinoVoo[]; fotos: Map<string, { url: string } | null> };
+async function buscarVoosDaSaida(saida: { nome: string; iata: string } | null): Promise<Voos | null> {
   if (!saida) return null;
   const r = await buscarParaOndeDa(saida.iata, 5, 1).catch(() => null);
-  const lista = (r?.lista ?? []).slice(0, 14);
+  const lista = r?.lista ?? [];
+  if (!lista.length) return null;
+  const fotos = await Promise.all(lista.slice(0, 20).map((d) => fotoDoDestino(d.destino.id).catch(() => null)));
+  return { lista, fotos: new Map(lista.slice(0, 20).map((d, i) => [d.destino.id, fotos[i] ? { url: fotos[i]!.url } : null])) };
+}
+function fileiraPassagens(saida: { nome: string } | null, bolso: Bolso, v: Voos | null): Fileira | null {
+  if (!saida || !v || v.lista.length < 3) return null;
+  // Só destino com foto entra na fileira (cartão em branco não gera vontade).
+  const lista = v.lista.filter((d) => v.fotos.get(d.destino.id)?.url).slice(0, 14);
   if (lista.length < 3) return null;
-  const fotos = await Promise.all(lista.map((d) => fotoDoDestino(d.destino.id).catch(() => null)));
   return {
     chave: 'passagens',
     titulo: bolso === 'conforto' ? `Para onde voar saindo de ${saida.nome}` : `Passagens baratas saindo de ${saida.nome}`,
     sub: bolso === 'conforto' ? 'Ida e volta, com data marcada.' : 'Ida e volta pelo menor preço visto.',
     info: 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a toda hora: confira antes de comprar.',
-    itens: lista.map((d, i) => ({ id: d.destino.id, nome: d.destino.nome, categoria: null, foto: fotos[i]?.url ?? null,
+    itens: lista.map((d) => ({ id: d.destino.id, nome: d.destino.nome, categoria: null, foto: v.fotos.get(d.destino.id)?.url ?? null,
       selo: `Ida e volta ${reais(d.voo.preco)}`, linha: `Em ${mes(d.voo.ida)}`, rota: `/cidade/${d.destino.id}` })),
   };
 }
@@ -225,15 +234,23 @@ export function Vitrine() {
     if (de(origem)) { setSaida(de(origem)); return; }
     void carregarPerfil().then((pf) => setSaida(de(pf?.origem ?? null))).catch(() => setSaida(null));
   }, [origem]);
+  // A busca de voos é uma só por cidade de saída (serve à fileira, ao "Hoje", ao "cabe" e ao "ficou mais barato").
+  const [voos, setVoos] = useState<Voos | null>(null);
+  const cacheVoos = useRef(new Map<string, Promise<Voos | null>>());
+  const voosPromessa = (s: { nome: string; iata: string } | null) => {
+    if (!s) return Promise.resolve(null);
+    if (!cacheVoos.current.has(s.iata)) cacheVoos.current.set(s.iata, buscarVoosDaSaida(s));
+    return cacheVoos.current.get(s.iata)!;
+  };
+  useEffect(() => { if (saida) void voosPromessa(saida).then(setVoos); }, [saida]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (saida === undefined) return;
     setFileiras(null);
     let vivo = true;
-    const passagens = fileiraPassagens(saida, bolso);
     void carregarFileiras(bolso).then(async (l) => {
       if (!vivo) return;
       setFileiras(l);
-      const p = await passagens;
+      const p = fileiraPassagens(saida, bolso, await voosPromessa(saida));
       if (!vivo || !p) return;
       // Entra na posição que o bolso pede, depois das fileiras que vêm antes dela.
       const antes = ORDEM[bolso].slice(0, ORDEM[bolso].indexOf('passagens'));
@@ -268,10 +285,12 @@ export function Vitrine() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
+  const gratisDeHoje: Gratis[] = (fileiras?.find((f) => f.chave === 'gratis')?.itens ?? []).map((c) => ({ id: c.id, nome: c.nome, foto: c.foto, cidade: c.linha ?? null }));
   const blocos: React.ReactNode[] = [];
   const fs = [...(fileiras ?? [])];
   const fileira = () => { const f = fs.shift(); if (f) blocos.push(<FileiraCartoes key={f.chave} f={f} />); };
   fileira();
+  if (saida) blocos.push(<CabeEmQuanto key="cabe" lista={voos?.lista ?? null} fotos={voos?.fotos ?? new Map()} saida={saida.nome} />);
   posts.forEach((p, i) => {
     blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} />);
     if (i % 2 === 1) fileira();
@@ -286,6 +305,8 @@ export function Vitrine() {
           <button key={k} type="button" role="radio" aria-checked={bolso === k} className="r-btn raio-proprio" onClick={() => escolherBolso(k)}>{n}</button>
         ))}
       </div>
+      <FicouMaisBarato lista={voos?.lista ?? null} />
+      <HojeNoVoalar lista={voos?.lista ?? null} fotos={voos?.fotos ?? new Map()} gratis={gratisDeHoje} />
       {fileiras ? blocos : <div className="mural-esqueleto" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
     </div>

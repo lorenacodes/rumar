@@ -1718,3 +1718,11 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   - só 1 experiência "conforto" no Brasil;
   - premiados de comer e beber sem foto;
   - feed com poucas avaliações públicas.
+
+## D-182 — Motivos para voltar ao Descobrir (29/12/2026)
+- Fundadora aprovou as três ideias ("pode fazer todas").
+- **Hoje no voalar.** Cartão escuro no topo que muda todo dia, com três itens: a passagem mais barata de hoje saindo da cidade da pessoa, um lugar com história e um passeio de graça.
+- **Quanto você tem para viajar?** A pessoa digita um valor e vê os 3 destinos com mais sobra por dia: passagem e "sobra R$ X por dia". Tem link para a lista completa (Para onde dá).
+- **Ficou mais barato.** Compara a passagem de hoje com a da última vez que a pessoa abriu o Descobrir (guardada no aparelho). Vale para cidades de lugares salvos e destinos favoritos. Só avisa queda de 5% ou mais e de pelo menos R$ 20.
+- Os três usam uma só busca de voos por cidade de saída. Preço: menor visto no Aviasales, com a fonte no Info.
+- Depois: aviso no celular (push) quando cair o preço, junto com o de mensagens.
