@@ -1733,3 +1733,8 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - O que aparece em "Hoje no voalar" sai das fileiras de baixo, para não se repetir.
 - Cartão com foto que não carrega some.
 - Post tem o botão "Quero ir", que salva o lugar.
+- Ajuste 2 (29/12, fundadora): a fileira de ida e volta mudou.
+  - Os botões de valor viraram um filtro deslizante ("Até R$ X", de R$ 50 em R$ 50, do menor ao maior preço visto).
+  - Ganhou a aba "Ônibus ou carona": cidades a até 700 km, com a distância em linha reta e os botões "Ônibus" (busca no Google) e "Carona" (busca no BlaBlaCar).
+  - Não há preço público de ônibus nem de carona, então essa aba não mostra preço.
+- Premiados sem foto: nova busca pelo nome, no Wikidata (imagem do item) e no Commons (arquivo que cite o restaurante e a cidade), só com licença livre. Workflow "Fotos dos premiados", primeiro em modo amostra.

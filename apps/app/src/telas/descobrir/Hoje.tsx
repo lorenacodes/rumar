@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 
 import type { DestinoVoo } from '../../lib/paraOndeDa';
 import { supabase } from '../../lib/supabase';
+import { fotoDoDestino } from '../../lib/storyViagem';
+import { linkOnibus } from '../../lib/voos';
 import { useViajante } from '../../state/viajante';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
@@ -53,23 +55,46 @@ export function HojeNoVoalar({ itens, temPreco }: { itens: ItemHoje[]; temPreco:
 }
 
 /** Passagem até R$ X: só o preço que temos de verdade (ida e volta), sem chutar hotel ou comida. */
-const TETOS = [300, 500, 800, 1200, 0];
-export function CabeEmQuanto({ lista, fotos, saida, inicial }: { lista: DestinoVoo[] | null; fotos: Map<string, Foto>; saida: string | null; inicial: number }) {
+export function CabeEmQuanto({ lista, fotos, saida, inicial, fora }: { lista: DestinoVoo[] | null; fotos: Map<string, Foto>; saida: string | null; inicial: number; fora: Set<string> }) {
   const navegar = useNavigate();
-  const salvo = localStorage.getItem('voalar.teto');
-  const [teto, setTeto] = useState(() => (salvo !== null && TETOS.includes(Number(salvo)) ? Number(salvo) : inicial));
-  useEffect(() => { localStorage.setItem('voalar.teto', String(teto)); }, [teto]);
-  if (!lista?.length || !saida) return null;
-  const cabe = lista.filter((d) => (!teto || d.voo.preco <= teto * 100) && fotos.get(d.destino.id)?.url).sort((a, b) => a.voo.preco - b.voo.preco);
+  const comFoto = (lista ?? []).filter((d) => fotos.get(d.destino.id)?.url && !fora.has(d.destino.id));
+  // Filtro de valor: do menor ao maior preço visto, de R$ 50 em R$ 50.
+  const precos = comFoto.map((d) => d.voo.preco / 100);
+  const min = precos.length ? Math.floor(Math.min(...precos) / 50) * 50 + 50 : 100;
+  const max = precos.length ? Math.ceil(Math.max(...precos) / 50) * 50 : 100;
+  const [teto, setTeto] = useState<number | null>(() => Number(localStorage.getItem('voalar.teto-reais')) || null);
+  useEffect(() => { if (teto) localStorage.setItem('voalar.teto-reais', String(teto)); }, [teto]);
+  const [modo, setModo] = useState<'aviao' | 'terra'>(() => (localStorage.getItem('voalar.modo-ida') === 'terra' ? 'terra' : 'aviao'));
+  useEffect(() => { localStorage.setItem('voalar.modo-ida', modo); }, [modo]);
+  if (!saida) return null;
+  const abas = (
+    <div className="cabe-modo" role="tablist" aria-label="Como ir">
+      <button type="button" role="tab" className="r-btn raio-proprio" aria-selected={modo === 'aviao'} onClick={() => setModo('aviao')}>Avião</button>
+      <button type="button" role="tab" className="r-btn raio-proprio" aria-selected={modo === 'terra'} onClick={() => setModo('terra')}>Ônibus ou carona</button>
+    </div>
+  );
+  if (modo === 'terra' || !comFoto.length) {
+    return (
+      <section className="cabe vit-fileira" aria-label={`Por terra saindo de ${saida}`}>
+        <h2>Ida e volta saindo de {saida}</h2>
+        {abas}
+        <PorTerra saida={saida} />
+      </section>
+    );
+  }
+  const valor = Math.min(max, Math.max(min, teto ?? (inicial || max)));
+  const cabe = comFoto.filter((d) => d.voo.preco <= valor * 100).sort((a, b) => a.voo.preco - b.voo.preco);
   return (
     <section className="cabe vit-fileira" aria-label={`Passagens saindo de ${saida}`}>
       <h2>Ida e volta saindo de {saida}</h2>
-      <div className="cabe-chips" role="radiogroup" aria-label="Valor máximo da passagem de ida e volta">
-        {TETOS.map((r) => (
-          <button key={r} type="button" role="radio" className="r-btn raio-proprio" aria-checked={teto === r} onClick={() => setTeto(r)}>{r ? `Até R$ ${r.toLocaleString('pt-BR')}` : 'Qualquer valor'}</button>
-        ))}
-      </div>
-      <p>{cabe.length ? 'Passagem ida e volta, menor preço visto.' : 'Nada até esse valor. Tente o próximo.'}<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{FONTE}</Info></p>
+      {abas}
+      <label className="cabe-filtro">
+        <span>Até <b>R$ {valor.toLocaleString('pt-BR')}</b></span>
+        <input type="range" min={min} max={max} step={50} value={valor} aria-label="Valor máximo da passagem de ida e volta"
+          style={{ ['--pct' as string]: `${max > min ? ((valor - min) / (max - min)) * 100 : 100}%` }}
+          onChange={(e) => setTeto(Number(e.target.value))} />
+      </label>
+      <p>{cabe.length ? `${cabe.length} ${cabe.length === 1 ? 'destino' : 'destinos'}, menor preço visto.` : 'Nada até esse valor. Arraste para mais.'}<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{FONTE}</Info></p>
       {cabe.length ? (
         <div role="list" className="fileira perto-fileira">
           {cabe.slice(0, 12).map((c) => (
@@ -83,6 +108,58 @@ export function CabeEmQuanto({ lista, fotos, saida, inicial }: { lista: DestinoV
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Linha reta entre duas cidades, em km (a estrada é um pouco mais longa; dito no Info). */
+function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+  const r = (g: number) => (g * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+const linkCarona = (de: string, para: string) => `https://www.blablacar.com.br/search?${new URLSearchParams({ fn: de, tn: para })}`;
+type Perto = { id: string; nome: string; km: number; foto: string | null };
+
+/** Ônibus ou carona: cidades a até 700 km. Não há preço público de ônibus no Brasil; mostramos a distância e levamos à busca. */
+function PorTerra({ saida }: { saida: string }) {
+  const navegar = useNavigate();
+  const [perto, setPerto] = useState<Perto[] | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      const { data: o } = await supabase.from('destinos').select('lat, lon').ilike('nome', saida).not('lat', 'is', null).like('id', 'br-%').order('peso', { ascending: false }).limit(1).maybeSingle();
+      if (!o) { if (vivo) setPerto([]); return; }
+      const c = o as { lat: number; lon: number };
+      const { data } = await supabase.from('destinos').select('id, nome, lat, lon').like('id', 'br-%').not('lat', 'is', null)
+        .gte('lat', c.lat - 6.5).lte('lat', c.lat + 6.5).gte('lon', c.lon - 6.5).lte('lon', c.lon + 6.5).order('peso', { ascending: false }).limit(80);
+      const lista = ((data ?? []) as { id: string; nome: string; lat: number; lon: number }[])
+        .map((d) => ({ id: d.id, nome: d.nome, km: km(c, d) })).filter((d) => d.km >= 40 && d.km <= 700).slice(0, 16);
+      const fotos = await Promise.all(lista.map((d) => fotoDoDestino(d.id).catch(() => null)));
+      if (vivo) setPerto(lista.map((d, i) => ({ ...d, foto: fotos[i]?.url ?? null })).filter((d) => d.foto).sort((a, b) => a.km - b.km));
+    })();
+    return () => { vivo = false; };
+  }, [saida]);
+  if (!perto) return <div className="mural-esqueleto" aria-label="Carregando" style={{ height: 220 }} />;
+  if (!perto.length) return <p>Ainda não achamos cidades perto de {saida}.</p>;
+  return (
+    <>
+      <p>Até 700 km, de ônibus ou carona.<Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>Distância em linha reta; pela estrada é um pouco mais. Ainda não há preço público de ônibus no Brasil: os botões abrem a busca no Google e no BlaBlaCar.</Info></p>
+      <div role="list" className="fileira perto-fileira">
+        {perto.map((d) => (
+          <div key={d.id} role="listitem" className="perto-cartao terra-cartao">
+            <button type="button" className="r-btn" onClick={() => navegar(`/cidade/${d.id}`)} aria-label={`${d.nome}, a ${Math.round(d.km)} km`}>
+              <FotoMini url={d.foto} className="perto-foto" />
+              <b>{d.nome}</b>
+              <small>A {Math.round(d.km / 10) * 10} km</small>
+            </button>
+            <span className="terra-links">
+              <a href={linkOnibus(saida, d.nome)} target="_blank" rel="noopener noreferrer">Ônibus</a>
+              <a href={linkCarona(saida, d.nome)} target="_blank" rel="noopener noreferrer">Carona</a>
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

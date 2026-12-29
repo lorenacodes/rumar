@@ -308,7 +308,7 @@ export function Vitrine() {
     const f = fs.shift();
     if (!f) return;
     blocos.push(f.chave === 'passagens' && saida
-      ? <CabeEmQuanto key="passagens" lista={voos?.lista ?? null} fotos={voos?.fotos ?? new Map()} saida={saida.nome} inicial={{ economico: 500, intermediario: 1200, conforto: 0 }[bolso]} />
+      ? <CabeEmQuanto key="passagens" lista={voos?.lista ?? null} fotos={voos?.fotos ?? new Map()} saida={saida.nome} inicial={{ economico: 500, intermediario: 1200, conforto: 0 }[bolso]} fora={usadosHoje} />
       : <FileiraCartoes key={f.chave} f={f} />);
   };
   fileira();

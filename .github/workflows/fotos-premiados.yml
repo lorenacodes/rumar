@@ -1,0 +1,27 @@
+name: Fotos dos premiados (por nome)
+
+on:
+  workflow_dispatch:
+    inputs:
+      amostra:
+        description: '1 = só listar o que acharia, sem gravar; 0 = gravar'
+        required: false
+        default: '1'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Buscar por nome no Wikidata e no Commons
+        env:
+          AMOSTRA: ${{ inputs.amostra || '1' }}
+        run: node tools/dados/fotos-premiados.mjs --amostra "$AMOSTRA"

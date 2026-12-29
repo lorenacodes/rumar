@@ -471,3 +471,19 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .cabe .cabe-preco { color: #2F7D4F; font-weight: 700; font-size: 14px; }
 .cabe-chips button[aria-checked='true'] { background: #2B211B; color: #FFF6EC; }
 .cabe .cabe-chips button { padding: 0 11px; font-size: 13px; }
+.cabe-filtro { display: block; margin: 12px 0 4px; }
+.cabe-filtro > span { display: block; font: 500 15px/20px 'Inter', sans-serif; color: var(--texto-sec); }
+.cabe-filtro b { color: #2F7D4F; font-size: 18px; }
+.cabe-filtro input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 2px 0 0; background: transparent; }
+.cabe-filtro input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #2F7D4F var(--pct), #E6DCD2 var(--pct)); }
+.cabe-filtro input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #2F7D4F var(--pct), #E6DCD2 var(--pct)); }
+.cabe-filtro input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; border: 2px solid #2F7D4F; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.cabe-filtro input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #2F7D4F; }
+.cabe-modo { display: inline-flex; gap: 4px; padding: 4px; margin-top: 10px; border-radius: 999px; background: #EFE5DA; }
+.cabe-modo button { min-height: 34px; padding: 0 14px; border-radius: 999px; background: none; color: var(--texto-sec); font: 600 14px/1 'Inter', sans-serif; }
+.cabe-modo button[aria-selected='true'] { background: #fff; color: var(--texto); box-shadow: 0 1px 4px rgba(60,40,20,.12); }
+.cabe > p { margin-top: 10px; }
+.terra-cartao > button { display: block; width: 100%; padding: 0; text-align: left; background: none; color: inherit; }
+.terra-links { display: flex; gap: 6px; margin-top: 8px; }
+.terra-links a { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; border-radius: 8px; background: #fff; border: 1px solid rgba(60,40,20,.12); color: #C4532D; font: 600 13px/1 'Inter', sans-serif; text-decoration: none; }
+.perto-cartao .perto-foto.vit-medalha { background: linear-gradient(160deg, #D9764E 0%, #6E2C1E 100%); }
