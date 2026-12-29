@@ -1,7 +1,8 @@
 import { Logo } from '../../ui/logo';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { EscolherEstrelas, Estrelas } from '../../ui/estrelas';
+import { Estrelas } from '../../ui/estrelas';
+import { Info } from '../../ui/info';
 
 import { hojeLocal } from '../../lib/datas';
 import { fotosDePerfil } from '../../lib/amigos';
@@ -368,8 +369,8 @@ export function Pessoa() {
 
       </div>
       {aberto ? (
-        <CarimboAberto v={aberto} eu={p.eu} dona={id} fotos={capas.get(aberto.id) ?? []} roteiro={roteiros.get(aberto.id)} nota={notas.get(aberto.id) ?? null}
-          onFechar={() => setCarimbo(null)} onSalvou={() => void notasDaCidade(id, vividas.map((v) => v.id)).then(setNotas)} />
+        <CarimboAberto v={aberto} eu={p.eu} dona={id} fotos={capas.get(aberto.id) ?? []} roteiro={roteiros.get(aberto.id)} primeiro={primeiro}
+          onFechar={() => setCarimbo(null)} />
       ) : null}
       {carimboLugar ? <CarimboDeLugares c={carimboLugar} userId={id} primeiro={p.eu ? '' : primeiro} onFechar={() => setCarimboLugar(null)} /> : null}
       <Abas ativa="passaporte" />
@@ -409,7 +410,8 @@ async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
 }
 
 /** Folha do carimbo de uma cidade sem viagem: fotos da pessoa ali e os lugares que ela avaliou. */
-function CarimboDeLugares({ c, userId, primeiro, onFechar }: { c: CidadePorLugar; userId: string; primeiro: string; onFechar: () => void }) {
+type ExtraViagem = { noites: number; nomes: string[]; total: number; fotos: { id: string; url: string }[]; roteiro: () => void; seguir?: () => void };
+function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem }: { c: CidadePorLugar; userId: string; primeiro: string; onFechar: () => void; viagem?: ExtraViagem }) {
   const navegar = useNavigate();
   const [lugares, setLugares] = useState<{ id: string; nome: string; nota: number | null }[] | null>(null);
   const [fotos, setFotos] = useState<string[]>([]);
@@ -434,29 +436,43 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar }: { c: CidadePorLugar
     })();
   }, [c.destinoId, userId]);
   const quando = new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  // 29/12 (fundadora): a cidade não recebe nota direta; vale a média das notas dos lugares.
+  const notasLugares = (lugares ?? []).map((l) => l.nota).filter((n): n is number => typeof n === 'number' && n > 0);
+  const media = notasLugares.length ? Math.round((notasLugares.reduce((a, b) => a + b, 0) / notasLugares.length) * 10) / 10 : 0;
+  const nomesAvaliados = new Set((lugares ?? []).map((l) => l.nome.toLowerCase()));
+  const soRoteiro = (viagem?.nomes ?? []).filter((n) => !nomesAvaliados.has(n.toLowerCase()));
+  const todasFotos = [...(viagem?.fotos ?? []).map((f) => f.url), ...fotos].slice(0, 8);
   return (
     <div className="perfil-folha-fundo" onClick={onFechar}>
       <div role="dialog" aria-modal="true" aria-label={c.cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div>
             <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{c.cidade}</h2>
-            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{primeiro ? `${primeiro} esteve aqui em ${quando}` : `Você esteve aqui em ${quando}`}</span>
+            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[primeiro ? `${primeiro} esteve aqui em ${quando}` : `Você esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · ')}</span>
+            {media ? <span className="carimbo-media"><Estrelas nota={media} tamanho={18} /><b>{media.toFixed(1).replace('.', ',')}</b><Info rotulo="média dos lugares">Média das notas que {primeiro || 'você'} deu aos lugares daqui.</Info></span> : null}
           </div>
           <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M5 5l14 14M19 5L5 19" /></svg>
           </button>
         </div>
-        {fotos.length ? <div className="carimbo-lugar-fotos">{fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}</div> : null}
-        {lugares === null ? <p aria-busy="true" style={{ color: 'var(--texto-sec)' }}>Carregando…</p> : lugares.length ? (
+        {todasFotos.length ? <div className="carimbo-lugar-fotos">{todasFotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}</div> : null}
+        {lugares === null ? <p aria-busy="true" style={{ color: 'var(--texto-sec)' }}>Carregando…</p> : lugares.length || soRoteiro.length ? (
           <ul className="carimbo-lugar-lista" aria-label={`Lugares em ${c.cidade}`}>
             {lugares.map((l) => (
               <li key={l.id}><button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)}>
                 <b>{l.nome}</b>{l.nota ? <Pontos nota={l.nota} /> : null}<svg className="seta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button></li>
             ))}
+            {soRoteiro.map((n) => <li key={n} className="carimbo-lugar-nome"><b>{n}</b></li>)}
+            {viagem && viagem.total > viagem.nomes.length ? <li className="carimbo-lugar-nome"><span>e mais {viagem.total - viagem.nomes.length} {viagem.total - viagem.nomes.length === 1 ? 'parada' : 'paradas'}</span></li> : null}
           </ul>
         ) : null}
-        <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/descobrir?d=${c.destinoId}`)}>Ver a cidade</button>
+        {viagem ? (
+          <>
+            <button type="button" className="r-btn carimbo-lugar-cidade" onClick={viagem.roteiro}>Ver roteiro por dia</button>
+            {viagem.seguir ? <button type="button" className="r-btn perfil-secundario" style={{ width: '100%', marginTop: '8px' }} onClick={viagem.seguir}>Seguir este roteiro</button> : null}
+          </>
+        ) : <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/descobrir?d=${c.destinoId}`)}>Ver a cidade</button>}
       </div>
     </div>
   );
@@ -547,61 +563,18 @@ function Pontos({ nota }: { nota: number }) {
   return <Estrelas nota={nota} tamanho={15} />;
 }
 
-/** Carimbo aberto: a cidade vivida, com nota, fotos, lugares e o roteiro. Dona dá ou muda a nota. */
-function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, nota, onFechar, onSalvou }: {
-  v: ViagemPerfil; eu: boolean; dona: string; fotos: { id: string; url: string }[]; roteiro?: { nomes: string[]; total: number }; nota: NotaCidade | null;
-  onFechar: () => void; onSalvou: () => void;
+/** Carimbo de viagem: a mesma folha do carimbo sem viagem, com noites, roteiro e fotos da viagem. */
+function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, primeiro, onFechar }: {
+  v: ViagemPerfil; eu: boolean; dona: string; fotos: { id: string; url: string }[]; roteiro?: { nomes: string[]; total: number }; primeiro: string; onFechar: () => void;
 }) {
   const navegar = useNavigate();
-  const [frase, setFrase] = useState(false);
-  const [valor, setValor] = useState(nota?.nota ?? 0);
-  const [texto, setTexto] = useState(nota?.comentario ?? '');
-  const [erro, setErro] = useState('');
-  const cidade = v.destino.split(',')[0];
-  // 29/12 (fundadora): mesma folha do carimbo sem viagem. A nota é tocar nos pontos (salva na hora).
-  const salvar = async (n = valor, t = texto) => {
-    if (!n) { setErro('Toque numa nota de 1 a 5 antes.'); return; }
-    if (await salvarNotaCidade(dona, v.id, n, t)) { onSalvou(); setFrase(false); setErro(''); } else setErro('Não deu para salvar. Tente de novo.');
-  };
-  const quando = new Date(`${v.data_ida}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const c: CidadePorLugar = { destinoId: v.destino_id ?? '', cidade: v.destino.split(',')[0]!, data: `${v.data_ida}T12:00:00`, lat: 0, lon: 0, pais: '', foto: null };
   return (
-    <div className="perfil-folha-fundo" onClick={onFechar}>
-      <div role="dialog" aria-modal="true" aria-label={cidade} className="perfil-folha" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-          <div>
-            <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{cidade}</h2>
-            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[`${souEu ? 'Você esteve' : 'Esteve'} aqui em ${quando}`, `${v.noites} ${v.noites === 1 ? 'noite' : 'noites'}`].join(' · ')}</span>
-          </div>
-          <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M5 5l14 14M19 5L5 19" /></svg>
-          </button>
-        </div>
-        {fotos.length ? <div className="carimbo-lugar-fotos">{fotos.slice(0, 6).map((f) => <img key={f.id} src={f.url} alt="" loading="lazy" />)}</div> : null}
-        <ul className="carimbo-lugar-lista" aria-label={`${cidade}: nota e lugares`}>
-          {souEu || nota ? (
-            <li className="carimbo-nota">
-              <b>{souEu ? 'Sua nota' : 'Nota'}</b>
-              {souEu ? (
-                <span className="carimbo-nota-estrelas"><EscolherEstrelas valor={valor} aoMudar={(k) => { setValor(k); void salvar(k); }} /></span>
-              ) : <Pontos nota={nota!.nota} />}
-            </li>
-          ) : null}
-          {nota?.comentario && !frase ? <li className="carimbo-frase"><span>"{nota.comentario}"</span>{souEu ? <button type="button" className="r-btn" onClick={() => setFrase(true)}>Mudar</button> : null}</li> : null}
-          {souEu && !nota?.comentario && !frase ? <li><button type="button" className="r-btn" onClick={() => setFrase(true)}><b>Escrever o que mais marcou</b><svg className="seta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button></li> : null}
-          {frase ? (
-            <li className="carimbo-frase-editar">
-              <input id="comentario-cidade" value={texto} maxLength={MAX_COMENTARIO_CIDADE} onChange={(e) => setTexto(e.target.value)} placeholder="O que mais marcou?" aria-label="O que mais marcou" autoFocus />
-              <button type="button" className="r-btn" onClick={() => void salvar()}>Salvar</button>
-            </li>
-          ) : null}
-          {(roteiro?.nomes ?? []).map((n) => <li key={n} className="carimbo-lugar-nome"><b>{n}</b></li>)}
-          {roteiro && roteiro.total > roteiro.nomes.length ? <li className="carimbo-lugar-nome"><span>e mais {roteiro.total - roteiro.nomes.length} {roteiro.total - roteiro.nomes.length === 1 ? 'parada' : 'paradas'}</span></li> : null}
-        </ul>
-        {erro ? <p role="alert" style={{ margin: '8px 0 0', color: 'var(--vermelho)', fontSize: '14px' }}>{erro}</p> : null}
-        <button type="button" className="r-btn carimbo-lugar-cidade" onClick={() => navegar(`/viagem/${v.id}?aba=roteiro`)}>Ver roteiro por dia</button>
-        {!souEu && v.destino_id && roteiro?.total ? <button type="button" className="r-btn perfil-secundario" style={{ width: '100%', marginTop: '8px' }} onClick={() => navegar(`/viagens/nova?d=${v.destino_id}&roteiro=${v.id}&noites=${v.noites}`)}>Seguir este roteiro</button> : null}
-      </div>
-    </div>
+    <CarimboDeLugares c={c} userId={dona} primeiro={souEu ? '' : primeiro} onFechar={onFechar} viagem={{
+      noites: v.noites, nomes: roteiro?.nomes ?? [], total: roteiro?.total ?? 0, fotos,
+      roteiro: () => navegar(`/viagem/${v.id}?aba=roteiro`),
+      seguir: !souEu && v.destino_id && roteiro?.total ? () => navegar(`/viagens/nova?d=${v.destino_id}&roteiro=${v.id}&noites=${v.noites}`) : undefined,
+    }} />
   );
 }
 

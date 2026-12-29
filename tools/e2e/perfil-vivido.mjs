@@ -45,15 +45,10 @@ confere('mapa de onde já esteve mostra Olinda', (await pb.getByRole('button', {
 confere('sem foto de perfil: convite para pôr foto', await pb.getByRole('button', { name: 'Pôr foto de perfil' }).isVisible());
 await cartao.click(); await pb.waitForTimeout(800);
 const folha = pb.getByRole('dialog', { name: 'Olinda' });
-// 29/12: a nota é tocar nos pontos (salva na hora); a frase abre por "Escrever o que mais marcou".
-await folha.getByRole('radio', { name: '5 de 5' }).click(); await pb.waitForTimeout(1500);
-const frase = folha.getByRole('button', { name: /Escrever o que mais marcou|Mudar/ }); await frase.first().click();
-await folha.locator('#comentario-cidade').fill('Ladeiras lindas e frevo na rua.');
-await folha.getByRole('button', { name: 'Salvar', exact: true }).click(); await pb.waitForTimeout(2000);
-confere('nota salva aparece na folha', (await folha.getByRole('radio', { name: '5 de 5' }).getAttribute('aria-checked')) === 'true' && (await folha.innerText()).includes('Ladeiras lindas'));
-await folha.getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(500);
-await cartao.click(); await pb.waitForTimeout(800);
-confere('ao abrir de novo: nota e frase', (await folha.getByRole('radio', { name: '5 de 5' }).getAttribute('aria-checked')) === 'true' && (await folha.innerText()).includes('Ladeiras lindas'));
+// 29/12 (fundadora): a cidade não recebe nota direta; a folha mostra a média dos lugares avaliados.
+await folha.waitFor({ timeout: 8000 });
+confere('folha do carimbo sem nota direta da cidade', (await folha.getByRole('radiogroup').count()) === 0 && (await folha.getByText('Sua nota').count()) === 0);
+confere('folha do carimbo leva ao roteiro', await folha.getByRole('button', { name: 'Ver roteiro por dia' }).isVisible());
 await folha.getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(500);
 // 28/12: o perfil não tem mais a aba Lugares (as cidades viram carimbos e pontos no mapa).
 
@@ -63,8 +58,8 @@ await pa.goto(URL + `#/pessoa/${bia.user.id}`); await pa.waitForTimeout(5000);
 confere('Ana não vê "Dar nota à cidade"', (await pa.getByRole('button', { name: 'Dar nota à cidade' }).count()) === 0);
 await pa.screenshot({ path: (process.env.E2E_OUT ?? '/tmp') + '/ana-ve-bia.png', fullPage: true });
 await pa.locator('section[aria-label="Viagens feitas"]').getByRole('button', { name: /Olinda.*abrir/ }).first().click(); await pa.waitForTimeout(800);
-confere('carimbo abre a cidade com a nota', (await pa.getByRole('dialog', { name: 'Olinda' }).getByRole('img', { name: '5 de 5' }).count()) === 1);
-confere('Ana não edita a nota', (await pa.getByRole('dialog', { name: 'Olinda' }).getByRole('radiogroup').count()) === 0 && (await pa.getByRole('button', { name: 'Mudar' }).count()) === 0);
+confere('carimbo abre a folha da cidade', await pa.getByRole('dialog', { name: 'Olinda' }).isVisible());
+confere('Ana não edita nada', (await pa.getByRole('dialog', { name: 'Olinda' }).getByRole('radiogroup').count()) === 0);
 const larg = await pa.evaluate(() => document.documentElement.scrollWidth);
 confere('320 px: sem rolagem para o lado', larg <= 320);
 

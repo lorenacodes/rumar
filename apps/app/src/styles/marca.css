@@ -349,3 +349,6 @@ html:not(.modo-design) .tela .carimbo-lugar-lista li.carimbo-frase-editar, .cari
 html:not(.modo-design) .tela .carimbo-frase-editar input#comentario-cidade, .carimbo-frase-editar input#comentario-cidade { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 44px !important; margin: 0 !important; padding: 0 12px !important; border-radius: 12px !important; border: 1px solid #E6D6BF !important; background: #FBF4E9 !important; font: 400 15px 'Inter' !important; color: #2A211B !important; box-sizing: border-box !important; outline: none; box-shadow: none !important; }
 html:not(.modo-design) .tela .carimbo-frase-editar input#comentario-cidade:focus { border-color: #C8553D !important; }
 html:not(.modo-design) .tela .carimbo-lugar-lista .carimbo-frase-editar button.r-btn, .carimbo-lugar-lista .carimbo-frase-editar button.r-btn { flex: 0 0 auto !important; width: auto !important; min-height: 44px !important; height: 44px; padding: 0 16px !important; border-radius: 12px !important; background: #C8553D !important; color: #fff !important; font: 700 14px 'Inter' !important; justify-content: center; }
+/* Média das notas dos lugares (29/12): estrelas logo abaixo do título da folha. */
+.carimbo-media { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.carimbo-media b { font: 700 15px 'Inter'; color: #2A211B; }
