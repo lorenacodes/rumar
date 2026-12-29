@@ -398,3 +398,63 @@ html:not(.modo-design) button.r-btn.story-botao { display: flex; align-items: ce
 html:not(.modo-design) .carimbo-viagens button.r-btn { flex: none; display: grid; justify-items: start; gap: 1px; min-height: 48px; padding: 6px 14px !important; border-radius: 12px !important; background: #fff; color: #2A211B; font: 600 14px/18px 'Inter'; border: 1px solid #EDE3D6; }
 html:not(.modo-design) .carimbo-viagens button.r-btn.sel { background: #2A211B; color: #FFF6EC; border-color: #2A211B; }
 .carimbo-viagens small { font: 500 12px/15px 'Inter'; opacity: .75; }
+
+/* 29/12 (fundadora): postar foto como experiência. Abertura animada, foto primeiro, legenda = avaliação. */
+.pst { position: fixed; inset: 0; z-index: 70; background: #FBF6EE; color: #2A211B; display: flex; flex-direction: column; }
+.pst-abertura { align-items: stretch; justify-content: flex-end; padding: 0; text-align: center; background: linear-gradient(180deg, #F3D9C8 0%, #FBF6EE 62%); overflow: hidden; }
+html:not(.modo-design) .tela button.r-btn.pst-x { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top) + 12px); left: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0 !important; border: 0 !important; background: none; color: #2A211B; }
+.pst-mesa { position: relative; flex: 1; min-height: 300px; max-width: 440px; width: 100%; margin: 0 auto; }
+.pst-rota { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 0; pointer-events: none; }
+.pst-linha { stroke: #C8553D; stroke-width: 2.6; stroke-dasharray: 7 8; stroke-linecap: round; }
+.pst-rota .pst-linha { animation: pst-traco 1.4s .9s ease-out both; clip-path: inset(0 100% 0 0); }
+@keyframes pst-traco { to { clip-path: inset(0 0 0 0); } }
+.pst-aviao { offset-path: path('M70 250 C 120 150, 160 120, 190 150 S 270 120, 300 60'); offset-rotate: auto; animation: pst-voo 1.4s .9s ease-in-out both; }
+@keyframes pst-voo { from { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
+.pst-polaroid { position: absolute; z-index: 1; width: 36%; max-width: 170px; margin: 0; padding: 8px 8px 30px; background: #fff; border-radius: 4px; box-shadow: 0 14px 30px rgba(70, 35, 15, .22); animation: pst-cai .6s cubic-bezier(.25, 1.4, .5, 1) both; }
+.pst-polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: #EFE6DA; }
+.pst-polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 6px; font: 600 15px 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; color: #5A4636; }
+.pst-polaroid.p0 { left: 5%; top: 56%; --r: -9deg; animation-delay: .1s; }
+.pst-polaroid.p1 { left: 33%; top: 32%; --r: 4deg; animation-delay: .35s; z-index: 1; }
+.pst-polaroid.p2 { right: 5%; top: 10%; --r: 10deg; animation-delay: .6s; }
+@keyframes pst-cai { from { transform: translateY(-60px) rotate(calc(var(--r) * 3)) scale(1.15); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
+.pst-polaroid { transform: rotate(var(--r)); }
+.pst-chamada { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 20px calc(env(safe-area-inset-bottom) + 24px); }
+.pst-titulo { margin: 0; font: 800 30px/1.1 'Inter'; letter-spacing: -.02em; animation: pst-sobe .5s 1.6s ease-out both; }
+.pst-sub { margin: 0 0 10px; font: 500 16px 'Inter'; color: var(--texto-sec); animation: pst-sobe .5s 1.75s ease-out both; }
+@keyframes pst-sobe { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+html:not(.modo-design) .tela button.r-btn.pst-escolher, html:not(.modo-design) .tela button.r-btn.pst-publicar { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(360px, 100%); min-height: 56px; border: 0 !important; background: #C8553D; color: #fff; font: 700 17px 'Inter'; box-shadow: 0 10px 24px rgba(200, 85, 61, .3); }
+html:not(.modo-design) .tela button.r-btn.pst-camera { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(360px, 100%); min-height: 52px; border: 1.5px solid #E3B9A6 !important; background: #fff; color: #B04A33; font: 700 16px 'Inter'; }
+.pst-escolher, .pst-camera { animation: pst-sobe .5s 1.9s ease-out both; }
+.pst-carimbo { display: grid; place-items: center; align-self: center; margin: auto auto 0; width: 168px; height: 168px; border-radius: 50%; border: 3px dashed #C8553D; color: #C8553D; transform: rotate(-8deg); animation: pst-carimbar .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.pst-carimbo + .pst-titulo { margin: 24px auto auto; }
+.pst-carimbo span { max-width: 130px; font: 800 17px/1.2 'Inter'; text-transform: uppercase; letter-spacing: .02em; }
+@keyframes pst-carimbar { from { transform: rotate(-8deg) scale(1.8); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+
+.pst-form { overflow-y: auto; }
+.pst-topo { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: calc(env(safe-area-inset-top) + 8px) 8px 8px; background: #FBF6EE; text-align: center; font: 700 17px 'Inter'; }
+.pst-topo .pst-x { position: static !important; }
+.pst-fotos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px; }
+.pst-fotos figure { position: relative; flex: 0 0 82%; max-width: 360px; margin: 0; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; scroll-snap-align: center; background: #EFE6DA; }
+.pst-fotos figure:only-of-type { flex-basis: 100%; max-width: none; }
+.pst-fotos img, .pst-fotos video { width: 100%; height: 100%; object-fit: cover; display: block; }
+html:not(.modo-design) .tela button.r-btn.pst-tirar { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; min-height: 0; display: grid; place-items: center; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: rgba(0, 0, 0, .55); color: #fff; }
+html:not(.modo-design) .tela button.r-btn.pst-mais { flex: 0 0 72px; align-self: center; height: 72px; display: grid; place-items: center; padding: 0 !important; border: 2px dashed #E3B9A6 !important; border-radius: 50% !important; background: #FBF1EA; color: #B04A33; }
+.pst-campos { display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 24px; }
+.pst-busca label, .pst-nota span { display: block; margin-bottom: 8px; font: 700 16px 'Inter'; }
+.pst-busca input, .pst-legenda { width: 100%; min-height: 48px; font-size: 16px; box-sizing: border-box; }
+.pst-busca ul { margin: 6px 0 0; padding: 0; list-style: none; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .08); }
+html:not(.modo-design) .tela .pst-busca li button.r-btn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 52px; padding: 8px 12px !important; border: 0 !important; border-bottom: 1px solid var(--linha) !important; border-radius: 0 !important; background: none; text-align: left; }
+.pst-busca li b { font: 600 15px 'Inter'; }
+.pst-busca li small, .pst-lugar small { font: 500 13px 'Inter'; color: var(--texto-sec); }
+.pst-nada { margin: 8px 0 0; font: 500 14px 'Inter'; color: var(--texto-sec); }
+html:not(.modo-design) .tela .pst-nada button.r-btn { min-height: 0; padding: 0 !important; border: 0 !important; background: none; color: #B04A33; font-weight: 700; text-decoration: underline; }
+html:not(.modo-design) .tela button.r-btn.pst-lugar { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px !important; border: 1px solid #E8D9C8 !important; background: #fff; text-align: left; color: #2A211B; }
+.pst-lugar > span { flex: 1; display: flex; flex-direction: column; }
+.pst-lugar b { font: 700 16px 'Inter'; }
+.pst-legenda { padding: 12px; resize: vertical; font-family: 'Inter'; }
+.pst-declaro { display: flex; align-items: center; gap: 10px; font: 500 15px 'Inter'; }
+.pst-declaro input { width: 22px; height: 22px; accent-color: #C8553D; }
+.pst-msg { margin: 0; color: #B04A33; font: 600 14px 'Inter'; }
+.pst-rodape { position: sticky; bottom: 0; margin-top: auto; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(transparent, #FBF6EE 30%); display: flex; justify-content: center; }
+html:not(.modo-design) .tela button.r-btn.pst-publicar { width: 100%; max-width: 480px; }
+@media (prefers-reduced-motion: reduce) { .pst *, .pst { animation: none !important; } .pst-rota .pst-linha { clip-path: none; } .pst-aviao { offset-distance: 100%; } }

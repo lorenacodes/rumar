@@ -1,5 +1,5 @@
 import { Logo } from '../../ui/logo';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Estrelas } from '../../ui/estrelas';
@@ -67,6 +67,13 @@ export function Pessoa() {
   const cidadeCasa = p?.origin_city?.split(',')[0]?.trim() ?? '';
   useEffect(() => { if (cidadeCasa) void destinoPorNome(cidadeCasa).then((d) => setCasa(d ? { nome: d.nome, lat: d.lat, lon: d.lon } : null)); else setCasa(null); }, [cidadeCasa]);
   const [viagens, setViagens] = useState<ViagemPerfil[] | null>(null);
+  // 29/12 (fundadora: escalabilidade): para postar, as viagens que já começaram, da mais recente para a mais antiga.
+  // A abertura mostra só as 3 primeiras, então com 100 viagens a tela fica igual.
+  const destinosParaPostar = useMemo(() => {
+    const hoje = new Date().toISOString().slice(0, 10);
+    const ordem = [...(viagens ?? [])].sort((a, b) => Number(b.data_ida <= hoje) - Number(a.data_ida <= hoje) || b.data_ida.localeCompare(a.data_ida));
+    return [...new Set(ordem.map((v) => v.destino_id).filter((x): x is string => Boolean(x)))];
+  }, [viagens]);
   const [capas, setCapas] = useState<Map<string, { id: string; url: string }[]>>(new Map());
   const [roteiros, setRoteiros] = useState<Map<string, { nomes: string[]; total: number }>>(new Map());
   const [aba, setAba] = useState<'viagens' | 'lugares' | 'fotos'>('viagens');
@@ -405,7 +412,7 @@ export function Pessoa() {
           <div id="perfil-mapa" style={{ scrollMarginTop: '16px' }}><MapaDoViajante titulo={p.eu ? 'Meu mapa' : `Mapa de ${primeiro}`} pontos={pontosMapa} casa={casa} aoEscolher={(x: string) => (x.startsWith('cidade-') ? navegar(`/descobrir?d=${x.slice(7)}`) : setCarimbo(x))}
             resumo={[`${pontosMapa.length} ${pontosMapa.length === 1 ? 'cidade' : 'cidades'}`, nPaises > 1 ? `${nPaises} países` : null].filter(Boolean).join(' · ')} /></div>
         ) : (
-          <LugaresEFotos userId={id} eu={p.eu} amados={priv && !priv.posso_ver ? [] : amados} primeiro={primeiro} destinos={[...new Set((viagens ?? []).map((v) => v.destino_id).filter((x): x is string => Boolean(x)))]} />
+          <LugaresEFotos userId={id} eu={p.eu} amados={priv && !priv.posso_ver ? [] : amados} primeiro={primeiro} destinos={destinosParaPostar} />
         )}
 
 

@@ -7,6 +7,7 @@ import type { LugarAmado } from '../../lib/perfilVivido';
 import { NOME_OBJETIVO, type Objetivo } from '../../lib/avaliacoes';
 import { supabase } from '../../lib/supabase';
 import { FotoLugar } from '../../ui/foto';
+import { Postar } from './Postar';
 
 /**
  * 28/12 (fundadora): "lugares e fotos devem ser uma coisa só" e as fotos com mais evidência.
@@ -83,7 +84,7 @@ export function LugaresEFotos({ userId, eu, amados, primeiro, destinos }: { user
         const resto = vendo.fotos.filter((x) => x.id !== f.id);
         setVendo(resto.length ? { ...vendo, fotos: resto, capa: resto.find((x) => x.tipo === 'foto')?.url ?? null } : null);
       }} /> : null}
-      {postar ? <OndeFoi destinos={destinos} aoFechar={() => setPostar(false)} /> : null}
+      {postar ? <Postar destinos={destinos} aoFechar={() => setPostar(false)} aoPublicar={() => void fotosDaPessoa(userId).then(setFotos).catch(() => {})} /> : null}
     </section>
   );
 }
@@ -188,63 +189,6 @@ function Reacoes({ foto, social, aoMudar, lixeira }: { foto: string; social: Soc
           </form>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-/** Antes de postar: onde foi? A foto vai sempre para um lugar (fundadora, 28/12). */
-function OndeFoi({ destinos, aoFechar }: { destinos: string[]; aoFechar: () => void }) {
-  const navegar = useNavigate();
-  const [texto, setTexto] = useState('');
-  const [achados, setAchados] = useState<{ id: string; nome: string; cidade: string | null }[]>([]);
-  const [cidadeAchada, setCidadeAchada] = useState<{ id: string; nome: string } | null>(null);
-  useEffect(() => {
-    const t = texto.trim().replace(/[,()%]/g, '');
-    if (t.length < 2) return setAchados([]);
-    const pronto = window.setTimeout(() => {
-      const q = (perto: boolean) => {
-        let c = supabase.from('lugares').select('id, nome, destinos(nome)').ilike('nome', `%${t}%`).limit(8);
-        if (perto) c = c.in('destino_id', destinos);
-        return c;
-      };
-      void (async () => {
-        // 28/12: palavra por palavra; se uma palavra é uma cidade (ex.: "Olinda art"), procura o resto dentro dela.
-        const palavras = t.split(/\s+/).filter((w) => w.length >= 2);
-        const { data: cids } = await supabase.from('destinos').select('id, nome').in('nome', palavras.map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase())).limit(3);
-        const cidade = ((cids ?? []) as { id: string; nome: string }[])[0] ?? null;
-        setCidadeAchada(cidade);
-        const resto = cidade ? palavras.filter((w) => w.toLowerCase() !== cidade.nome.toLowerCase()) : palavras;
-        const q = (filtro: string[] | null, termos: string[]) => {
-          let c = supabase.from('lugares').select('id, nome, destinos(nome)').limit(8);
-          for (const w of termos) c = c.or(`nome.ilike.${w}%,nome.ilike.% ${w}%`);
-          if (filtro) c = c.in('destino_id', filtro);
-          return c;
-        };
-        let data: unknown[] | null = null;
-        if (cidade && resto.length) ({ data } = await q([cidade.id], resto));
-        if (!data?.length && destinos.length) ({ data } = await q(destinos, palavras));
-        if (!data?.length) ({ data } = await q(null, palavras));
-        setAchados(((data ?? []) as unknown as { id: string; nome: string; destinos: { nome: string } | null }[]).map((l) => ({ id: l.id, nome: l.nome, cidade: l.destinos?.nome ?? null })));
-      })();
-    }, 250);
-    return () => window.clearTimeout(pronto);
-  }, [texto, destinos]);
-  return (
-    <div role="dialog" aria-label="Onde foi a foto?" className="lf-onde" onClick={aoFechar}>
-      <div className="lf-onde-caixa" onClick={(e) => e.stopPropagation()}>
-        <div className="perfil-trocar-topo"><label htmlFor="lf-onde">Onde foi a foto?</label><button type="button" className="r-btn" onClick={aoFechar}>Cancelar</button></div>
-        <input id="lf-onde" className="r-input" autoFocus placeholder="Nome do lugar" value={texto} onChange={(e) => setTexto(e.target.value)} autoComplete="off" />
-        <ul>
-          {achados.map((l) => (
-            <li key={l.id}><button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}?postar=1`)}><b>{l.nome}</b>{l.cidade ? <small>{l.cidade}</small> : null}</button></li>
-          ))}
-        </ul>
-        {texto.trim().length >= 2 ? <p className="lf-onde-nada">Não está na lista? <button type="button" className="r-btn" onClick={() => {
-          const nomeLugar = cidadeAchada ? texto.replace(new RegExp(`\\b${cidadeAchada.nome}\\b`, 'i'), '').trim() : texto.trim();
-          const q = new URLSearchParams({ nome: nomeLugar || texto.trim(), postar: '1', ...(cidadeAchada ? { d: cidadeAchada.id } : destinos.length === 1 ? { d: destinos[0]! } : {}) });
-          navegar(`/cadastrar-lugar?${q}`);
-        }}>Cadastre o lugar</button></p> : null}
-      </div>
     </div>
   );
 }
