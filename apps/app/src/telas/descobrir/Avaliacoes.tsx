@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 
 import { useSessao } from '../../conta/servico';
-import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
+import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, meuTempoEPeriodo, PERIODOS, TEMPOS, type PeriodoVisita, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { dinheiro } from '../../lib/moedas';
 import '../../styles/perfil.css';
@@ -14,7 +14,7 @@ const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { mont
 const MAX_MIDIAS = 10;
 
 /** Grupo de opções em pílulas (toque de novo desmarca). */
-function Opcoes<T extends string>({ rotulo, valor, aoMudar, opcoes }: { rotulo: string; valor: T | null; aoMudar: (v: T | null) => void; opcoes: [T, string][] }) {
+export function Opcoes<T extends string>({ rotulo, valor, aoMudar, opcoes }: { rotulo: string; valor: T | null; aoMudar: (v: T | null) => void; opcoes: [T, string][] }) {
   return (
     <div style={{ marginTop: '14px' }}>
       <div style={{ fontSize: '14px', fontWeight: 600 }}>{rotulo}</div>
@@ -56,6 +56,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [acessivel, setAcessivel] = useState<Acessivel | 'nao_sei' | null>(null);
   const [wifi, setWifi] = useState<Wifi | 'nao_sei' | null>(null);
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
+  const [tempo, setTempo] = useState<string | null>(null);
+  const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
   useEffect(() => { void meuObjetivo(placeId).then((o) => o && setObjetivo(o)); }, [placeId]);
   const [gasto, setGasto] = useState('');
   const [arquivos, setArquivos] = useState<File[]>([]);
@@ -100,6 +102,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (minha) {
       setNota(minha.nota); setComentario(minha.comentario ?? ''); setAcessivel(minha.acessivel); setWifi(minha.wifi ?? null);
       setGasto(minha.gasto_centavos != null ? textoDeCentavos(minha.gasto_centavos) : '');
+      void meuTempoEPeriodo(placeId).then((x) => { if (x) { setTempo(x.tempo_min ? String(x.tempo_min) : null); setPeriodo(x.periodo); } });
     }
     setAberto(true); setMsg(null);
     // 28/12 (fundadora): fotos já escolhidas na caixa "Fotos de quem foi" vêm junto; a caixa fecha.
@@ -118,7 +121,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     const tripId = viagemParam.get('viagem');
     const { data: tv } = tripId ? await supabase.from('trips').select('data_ida').eq('id', tripId).maybeSingle() : { data: null };
     const visitouEm = (tv as { data_ida: string } | null)?.data_ida ?? minha?.visitou_em ?? null;
-    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm });
+    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm, tempoMin: tempo ? Number(tempo) : null, periodo });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
@@ -215,6 +218,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
           {comida ? blocoGasto : null}
 
+          <Opcoes rotulo="Quanto tempo ficou?" valor={tempo} aoMudar={setTempo} opcoes={TEMPOS} />
+          <Opcoes rotulo="Foi de" valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS} />
           <Opcoes rotulo="Com qual objetivo você foi?" valor={objetivo} aoMudar={setObjetivo} opcoes={OBJETIVOS} />
           <Opcoes rotulo="Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
           <Opcoes rotulo="Dá para ir de cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />

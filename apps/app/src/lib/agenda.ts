@@ -7,7 +7,7 @@ import type { Lugar } from './planejador';
  * a janela de almoço e jantar e a hora em que o lugar abre (OpenStreetMap). Avisa se o lugar fecha antes.
  */
 export interface ParadaAgenda { inicio: number; fim: number; fechaAntes: boolean; esperaAbrir: boolean }
-type Entrada = { l: Lugar; periodo: string; hora?: string | null };
+type Entrada = { l: Lugar; periodo: string; hora?: string | null; /** Tempo real (mediana das avaliações), se houver. */ minutos?: number | null };
 
 const BASE: Record<string, number> = { morning: 9 * 60, afternoon: 14 * 60, evening: 18 * 60, night: 21 * 60 };
 const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
@@ -47,7 +47,7 @@ export function agendaDoDia(paradas: Entrada[], deslocamentos: (number | null)[]
       if (!dentro && abre !== undefined && abre - inicio <= 120) { inicio = abre; esperaAbrir = true; }
     }
     inicio = Math.round(inicio / 5) * 5;
-    const fim = inicio + duracaoVisita(p.l, noite);
+    const fim = inicio + (p.minutos ?? duracaoVisita(p.l, noite));
     const fechaAntes = faixas ? !faixas.some(([a, e]) => inicio >= a && inicio + 30 <= e) : false;
     out.push({ inicio, fim, fechaAntes, esperaAbrir });
     fimAnterior = fim;

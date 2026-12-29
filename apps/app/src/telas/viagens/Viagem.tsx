@@ -60,7 +60,7 @@ import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
 import { MapaGoogle } from '../../ui/mapaGoogle';
 import { numerosDaViagem, textoCarimbo } from '../../lib/numerosViagem';
 import { linkSeguro } from '../../lib/seguro';
-import { minhasNotas } from '../../lib/avaliacoes';
+import { minhasNotas, tempoDeVisita } from '../../lib/avaliacoes';
 import { Estrelas } from '../../ui/estrelas';
 import { AlbumDaViagem } from './Album';
 import { OndeFui } from './OndeFui';
@@ -601,7 +601,11 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   // 29/12 (fundadora: "agregar mais valor"): horário real de cada parada = visita da anterior + caminho até ela.
   const dataDia = dataMais(v.viagem.data_ida, dia - 1);
   const dowDia = new Date(`${dataDia}T12:00:00Z`).getUTCDay();
-  const agenda = agendaDoDia(doDia.map(({ it, l }) => ({ l, periodo: it.periodo, hora: it.hora?.slice(0, 5) ?? null })),
+  // Tempo real de visita (avaliações de quem foi, 3+); sem isso, estimativa por tipo de lugar.
+  const [tempoReal, setTempoReal] = useState<Map<string, number>>(new Map());
+  const idsDia = doDia.map(({ l }) => l.id).join(',');
+  useEffect(() => { if (idsDia) void tempoDeVisita(idsDia.split(',')).then(setTempoReal).catch(() => {}); }, [idsDia]);
+  const agenda = agendaDoDia(doDia.map(({ it, l }) => ({ l, periodo: it.periodo, hora: it.hora?.slice(0, 5) ?? null, minutos: tempoReal.get(l.id) ?? null })),
     doDia.slice(0, -1).map(({ l }, i) => { const t = trechos.get(`${l.id}>${doDia[i + 1]!.l.id}`); return t ? (melhorAPe(t) ? t.aPe : t.carro) : null; }), dowDia);
   const refSol = doDia.find(({ l }) => temCoord(l))?.l;
   const sol = refSol && clima?.fuso !== undefined ? porDoSol(refSol.lat as number, refSol.lon as number, dataDia, clima.fuso) : null;

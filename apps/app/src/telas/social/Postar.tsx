@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { salvarAvaliacao, type Acessivel, type Objetivo, type Wifi } from '../../lib/avaliacoes';
+import { PERIODOS, salvarAvaliacao, TEMPOS, type Acessivel, type Objetivo, type PeriodoVisita, type Wifi } from '../../lib/avaliacoes';
+import { Opcoes } from '../descobrir/Avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { supabase } from '../../lib/supabase';
 import { enderecosDaFoto } from '../../lib/fotoCommons';
@@ -75,6 +76,9 @@ export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[];
   const [lugar, setLugar] = useState<Achado | null>(null);
   const [nota, setNota] = useState(0);
   const [legenda, setLegenda] = useState('');
+  // 29/12 (fundadora): duas perguntas de um toque que ensinam o roteiro (tempo real e quando abre).
+  const [tempo, setTempo] = useState<string | null>(null);
+  const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
   const [declaro, setDeclaro] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -128,6 +132,7 @@ export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[];
     const r = await salvarAvaliacao(lugar.id, {
       nota, comentario: legenda.trim() || a?.comentario || '', acessivel: a?.acessivel ?? null, wifi: a?.wifi ?? null, objetivo: a?.objetivo ?? null,
       gastoCentavos: a?.gasto_centavos ?? null, moeda: a?.gasto_moeda ?? 'BRL', visitouEm: a?.visitou_em ?? null,
+      ...(tempo ? { tempoMin: Number(tempo) } : {}), ...(periodo ? { periodo } : {}),
     });
     if (!r.ok) { setEnviando(false); return setMsg(r.mensagem); }
     let falhou = 0;
@@ -233,6 +238,8 @@ export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[];
         )}
 
         <div className="pst-nota"><span>Sua nota</span><EscolherEstrelas valor={nota} aoMudar={(n) => { setNota(n); setMsg(null); }} /></div>
+        <Opcoes rotulo="Quanto tempo ficou?" valor={tempo} aoMudar={setTempo} opcoes={TEMPOS} />
+        <Opcoes rotulo="Foi de" valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS} />
         <textarea className="r-input pst-legenda" rows={3} maxLength={1000} placeholder="Legenda: como foi lá?" value={legenda} onChange={(e) => setLegenda(e.target.value)} aria-label="Legenda (vira sua avaliação do lugar)" />
         <label className="pst-declaro"><input type="checkbox" checked={declaro} onChange={(e) => { setDeclaro(e.target.checked); setMsg(null); }} />As fotos são minhas.</label>
         {msg ? <p className="pst-msg" role="alert">{msg}</p> : null}
