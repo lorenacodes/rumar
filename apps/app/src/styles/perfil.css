@@ -393,3 +393,8 @@ html:not(.modo-design) button.r-btn.story-link { min-height: 44px; background: t
 
 .story-texto:not(.story-fim) { display: flex; flex-direction: column; align-items: flex-start; }
 html:not(.modo-design) button.r-btn.story-botao { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px !important; }
+/* 29/12: várias viagens à mesma cidade, uma aba por viagem. */
+.carimbo-viagens { display: flex; gap: 8px; overflow-x: auto; margin: 14px -4px 0; padding: 0 4px 2px; scrollbar-width: none; }
+html:not(.modo-design) .carimbo-viagens button.r-btn { flex: none; display: grid; justify-items: start; gap: 1px; min-height: 48px; padding: 6px 14px !important; border-radius: 12px !important; background: #fff; color: #2A211B; font: 600 14px/18px 'Inter'; border: 1px solid #EDE3D6; }
+html:not(.modo-design) .carimbo-viagens button.r-btn.sel { background: #2A211B; color: #FFF6EC; border-color: #2A211B; }
+.carimbo-viagens small { font: 500 12px/15px 'Inter'; opacity: .75; }

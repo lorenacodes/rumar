@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { supabase } from '../../lib/supabase';
 
 import { useSessao } from '../../conta/servico';
 import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
@@ -45,6 +46,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   // Foto certa para cada lugar (25/12): prato no restaurante, hotel na hospedagem.
   const rotuloFoto = comida ? 'Foto do prato' : hospedagem ? 'Foto do hotel' : 'Foto do lugar';
   const sessao = useSessao();
+  const [viagemParam] = useSearchParams();
   const navegar = useNavigate();
   const [lista, setLista] = useState<Avaliacao[] | null>(null);
   const [midias, setMidias] = useState<Map<string, Midia[]>>(new Map());
@@ -112,7 +114,11 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (arquivos.length && !declaro) return setMsg('Confirme que as fotos são suas.');
     setSalvando(true);
     const centavos = gasto ? centavosDoTexto(gasto) : null;
-    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm: null });
+    // 29/12: avaliando a partir de uma viagem (?viagem=), a data da visita é a da viagem; assim o destaque separa as viagens.
+    const tripId = viagemParam.get('viagem');
+    const { data: tv } = tripId ? await supabase.from('trips').select('data_ida').eq('id', tripId).maybeSingle() : { data: null };
+    const visitouEm = (tv as { data_ida: string } | null)?.data_ida ?? minha?.visitou_em ?? null;
+    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
