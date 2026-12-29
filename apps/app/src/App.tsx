@@ -39,6 +39,7 @@ import { Moeda } from './telas/s05/Moeda';
 import { Usuario } from './telas/s05/Usuario';
 import { Bloqueados } from './telas/social/Bloqueados';
 import { ConversaDireta, Mensagens } from './telas/social/Mensagens';
+import { perfilCompleto } from './lib/perfilCompleto';
 import { Ajuda, AvisoPrivacidade, Privacidade, Sobre, Termos } from './telas/s05/Conta';
 
 /** Raiz: links dos e-mails e sessão que terminou sozinha (28.7). */
@@ -67,6 +68,13 @@ function Raiz() {
       navegar(entradaSemConta(), { replace: true });
     }
   }, [sessaoRaiz, livre, pathname, search, navegar]);
+  // 29/12 (fundadora): @ e cidade de onde sai são obrigatórios; conta antiga sem eles completa uma vez.
+  useEffect(() => {
+    if (!sessaoRaiz) return;
+    const fora = ['/bem-vindo', '/conta', '/entrar', '/idade', '/privacidade', '/termos', '/sessao-terminou', '/dev'];
+    if (pathname === '/' || fora.some((r) => pathname === r || pathname.startsWith(r + '/'))) return;
+    void perfilCompleto(sessaoRaiz.user.id).then((ok) => { if (!ok) navegar('/bem-vindo/usuario?completar=1', { replace: true }); });
+  }, [sessaoRaiz, pathname, navegar]);
   useEffect(() => ouvirLinks(navegar), [navegar]);
   // Regra 16.6: o voltar do Android faz o mesmo que a seta ← e nunca fecha o app sem querer.
   useEffect(() => {

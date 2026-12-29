@@ -1672,3 +1672,17 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   20 conversas novas sem resposta por dia (contra spam). Quem escreveu pode apagar a própria mensagem.
 - Ícone de avião no topo do perfil com o número de não lidas. O olho ("ver como") foi para o cartão do perfil.
 - Falta: aviso no celular (push) quando chega mensagem, junto com as outras notificações do celular.
+
+## D-176 — Sem sobretítulos (29/12/2026)
+- Pedido da fundadora ("cara de IA", desnecessário). Saiu a linha pequena colorida acima do título
+  (ex.: "Perfil · Amigos", "Viagens", "Destinos dos sonhos") em todas as telas, inclusive nas que vinham do design.
+  Não usar de novo. As telas do design ficam diferentes do arquivo nesse ponto por decisão dela.
+
+## D-177 — @ e cidade de onde sai obrigatórios (29/12/2026)
+- Logo depois de criar a conta, a pessoa escolhe o @ e a cidade de onde sai; "Continuar" só libera com os dois.
+- Conta antiga sem um dos dois é levada uma vez para completar e volta ao Início. Quem já tem @ só mantém.
+
+## D-178 — Folha do carimbo mais útil (29/12/2026)
+- Cada lugar avaliado mostra o comentário e as fotos daquela avaliação (qualquer pessoa que pode ver o perfil).
+- A dona tem "+ Avaliar mais um lugar" (busca na cidade, marca como visitado na viagem e abre a avaliação)
+  e "Quanto custou": passagem e hospedagem, total em reais, só ela vê; a hospedagem entra sem nome na média por noite.

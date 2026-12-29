@@ -49,7 +49,12 @@ await p.locator('#codigo').fill('48213976'); await p.getByRole('button', { name:
 console.log('    tela do @:', p.url().includes('bem-vindo/usuario'), '|', await texto(160));
 await p.locator('#usuario').fill('admin'); await p.waitForTimeout(1500); console.log('    @admin:', (await texto(600)).match(/@admin [^.]*\./)?.[0]);
 await p.locator('#usuario').fill('teste.e2e.bovair'); await p.waitForTimeout(1800); console.log('    @teste.e2e.bovair:', (await texto(600)).match(/@teste\.e2e\.bovair [^.]*/)?.[0]);
-if (await p.getByRole('button', { name: /Continuar/ }).isEnabled()) await p.getByRole('button', { name: /Continuar/ }).click(); else await p.getByRole('button', { name: 'Agora não' }).click();
+// 29/12 (fundadora): @ e cidade de onde sai são obrigatórios; sem "Agora não".
+if (await p.getByRole('button', { name: 'Agora não' }).count()) erros.push('tela do @ ainda deixa pular');
+if (await p.getByRole('button', { name: /Continuar/ }).isEnabled()) erros.push('Continuar liberado sem a cidade');
+await p.locator('#cidade-saida').fill('Aracaju'); await p.getByRole('option').first().waitFor({ timeout: 15000 }); await p.getByRole('option').first().locator('button').click(); await p.waitForTimeout(400);
+if (!(await p.getByRole('button', { name: /Continuar/ }).isEnabled())) { await p.locator('#usuario').fill(`e2e.novo${Date.now() % 100000}`); await p.waitForTimeout(1800); }
+await p.getByRole('button', { name: /Continuar/ }).click();
 await p.waitForTimeout(2500); await passo('jeito-de-viajar');
 // 28/12: depois do @ vem "Seu jeito de viajar" (os gostos que montam o roteiro), com "Agora não" para pular.
 const naEtapaJeito = p.url().includes('bem-vindo/jeito') && (await texto(400)).includes('Seu jeito de viajar');
