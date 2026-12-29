@@ -1,6 +1,7 @@
 import { Logo } from '../../ui/logo';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { EscolherEstrelas, Estrelas } from '../../ui/estrelas';
 
 import { hojeLocal } from '../../lib/datas';
 import { fotosDePerfil } from '../../lib/amigos';
@@ -541,12 +542,9 @@ function ProximosDestinos({ planos, hoje, topo, agora, eu: souEu }: { planos: Vi
 }
 
 /** Nota em 5 pontos desenhados (sem estrela-emoji), com o número para leitores de tela. */
+// 29/12 (fundadora): nota é estrela (SVG, sem emoji), não bolinha.
 function Pontos({ nota }: { nota: number }) {
-  return (
-    <span className="perfil-pontos" role="img" aria-label={`${nota} de 5`}>
-      {[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= nota ? 'cheio' : ''} />)}
-    </span>
-  );
+  return <Estrelas nota={nota} tamanho={15} />;
 }
 
 /** Carimbo aberto: a cidade vivida, com nota, fotos, lugares e o roteiro. Dona dá ou muda a nota. */
@@ -584,11 +582,7 @@ function CarimboAberto({ v, eu: souEu, dona, fotos, roteiro, nota, onFechar, onS
             <li className="carimbo-nota">
               <b>{souEu ? 'Sua nota' : 'Nota'}</b>
               {souEu ? (
-                <span role="radiogroup" aria-label="Nota da cidade" className="carimbo-nota-pontos">
-                  {[1, 2, 3, 4, 5].map((k) => (
-                    <button key={k} type="button" role="radio" aria-checked={valor === k} aria-label={`${k} de 5`} className={`r-btn${k <= valor ? ' cheio' : ''}`} onClick={() => { setValor(k); void salvar(k); }} />
-                  ))}
-                </span>
+                <span className="carimbo-nota-estrelas"><EscolherEstrelas valor={valor} aoMudar={(k) => { setValor(k); void salvar(k); }} /></span>
               ) : <Pontos nota={nota!.nota} />}
             </li>
           ) : null}

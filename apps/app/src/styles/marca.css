@@ -343,3 +343,6 @@ html:not(.modo-design) .tela .carimbo-nota-pontos button.r-btn, .carimbo-nota-po
 .carimbo-nota-pontos button.r-btn.cheio::before { background: #E9A23B; }
 .carimbo-frase-editar input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid #E6D6BF; background: #FBF4E9; font: 400 15px 'Inter'; color: #2A211B; box-sizing: border-box; }
 .carimbo-frase-editar button.r-btn { flex: none; height: 40px; padding: 0 14px !important; border-radius: 10px; background: #2A211B; color: #fff; font: 600 14px 'Inter'; }
+.carimbo-nota-estrelas [role="radiogroup"] { gap: 0 !important; }
+html:not(.modo-design) .tela .carimbo-nota-estrelas button.r-btn, .carimbo-nota-estrelas button.r-btn { width: 36px !important; height: 44px !important; min-width: 0; padding: 0 !important; }
+.carimbo-nota-estrelas svg { width: 26px; height: 26px; }
