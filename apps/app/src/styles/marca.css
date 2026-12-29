@@ -396,3 +396,27 @@ html:not(.modo-design) .tela .carimbo-custo-pe button.r-btn, .carimbo-custo-pe b
 .carimbo-grande { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(20,14,10,.92); }
 .carimbo-grande img { max-width: 100%; max-height: 86dvh; object-fit: contain; }
 .carimbo-grande button.r-btn { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; }
+
+/* Descobrir como feed (29/12). */
+.vit-arrastar { flex: none; width: 54px; height: 54px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--terracota, #C4532D); box-shadow: 0 6px 18px rgba(60, 40, 20, .1); }
+.vitrine { margin-top: 6px; }
+.vit-fileira { margin-top: 28px; }
+.vit-fileira h2 { margin: 0; display: flex; align-items: center; gap: 6px; font: 600 20px/26px 'Inter', sans-serif; letter-spacing: -0.01em; }
+.vit-fileira > p { margin: 2px 0 0; font-size: 14px; color: var(--texto-sec); }
+.vit-fileira .vit-linha { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vit-post { margin-top: 28px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(60, 40, 20, .08); }
+.vit-post-quem { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: var(--texto); text-decoration: none; }
+.vit-post-quem b { display: block; font: 600 15px/19px 'Inter', sans-serif; }
+.vit-post-quem small { display: block; font-size: 13px; color: var(--texto-sec); }
+.vit-post-fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.vit-post-fotos::-webkit-scrollbar { display: none; }
+.vit-post-fotos img { flex: none; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; scroll-snap-align: start; background: var(--cartao-2); }
+.vit-post-fotos.varias img { width: 88%; margin-right: 4px; }
+.vit-post-lugar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px 0; color: var(--texto); text-decoration: none; }
+.vit-post-lugar b { font: 600 17px/22px 'Inter', sans-serif; }
+.vit-post-texto { margin: 6px 14px 14px; font-size: 15px; line-height: 22px; color: #3A2F27; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.vit-post-lugar:last-child { padding-bottom: 14px; }
+.vit-fileira .perto-fileira { align-items: flex-start; }
+.vit-fileira > p .info-botao, .vit-fileira > p button { margin-left: 4px; vertical-align: middle; }
+.perto-cartao .vit-medalha { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; box-sizing: border-box; text-align: center; background: radial-gradient(circle at 30% 20%, #D9764E 0%, #A8432A 55%, #6E2C1E 100%); }
+.perto-cartao .vit-medalha em { font: italic 600 13px/17px 'Inter', sans-serif; color: #FFF6EC; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

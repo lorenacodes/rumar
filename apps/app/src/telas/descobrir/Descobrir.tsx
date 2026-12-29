@@ -36,6 +36,7 @@ import { experienciasPerto } from '../../lib/experiencias';
 import { gastosDosLugares, type GastoLugar } from '../../lib/avaliacoes';
 import { contarFiltros, FILTROS_VAZIOS, PainelFiltros, type EstadoFiltros } from './PainelFiltros';
 import { BlocoNetworking } from './Networking';
+import { Vitrine } from './Vitrine';
 
 const P = PRECOS as unknown as Precos;
 const dataBR = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
@@ -107,6 +108,7 @@ export function Descobrir() {
   const [trocando, setTrocando] = useState(false);
   const filtro = (params.get('ver') ?? 'para-voce') as Filtro;
   const lista = params.get('modo') === 'lista';
+  const arrastar = params.get('arrastar') === '1';
   const [termo, setTermo] = useState('');
   // Filtros (D-084): faixa, cozinha, dieta, nota, grátis e preço num painel só.
   const [fil, setFil] = useState<EstadoFiltros>(FILTROS_VAZIOS);
@@ -240,6 +242,7 @@ export function Descobrir() {
     <main className="tela" data-tela="descobrir" data-real="descobrir">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {destino && !trocando ? <Voltar rotulo="Todas as cidades" aoTocar={todasAsCidades} /> : null}
+        {!destino && !trocando && arrastar ? <Voltar rotulo="Descobrir" aoTocar={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('arrastar'); return n; }, { replace: false })} /> : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
           <div />
           {trocando ? <button type="button" className="r-btn" onClick={() => setTrocando(false)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Cancelar</button> : null}
@@ -270,17 +273,29 @@ export function Descobrir() {
         ) : null}
         {!destino && !trocando ? (
           <>
-            {/* D-100: uma busca só, com cara de busca. Nada de fileiras de botões antes das fotos. */}
-            <button type="button" className="r-btn" onClick={() => setTrocando(true)} aria-label="Escolher cidade"
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', marginTop: '14px', padding: '0 18px', borderRadius: '27px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06)', color: 'var(--texto-sec)', font: "500 16px 'Inter'", textAlign: 'left' }}>
+            {arrastar ? (
+              <>
+                {/* 29/12 (fundadora): as cartas de arrastar abrem só pelo botão ao lado da busca. */}
+                {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
+              </>
+            ) : (
+              <>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '14px' }}>
+                  <button type="button" className="r-btn" onClick={() => setTrocando(true)} aria-label="Escolher cidade"
+              style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', flex: 1, minWidth: 0, padding: '0 18px', borderRadius: '27px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06)', color: 'var(--texto-sec)', font: "500 16px 'Inter'", textAlign: 'left' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
               Para onde você vai?
             </button>
-            {/* 28/12: o que era do Início com conta (amigos e curiosos) mora no Descobrir. */}
-            {/* 28/12: as cartas vêm logo depois da busca (o cartão inteiro cabe na tela); o resto vem depois. */}
-            {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
-            {sessao ? <ViagensDaGalera /> : null}
-            {sessao ? <AmigosEstiveram /> : null}
+                  <button type="button" className="r-btn vit-arrastar" aria-label="Escolher lugares arrastando" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set('arrastar', '1'); return n; }, { replace: false })}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="16" rx="2.5" transform="rotate(12 13.5 11.5)" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="4" y="5" width="12" height="16" rx="2.5" fill="#fff" stroke="currentColor" strokeWidth="1.8" /><path d="M10 15.6s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7Z" fill="currentColor" /></svg>
+                  </button>
+                </div>
+                {/* 29/12 (fundadora): o Descobrir é um feed: o que a galera viveu e o melhor do Brasil. */}
+                <Vitrine />
+                {sessao ? <ViagensDaGalera /> : null}
+                {sessao ? <AmigosEstiveram /> : null}
+              </>
+            )}
             {/* 28/12 (fundadora): sem a faixa "Curiosidades do mundo" (os curiosos já entram nas cartas).
                 Espaço no fim para nada ficar colado no menu. */}
             <div aria-hidden="true" style={{ flex: 'none', height: '120px' }} />

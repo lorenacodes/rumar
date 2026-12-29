@@ -1,0 +1,189 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
+import { supabase } from '../../lib/supabase';
+import { CATEGORIAS_LUGAR, nomesDestinos } from '../../lib/lugares';
+import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
+import { nomeLugar } from '../../lib/nomeLugar';
+import type { CategoriaLugar } from '../../lib/lugares';
+import { Avatar } from '../../ui/avatar';
+import { Estrelas } from '../../ui/estrelas';
+import { FotoMini } from '../../ui/fotoMini';
+import { Info } from '../../ui/info';
+
+/**
+ * Descobrir (29/12, fundadora): a página é um feed. O que gente de perfil público viveu (foto, nota, comentário),
+ * intercalado com fileiras do que mais se procura numa viagem (pesquisa MTur/Nexus e IBGE 2025: praia em
+ * primeiro, depois comida e cultura, depois natureza). Arrastar cartas fica num botão ao lado da busca.
+ */
+type Post = {
+  avaliacao_id: string; user_id: string; nome: string | null; username: string | null; place_id: string; lugar: string;
+  destino_id: string; nota: number; comentario: string | null; criada_em: string; fotos: string[];
+};
+type Cartao = { id: string; nome: string; categoria: CategoriaLugar | null; foto: string | null; selo?: string | null; linha?: string | null; rota?: string };
+type Fileira = { chave: string; titulo: string; sub: string; info?: string; itens: Cartao[] };
+
+const COMER = ['restaurantes', 'cafes', 'bares', 'mercados'];
+const COLS = 'id, nome, categoria, foto, selo, destino_id, fama';
+type Linha = { id: string; nome: string; categoria: CategoriaLugar; foto: string | null; selo: string | null; destino_id: string; fama: number | null };
+
+// A ordem muda a cada dia, mas fica estável no dia (sempre há algo novo para ver).
+const semente = Math.floor(Date.now() / 864e5);
+function embaralhar<T>(l: T[]): T[] {
+  let s = semente;
+  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  return l.map((x) => ({ x, k: r() })).sort((a, b) => a.k - b.k).map((y) => y.x);
+}
+
+async function cidadesDe(linhas: { destino_id: string }[]) { return nomesDestinos(linhas.map((l) => l.destino_id)); }
+
+async function carregarFileiras(): Promise<Fileira[]> {
+  const [prem, praias, natureza, cur, salvos] = await Promise.all([
+    supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').not('selo', 'is', null).in('categoria', COMER).limit(80),
+    supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').eq('categoria', 'praias').not('foto', 'is', null).not('fama', 'is', null).order('fama', { ascending: false }).limit(40),
+    supabase.from('lugares').select(COLS).eq('ativo', true).like('destino_id', 'br-%').eq('categoria', 'parques').not('foto', 'is', null).not('fama', 'is', null).order('fama', { ascending: false }).limit(40),
+    curiosidades(0, 14),
+    supabase.rpc('mais_salvos_no_app', { limite: 14 }),
+  ]);
+  const p = (prem.data ?? []) as Linha[];
+  const pr = (praias.data ?? []) as Linha[];
+  const na = (natureza.data ?? []) as Linha[];
+  const sv = (salvos.data ?? []) as { place_id: string; pessoas: number }[];
+  const lugaresSalvos = sv.length >= 4 ? ((await supabase.from('lugares').select(COLS).in('id', sv.map((x) => x.place_id))).data ?? []) as Linha[] : [];
+  const nomes = await cidadesDe([...p, ...pr, ...na, ...lugaresSalvos]);
+  const cartao = (l: Linha, extra: Partial<Cartao> = {}): Cartao => ({ id: l.id, nome: nomeLugar(l.nome), categoria: l.categoria, foto: l.foto, selo: l.selo, linha: nomes.get(l.destino_id) ?? null, ...extra });
+  // Premiados: com foto primeiro; no máximo dois da mesma cidade, para o Brasil inteiro aparecer.
+  const porCidade = new Map<string, number>();
+  const premiados = [...embaralhar(p.filter((l) => l.foto)), ...embaralhar(p.filter((l) => !l.foto))]
+    .filter((l) => { const n = porCidade.get(l.destino_id) ?? 0; porCidade.set(l.destino_id, n + 1); return n < 2; }).slice(0, 14);
+  // Praias: as premiadas na frente, depois as mais conhecidas (uma por cidade).
+  const umaPorCidade = (l: Linha[]) => { const v = new Set<string>(); return l.filter((x) => (v.has(x.destino_id) ? false : (v.add(x.destino_id), true))); };
+  const praiasOrd = umaPorCidade([...pr.filter((l) => l.selo), ...pr.filter((l) => !l.selo)]).slice(0, 14);
+  const ordem = new Map(sv.map((x, i) => [x.place_id, i]));
+  return [
+    { chave: 'praias', titulo: 'Praias para sonhar', sub: 'As premiadas e as mais famosas do Brasil.', info: 'Selo com fonte: Tripadvisor Travellers\' Choice 2025. As outras seguem a fama na Wikipédia.', itens: praiasOrd.map((l) => cartao(l)) },
+    { chave: 'premiados', titulo: 'Premiados para comer e beber', sub: 'Cada um com o prêmio que ganhou.', info: 'Prêmios de guias e votações públicas (Michelin, Comida di Buteco, guias locais). Fonte em cada lugar.', itens: premiados.map((l) => cartao(l)) },
+    { chave: 'historias', titulo: 'Lugares com história', sub: 'Cada um tem algo que só existe lá.', info: 'Resumo e foto da Wikipédia e da Wikimedia Commons.', itens: cur.map((c: Curiosidade) => ({ id: c.id, nome: c.nome, categoria: null, foto: c.foto, linha: c.porque ?? c.pais, rota: `/curiosos?c=${c.id}` })) },
+    { chave: 'natureza', titulo: 'Natureza que vale a viagem', sub: 'Parques, trilhas e paisagens do Brasil.', itens: umaPorCidade(na).slice(0, 14).map((l) => cartao(l)) },
+    { chave: 'salvos', titulo: 'Os mais salvos no voalar', sub: 'Onde a galera do app quer ir.', itens: lugaresSalvos.sort((a, b) => (ordem.get(a.id) ?? 0) - (ordem.get(b.id) ?? 0)).map((l) => cartao(l)) },
+  ].filter((f) => f.itens.length >= 3);
+}
+
+async function urlsDasFotos(posts: Post[]): Promise<Map<string, string>> {
+  const caminhos = posts.flatMap((p) => p.fotos);
+  if (!caminhos.length) return new Map();
+  const { data } = await supabase.storage.from('fotos-enviadas').createSignedUrls(caminhos, 60 * 60 * 6);
+  const m = new Map<string, string>();
+  for (const d of data ?? []) if (d.signedUrl && d.path) m.set(d.path, d.signedUrl);
+  return m;
+}
+
+function quando(iso: string): string {
+  const dias = Math.floor((Date.now() - Date.parse(iso)) / 864e5);
+  if (dias < 1) return 'hoje';
+  if (dias < 2) return 'ontem';
+  if (dias < 30) return `há ${dias} dias`;
+  return new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+}
+
+function CartaoPost({ p, urls, cidade }: { p: Post; urls: Map<string, string>; cidade: string | null }) {
+  const fotos = p.fotos.map((c) => urls.get(c)).filter((u): u is string => Boolean(u));
+  const nome = p.nome?.trim() || (p.username ? `@${p.username}` : 'Viajante');
+  return (
+    <article className="vit-post" aria-label={`${nome} em ${nomeLugar(p.lugar)}`}>
+      <Link to={`/pessoa/${p.user_id}`} className="vit-post-quem">
+        <Avatar userId={p.user_id} nome={nome} tamanho={36} />
+        <span><b>{nome}</b><small>{cidade ? `${cidade} · ` : ''}{quando(p.criada_em)}</small></span>
+      </Link>
+      {fotos.length ? (
+        <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`}>
+          {fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
+        </div>
+      ) : null}
+      <Link to={`/lugar/${p.place_id}`} className="vit-post-lugar">
+        <b>{nomeLugar(p.lugar)}</b>
+        <Estrelas nota={p.nota} tamanho={15} />
+      </Link>
+      {p.comentario ? <p className="vit-post-texto">{p.comentario}</p> : null}
+    </article>
+  );
+}
+
+function FileiraCartoes({ f }: { f: Fileira }) {
+  const navegar = useNavigate();
+  return (
+    <section aria-label={f.titulo} className="vit-fileira">
+      <h2>{f.titulo}</h2>
+      <p>{f.sub}{f.info ? <Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{f.info}</Info> : null}</p>
+      <div role="list" className="fileira perto-fileira">
+        {f.itens.map((c) => (
+          <button key={c.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(c.rota ?? `/lugar/${c.id}`)}
+            aria-label={[c.nome, c.selo, c.linha].filter(Boolean).join(', ')}>
+            {c.foto ? <FotoMini url={c.foto} className="perto-foto" /> : (
+              // Premiado sem foto ainda: vira medalha com o prêmio (nada de foto inventada).
+              <span className="perto-foto vit-medalha" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 48 48"><path d="M16 4h6l3 10h-6zM32 4h-6l-3 10h6z" fill="rgba(255,255,255,.55)" /><circle cx="24" cy="29" r="13" fill="none" stroke="#fff" strokeWidth="2.4" /><path d="m24 21.5 2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" fill="#fff" /></svg>
+                <em>{c.selo}</em>
+              </span>
+            )}
+            <b>{c.nome}</b>
+            {c.foto && c.selo ? <small className="selo-linha">{c.selo}</small> : null}
+            {c.linha ? <small className="vit-linha">{c.linha}</small> : c.categoria ? <small>{CATEGORIAS_LUGAR[c.categoria].nome}</small> : null}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Vitrine() {
+  const [fileiras, setFileiras] = useState<Fileira[] | null>(null);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [urls, setUrls] = useState<Map<string, string>>(new Map());
+  const [cidades, setCidades] = useState<Map<string, string>>(new Map());
+  const [fim, setFim] = useState(false);
+  const carregando = useRef(false);
+  const fundo = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { void carregarFileiras().then(setFileiras); }, []);
+  const mais = async () => {
+    if (carregando.current || fim) return;
+    carregando.current = true;
+    const antes = posts[posts.length - 1]?.criada_em ?? null;
+    const { data } = await supabase.rpc('feed_publico', { antes, limite: 8 });
+    const novos = (data ?? []) as Post[];
+    const [u, c] = await Promise.all([urlsDasFotos(novos), cidadesDe(novos)]);
+    setUrls((m) => new Map([...m, ...u]));
+    setCidades((m) => new Map([...m, ...c]));
+    setPosts((l) => [...l, ...novos.filter((n) => !l.some((x) => x.avaliacao_id === n.avaliacao_id))]);
+    if (novos.length < 8) setFim(true);
+    carregando.current = false;
+  };
+  useEffect(() => { void mais(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const el = fundo.current;
+    if (!el || fim) return;
+    const o = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) void mais(); }, { rootMargin: '600px' });
+    o.observe(el);
+    return () => o.disconnect();
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
+  const blocos: React.ReactNode[] = [];
+  const fs = [...(fileiras ?? [])];
+  const fileira = () => { const f = fs.shift(); if (f) blocos.push(<FileiraCartoes key={f.chave} f={f} />); };
+  fileira();
+  posts.forEach((p, i) => {
+    blocos.push(<CartaoPost key={p.avaliacao_id} p={p} urls={urls} cidade={cidades.get(p.destino_id) ?? null} />);
+    if (i % 2 === 1) fileira();
+  });
+  while (fs.length) fileira();
+
+  if (!fileiras) return <div className="mural-esqueleto" aria-label="Carregando" />;
+  return (
+    <div className="vitrine">
+      {blocos}
+      <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
+    </div>
+  );
+}
