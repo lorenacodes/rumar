@@ -365,11 +365,11 @@ export function Pessoa() {
         {/* 29/12 (fundadora: "escalabilidade"): lugares e mapa em abas, como no Instagram; o mapa não fica no fim da página. */}
         {pontosMapa.length ? (
           <div className="perfil-vistas" role="tablist" aria-label="Ver lugares ou mapa">
-            <button type="button" role="tab" aria-selected={vista === 'lugares'} className={`r-btn${vista === 'lugares' ? ' sel' : ''}`} onClick={() => setVista('lugares')}>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span>Lugares</span>
+            <button type="button" role="tab" aria-selected={vista === 'lugares'} aria-label="Lugares" className={`r-btn raio-proprio${vista === 'lugares' ? ' sel' : ''}`} onClick={() => setVista('lugares')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3.0" y="3.0" width="5" height="5" rx="1" /><rect x="9.5" y="3.0" width="5" height="5" rx="1" /><rect x="16.0" y="3.0" width="5" height="5" rx="1" /><rect x="3.0" y="9.5" width="5" height="5" rx="1" /><rect x="9.5" y="9.5" width="5" height="5" rx="1" /><rect x="16.0" y="9.5" width="5" height="5" rx="1" /><rect x="3.0" y="16.0" width="5" height="5" rx="1" /><rect x="9.5" y="16.0" width="5" height="5" rx="1" /><rect x="16.0" y="16.0" width="5" height="5" rx="1" /></g></svg>
             </button>
-            <button type="button" role="tab" aria-selected={vista === 'mapa'} className={`r-btn${vista === 'mapa' ? ' sel' : ''}`} onClick={() => setVista('mapa')}>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg><span>Mapa</span>
+            <button type="button" role="tab" aria-selected={vista === 'mapa'} aria-label="Mapa" className={`r-btn raio-proprio${vista === 'mapa' ? ' sel' : ''}`} onClick={() => setVista('mapa')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>
             </button>
           </div>
         ) : null}
