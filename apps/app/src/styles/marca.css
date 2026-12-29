@@ -612,3 +612,4 @@ html:not(.modo-design) .tela button.r-btn.ordem-curta { display: flex; align-ite
 .ordem-curta small { display: block; font: 500 13px 'Inter'; color: #E9DCD2; }
 .ordem-aviso { display: flex; align-items: center; gap: 6px; margin-top: 10px; font: 600 13px 'Inter'; color: #3E8E5E; }
 .parada-fechada { display: flex; align-items: center; gap: 4px; margin-top: 6px; font: 700 13px 'Inter'; color: #B3261E; }
+.parada-sol { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: linear-gradient(90deg, #FBE3C8, #F7D2C4); color: #8A3B22; font: 700 13px 'Inter'; }

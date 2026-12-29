@@ -10,7 +10,7 @@ import { diasEntre } from './poupanca';
 
 export type FonteClima = 'previsao' | 'tipico' | 'real';
 export interface DiaClima { data: string; max: number; min: number; chuva: number | null; chuvaMm: number | null; codigo: number | null }
-export interface Clima { fonte: FonteClima; dias: DiaClima[] }
+export interface Clima { fonte: FonteClima; dias: DiaClima[]; /** Fuso da cidade em horas (Open-Meteo, timezone=auto). */ fuso?: number }
 
 const mais = (iso: string, d: number) => { const x = new Date(`${iso}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };
 const anoAntes = (iso: string) => `${Number(iso.slice(0, 4)) - 1}${iso.slice(4)}`;
@@ -37,7 +37,7 @@ export function lerDiario(j: unknown): DiaClima[] {
 
 export async function climaDaViagem(lat: number, lon: number, dataIda: string, noites: number): Promise<Clima | null> {
   const fonte = fonteDoClima(dataIda, noites);
-  const chave = `bovair.clima.${lat.toFixed(2)},${lon.toFixed(2)},${dataIda},${noites}`;
+  const chave = `bovair.clima2.${lat.toFixed(2)},${lon.toFixed(2)},${dataIda},${noites}`;
   try {
     const c = JSON.parse(localStorage.getItem(chave) ?? 'null') as { em: number; clima: Clima } | null;
     if (c && Date.now() - c.em < 6 * 3600_000) return c.clima;
@@ -56,11 +56,12 @@ export async function climaDaViagem(lat: number, lon: number, dataIda: string, n
   try {
     const r = await fetch(url);
     if (!r.ok) return null;
-    let dias = lerDiario(await r.json());
+    const j = (await r.json()) as { utc_offset_seconds?: number };
+    let dias = lerDiario(j);
     // Clima típico: as datas do ano passado viram as datas da viagem.
     if (fonte === 'tipico') dias = dias.map((d, i) => ({ ...d, data: mais(dataIda, i) }));
     if (!dias.length) return null;
-    const clima = { fonte, dias };
+    const clima: Clima = { fonte, dias, ...(typeof j.utc_offset_seconds === 'number' ? { fuso: j.utc_offset_seconds / 3600 } : {}) };
     try { localStorage.setItem(chave, JSON.stringify({ em: Date.now(), clima })); } catch { /* sem espaço */ }
     return clima;
   } catch { return null; }

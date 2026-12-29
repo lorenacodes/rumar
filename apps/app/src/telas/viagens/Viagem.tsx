@@ -21,6 +21,7 @@ import { basePorId, candidatosRoteiro, destinoPorId, type Destino } from '../../
 import { mesclar, paraQuem } from '../../lib/grupo';
 import { calcular, faltaNoCusto, sugerirAjustes, textoFalta, type Precos } from '../../lib/orcamento';
 import { corDoDia, MapaPorDia } from '../../ui/MapaPorDia';
+import { agendaDoDia, porDoSol, textoHora } from '../../lib/agenda';
 import { abertoEm } from '../../lib/horario';
 import { comprimento, melhorOrdem } from '../../lib/ordem';
 import { linkGoogleMaps, melhorAPe, modoDaRota, temposDosTrechos, textoMinutos, trechoEstimado, type Rota, type Trecho } from '../../lib/rotas';
@@ -597,6 +598,15 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
     void temposDosTrechos(sequencia).then((ts) => { if (vivo && ts.length) setTrechos(new Map(ts.map((t, i) => [par(i), t]))); });
     return () => { vivo = false; };
   }, [chaveSeq]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 29/12 (fundadora: "agregar mais valor"): horário real de cada parada = visita da anterior + caminho até ela.
+  const dataDia = dataMais(v.viagem.data_ida, dia - 1);
+  const dowDia = new Date(`${dataDia}T12:00:00Z`).getUTCDay();
+  const agenda = agendaDoDia(doDia.map(({ it, l }) => ({ l, periodo: it.periodo, hora: it.hora?.slice(0, 5) ?? null })),
+    doDia.slice(0, -1).map(({ l }, i) => { const t = trechos.get(`${l.id}>${doDia[i + 1]!.l.id}`); return t ? (melhorAPe(t) ? t.aPe : t.carro) : null; }), dowDia);
+  const refSol = doDia.find(({ l }) => temCoord(l))?.l;
+  const sol = refSol && clima?.fuso !== undefined ? porDoSol(refSol.lat as number, refSol.lon as number, dataDia, clima.fuso) : null;
+  // O lugar ao ar livre onde a pessoa estará no pôr do sol ganha o destaque.
+  const iSol = sol === null ? -1 : doDia.findIndex(({ l }, i) => (l.tags.includes('beach') || l.tags.includes('photography') || l.categoria === 'natureza') && agenda[i]!.inicio <= sol && agenda[i]!.fim + 30 >= sol);
   // Cabeçalho do dia (D-049): data por extenso e um resumo que dá para entender de relance.
   const data = new Date(`${v.viagem.data_ida}T12:00:00Z`);
   data.setUTCDate(data.getUTCDate() + dia - 1);
@@ -614,7 +624,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
         <h2 style={{ margin: 0, font: "600 20px/26px 'Inter'", letterSpacing: '-0.02em' }}>Dia {dia}</h2>
         {itens.length ? <BotaoCompartilharRoteiro v={v} itens={itens} recarregar={recarregar} /> : null}
       </div>
-      <div style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>{dataLonga}{doDia.length ? ` · ${doDia.length} ${doDia.length === 1 ? 'parada' : 'paradas'}` : ''}</div>
+      <div style={{ fontSize: '15px', color: 'var(--texto-sec)' }}>{dataLonga}{doDia.length ? ` · ${doDia.length} ${doDia.length === 1 ? 'parada' : 'paradas'}` : ''}{sol !== null ? ` · pôr do sol ${textoHora(sol)}` : ''}</div>
       {(() => {
         const dc = clima?.dias.find((d) => d.data === dataMais(v.viagem.data_ida, dia - 1));
         return dc && clima ? (
@@ -647,14 +657,15 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
           const quem = paraQuem(v.pessoas, (Object.keys(GOSTO_TAG) as Gosto[]).filter((g) => GOSTO_TAG[g].some((t) => l.tags.includes(t))));
           const alternativas = lugaresDoDestino(destinoDe(v)).filter((o) => !usados.has(o.id) && o.categoria === l.categoria && o.slots.includes(it.periodo as Periodo))
             .map((o) => ({ o, km: temCoord(o) && temCoord(l) ? distanciaKm(o, l) : 9 })).sort((a, b) => a.km - b.km).slice(0, 4);
-          const hora = it.hora ? it.hora.slice(0, 5).replace(':', 'h') : HORA[it.periodo];
+          const ag = agenda[i]!;
+          const hora = textoHora(ag.inicio);
           const ultimo = i === doDia.length - 1;
           return (
             <li key={it.id} style={{ display: 'grid', gridTemplateColumns: '56px 1fr', columnGap: '10px' }}>
               {/* Horário e linha do tempo */}
               <div style={{ position: 'relative' }}>
                 <div style={{ font: "700 14px/20px 'Inter'" }}>{hora}</div>
-                <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{rotuloDoHorario(it, l)}</div>
+                <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{l.categoria === 'gastronomia' || l.categoria === 'cafes' ? rotuloDoHorario(it, l) : `até ${textoHora(ag.fim)}`}</div>
                 <span aria-hidden="true" style={{ position: 'absolute', right: '-6px', top: '6px', width: '10px', height: '10px', borderRadius: '50%', background: it.feito ? 'var(--verde)' : 'var(--amarelo)', boxShadow: '0 0 0 3px var(--fundo)' }} />
                 {!ultimo ? <span aria-hidden="true" style={{ position: 'absolute', right: '-2px', top: '20px', bottom: '-6px', width: '2px', background: 'var(--linha)' }} /> : null}
               </div>
@@ -689,7 +700,9 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   {/* Uma linha só: para quem é, ou o motivo principal (ex.: "opção vegetariana"). */}
                   {quem || motivos.length ? <div style={{ fontSize: '13px', lineHeight: '17px', color: 'var(--texto-sec)', marginTop: '6px' }}>{quem ?? motivos[0]}</div> : null}
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
-                  {abertoEm(l.horario, new Date(`${dataMais(v.viagem.data_ida, dia - 1)}T12:00:00Z`).getUTCDay(), horaDoItem(it)) === false
+                  {i === iSol && sol !== null ? <div className="parada-sol"><IconeSol />{ag.fim < sol ? `Fique até ${textoHora(sol)}: pôr do sol daqui` : `Pôr do sol às ${textoHora(sol)} daqui`}</div> : null}
+                  {ag.esperaAbrir && !ag.fechaAntes ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '6px' }}>Abre às {textoHora(ag.inicio)}.</div> : null}
+                  {ag.fechaAntes
                     ? <div className="parada-fechada">Fechado nesse horário{l.horario ? <Info rotulo="Horário">{horarioLegivel(l.horario)} (OpenStreetMap).</Info> : null}</div> : null}
                   {l.tags.includes('beach') ? <div style={{ fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginTop: '6px' }}>Vá de roupa de banho e leve toalha.</div> : null}
                   {/* 28/12 (organização): uma ação à mostra; o resto fica em "Mais". */}
@@ -828,6 +841,9 @@ function LinhaTrecho({ t, de, para }: { t: Trecho; de: { lat: number; lon: numbe
       <span className="trecho-km">{t.km < 1 ? `${Math.round(t.km * 1000 / 50) * 50} m` : `${t.km.toFixed(1).replace('.', ',')} km`}</span>
     </a>
   );
+}
+function IconeSol() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M7 17a5 5 0 0 1 10 0M12 7V4M5.6 10.6 3.5 8.5M18.4 10.6l2.1-2.1M8 21h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
 }
 function IconeAPe() {
   return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor" /><path d="M10 21l2-6-2-3 1-4 4 3 3 1M9 12l-3 2M12 15l3 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
