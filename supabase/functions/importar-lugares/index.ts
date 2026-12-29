@@ -297,12 +297,25 @@ Deno.serve(async (req) => {
   }
   // 29/12: cidades por ordem de procura que ainda não passaram pelo Wikidata (ou há mais de 60 dias).
   if (p.acao === 'wikidata_pendentes') {
-    const limite = Math.min(Number(p.limite) || 50, 500);
-    const { data: feitos } = await db.from('cobertura').select('destino_id').eq('categoria', 'wikidata').gte('atualizado_em', new Date(Date.now() - 60 * 864e5).toISOString()).limit(10000);
-    const ja = new Set((feitos ?? []).map((f) => f.destino_id));
-    const { data, error } = await db.from('destinos').select('id, nome, ibge, lat, lon').eq('pais', 'BR').not('ibge', 'is', null).order('peso', { ascending: false, nullsFirst: false }).limit(6000);
-    if (error) return json({ erro: error.message }, 400);
-    return json({ destinos: (data ?? []).filter((d) => !ja.has(d.id)).slice(0, limite) });
+    const limite = Math.min(Number(p.limite) || 50, 6000);
+    // Versão 2 (29/12): busca ampliada; cidades vistas só na versão 1 entram de novo.
+    const ja = new Set<string>();
+    for (let de = 0; de < 10000; de += 1000) {
+      const { data: feitos } = await db.from('cobertura').select('destino_id').eq('categoria', 'wikidata').eq('fonte', 'Wikidata 2')
+        .gte('atualizado_em', new Date(Date.now() - 60 * 864e5).toISOString()).order('destino_id').range(de, de + 999);
+      for (const f of feitos ?? []) ja.add(f.destino_id);
+      if ((feitos ?? []).length < 1000) break;
+    }
+    // O banco devolve no máximo 1.000 linhas por vez: busca em páginas até completar o pedido.
+    const fila: { id: string }[] = [];
+    for (let de = 0; de < 7000 && fila.length < limite; de += 1000) {
+      const { data, error } = await db.from('destinos').select('id, nome, ibge, lat, lon').eq('pais', 'BR').not('ibge', 'is', null)
+        .order('peso', { ascending: false, nullsFirst: false }).order('id').range(de, de + 999);
+      if (error) return json({ erro: error.message }, 400);
+      fila.push(...(data ?? []).filter((d) => !ja.has(d.id)));
+      if ((data ?? []).length < 1000) break;
+    }
+    return json({ destinos: fila.slice(0, limite) });
   }
   // 29/12: grava lugares turísticos do Wikidata (com foto livre do Commons e fama = número de Wikipédias).
   // Se o lugar já existe (mesmo item do Wikidata), só completa foto e fama; nunca apaga nem troca o que existe.
@@ -310,7 +323,7 @@ Deno.serve(async (req) => {
     const destino = String(p.destino_id ?? '');
     const FOTO = /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//;
     const itens = ((p.itens ?? []) as { qid: string; nome: string; lat: number; lon: number; categoria: string; tipo: string; foto: string; pagina: string; fama: number }[])
-      .filter((i) => /^Q\d+$/.test(i.qid) && CATEGORIAS.has(i.categoria) && FOTO.test(i.foto) && Number.isFinite(i.lat) && Number.isFinite(i.lon) && i.nome && i.nome.length <= 200).slice(0, 400);
+      .filter((i) => /^Q\d+$/.test(i.qid) && CATEGORIAS.has(i.categoria) && FOTO.test(i.foto) && Number.isFinite(i.lat) && Number.isFinite(i.lon) && i.nome && i.nome.length <= 200).slice(0, 600);
     const agora = new Date().toISOString();
     const { data: existentes } = itens.length ? await db.from('lugares').select('id, wikidata, foto').in('wikidata', itens.map((i) => i.qid)) : { data: [] };
     const porQ = new Map((existentes ?? []).map((e) => [e.wikidata as string, e]));
@@ -332,7 +345,7 @@ Deno.serve(async (req) => {
       });
       if (!error) novos++;
     }
-    await db.from('cobertura').upsert({ destino_id: destino, categoria: 'wikidata', quantidade: novos + completados, limite_atingido: false, fonte: 'Wikidata', atualizado_em: agora }, { onConflict: 'destino_id,categoria' });
+    await db.from('cobertura').upsert({ destino_id: destino, categoria: 'wikidata', quantidade: novos + completados, limite_atingido: false, fonte: 'Wikidata 2', atualizado_em: agora }, { onConflict: 'destino_id,categoria' });
     return json({ ok: true, novos, completados });
   }
   if (p.acao === 'lugares_da_cidade') {

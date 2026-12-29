@@ -7,7 +7,7 @@ on:
     inputs:
       cidades:
         description: 'Quantas cidades nesta rodada'
-        default: '300'
+        default: '1000'
       ids:
         description: 'Só estas cidades (ids separados por vírgula)'
         default: ''
@@ -25,6 +25,10 @@ concurrency:
 jobs:
   buscar:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fatia: [0, 1, 2, 3, 4, 5]
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +36,8 @@ jobs:
         with:
           node-version: 22
       - env:
-          CIDADES: ${{ inputs.cidades || '300' }}
+          CIDADES: ${{ inputs.cidades || '1000' }}
           IDS: ${{ inputs.ids }}
         run: |
-          if [ -n "$IDS" ]; then node tools/dados/wikidata-lugares.mjs --ids "$IDS"; else node tools/dados/wikidata-lugares.mjs --cidades "$CIDADES"; fi
+          if [ -n "$IDS" ]; then [ "${{ matrix.fatia }}" = 0 ] && node tools/dados/wikidata-lugares.mjs --ids "$IDS" || true
+          else node tools/dados/wikidata-lugares.mjs --cidades "$CIDADES" --fatia "${{ matrix.fatia }}/6"; fi
