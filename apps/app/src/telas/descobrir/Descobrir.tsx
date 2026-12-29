@@ -257,7 +257,9 @@ export function Descobrir() {
             {dadosCidade ? <span style={{ position: 'absolute', left: '16px', right: '16px', bottom: '24px', zIndex: 2, color: 'rgba(255,255,255,.92)', font: "600 14px/18px 'Inter'", textShadow: '0 1px 8px rgba(0,0,0,.5)' }}>{dadosCidade}</span> : null}
           </div>
         ) : (
-          <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
+          // Nas cartas de arrastar, o título sai: a carta ocupa a tela (29/12, fundadora).
+          arrastar && !destino && !trocando ? <h1 className="visualmente-oculto">Lugares para conhecer</h1>
+            : <h1 style={{ margin: '6px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>{destino ? `O que viver em ${destino.nome}.` : 'Lugares para conhecer.'}</h1>
         )}
         {destino && !trocando && !viagem && emViagem?.destino_id === destino.id ? <RevistaDaViagem tripId={emViagem.id} destinoId={destino.id} /> : null}
         {destino && !trocando && !viagem && emViagem?.destino_id !== destino.id ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} /> : null}
@@ -276,7 +278,7 @@ export function Descobrir() {
             {arrastar ? (
               <>
                 {/* 29/12 (fundadora): as cartas de arrastar abrem só pelo botão ao lado da busca. */}
-                {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}
+                <div className="cartas-cheia">{cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}</div>
               </>
             ) : (
               <>

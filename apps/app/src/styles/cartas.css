@@ -57,3 +57,8 @@ html:not(.modo-design) .tela button.r-btn.cartas-desfazer:disabled { opacity: .4
 /* Prévia: o símbolo acompanha o cartão devagar; o rótulo diz o que o gesto faz. */
 .cartas-simbolo--demo { transition: opacity .45s ease, transform .55s cubic-bezier(.45,0,.2,1); }
 .cartas-simbolo-rotulo { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--texto); font: 700 15px/1 'Inter'; white-space: nowrap; box-shadow: 0 4px 14px rgba(60,20,10,.18); }
+/* Cartas pelo botão do Descobrir (29/12): a carta ocupa a tela entre o voltar e o menu. */
+.cartas-cheia .cartas { margin-top: 8px; }
+.cartas-cheia .cartas-mesa { height: calc(100dvh - 232px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; max-height: none; }
+.cartas-cheia .cartas-aviso { min-height: 0; margin: 0; }
+.cartas-cheia .cartas-acoes { margin-top: 10px; }
