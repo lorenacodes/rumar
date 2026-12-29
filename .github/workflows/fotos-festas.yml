@@ -1,0 +1,26 @@
+name: Fotos de festas
+
+# 29/12: procura no Wikimedia Commons fotos livres de cada festa (Carnaval...) por cidade. Só imprime; a curadoria grava via SQL.
+on:
+  workflow_dispatch:
+    inputs:
+      pares:
+        description: 'Festa|Cidade separados por ";"'
+        required: true
+        default: 'Carnaval|Salvador;Carnaval|Rio de Janeiro;Carnaval|Recife;Carnaval|Olinda;Carnaval|Belo Horizonte;Carnaval|São Paulo;Carnaval|Ouro Preto;Carnaval|Florianópolis'
+
+permissions:
+  contents: read
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          PARES: ${{ inputs.pares }}
+        run: IFS=';' read -ra P <<< "$PARES"; node tools/dados/fotos-festas.mjs "${P[@]}"
