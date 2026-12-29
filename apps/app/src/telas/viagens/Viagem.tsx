@@ -20,7 +20,7 @@ import { DESTINO_CURADORIA, enderecoCurto, lugarPorId, lugaresDoDestino } from '
 import { basePorId, candidatosRoteiro, destinoPorId, type Destino } from '../../lib/lugares';
 import { mesclar, paraQuem } from '../../lib/grupo';
 import { calcular, faltaNoCusto, sugerirAjustes, textoFalta, type Precos } from '../../lib/orcamento';
-import { linkGoogleMaps, modoDaRota, type Rota } from '../../lib/rotas';
+import { linkGoogleMaps, melhorAPe, modoDaRota, temposDosTrechos, textoMinutos, trechoEstimado, type Rota, type Trecho } from '../../lib/rotas';
 import { afinidade, distanciaKm, NOME_CATEGORIA, rotaMapa, textoDistancia, type Gosto, type Lugar, type Periodo } from '../../lib/planejador';
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import {
@@ -582,6 +582,18 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   const doDia = itens.filter((x) => x.it.dia === dia).sort((a, b) => a.it.ordem - b.it.ordem);
   const usados = new Set(itens.map((x) => x.l.id));
   const executar = async (p: Promise<unknown>) => (await p, recarregar());
+  // 29/12 (fundadora): tempo a pé e de carro entre as paradas, pelas ruas; o dia começa na hospedagem, se ela tiver lugar no mapa.
+  const hotel = v.hospedagem?.lat != null && v.hospedagem?.lon != null ? { id: 'hotel', lat: v.hospedagem.lat, lon: v.hospedagem.lon } : null;
+  const sequencia = [...(hotel ? [hotel] : []), ...doDia.map(({ l }) => l).filter(temCoord).map((l) => ({ id: l.id, lat: l.lat as number, lon: l.lon as number }))];
+  const chaveSeq = sequencia.map((p) => p.id).join('>');
+  const [trechos, setTrechos] = useState<Map<string, Trecho>>(new Map());
+  useEffect(() => {
+    const par = (i: number) => `${sequencia[i]!.id}>${sequencia[i + 1]!.id}`;
+    setTrechos(new Map(sequencia.slice(0, -1).map((a, i) => [par(i), trechoEstimado(a, sequencia[i + 1]!)])));
+    let vivo = true;
+    void temposDosTrechos(sequencia).then((ts) => { if (vivo && ts.length) setTrechos(new Map(ts.map((t, i) => [par(i), t]))); });
+    return () => { vivo = false; };
+  }, [chaveSeq]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cabeçalho do dia (D-049): data por extenso e um resumo que dá para entender de relance.
   const data = new Date(`${v.viagem.data_ida}T12:00:00Z`);
   data.setUTCDate(data.getUTCDate() + dia - 1);
@@ -592,7 +604,6 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   let maiorTrecho = 0;
   for (let i = 0; i < doDia.length - 1; i++) { const a2 = doDia[i]!.l; const b2 = doDia[i + 1]!.l; if (temCoord(a2) && temCoord(b2)) { const d = distanciaKm(a2, b2); andando += d; maiorTrecho = Math.max(maiorTrecho, d); } }
   const resumo = [doDia.length ? `${doDia.length} ${doDia.length === 1 ? 'parada' : 'paradas'}` : null, andando > 0 ? `${textoDistancia(andando).replace(' em linha reta', '')} entre elas` : null, dia === 1 ? 'dia de chegada' : dia === v.viagem.noites + 1 ? 'dia de volta' : null].filter(Boolean).join(' · ');
-  const minutos = (km: number) => Math.max(1, Math.round((km * 1000) / 80));
 
   return (
     <section style={{ marginTop: '14px' }}>
@@ -614,10 +625,17 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
 
       {pode && !v.offline ? <EntradaBaralho v={v} usados={usados} /> : null}
       {dia > 1 ? <CafeDaManha v={v} dia={dia} primeira={doDia[0]?.l ?? null} usados={usados} pode={pode} recarregar={recarregar} refeicoes={grupo?.refeicoes} /> : null}
+      {doDia.length ? (hotel && trechos.get(`hotel>${doDia[0]!.l.id}`)
+        ? <div className="trecho-hotel"><span>Da hospedagem</span><LinhaTrecho t={trechos.get(`hotel>${doDia[0]!.l.id}`)!} de={hotel} para={doDia[0]!.l as { lat: number; lon: number }} /></div>
+        : !hotel && pode && !v.offline && temCoord(doDia[0]!.l)
+          ? <button type="button" className="r-btn trecho-convite" onClick={() => navegar(`/viagem/${v.viagem.id}?aba=hospedagem`)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V8l9-5 9 5v12M9 20v-6h6v6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+              <span>Mande o link da hospedagem e veja o tempo até cada lugar.</span>
+            </button>
+          : null) : null}
       <ol aria-label={`Paradas do dia ${dia}`} style={{ listStyle: 'none', margin: '14px 0 0', padding: 0 }}>
         {doDia.map(({ it, l }, i) => {
           const prox = doDia[i + 1]?.l;
-          const km = temCoord(l) && temCoord(prox) ? distanciaKm(l, prox) : null;
           const preco = precoTexto(l);
           const precoReal = !/não confirmado|não informado/i.test(preco.texto);
           const motivos = grupo ? afinidade(l, grupo).motivos : [];
@@ -704,12 +722,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                     </div>
                   ) : null}
                 </article>
-                {km !== null && prox ? (
-                  <a href={rotaMapa(l as { lat: number; lon: number }, prox as { lat: number; lon: number }, km <= 1.5 ? 'walking' : 'transit')} target="_blank" rel="noreferrer"
-                    style={{ display: 'flex', alignItems: 'center', minHeight: '36px', fontSize: '12px', color: 'var(--texto-sec)', textDecoration: 'none' }}>
-                    {km <= 1.5 ? `${textoDistancia(km).replace(' em linha reta', '')} · cerca de ${minutos(km)} min a pé` : `${textoDistancia(km).replace(' em linha reta', '')} · de carro ou transporte`} · ver rota
-                  </a>
-                ) : null}
+                {prox && trechos.get(`${l.id}>${prox.id}`) ? <LinhaTrecho t={trechos.get(`${l.id}>${prox.id}`)!} de={l as { lat: number; lon: number }} para={prox as { lat: number; lon: number }} /> : null}
               </div>
             </li>
           );
@@ -731,6 +744,26 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   );
 }
 const acao = { minHeight: '36px', padding: '0 10px', border: '1px solid var(--linha)', font: "600 13px 'Inter'" } as const;
+
+/** Trecho entre duas paradas: carro e a pé; o jeito que compensa vem primeiro e em destaque. Toque abre a rota no Google Maps. */
+function LinhaTrecho({ t, de, para }: { t: Trecho; de: { lat: number; lon: number }; para: { lat: number; lon: number } }) {
+  const ape = melhorAPe(t);
+  const pe = <span key="pe" className={`trecho-modo${ape ? ' melhor' : ''}`}><IconeAPe />{textoMinutos(t.aPe)}</span>;
+  const car = <span key="car" className={`trecho-modo${ape ? '' : ' melhor'}`}><IconeCarro />{textoMinutos(t.carro)}</span>;
+  return (
+    <a className="trecho" href={rotaMapa(de, para, ape ? 'walking' : 'driving')} target="_blank" rel="noreferrer"
+      aria-label={`${textoMinutos(t.aPe)} a pé, ${textoMinutos(t.carro)} de carro${t.estimado ? ', estimado' : ''}. Abrir rota`}>
+      {ape ? [pe, car] : [car, pe]}
+      <span className="trecho-km">{t.km < 1 ? `${Math.round(t.km * 1000 / 50) * 50} m` : `${t.km.toFixed(1).replace('.', ',')} km`}</span>
+    </a>
+  );
+}
+function IconeAPe() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor" /><path d="M10 21l2-6-2-3 1-4 4 3 3 1M9 12l-3 2M12 15l3 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+function IconeCarro() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4zM4 16v2h3v-2M17 16v2h3v-2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="8" cy="13" r="1.2" fill="currentColor" /><circle cx="16" cy="13" r="1.2" fill="currentColor" /></svg>;
+}
 
 /** Entrada do "Escolher arrastando" (28/12): três fotos reais da cidade empilhadas. Some se não houver fotos. */
 function EntradaBaralho({ v, usados }: { v: ViagemCompleta; usados: Set<string> }) {

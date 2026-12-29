@@ -49,3 +49,44 @@ export function linkGoogleMaps(pontos: { lat: number; lon: number }[], modo: Mod
   if (meio.length) q.set('waypoints', meio.map(p).join('|'));
   return `https://www.google.com/maps/dir/?${q.toString()}`;
 }
+
+/** Tempo de cada trecho, a pé e de carro, pelas ruas (29/12, fundadora: "quanto tempo andando e de carro"). */
+export interface Trecho { km: number; aPe: number; carro: number; estimado: boolean }
+const cacheTrechos = new Map<string, Trecho[]>();
+
+/** Sem o serviço: estimativa pela distância (ruas ~30% mais longas que a linha reta; 4,8 km/h a pé; 25 km/h de carro na cidade). */
+export function trechoEstimado(a: { lat: number; lon: number }, b: { lat: number; lon: number }): Trecho {
+  const km = linhaRetaKm([[a.lon, a.lat], [b.lon, b.lat]]) * 1.3;
+  return { km, aPe: Math.max(1, Math.round((km / 4.8) * 60)), carro: Math.max(2, Math.round((km / 25) * 60) + 2), estimado: true };
+}
+
+/** Pontos na ordem (até 25). Duas consultas (a pé e de carro) devolvem todos os trechos do dia. */
+export async function temposDosTrechos(pontos: { lat: number; lon: number }[]): Promise<Trecho[]> {
+  if (pontos.length < 2) return [];
+  const pts = pontos.slice(0, 25);
+  const chave = pts.map((p) => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
+  if (cacheTrechos.has(chave)) return cacheTrechos.get(chave)!;
+  const pernas = async (perfil: string) => {
+    try {
+      const r = await fetch(`https://routing.openstreetmap.de/${perfil}/route/v1/driving/${chave}?overview=false`, { signal: AbortSignal.timeout(10_000) });
+      if (!r.ok) return null;
+      const j = (await r.json()) as { code?: string; routes?: { legs: { distance: number; duration: number }[] }[] };
+      return j.code === 'Ok' ? j.routes?.[0]?.legs ?? null : null;
+    } catch { return null; }
+  };
+  const [pe, carro] = await Promise.all([pernas('routed-foot'), pernas('routed-car')]);
+  const lista = pts.slice(0, -1).map((a, i) => {
+    const est = trechoEstimado(a, pts[i + 1]!);
+    const p = pe?.[i]; const c = carro?.[i];
+    if (!p && !c) return est;
+    return { km: (c ?? p)!.distance / 1000, aPe: p ? Math.max(1, Math.round(p.duration / 60)) : est.aPe, carro: c ? Math.max(1, Math.round(c.duration / 60)) : est.carro, estimado: !p || !c };
+  });
+  if (pe && carro) cacheTrechos.set(chave, lista);
+  return lista;
+}
+
+/** Quando andar compensa (até ~20 min a pé). */
+export const melhorAPe = (t: Trecho) => t.aPe <= 20;
+
+/** "1h 10" ou "25 min". */
+export const textoMinutos = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}` : `${m} min`);

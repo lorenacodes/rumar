@@ -583,3 +583,14 @@ html:not(.modo-design) .carimbo-custo-plat button.r-btn.ativo { background: #F6E
 /* 29/12: especial da época (Carnaval...). */
 .epoca-cartao { width: 168px; text-decoration: none; color: inherit; }
 .epoca-resumo { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font: 400 13px/18px 'Inter'; color: var(--texto-sec); }
+
+/* 29/12 (fundadora): tempo entre as paradas, a pé e de carro. */
+.trecho { display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 4px 2px; color: var(--texto-sec); text-decoration: none; font: 600 14px 'Inter'; }
+.trecho-modo { display: inline-flex; align-items: center; gap: 5px; }
+.trecho-modo.melhor { color: #2A211B; }
+.trecho-modo.melhor svg { color: #C8553D; }
+.trecho-km { margin-left: auto; font: 500 13px 'Inter'; color: var(--texto-sec); }
+.trecho-hotel { display: flex; align-items: center; gap: 12px; margin: 12px 0 -6px; padding: 2px 12px; border-radius: 12px; background: #FBF1EA; }
+.trecho-hotel > span { font: 700 13px 'Inter'; color: #B04A33; white-space: nowrap; }
+.trecho-hotel .trecho { flex: 1; }
+html:not(.modo-design) .tela button.r-btn.trecho-convite { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 12px; padding: 8px 12px !important; border: 1.5px dashed #E3B9A6 !important; background: #FBF1EA; color: #B04A33; text-align: left; font: 600 14px/1.3 'Inter'; }
