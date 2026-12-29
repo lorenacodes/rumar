@@ -1818,3 +1818,14 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Leituras iguais ao mesmo tempo dividem uma resposta (`lib/emVoo.ts`); qualquer escrita ou troca de conta invalida. Não é cache.
 - Fotos locais: JPEG progressivo sem perda (mesmos pixels) e miniatura de 320 px (`fotos/mini`) para pinos, selos e cartões pequenos (`srcset`, `sizes=auto`).
 - Porta baixa só a foto da vez e a próxima. Mapa (maplibre) só baixa quando o espaço dele chega perto da tela.
+
+## 29/12/2026 — Desempenho, 2ª etapa (aprovada pela fundadora)
+- Quem tem conta abre direto no perfil; o Início sem conta não é mais desenhado (nem baixa fotos) enquanto a sessão carrega.
+- Fotos do Commons: miniatura direta em larguras padrão, escolhida pelo tamanho na tela (srcset); o link Special:FilePath
+  fica como reserva. Carrossel de capa baixa só a foto da vez e a próxima; a primeira com prioridade.
+- Fotos embutidas de 1280 px ganharam versão de 800 px (fotos/media, 26 arquivos, 2,4 MB a mais no APK).
+- Fotos enviadas: o aparelho gera <nome>.mini.jpg (480 px) ao enviar; grades, carimbos e mapa usam a miniatura.
+  Quem pode ver a original pode ver a miniatura (regra no Storage); a moderação mostra as duas. Sem custo.
+  As 38 fotos antigas seguem sem miniatura (caem na original).
+- Medido (4G lento simulado, CPU 4x): app aberto com conta, LCP 10,0–10,4 s → 5,2–5,5 s. Viagem: fotos baixadas
+  3,75 → 1,37 MB. Descobrir: 6,3 → 3,8 MB.

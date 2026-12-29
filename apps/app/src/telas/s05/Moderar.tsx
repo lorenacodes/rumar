@@ -44,6 +44,7 @@ export function Moderar() {
             {album.map((f) => (
               <article key={f.id} style={{ marginTop: '12px', borderTop: '1px solid var(--linha)', paddingTop: '10px' }}>
                 {f.url ? <img src={f.url} alt="Foto denunciada" style={{ width: '100%', maxHeight: '420px', objectFit: 'contain', background: 'var(--cartao-2)', display: 'block' }} /> : null}
+                {f.mini && f.mini !== f.url ? <img src={f.mini} alt="Miniatura da foto" style={{ width: '96px', height: '96px', objectFit: 'cover', borderRadius: '8px', marginTop: '6px', display: 'block' }} /> : null}
                 <div style={{ fontSize: '14px', marginTop: '6px' }}>{f.denuncias} denúncias{f.legenda ? ` · “${f.legenda}”` : ''}</div>
                 <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
                   <button type="button" className="r-btn" onClick={() => void decidirFotoViagem(f.id, true).then((ok) => ok && setAlbum((l) => l.filter((x) => x.id !== f.id)))} style={{ flex: 1, height: '48px', border: '2px solid var(--vermelho)', color: 'var(--vermelho)', font: "600 15px 'Inter'" }}>Apagar</button>
@@ -62,6 +63,7 @@ export function Moderar() {
               {f.url ? (f.tipo === 'video'
                 ? <video src={f.url} controls playsInline style={{ width: '100%', maxHeight: '420px', background: '#000', display: 'block' }} />
                 : <img src={f.url} alt="Foto enviada" style={{ width: '100%', maxHeight: '420px', objectFit: 'contain', background: 'var(--cartao-2)', display: 'block' }} />) : null}
+              {f.mini && f.mini !== f.url ? <img src={f.mini} alt="Miniatura da foto" style={{ width: '96px', height: '96px', objectFit: 'cover', borderRadius: '8px', marginTop: '6px', display: 'block' }} /> : null}
               <div style={{ fontSize: '14px', lineHeight: '20px', marginTop: '6px' }}>
                 <b>{b?.nome ?? f.place_id}</b> · {f.tipo === 'prato' ? 'prato' : f.tipo === 'video' ? 'vídeo' : 'lugar'} · {new Date(f.created_at).toLocaleDateString('pt-BR')}
                 {f.legenda ? <div>“{f.legenda}”</div> : null}

@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -141,7 +142,7 @@ function Inspiracao() {
               <li key={p.id} style={{ flex: 'none', width: '72%', scrollSnapAlign: 'start', marginLeft: i === 0 ? '20px' : 0, marginRight: i === d.passeios.length - 1 ? '20px' : 0 }}>
                 <button type="button" className="r-btn" onClick={() => navegar(`/descobrir?d=${p.destino_id}`)} aria-label={`${p.titulo}, ${p.cidade}`}
                   style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', width: '100%', height: p.foto ? undefined : '100%', minHeight: '180px', aspectRatio: p.foto ? '4 / 5' : undefined, boxSizing: 'border-box', borderRadius: '18px', overflow: 'hidden', textAlign: 'left', background: FUNDO_TIPO[p.tipo] ?? 'var(--marinho)', color: '#fff' }}>
-                  {p.foto ? <img src={p.foto} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
+                  {p.foto ? <img {...fotoNaMedida(p.foto)} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
                   <span style={{ position: p.foto ? 'absolute' : 'relative', left: 0, right: 0, bottom: 0, padding: '14px', background: p.foto ? 'rgba(11,31,75,.82)' : 'transparent' }}>
                     <span style={{ display: 'block', font: "600 13px/17px 'Inter'", color: 'var(--amarelo)' }}>{[NOME_TIPO[p.tipo] ?? 'Passeio', p.cidade, p.gratis ? 'Grátis' : null].filter(Boolean).join(' · ')}</span>
                     <span style={{ display: 'block', marginTop: '4px', font: "600 18px/22px 'Inter'", letterSpacing: '-0.01em' }}>{p.titulo}</span>
@@ -158,7 +159,7 @@ function Inspiracao() {
           {d.lugares.map((l) => (
             <button key={l.id} type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}`)} aria-label={`${l.nome}, ${l.cidade}`} style={{ display: 'block', width: '100%', textAlign: 'left', padding: 0 }}>
               <span style={{ display: 'block', aspectRatio: '4 / 5', borderRadius: '16px', overflow: 'hidden', background: 'var(--cartao-2)' }}>
-                <img src={l.foto!} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <img {...fotoNaMedida(l.foto!)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               </span>
               <span style={{ display: 'block', marginTop: '8px', font: "600 13px/17px 'Inter'", color: 'var(--azul)' }}>{[l.cidade, l.bairro].filter(Boolean).join(' · ')}</span>
               <b style={{ display: 'block', font: "600 20px/25px 'Inter'", letterSpacing: '-0.02em' }}>{l.nome}</b>

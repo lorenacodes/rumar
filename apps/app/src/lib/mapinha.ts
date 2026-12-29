@@ -1,3 +1,4 @@
+import { assinarComMini } from './miniatura';
 /**
  * Mapinha da cidade (D-155): logo depois de entrar, a pessoa toca nos lugares que quer ver.
  * Vale para qualquer destino: os lugares vêm da RPC `mapinha_da_cidade` (famosos, pouco conhecidos e grátis).
@@ -76,8 +77,9 @@ async function lugaresComFotoDeViajante(destinoId: string): Promise<LugarMapinha
   const lugares = new Map(linhas.map((l) => [l.place_id, { id: l.place_id, nome: l.nome, lat: l.lat, lon: l.lon, categoria: l.categoria, destaque: l.destaque }]));
   const pares = linhas.map((l) => [l.place_id, l.caminho] as const);
   if (!pares.length) return [];
-  const { data: ass } = await supabase.storage.from('fotos-enviadas').createSignedUrls(pares.map(([, c]) => c), 60 * 60 * 6);
-  const url = new Map((ass ?? []).map((x) => [x.path, x.signedUrl]));
+  // Foto no alfinete do mapa: a miniatura basta.
+  const ass = await assinarComMini('fotos-enviadas', pares.map(([, c]) => c));
+  const url = new Map([...ass].map(([c, u]) => [c, u.mini]));
   return pares.map(([id, c]) => { const l = lugares.get(id)!; return { id: `v-${id}`, place_id: id, nome: l.nome, lat: l.lat, lon: l.lon, foto: url.get(c) ?? null, texto: l.destaque, categoria: l.categoria, tipo: 'viajantes' as const, fonte: 'Foto de quem foi', fonte_url: null }; })
     .filter((l) => l.foto && Number.isFinite(l.lat) && Number.isFinite(l.lon));
 }

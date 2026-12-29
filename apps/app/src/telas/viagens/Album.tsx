@@ -23,7 +23,7 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
     if (album === null) { setFotos(null); return; }
     const dono = v.viagem.user_id;
     const extras: (FotoDaViagem & { daAvaliacao?: boolean })[] = (todas.get(v.viagem.id) ?? []).filter((f) => !album.some((a) => a.id === f.id))
-      .map((f) => ({ id: f.id, user_id: dono, caminho: '', tipo: 'foto', legenda: null, place_id: f.place_id, created_at: '', url: f.url, minha: dono === sessao.data.session?.user.id, daAvaliacao: true }));
+      .map((f) => ({ id: f.id, user_id: dono, caminho: '', tipo: 'foto', legenda: null, place_id: f.place_id, created_at: '', url: f.url, mini: f.url, minha: dono === sessao.data.session?.user.id, daAvaliacao: true }));
     setFotos([...album, ...extras]);
   });
   useEffect(carregar, [v.viagem.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,7 +72,7 @@ export function AlbumDaViagem({ v, lugares, pode, recarregar }: { v: ViagemCompl
             <button key={f.id} type="button" className="r-btn" onClick={() => setVendo(f)} aria-label={f.legenda ?? `Foto de ${nome(f.user_id)}`} style={{ padding: 0, position: 'relative' }}>
               {f.tipo === 'video'
                 ? <video src={f.url} muted playsInline preload="metadata" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block', background: '#000' }} />
-                : <img src={f.url} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />}
+                : <img src={f.mini} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />}
               {f.tipo === 'video' ? <span style={{ position: 'absolute', right: '4px', bottom: '4px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(0,0,0,.6)', color: '#fff', fontSize: '10px' }}>Vídeo</span> : null}
             </button>
           ))}

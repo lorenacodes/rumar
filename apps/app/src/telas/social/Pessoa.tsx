@@ -1,3 +1,5 @@
+import { assinarComMini } from '../../lib/miniatura';
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { Logo } from '../../ui/logo';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -377,7 +379,7 @@ export function Pessoa() {
               {extras.map((c, i) => (
                 <li key={c.destinoId} className={`c${(grade.length + i) % 3}`}>
                   <button type="button" className="r-btn" onClick={() => setCarimboLugar(c)} aria-label={`${c.cidade}: abrir`}>
-                    <span className="perfil-carimbo-foto">{c.foto ? <img src={c.foto} alt="" loading="lazy" /> : <FotoLugar id={c.cidade} proporcao="1" credito={false} compacto />}</span>
+                    <span className="perfil-carimbo-foto">{c.foto ? <img {...fotoNaMedida(c.foto)} alt="" loading="lazy" /> : <FotoLugar id={c.cidade} proporcao="1" credito={false} compacto />}</span>
                     <span className="perfil-carimbo-t">
                       <b>{c.cidade}</b>
                       <small>{new Date(c.data).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}</small>
@@ -462,9 +464,9 @@ async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
   for (const f of (ft.data ?? []) as { place_id: string; caminho: string; tipo: string | null }[]) { const d = destDoLugar.get(f.place_id); if (d && f.tipo !== 'video' && !caminhoDe.has(d)) caminhoDe.set(d, f.caminho); }
   const urls = new Map<string, string>();
   if (caminhoDe.size) {
-    const { data: ass } = await supabase.storage.from('fotos-enviadas').createSignedUrls([...caminhoDe.values()], 60 * 60 * 6);
-    const porCaminho = new Map((ass ?? []).map((x) => [x.path, x.signedUrl]));
-    for (const [d, c] of caminhoDe) { const u = porCaminho.get(c); if (u) urls.set(d, u); }
+    // Carimbo pequeno: usa a miniatura (cai na original se não houver).
+    const porCaminho = await assinarComMini('fotos-enviadas', [...caminhoDe.values()]);
+    for (const [d, c] of caminhoDe) { const u = porCaminho.get(c)?.mini; if (u) urls.set(d, u); }
   }
   const { data: ds } = await supabase.from('destinos').select('id, nome, lat, lon, pais').in('id', [...primeira.keys()]);
   return ((ds ?? []) as { id: string; nome: string; lat: number | null; lon: number | null; pais: string }[])
@@ -768,10 +770,10 @@ function ProximosDestinos({ planos, hoje, topo, agora, eu: souEu }: { planos: Vi
       <section aria-label="Próximos destinos" style={{ marginTop: '22px' }}>
         <div className="perfil-secao-cab"><h2 className="perfil-h2">{agora ? 'Viajando agora' : todas.length > 1 ? 'Suas próximas viagens' : 'Sua próxima viagem'}</h2>{todas.length > 1 && !agora ? <span className="qtd">{todas.length}</span> : null}<button type="button" className="r-btn perfil-ver" onClick={() => navegar('/viagens')}>Ver todas</button></div>
         <div className="vg-carrossel" role="list" aria-label="Próximas viagens">
-          {todas.map((v) => (
+          {todas.map((v, k) => (
             <div role="listitem" key={v.id}>
               <button type="button" className="r-btn vg-alto" onClick={() => navegar(`/viagem/${v.id}?aba=roteiro`)} aria-label={`Ver a viagem para ${v.destino}`}>
-                <FotoLugar id={v.destino} proporcao="4 / 3" credito={false} compacto />
+                <FotoLugar id={v.destino} proporcao="4 / 3" credito={false} compacto prioridade={k === 0} />
                 <span className="vg-selo">{selo(v)}</span>
                 <span className="vg-alto-pe"><b>{v.destino.split(',')[0]}</b><small>{periodo(v.data_ida, v.noites)}</small></span>
               </button>
@@ -786,7 +788,7 @@ function ProximosDestinos({ planos, hoje, topo, agora, eu: souEu }: { planos: Vi
       <h2 className="perfil-h2" style={{ marginBottom: '8px' }}>{agora ? 'Viajando agora' : souEu ? 'Sua próxima viagem' : 'Próxima viagem'}</h2>
       {topo && primeira ? (
         <button type="button" className="r-btn perfil-proxima" onClick={() => navegar(`/viagem/${primeira.id}?aba=roteiro`)} aria-label={`Ver a viagem para ${primeira.destino}`}>
-          <FotoLugar id={primeira.destino} proporcao="16 / 9" credito={false} compacto />
+          <FotoLugar id={primeira.destino} proporcao="16 / 9" credito={false} compacto prioridade />
           <span className="perfil-proxima-texto">
             <b>{primeira.destino.split(',')[0]}</b>
             <span>{quando}</span>

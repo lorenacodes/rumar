@@ -4,10 +4,11 @@
  * (aí ela entra na fila de moderação, como as outras fotos de lugares).
  */
 import { duracao, enviarFoto, preparar, VIDEO_MAX_MB, VIDEO_MAX_SEGUNDOS } from './fotosEnviadas';
+import { assinarComMini, comMini, enviarMini } from './miniatura';
 import { supabase } from './supabase';
 
 const BALDE = 'fotos-viagem';
-export interface FotoDaViagem { id: string; user_id: string; caminho: string; tipo: 'foto' | 'video'; legenda: string | null; place_id: string | null; created_at: string; url: string; minha: boolean }
+export interface FotoDaViagem { id: string; user_id: string; caminho: string; tipo: 'foto' | 'video'; legenda: string | null; place_id: string | null; created_at: string; url: string; mini: string; minha: boolean }
 
 /** Nulo quando o álbum não está disponível (tabela ainda não criada): a tela esconde a seção. */
 export async function fotosDaViagem(tripId: string): Promise<FotoDaViagem[] | null> {
@@ -15,11 +16,10 @@ export async function fotosDaViagem(tripId: string): Promise<FotoDaViagem[] | nu
   const uid = s.session?.user.id;
   const { data, error } = await supabase.from('viagem_fotos').select('id, user_id, caminho, tipo, legenda, place_id, created_at').eq('trip_id', tripId).order('created_at', { ascending: false }).limit(200);
   if (error) return null;
-  const linhas = (data ?? []) as Omit<FotoDaViagem, 'url' | 'minha'>[];
+  const linhas = (data ?? []) as Omit<FotoDaViagem, 'url' | 'mini' | 'minha'>[];
   if (!linhas.length) return [];
-  const { data: urls } = await supabase.storage.from(BALDE).createSignedUrls(linhas.map((l) => l.caminho), 60 * 60 * 6);
-  const mapa = new Map((urls ?? []).filter((u) => u.signedUrl && u.path).map((u) => [u.path!, u.signedUrl as string]));
-  return linhas.filter((l) => mapa.has(l.caminho)).map((l) => ({ ...l, url: mapa.get(l.caminho)!, minha: l.user_id === uid }));
+  const mapa = await assinarComMini(BALDE, linhas.map((l) => l.caminho));
+  return linhas.filter((l) => mapa.has(l.caminho)).map((l) => ({ ...l, ...mapa.get(l.caminho)!, minha: l.user_id === uid }));
 }
 
 export async function postarNaViagem(tripId: string, arquivo: File, opcoes: { legenda?: string; placeId?: string | null; tambemNoLugar?: boolean } = {}): Promise<{ ok: true } | { ok: false; mensagem: string }> {
@@ -44,9 +44,10 @@ export async function postarNaViagem(tripId: string, arquivo: File, opcoes: { le
   const caminho = `${uid}/${tripId}_${crypto.randomUUID()}.${ext}`;
   const up = await supabase.storage.from(BALDE).upload(caminho, blob, { contentType: tipo, upsert: false });
   if (up.error) return { ok: false, mensagem: 'Não deu para enviar. Confira a internet e tente de novo.' };
+  if (!video) await enviarMini(BALDE, caminho, blob);
   const { error } = await supabase.from('viagem_fotos').insert({ trip_id: tripId, user_id: uid, caminho, tipo: video ? 'video' : 'foto', legenda: opcoes.legenda?.trim() || null, place_id: opcoes.placeId ?? null });
   if (error) {
-    await supabase.storage.from(BALDE).remove([caminho]);
+    await supabase.storage.from(BALDE).remove(comMini([caminho]));
     return { ok: false, mensagem: /Limite/.test(error.message) ? 'Você chegou ao limite de 60 fotos por dia.' : 'Não deu para postar na viagem.' };
   }
   // Também na página do lugar (vai para a moderação; a pessoa já declarou que a foto é dela).
@@ -56,5 +57,5 @@ export async function postarNaViagem(tripId: string, arquivo: File, opcoes: { le
 
 export async function apagarDaViagem(f: FotoDaViagem) {
   await supabase.from('viagem_fotos').delete().eq('id', f.id);
-  if (f.minha) await supabase.storage.from(BALDE).remove([f.caminho]);
+  if (f.minha) await supabase.storage.from(BALDE).remove(comMini([f.caminho]));
 }

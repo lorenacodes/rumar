@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -68,7 +69,7 @@ export function LugaresEFotos({ userId, eu, amados, primeiro, destinos }: { user
         {itens.map((it) => (
           <li key={it.chave}>
                         <button type="button" className="r-btn lf-cartao" onClick={() => setVendo(it)} aria-label={`${it.nome}${it.fotos.length ? `, ${it.fotos.length} ${it.fotos.length === 1 ? 'foto' : 'fotos'}` : ''}${it.nota ? `, nota ${it.nota} de 5` : ''}`}>
-              {it.capa ? <img src={it.capa} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <span className="lf-sem"><FotoLugar id={it.nome} proporcao="4/5" credito={false} compacto /></span>}
+              {it.capa ? <img {...fotoNaMedida(it.capa)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /> : <span className="lf-sem"><FotoLugar id={it.nome} proporcao="4/5" credito={false} compacto /></span>}
               {it.fotos.length > 1 ? <span className="lf-qtd">{it.fotos.length}</span> : null}
               {it.selo ? <span className="lf-selo">{it.selo}</span> : null}
               <span className="lf-rot">

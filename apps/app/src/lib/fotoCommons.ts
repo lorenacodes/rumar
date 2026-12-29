@@ -34,19 +34,50 @@ export function fotoRapida(url: string): string {
   return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${cod}/${w}px-${cod}${png}`;
 }
 
+/** Nome do arquivo do Commons num link Special:FilePath, ou null. */
+function nomeCommons(url: string): string | null {
+  const m = url.match(/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^?#]+)/i);
+  return m ? decodeURIComponent(m[1]!).replace(/ /g, '_') : null;
+}
+
+function miniatura(nome: string, w: number): string {
+  const h = md5(nome), cod = encodeURIComponent(nome);
+  const png = /\.(svg|tiff?)$/i.test(nome) ? '.png' : '';
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${cod}/${w}px-${cod}${png}`;
+}
+
+/**
+ * Atributos de <img> para uma foto do Commons: miniatura direta (sem os dois redirecionamentos do link Special:FilePath)
+ * em larguras padrão, e o navegador escolhe pelo tamanho na tela (`sizes="auto"` em imagens com loading="lazy").
+ * Uma cartinha de 52 px baixa 250 px, não 960. Outros links voltam iguais. Se a miniatura falhar, o resgate abaixo
+ * volta para o link original.
+ */
+export function fotoNaMedida(url: string, sizes = 'auto, 100vw'): { src: string; srcSet?: string; sizes?: string } {
+  const nome = nomeCommons(url);
+  if (!nome) return { src: url };
+  return { src: miniatura(nome, 960), srcSet: PADRAO.map((w) => `${miniatura(nome, w)} ${w}w`).join(', '), sizes };
+}
+
+/** Miniatura direta do servidor de imagens → link original do Commons (para o resgate). */
+function originalDaMiniatura(url: string): string | null {
+  const m = url.match(/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\/\d+px-/i);
+  return m ? `https://commons.wikimedia.org/wiki/Special:FilePath/${m[1]}?width=640` : null;
+}
+
 /**
  * Para qualquer <img> do app: se a miniatura direta falhar, tenta o link original do Commons; se o original falhar,
- * tenta a miniatura. Ligado uma vez no início (main.tsx).
+ * tenta a miniatura. Uma tentativa só; depois o erro segue para a tela (que tira a foto). Ligado uma vez (main.tsx).
  */
 export function ligarResgateDeFotos(): void {
   document.addEventListener('error', (e) => {
     const img = e.target;
     if (!(img instanceof HTMLImageElement) || img.dataset.resgate) return;
     const src = img.currentSrc || img.src;
-    if (/commons\.wikimedia\.org\/wiki\/Special:FilePath\//i.test(src)) {
-      img.dataset.resgate = '1';
-      e.stopImmediatePropagation();
-      img.src = fotoRapida(src);
-    }
+    const outro = /commons\.wikimedia\.org\/wiki\/Special:FilePath\//i.test(src) ? fotoRapida(src) : originalDaMiniatura(src);
+    if (!outro || outro === src) return;
+    img.dataset.resgate = '1';
+    e.stopImmediatePropagation();
+    img.removeAttribute('srcset');
+    img.src = outro;
   }, true);
 }

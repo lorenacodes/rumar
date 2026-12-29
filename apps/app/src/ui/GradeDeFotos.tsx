@@ -20,7 +20,7 @@ export function GradeDeFotos({ userId, vazio, max, minhas = false }: { userId: s
             <button type="button" className="r-btn" onClick={() => setVendo(f)} aria-label={f.titulo ? `Foto em ${f.titulo}` : 'Foto'} style={{ padding: 0, position: 'relative', borderRadius: '6px', overflow: 'hidden' }}>
               {f.tipo === 'video'
                 ? <video src={f.url} muted playsInline preload="metadata" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block', background: '#000' }} />
-                : <img src={f.url} alt="" loading="lazy" onError={() => setFotos((l) => l?.filter((x) => x !== f) ?? null)} style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />}
+                : <img src={f.mini} alt="" loading="lazy" onError={() => setFotos((l) => l?.filter((x) => x !== f) ?? null)} style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />}
             </button>
           </div>
         ))}

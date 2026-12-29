@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -48,7 +49,7 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
       <div className="experiencias-grade" style={{ display: 'grid', gap: '10px', marginTop: '10px' }}>
         {vistas.map((e) => (
           <article key={e.id} aria-label={e.titulo} style={{ padding: fotos.get(e.id) ? '0 16px 14px' : '14px 16px', borderRadius: '18px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07)', overflow: 'hidden' }}>
-            {fotos.get(e.id) ? <img src={fotos.get(e.id)} alt="" loading="lazy" onError={() => setFotos((m) => { const n = new Map(m); n.delete(e.id); return n; })} style={{ display: 'block', width: 'calc(100% + 32px)', margin: '0 -16px 12px', aspectRatio: '16 / 9', objectFit: 'cover' }} /> : null}
+            {fotos.get(e.id) ? <img {...fotoNaMedida(fotos.get(e.id)!)} alt="" loading="lazy" onError={() => setFotos((m) => { const n = new Map(m); n.delete(e.id); return n; })} style={{ display: 'block', width: 'calc(100% + 32px)', margin: '0 -16px 12px', aspectRatio: '16 / 9', objectFit: 'cover' }} /> : null}
             <div style={{ font: "600 13px/17px 'Inter'", color: 'var(--azul)' }}>
               {[NOME_TIPO[e.tipo] ?? 'Experiência', e.bateVolta ? `Bate-volta · ${e.bateVolta}, ${e.km} km` : null].filter(Boolean).join(' · ')}
             </div>

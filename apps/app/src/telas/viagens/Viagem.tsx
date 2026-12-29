@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1074,7 +1075,7 @@ function PertoDoRoteiro({ v, centro, doRoteiro, pode, recarregar }: { v: ViagemC
             {/* 27/12: sem foto, sem quadrado com letra (parecia inacabado). */}
             {h.foto && !semFoto.includes(h.id) ? (
               <span className="perto-foto" aria-hidden="true" style={{ flex: 'none', width: '72px', height: '72px', borderRadius: '12px', overflow: 'hidden', background: 'var(--cartao-2)' }}>
-                <img src={h.foto} alt="" loading="lazy" onError={() => setSemFoto((l) => [...l, h.id])} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img {...fotoNaMedida(h.foto)} alt="" loading="lazy" onError={() => setSemFoto((l) => [...l, h.id])} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </span>
             ) : null}
             <span style={{ flex: 1, minWidth: 0 }}>
@@ -1232,7 +1233,7 @@ function AbaHospedagem({ v, itens, pode, recarregar, destino }: { v: ViagemCompl
           <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
             {lista.map(({ h, km }) => (
               <li key={h.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--linha)' }}>
-                {h.foto ? <img src={h.foto} alt={`Foto do ${h.nome}`} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }} /> : null}
+                {h.foto ? <img {...fotoNaMedida(h.foto)} alt={`Foto do ${h.nome}`} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }} /> : null}
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginTop: '6px' }}>
                   <div style={{ minWidth: 0 }}>
                     <b style={{ font: "600 16px/21px 'Inter'" }}>{h.nome}</b>

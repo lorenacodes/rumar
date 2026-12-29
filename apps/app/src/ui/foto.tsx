@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../lib/fotoCommons';
 import { useEffect, useState, type CSSProperties } from 'react';
 
 import FOTOS_EMBUTIDAS from '../dados/fotos.json';
@@ -28,6 +29,13 @@ const embutidas = FOTOS_EMBUTIDAS as Record<string, Foto>;
 
 /** Miniatura (320 px) da foto embutida, para pinos, selos e cartões pequenos (29/12, desempenho:
  *  um pino de 46 px baixava a foto de 1280 px, até 600 KB). Gerada ao lado da original, em fotos/mini. */
+/** Fotos embutidas que têm versão de 800 px em fotos/media/ (as de 1280 px). Para refazer: redimensionar cada
+ *  public/fotos/*.jpg com 1280 px para 800 px (JPEG 82, progressivo) em public/fotos/media/ e listar aqui. */
+const COM_MEDIA = new Set(["destaque-aracaju.jpg", "destaque-barcelona.jpg", "destaque-bonito.jpg", "destaque-buenos-aires.jpg", "destaque-campos-do-jordao.jpg", "destaque-cascais.jpg", "destaque-fernando-de-noronha.jpg", "destaque-florianopolis.jpg", "destaque-foz-do-iguacu.jpg", "destaque-gramado.jpg", "destaque-lagos.jpg", "destaque-lisboa.jpg", "destaque-londres.jpg", "destaque-maceio.jpg", "destaque-madri.jpg", "destaque-montevideu.jpg", "destaque-nova-york.jpg", "destaque-ouro-preto.jpg", "destaque-paris.jpg", "destaque-penedo.jpg", "destaque-recife.jpg", "destaque-rio-de-janeiro.jpg", "destaque-roma.jpg", "destaque-salvador.jpg", "destaque-santiago.jpg", "destaque-sao-paulo.jpg"]);
+const fotoMedia = (arquivo: string) => `${import.meta.env.BASE_URL}${arquivo.replace(/^fotos\//, 'fotos/media/')}`;
+/** srcset das fotos embutidas: miniatura de 320, média de 800 (quando há) e a original. */
+const srcSetEmbutida = (arquivo: string, src: string) =>
+  [`${fotoMini(arquivo)} 320w`, COM_MEDIA.has(arquivo.replace(/^fotos\//, '')) ? `${fotoMedia(arquivo)} 800w` : null, `${src} 1280w`].filter(Boolean).join(', ');
 export const fotoMini = (arquivo: string) => `${import.meta.env.BASE_URL}${arquivo.replace(/^fotos\//, 'fotos/mini/')}`;
 let doBanco: Promise<Record<string, Foto>> | null = null;
 
@@ -61,7 +69,7 @@ function useFoto(nome: string): Foto | null {
 }
 
 /** Ocupa o espaço da foto do design (o elemento pai precisa ter position). */
-export function FotoDestino({ nome, credito = true }: { nome: string; credito?: boolean }) {
+export function FotoDestino({ nome, credito = true, prioridade = false }: { nome: string; credito?: boolean; prioridade?: boolean }) {
   const foto = useFoto(nome);
   // 1º o arquivo embutido; se faltar, o CDN da Wikimedia; se falhar, fica o fundo do design.
   const fontes = foto ? [foto.arquivo ? `${import.meta.env.BASE_URL}${foto.arquivo}` : null, foto.url].filter((x): x is string => Boolean(x)) : [];
@@ -74,9 +82,11 @@ export function FotoDestino({ nome, credito = true }: { nome: string; credito?: 
         src={src}
         // Cartão pequeno leva a miniatura; o tamanho é decidido pelo navegador (sizes=auto, Chrome 126+ e WebView atual).
         // Onde "auto" não existe, vale 100vw: baixa a grande, como antes.
-        {...(tentativa === 0 && foto.arquivo?.startsWith('fotos/') ? { srcSet: `${fotoMini(foto.arquivo)} 320w, ${src} 1280w`, sizes: 'auto, 100vw' } : {})}
+        {...(tentativa === 0 && foto.arquivo?.startsWith('fotos/') ? { srcSet: srcSetEmbutida(foto.arquivo, src), sizes: prioridade ? '100vw' : 'auto, 100vw' } : {})}
         alt={`Foto de ${nome}`}
-        loading="lazy"
+        // A foto principal da tela (LCP) não espera: carrega já e na frente das outras.
+        loading={prioridade ? 'eager' : 'lazy'}
+        fetchPriority={prioridade ? 'high' : 'auto'}
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setTentativa((t) => t + 1)}
@@ -109,7 +119,7 @@ export function temFoto(nome: string): boolean {
  * Foto do lugar com o aviso discreto quando não há foto conferida: nunca imagem
  * aleatória, nunca espaço quebrado.
  */
-export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto = false }: { id: string; proporcao?: string; credito?: boolean; compacto?: boolean }) {
+export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto = false, prioridade = false }: { id: string; proporcao?: string; credito?: boolean; compacto?: boolean; prioridade?: boolean }) {
   const tem = temFoto(id);
   const base = !tem ? basePorId(id) : null;
   if (base?.foto) return <FotoDaBase url={base.foto} pagina={base.foto_pagina} creditoTexto={base.foto_credito ?? null} nome={base.nome} proporcao={proporcao} credito={credito} />;
@@ -118,7 +128,7 @@ export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto =
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: tem ? 'linear-gradient(155deg,#1F4FD8,#8FB0F5 55%,var(--amarelo))' : 'var(--cartao-2)' }}>
       {tem ? (
-        <FotoDestino nome={id} credito={credito} />
+        <FotoDestino nome={id} credito={credito} prioridade={prioridade} />
       ) : (
         compacto ? (
           // Miniatura: só a inicial, sem texto espremido.
@@ -156,7 +166,7 @@ function FotoDaBase({ url, pagina, creditoTexto, nome, proporcao, credito }: { u
   const [falhou, setFalhou] = useState(false);
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: 'var(--cartao-2)' }}>
-      {!falhou ? <img src={url} alt={`Foto de ${nome}`} loading="lazy" onError={() => setFalhou(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.12) contrast(1.04)' }} /> : null}
+      {!falhou ? <img {...fotoNaMedida(url)} alt={`Foto de ${nome}`} loading="lazy" onError={() => setFalhou(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.12) contrast(1.04)' }} /> : null}
       {credito && pagina && !falhou ? (
         <a href={pagina} target="_blank" rel="noreferrer" style={{ position: 'absolute', right: 0, bottom: 0, padding: '2px 6px', background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: '12px' }}>{creditoTexto ? `Foto: ${creditoTexto}` : 'Foto: Wikimedia Commons (autor e licença)'}</a>
       ) : null}

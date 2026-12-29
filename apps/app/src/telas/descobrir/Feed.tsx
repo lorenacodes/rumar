@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { hojeLocal, fimDaViagem } from '../../lib/datas';
@@ -299,7 +300,7 @@ export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = nul
           const capa = capas.get(c);
           return (
             <button key={c} type="button" className="r-btn mural-selo" aria-pressed={categoria === c} onClick={() => setCategoria(categoria === c ? null : c)}>
-              <span className="mural-selo-borda"><span>{capa?.foto && !quebradas.has(c) ? <img src={capa.foto} alt="" loading="lazy" onError={() => setQuebradas((q) => new Set(q).add(c))} /> : CATEGORIAS_LUGAR[c].nome[0]}</span></span>
+              <span className="mural-selo-borda"><span>{capa?.foto && !quebradas.has(c) ? <img {...fotoNaMedida(capa.foto)} alt="" loading="lazy" onError={() => setQuebradas((q) => new Set(q).add(c))} /> : CATEGORIAS_LUGAR[c].nome[0]}</span></span>
               {CATEGORIAS_LUGAR[c].nome.split(' ')[0]}
             </button>
           );
@@ -384,7 +385,7 @@ export function ConviteCuriosidades() {
   return (
     <button type="button" className="r-btn convite-curiosidades" onClick={() => navegar(`/curiosos?c=${c.id}`)} aria-label={`Curiosidades do mundo: ${c.nome}`}
       style={{ position: 'relative', display: 'block', width: '100%', height: '150px', marginTop: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)', textAlign: 'left' }}>
-      <img src={c.foto} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'saturate(1.1) contrast(1.05) brightness(0.8)' }} onError={() => setC(null)} />
+      <img {...fotoNaMedida(c.foto)} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'saturate(1.1) contrast(1.05) brightness(0.8)' }} onError={() => setC(null)} />
       <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '30px 14px 12px', background: 'linear-gradient(transparent, rgba(6,14,36,.85))', color: '#fff' }}>
         <span style={{ display: 'block', font: "600 13px/17px 'Inter'", color: 'var(--amarelo)' }}>Curiosidades do mundo</span>
         <span style={{ display: 'block', font: "600 19px/23px 'Inter'", letterSpacing: '-0.02em' }}>{c.nome}</span>

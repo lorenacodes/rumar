@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
 import { experienciasPerto, type Experiencia } from '../../lib/experiencias';
 import { useEffect, useRef, useState } from 'react';
@@ -20,7 +21,7 @@ function Ficha({ c, n, primeira }: { c: Curiosidade; n: number; primeira: boolea
   return (
     <article className="ficha" aria-label={c.nome}>
       <div className="ficha-foto">
-        {!falhou ? <img src={c.foto} alt={`Foto de ${c.nome}`} loading={primeira ? 'eager' : 'lazy'} onError={() => setFalhou(true)} /> : null}
+        {!falhou ? <img {...fotoNaMedida(c.foto)} alt={`Foto de ${c.nome}`} loading={primeira ? 'eager' : 'lazy'} onError={() => setFalhou(true)} /> : null}
         {c.foto_pagina ? <a href={c.foto_pagina} target="_blank" rel="noreferrer">Foto: Wikimedia Commons</a> : null}
       </div>
       <div className="ficha-etiqueta">

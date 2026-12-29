@@ -24,3 +24,14 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 
 // Entrar, sair ou trocar de conta: nada do que estava no ar vale mais.
 supabase.auth.onAuthStateChange(() => houveEscrita());
+
+/** Há sessão guardada neste aparelho? Leitura síncrona, para decidir a rota antes de desenhar
+ *  (quem já entrou não vê, nem por um instante, a tela de quem não tem conta). Não valida o token. */
+export function haSessaoGuardada(): boolean {
+  try {
+    const chave = `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`;
+    return typeof localStorage !== 'undefined' && localStorage.getItem(chave) !== null;
+  } catch {
+    return false;
+  }
+}

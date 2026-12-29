@@ -3,11 +3,12 @@
  * aparece na hora (D-072); com 2 denúncias sai do ar e volta para a moderação. Crédito público: só o @.
  * Fotos do Google Places (opcional, com teto mensal) vêm da função "foto-google".
  */
+import { assinarComMini, comMini, enviarMini } from './miniatura';
 import { supabase } from './supabase';
 
 export interface FotoEnviada { id: string; place_id: string; caminho: string; tipo: 'lugar' | 'prato' | 'video'; legenda: string | null; usuario: string | null; url: string }
 export interface FotoGoogle { url: string; autores: { nome: string; link: string | null }[] }
-export interface Pendente { id: string; place_id: string; caminho: string; tipo: 'lugar' | 'prato' | 'video'; legenda: string | null; created_at: string; url: string }
+export interface Pendente { id: string; place_id: string; caminho: string; tipo: 'lugar' | 'prato' | 'video'; legenda: string | null; created_at: string; url: string; mini: string }
 
 const BALDE = 'fotos-enviadas';
 const cache = new Map<string, FotoEnviada[]>();
@@ -77,10 +78,11 @@ export async function enviarFoto(placeId: string, arquivo: File, tipo: 'lugar' |
   const caminho = `${uid}/${crypto.randomUUID()}.${ext}`;
   const up = await supabase.storage.from(BALDE).upload(caminho, blob, { contentType: tipoArquivo, upsert: false });
   if (up.error) return { ok: false, mensagem: 'Não deu para enviar a foto. Confira a internet e tente de novo.' };
+  if (!video) await enviarMini(BALDE, caminho, blob);
   const { error } = await supabase.from('fotos_enviadas').insert({ place_id: placeId, user_id: uid, caminho, tipo: video ? 'video' : tipo, legenda: legenda.trim() || null, declaracoes: true, avaliacao_id: avaliacaoId });
   cache.delete(placeId);
   if (error) {
-    await supabase.storage.from(BALDE).remove([caminho]);
+    await supabase.storage.from(BALDE).remove(comMini([caminho]));
     return { ok: false, mensagem: /Limite/.test(error.message) ? 'Você chegou ao limite de 20 fotos por dia.' : /Até 3/.test(error.message) ? 'Até 3 fotos ou vídeos por avaliação.' : 'Não deu para registrar a foto.' };
   }
   return { ok: true };
@@ -96,7 +98,7 @@ export async function minhasFotos(placeId: string): Promise<{ id: string; status
 
 export async function apagarMinhaFoto(id: string, caminho: string) {
   await supabase.from('fotos_enviadas').delete().eq('id', id);
-  await supabase.storage.from(BALDE).remove([caminho]);
+  await supabase.storage.from(BALDE).remove(comMini([caminho]));
   cache.clear();
 }
 
@@ -107,9 +109,10 @@ export async function souModerador(): Promise<boolean> {
 }
 export async function filaDeModeracao(): Promise<Pendente[]> {
   const { data } = await supabase.from('fotos_enviadas').select('id, place_id, caminho, tipo, legenda, created_at').eq('status', 'pendente').order('created_at').limit(50);
-  const linhas = (data ?? []) as Omit<Pendente, 'url'>[];
-  const urls = await assinar(linhas.map((l) => l.caminho));
-  return linhas.map((l) => ({ ...l, url: urls.get(l.caminho) ?? '' }));
+  const linhas = (data ?? []) as Omit<Pendente, 'url' | 'mini'>[];
+  // A moderação vê também a miniatura (é ela que aparece nas grades): as duas precisam estar certas.
+  const urls = await assinarComMini(BALDE, linhas.map((l) => l.caminho));
+  return linhas.map((l) => ({ ...l, url: urls.get(l.caminho)?.url ?? '', mini: urls.get(l.caminho)?.mini ?? '' }));
 }
 export async function moderar(id: string, status: 'aprovada' | 'recusada'): Promise<boolean> {
   const { error } = await supabase.from('fotos_enviadas').update({ status, moderada_em: new Date().toISOString() }).eq('id', id);
@@ -118,13 +121,12 @@ export async function moderar(id: string, status: 'aprovada' | 'recusada'): Prom
 }
 
 /** Fotos de álbum de viagem com 2+ denúncias (somem para os outros até a decisão). */
-export async function fotosViagemDenunciadas(): Promise<{ id: string; trip_id: string; caminho: string; legenda: string | null; denuncias: number; url: string }[]> {
+export async function fotosViagemDenunciadas(): Promise<{ id: string; trip_id: string; caminho: string; legenda: string | null; denuncias: number; url: string; mini: string }[]> {
   const { data } = await supabase.rpc('fotos_viagem_denunciadas');
   const linhas = (data ?? []) as { id: string; trip_id: string; caminho: string; legenda: string | null; denuncias: number }[];
   if (!linhas.length) return [];
-  const { data: urls } = await supabase.storage.from('fotos-viagem').createSignedUrls(linhas.map((l) => l.caminho), 3600);
-  const m = new Map((urls ?? []).filter((u) => u.signedUrl && u.path).map((u) => [u.path!, u.signedUrl as string]));
-  return linhas.map((l) => ({ ...l, denuncias: Number(l.denuncias), url: m.get(l.caminho) ?? '' }));
+  const m = await assinarComMini('fotos-viagem', linhas.map((l) => l.caminho), 3600);
+  return linhas.map((l) => ({ ...l, denuncias: Number(l.denuncias), url: m.get(l.caminho)?.url ?? '', mini: m.get(l.caminho)?.mini ?? '' }));
 }
 /** Manter: tira as denúncias. Apagar: tira a foto do álbum. */
 export async function decidirFotoViagem(id: string, apagar: boolean): Promise<boolean> {

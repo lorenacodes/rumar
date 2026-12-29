@@ -186,7 +186,8 @@ function Comeco() {
   const sessao = useSessao();
   if (sessao === undefined) return null;
   // Sem conta, no app instalado ou no celular (navegador), começa pela porta de entrada (D-157). No computador, pelo site.
-  return sessao ? <Navigate to="/inicio" replace /> : <Navigate to={entradaSemConta()} replace />;
+  // Com conta vai direto ao perfil; passa pelo Início só se há uma viagem a retomar depois de criar a conta.
+  return sessao ? <Navigate to={temDepoisDaConta() ? '/inicio' : '/pessoa/eu'} replace /> : <Navigate to={entradaSemConta()} replace />;
 }
 
 const filhos: RouteObject[] = [

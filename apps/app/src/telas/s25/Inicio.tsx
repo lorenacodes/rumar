@@ -1,3 +1,5 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
+import { haSessaoGuardada } from '../../lib/supabase';
 import { Logo } from '../../ui/logo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -193,7 +195,7 @@ export function Curiosos() {
           <div role="listitem" key={c.id} style={{ display: 'contents' }}>
             <button type="button" className="r-btn" onClick={() => navegar(c.mundo ? `/curiosos?c=${c.id}` : `/lugar/${c.id}`)}
               style={{ position: 'relative', flex: 'none', width: '58%', maxWidth: '260px', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '16px', scrollSnapAlign: 'start', background: 'var(--cartao-2)' }}>
-              <img src={c.foto} alt={`Foto de ${c.nome}`} loading="lazy" onError={() => setItens((l) => l.filter((x) => x.id !== c.id))} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.1) contrast(1.05)' }} />
+              <img {...fotoNaMedida(c.foto)} alt={`Foto de ${c.nome}`} loading="lazy" onError={() => setItens((l) => l.filter((x) => x.id !== c.id))} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'saturate(1.1) contrast(1.05)' }} />
               <span style={sombraTexto}>
                 <b style={{ font: "600 17px/22px 'Inter'", overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{c.nome}</b>
                 <span style={{ display: 'block', fontSize: '14px', opacity: 0.92 }}>{c.onde}</span>
@@ -422,6 +424,8 @@ export function Inicio() {
   const [avisoPassagem] = useAvisoDaViagem(viagem && !hoje ? viagem.id : null);
 
   if (vaiParaViagens) return <Navigate to="/pessoa/eu" replace />;
+  // Sessão ainda carregando, mas há conta guardada: espera em vez de desenhar (e baixar fotos) o Início sem conta.
+  if (sessao === undefined && !useDemoInicio && haSessaoGuardada()) return <main className="tela" aria-busy="true" />;
   return (
     <main className="tela" data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>

@@ -1,7 +1,8 @@
 /** Fotos de uma pessoa (D-082): álbuns das viagens que eu posso ver + fotos de lugares publicadas. */
+import { assinarComMini } from './miniatura';
 import { supabase } from './supabase';
 
-export interface FotoDaPessoa { id: string; origem: 'viagem' | 'lugar'; tipo: 'foto' | 'video'; trip_id: string | null; place_id: string | null; titulo: string | null; created_at: string; url: string; balde: string; caminho: string }
+export interface FotoDaPessoa { id: string; origem: 'viagem' | 'lugar'; tipo: 'foto' | 'video'; trip_id: string | null; place_id: string | null; titulo: string | null; created_at: string; url: string; mini: string; balde: string; caminho: string }
 
 async function assinar(balde: string, caminhos: string[]): Promise<Map<string, string>> {
   if (!caminhos.length) return new Map();
@@ -12,15 +13,15 @@ async function assinar(balde: string, caminhos: string[]): Promise<Map<string, s
 export async function fotosDaPessoa(userId: string, limite = 60): Promise<FotoDaPessoa[]> {
   const { data, error } = await supabase.rpc('fotos_da_pessoa', { dono: userId, limite });
   if (error || !data?.length) return [];
-  const linhas = data as Omit<FotoDaPessoa, 'url'>[];
-  const urls = new Map<string, string>();
+  const linhas = data as Omit<FotoDaPessoa, 'url' | 'mini'>[];
+  const urls = new Map<string, { url: string; mini: string }>();
   for (const balde of ['fotos-viagem', 'fotos-enviadas']) {
-    for (const [k, v] of await assinar(balde, linhas.filter((l) => l.balde === balde).map((l) => l.caminho))) urls.set(k, v);
+    for (const [k, v] of await assinarComMini(balde, linhas.filter((l) => l.balde === balde).map((l) => l.caminho))) urls.set(`${balde}/${k}`, v);
   }
   // 29/12 (fundadora viu a mesma foto duas vezes): se o lugar já tem foto da avaliação, a do álbum da viagem não repete.
   const comFotoNaAvaliacao = new Set(linhas.filter((l) => l.origem === 'lugar' && l.place_id).map((l) => l.place_id));
   return linhas.filter((l) => urls.has(`${l.balde}/${l.caminho}`) && !(l.origem === 'viagem' && l.place_id && comFotoNaAvaliacao.has(l.place_id)))
-    .map((l) => ({ ...l, url: urls.get(`${l.balde}/${l.caminho}`)! }));
+    .map((l) => ({ ...l, ...urls.get(`${l.balde}/${l.caminho}`)! }));
 }
 
 /** Até 5 fotos por viagem (para o feed deslizar no cartão). */

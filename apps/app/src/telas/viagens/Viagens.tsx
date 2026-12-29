@@ -1,3 +1,4 @@
+import { fotoNaMedida } from '../../lib/fotoCommons';
 import { useEffect, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { useNavigate } from 'react-router-dom';
@@ -124,7 +125,7 @@ export function Viagens() {
   /** Foto do cartão: a escolhida acima; sem ela (ou se não carregar), a da cidade. */
   const Foto = ({ v, proporcao }: { v: Viagem; proporcao: string }) => {
     const f = fotos.get(v.id);
-    return f && !falhas.has(v.id) ? <img src={f.foto} alt="" loading="lazy" onError={() => setFalhas((x) => new Set(x).add(v.id))} style={{ display: 'block', width: '100%', aspectRatio: proporcao, objectFit: 'cover' }} />
+    return f && !falhas.has(v.id) ? <img {...fotoNaMedida(f.foto)} alt="" loading="lazy" onError={() => setFalhas((x) => new Set(x).add(v.id))} style={{ display: 'block', width: '100%', aspectRatio: proporcao, objectFit: 'cover' }} />
       : <FotoLugar id={v.destino} proporcao={proporcao} credito={false} compacto />;
   };
 
