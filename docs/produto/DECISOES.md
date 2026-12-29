@@ -1790,4 +1790,5 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
     - Números públicos sem contas de teste: notas (também a visão `v_notas_lugares`), gastos, "bem avaliados", "mais queridos", tempo de visita e "querem ir" do feed contam só pessoas reais (contas e2e.* continuam vendo os próprios dados de teste, para os testes). `privado.e_teste`, `public.conta_de_teste`.
     - Aeroporto e rodoviária saem do "Tudo" da cidade (no Rio o 1º lugar era o Aeroporto Santos Dumont); aparecem se a pessoa buscar pelo nome.
     - Limites diários (fotos, álbum e os de `limite_diario`) não furam mais com envios simultâneos (trava por pessoa).
+    - Editar o perfil sem mexer na cidade não apaga mais a cidade de saída (antes gravava vazio e a pessoa caía em "completar cadastro"). `salvarPerfil`.
     - Conferido e certo: mensagens (bloqueio e "quem pode mandar"), feed sem perfil privado, viagens próximas/feitas, banco sem avaliação ou foto órfã.

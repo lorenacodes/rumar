@@ -358,9 +358,11 @@ export async function salvarPerfil(nome: string, origem: Cidade | null): Promise
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return false;
   const cidade = origem ? rotuloCidade(origem) : null;
+  // 29/12: a cidade de saída é obrigatória. Sem cidade escolhida, salva só o nome e mantém a que já estava
+  // (antes gravava vazio e a pessoa caía de novo em "completar cadastro").
   const { error } = await supabase
     .from('profiles')
-    .update({ display_name: nome.trim(), origin_city: cidade, origin: origem })
+    .update(origem ? { display_name: nome.trim(), origin_city: cidade, origin: origem } : { display_name: nome.trim() })
     .eq('user_id', u.user.id);
   // O plano do aparelho passa a sair da mesma cidade.
   if (!error && origem) usePlano.getState().atualizar({ cidade: cidade ?? '', origem });
