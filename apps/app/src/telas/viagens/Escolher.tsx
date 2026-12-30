@@ -1,4 +1,3 @@
-import { fotoNaMedida } from '../../lib/fotoCommons';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { melhorDia, ordenarBaralho, periodoDo } from '../../lib/baralho';
@@ -283,7 +282,7 @@ function Cartao({ l, v, cidade, fotos, fotoIdx = 0, nota, atras = false, previsa
   return (
     <article className={`baralho-cartao${atras ? ' baralho-cartao--atras' : ''}`} data-vizinha={cidade || undefined} aria-hidden={atras} aria-label={atras ? undefined : l.nome}>
       <div className="baralho-foto">
-        {foto ? <img key={foto} {...fotoNaMedida(foto)} alt="" draggable={false} onError={fotoIdx === 0 ? aoFalhar : undefined} /> : temFoto(l.id) ? <FotoLugar id={l.id} proporcao="3 / 4" credito={false} /> : <CapaSemFoto l={l} />}
+        {foto ? <img key={foto} src={foto} alt="" draggable={false} onError={fotoIdx === 0 ? aoFalhar : undefined} /> : temFoto(l.id) ? <FotoLugar id={l.id} proporcao="3 / 4" credito={false} /> : <CapaSemFoto l={l} />}
       </div>
       {fotos.length > 1 && !atras ? (
         <div className="baralho-barras" aria-label={`Foto ${fotoIdx + 1} de ${fotos.length}`}>{fotos.map((f, i) => <span key={f} className={i === fotoIdx ? 'ativa' : ''} />)}</div>
