@@ -8,6 +8,13 @@
 
 ---
 
+## URGENTE
+
+- [ ] **U.1 Pagar a fatura em aberto do Supabase (30/12).** O projeto "bo vair" foi pausado pelo Supabase por fatura
+      não paga. Sem ele o app não abre contas, viagens nem perfis. Onde: painel do Supabase → organização → Billing →
+      Invoices. Depois de pagar, me avise que eu reativo o projeto e rodo os testes.
+
+
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
 - [ ] **0.10 Seções do Início antigo que sumiram (29/12).** "Onde seus amigos estiveram", "Viagens da galera" e "Curiosos"
