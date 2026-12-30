@@ -123,10 +123,11 @@ export function Viagens() {
     })();
   }, [dados]);
   /** Foto do cartão: a escolhida acima; sem ela (ou se não carregar), a da cidade. */
-  const Foto = ({ v, proporcao }: { v: Viagem; proporcao: string }) => {
+  const Foto = ({ v, proporcao, prioridade = false }: { v: Viagem; proporcao: string; prioridade?: boolean }) => {
     const f = fotos.get(v.id);
-    return f && !falhas.has(v.id) ? <img {...fotoNaMedida(f.foto)} alt="" loading="lazy" onError={() => setFalhas((x) => new Set(x).add(v.id))} style={{ display: 'block', width: '100%', aspectRatio: proporcao, objectFit: 'cover' }} />
-      : <FotoLugar id={v.destino} proporcao={proporcao} credito={false} compacto />;
+    // A foto alta do topo é a principal da tela: carrega já e na frente das fileiras de baixo.
+    return f && !falhas.has(v.id) ? <img {...fotoNaMedida(f.foto)} alt="" loading={prioridade ? 'eager' : 'lazy'} fetchPriority={prioridade ? 'high' : 'auto'} onError={() => setFalhas((x) => new Set(x).add(v.id))} style={{ display: 'block', width: '100%', aspectRatio: proporcao, objectFit: 'cover' }} />
+      : <FotoLugar id={v.destino} proporcao={proporcao} credito={false} compacto prioridade={prioridade} />;
   };
 
   if (sessao === null) return <ViagensSemConta />;
@@ -181,7 +182,7 @@ export function Viagens() {
   /** Viagem em foto alta (28/12): selo com a contagem no canto e o destino grande embaixo. */
   const CartaoAlto = ({ v, extra }: { v: Viagem; extra?: string }) => (
     <button type="button" className="r-btn vg-alto" onClick={() => navegar(`/viagem/${v.id}`)} aria-label={`${v.destino}: ${extra ?? situacao(v).texto}`}>
-      <Foto v={v} proporcao="4 / 5" />
+      <Foto v={v} proporcao="4 / 5" prioridade />
       <span className="vg-selo">{rotuloFoto(v)}</span>
       <span className="vg-alto-pe"><b>{v.destino}</b><small>{periodo(v.data_ida, v.noites)}{extra ? ` · ${extra}` : ''}</small></span>
     </button>

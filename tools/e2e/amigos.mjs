@@ -17,10 +17,11 @@ const p = await (await b.newContext({ viewport: { width: 390, height: 1400 } }))
 p.on('pageerror', (e) => erros.push(e.message));
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/entrar'); await p.locator('#email').fill('e2e.bia@bovair.com.br'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })())); await p.getByRole('button', { name: /^Entrar/ }).click(); await p.waitForTimeout(4000);
-// 29/12: "Onde seus amigos estiveram" fica no Início (o Descobrir virou o feed de posts).
-await p.goto(URL + '#/inicio'); await p.waitForTimeout(6000);
+// 29/12: com conta, o Início vira o perfil; "Onde seus amigos estiveram" fica no fim do Descobrir.
+await p.goto(URL + '#/descobrir'); await p.waitForTimeout(6000);
 const faixa = p.getByRole('list', { name: 'Onde seus amigos estiveram' });
-confere('Início: "Onde seus amigos estiveram" com cartão', (await faixa.getByRole('listitem').count()) > 0);
+await faixa.scrollIntoViewIfNeeded({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
+confere('Descobrir: "Onde seus amigos estiveram" com cartão', (await faixa.getByRole('listitem').count()) > 0);
 await faixa.getByRole('button').first().click(); await p.waitForTimeout(5000);
 const t = await p.locator('main').innerText();
 confere('abre a viagem da amiga', /Olinda/.test(t));
