@@ -10,7 +10,7 @@
 
 ## URGENTE
 
-- [ ] **U.1 Pagar a fatura em aberto do Supabase (30/12).** O projeto "bo vair" foi pausado pelo Supabase por fatura
+- [x] **U.1 Pagar a fatura em aberto do Supabase (30/12).** Pago e projeto reativado em 30/12. O projeto "bo vair" foi pausado pelo Supabase por fatura
       não paga. Sem ele o app não abre contas, viagens nem perfis. Onde: painel do Supabase → organização → Billing →
       Invoices. Depois de pagar, me avise que eu reativo o projeto e rodo os testes.
 

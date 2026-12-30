@@ -1,3 +1,4 @@
+import { linhaDoMeuPerfil } from './meuPerfil';
 import { supabase } from './supabase';
 
 /**
@@ -8,7 +9,7 @@ let cache: { uid: string; ok: boolean } | null = null;
 
 export async function perfilCompleto(uid: string): Promise<boolean> {
   if (cache?.uid === uid) return cache.ok;
-  const { data, error } = await supabase.from('profiles').select('username, origin_city').eq('user_id', uid).maybeSingle();
+  const { data, error } = await linhaDoMeuPerfil(uid);
   // Sem internet ou erro: não prende a pessoa.
   if (error) return true;
   const ok = Boolean(data?.username) && Boolean(data?.origin_city);

@@ -1,3 +1,4 @@
+import { linhaDoMeuPerfil } from './meuPerfil';
 /**
  * Nome de usuário (@), no estilo Instagram: único (sem diferenciar maiúsculas), usado para
  * encontrar amigos. As regras valem no banco (índice único, formato, reservados, troca a cada
@@ -71,7 +72,7 @@ async function buscarMeuUsuario(): Promise<{ username: string | null; alteradoEm
   const uid = (await supabase.auth.getSession()).data.session?.user.id;
   if (!uid) return null;
   // select('*'): funciona antes e depois da migração do @ (coluna username_alterado_em).
-  const { data } = await supabase.from('profiles').select('*').eq('user_id', uid).maybeSingle();
+  const { data } = await linhaDoMeuPerfil(uid);
   return data ? { username: (data.username as string | null) ?? null, alteradoEm: ((data as { username_alterado_em?: string | null }).username_alterado_em ?? null), nome: data.display_name as string } : null;
 }
 

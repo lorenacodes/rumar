@@ -6,7 +6,7 @@
  * leitura vai de novo ao banco, para nunca mostrar dado de antes da mudança.
  */
 let versao = 0;
-const voando = new Map<string, { v: number; p: Promise<unknown> }>();
+const voando = new Map<string, { v: number; p: Promise<unknown>; ate?: number }>();
 
 export function houveEscrita() { versao++; }
 
@@ -16,11 +16,21 @@ const copia = <T,>(x: T): T => {
   try { return structuredClone(x); } catch { return x; } // algo que não se copia (função): entrega o mesmo
 };
 
-export function emVoo<T>(chave: string, buscar: () => Promise<T>): Promise<T> {
+/**
+ * `guardarMs` (opcional): depois de chegar, a resposta continua valendo por esse tempo para quem pedir de novo
+ * (só se `guardarSe` aprovar, ex.: sem erro). Qualquer escrita ou troca de conta invalida na hora.
+ */
+export function emVoo<T>(chave: string, buscar: () => Promise<T>, guardarMs = 0, guardarSe: (x: T) => boolean = () => true): Promise<T> {
   const atual = voando.get(chave);
-  if (atual && atual.v === versao) return (atual.p as Promise<T>).then(copia);
-  const p: Promise<T> = buscar().finally(() => { if (voando.get(chave)?.p === p) voando.delete(chave); });
-  voando.set(chave, { v: versao, p });
+  if (atual && atual.v === versao && (atual.ate === undefined || Date.now() < atual.ate)) return (atual.p as Promise<T>).then(copia);
+  const reg: { v: number; p: Promise<unknown>; ate?: number } = { v: versao, p: Promise.resolve() };
+  const sai = () => { if (voando.get(chave) === reg) voando.delete(chave); };
+  const p: Promise<T> = buscar().then(
+    (x) => { if (guardarMs > 0 && guardarSe(x) && voando.get(chave) === reg) reg.ate = Date.now() + guardarMs; else sai(); return x; },
+    (e) => { sai(); throw e; },
+  );
+  reg.p = p;
+  voando.set(chave, reg);
   return p;
 }
 
