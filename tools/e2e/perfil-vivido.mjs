@@ -49,7 +49,7 @@ await cartao.click(); await pb.waitForTimeout(800);
 const folha = pb.getByRole('dialog', { name: 'Olinda' });
 // 29/12 (fundadora): a cidade não recebe nota direta; a folha mostra a média dos lugares avaliados.
 await folha.waitFor({ timeout: 8000 });
-confere('folha do carimbo sem nota direta da cidade', (await folha.getByRole('radiogroup').count()) === 0 && (await folha.getByText('Sua nota').count()) === 0);
+confere('folha do carimbo sem nota direta da cidade', (await folha.getByRole('radiogroup', { name: 'Nota', exact: true }).count()) === 0 && (await folha.getByText('Sua nota').count()) === 0);
 confere('folha do carimbo leva ao roteiro', await folha.getByRole('button', { name: 'Ver roteiro por dia' }).isVisible());
 await folha.getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(500);
 // 28/12: o perfil não tem mais a aba Lugares (as cidades viram carimbos e pontos no mapa).

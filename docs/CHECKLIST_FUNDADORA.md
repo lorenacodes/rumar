@@ -10,6 +10,10 @@
 
 ## URGENTE
 
+- [ ] **U.2 Religar a proteção contra senhas vazadas (30/12, 2 min, grátis no plano Pro).** O Supabase avisa que está
+      desligada; antes o app recusava senha vazada, hoje aceita. Onde: painel do Supabase → Authentication →
+      Sign In / Providers → Email → "Prevent use of leaked passwords" → ligar e salvar. Me avise que eu rodo o teste.
+
 - [x] **U.1 Pagar a fatura em aberto do Supabase (30/12).** Pago e projeto reativado em 30/12. O projeto "bo vair" foi pausado pelo Supabase por fatura
       não paga. Sem ele o app não abre contas, viagens nem perfis. Onde: painel do Supabase → organização → Billing →
       Invoices. Depois de pagar, me avise que eu reativo o projeto e rodo os testes.
