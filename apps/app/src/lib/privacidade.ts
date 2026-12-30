@@ -81,7 +81,7 @@ export async function meusDados(): Promise<Record<string, unknown>> {
 export async function baixarMeusDados(): Promise<'ok' | 'erro'> {
   try {
     const dados = JSON.stringify(await meusDados(), null, 2);
-    const nome = `bovair-meus-dados-${hojeLocal()}.json`;
+    const nome = `voalar-meus-dados-${hojeLocal()}.json`;
     if (Capacitor.isNativePlatform()) {
       const r = await Filesystem.writeFile({ path: nome, data: dados, directory: Directory.Cache, encoding: Encoding.UTF8 });
       await Share.share({ title: 'Meus dados no Voalar', url: r.uri, dialogTitle: 'Salvar ou enviar seus dados' });
