@@ -49,7 +49,7 @@ type Passo =
 
 const TEMA: Record<string, Tema> = {
   nascimento: 'terracota', genero: 'creme', companhia: 'amarelo', viagem: 'creme', gasto: 'verde', escondido: 'noite',
-  trabalho: 'noite', planejado: 'noite', escadas: 'verde', ritmo: 'amarelo', voltar_cedo: 'noite', dieta: 'terracota', fim: 'creme',
+  trabalho: 'noite', planejado: 'noite', escadas: 'amarelo', ritmo: 'creme', voltar_cedo: 'noite', dieta: 'terracota', fim: 'creme',
 };
 
 const tr = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -85,24 +85,25 @@ function passos(idade: number | null, r: Resp, pedirNascimento: boolean): Passo[
   const ela = r.genero === 'mulher';
   const lista: Passo[] = [];
   if (pedirNascimento) lista.push({ id: 'nascimento' });
-  lista.push({ id: 'q', campo: 'genero', pergunta: 'Como você se identifica?', para: 'Ajusta as dicas de segurança.', grade: true, ops: [
+  lista.push({ id: 'q', campo: 'genero', pergunta: 'Como você se identifica?', para: 'Muda algumas perguntas e o texto do app.', grade: true, ops: [
     { id: 'mulher', nome: 'Mulher', icone: I.mulher }, { id: 'homem', nome: 'Homem', icone: I.homem }, { id: 'outro', nome: 'Outro', icone: I.outro }, { id: 'nao_dizer', nome: 'Prefiro não dizer', icone: I.sigilo }] });
   lista.push({ id: 'q', campo: 'companhia', pergunta: 'Com quem você costuma viajar?', para: 'Muda o roteiro e os lugares sugeridos.', grade: true, ops: [
-    { id: 'sozinho', nome: ela ? 'Sozinha' : 'Sozinho', icone: I.um }, { id: 'casal', nome: 'Em casal', icone: I.dois }, { id: 'amigos', nome: 'Com amigos', icone: I.grupo },
+    { id: 'sozinho', nome: ela ? 'Sozinha' : r.genero === 'homem' ? 'Sozinho' : 'Só eu', icone: I.um }, { id: 'casal', nome: 'Em casal', icone: I.dois }, { id: 'amigos', nome: 'Com amigos', icone: I.grupo },
     { id: 'criancas', nome: 'Com crianças', icone: I.crianca }, { id: 'idosos', nome: 'Com pais ou avós', icone: I.avos }] });
   lista.push({ id: 'viagem' });
   const faixa = idade == null ? 'adulto' : idade <= 26 ? 'jovem' : idade <= 40 ? 'adulto' : idade <= 59 ? 'meio' : 'senior';
-  if (faixa !== 'senior') lista.push({ id: 'q', campo: 'gasto', pergunta: 'Quanto você costuma gastar por dia?', para: 'Sem passagem e hotel.', grade: true, ops: GASTO });
+  lista.push({ id: 'q', campo: 'gasto', pergunta: 'Quanto você costuma gastar por dia?', para: 'Sem passagem e hotel.', grade: true, ops: GASTO });
   if (faixa === 'jovem') lista.push({ id: 'q', campo: 'escondido', pergunta: 'Famosos do feed ou escondidos?', para: 'Muda os lugares que aparecem primeiro.', ops: [
     { id: 'famosos', nome: 'Os famosos', sub: 'Quero a foto que todo mundo tira' }, { id: 'escondidos', nome: 'Os escondidos', sub: 'Onde pouca gente vai' }] });
   // 31/12 (fundadora): o perfil vale para todas as viagens; o que muda a cada viagem (trabalhar nela) não entra aqui.
   if (faixa === 'adulto' || faixa === 'meio') lista.push({ id: 'q', campo: 'planejado', pergunta: 'Na viagem, você é:', para: 'Roteiro completo ou só o essencial.', ops: [
     { id: 'tudo', nome: 'Tudo planejado', sub: 'Cada hora no lugar' }, { id: 'meio', nome: 'Meio a meio', sub: 'O principal e espaço livre' }, { id: 'improviso', nome: 'De improviso', sub: 'Só sugestões do dia' }] });
-  if (faixa === 'senior' || r.companhia === 'idosos') lista.push({ id: 'q', campo: 'escadas', pergunta: 'Escadas e caminhadas longas?', para: 'O roteiro anda menos e evita subidas.', ops: [
+  // 31/12: acessibilidade não depende só da idade; pergunta para todos.
+  lista.push({ id: 'q', campo: 'escadas', pergunta: 'Escadas e caminhadas longas?', para: 'O roteiro anda menos e evita subidas.', ops: [
     { id: 'sem_problema', nome: 'Sem problema', sub: 'Pode andar à vontade' }, { id: 'evitar', nome: 'Prefiro evitar', sub: 'Menos caminhada, mais transporte' }, { id: 'acessibilidade', nome: 'Preciso de acessibilidade', sub: 'Sem escadas no caminho' }] });
   if (faixa === 'senior') lista.push({ id: 'q', campo: 'ritmo', pergunta: 'Qual ritmo é o seu?', para: 'Menos paradas por dia, com descanso.', ops: [
     { id: 'pausas', nome: 'Com pausas', sub: 'Descanso depois do almoço' }, { id: 'cheio', nome: 'Dia cheio', sub: 'Aproveitar cada hora' }] });
-  if (ela && r.companhia === 'sozinho') lista.push({ id: 'q', campo: 'voltar_cedo', pergunta: 'Sozinha, prefere voltar antes de escurecer?', para: 'O roteiro termina com a luz do dia.', ops: [
+  if (ela && r.companhia === 'sozinho') lista.push({ id: 'q', campo: 'voltar_cedo', pergunta: 'Prefere voltar antes de escurecer?', para: 'Vale para todos os seus roteiros.', ops: [
     { id: 'sim', nome: 'Prefiro', sub: 'Programas de noite ficam de fora' }, { id: 'tanto_faz', nome: 'Tanto faz', sub: 'Pode ter programa à noite' }] });
   lista.push({ id: 'q', campo: 'dieta', pergunta: 'O que vai no seu prato?', para: 'Restaurantes que não servem somem da lista.', grade: true, ops: [
     { id: 'tudo', nome: 'De tudo', icone: I.prato }, { id: 'vegetariana', nome: ela ? 'Vegetariana' : 'Vegetariano', icone: I.folha },
@@ -134,7 +135,6 @@ export function aplicarRespostas(base: Preferencias, r: Resp): Preferencias {
   }
   if (r.gasto) { p.orcamento = r.gasto === 'ate100' ? 'economico' : r.gasto === 'ate250' ? 'intermediario' : 'conforto'; p.gratuitos = r.gasto === 'ate100'; }
   if (r.escondido) { p.diferente = r.escondido === 'escondidos'; if (p.diferente) evitar('lotados'); }
-  if (r.trabalho) p.ritmo = r.trabalho === 'todo_dia' ? 'calm' : 'balanced';
   if (r.planejado) p.ritmo = r.planejado === 'tudo' ? 'intense' : r.planejado === 'meio' ? 'balanced' : 'calm';
   if (r.escadas && r.escadas !== 'sem_problema') { evitar('longos'); if (r.escadas === 'acessibilidade') p.deslocamento = 'transporte'; }
   if (r.ritmo) p.ritmo = r.ritmo === 'pausas' ? 'calm' : 'balanced';
@@ -154,7 +154,7 @@ function ajustes(r: Resp): string[] {
   if (r.companhia === 'criancas') a.push('Parques e nada de balada');
   if (r.escadas && r.escadas !== 'sem_problema') a.push('Menos caminhada e subida');
   else if (r.companhia === 'idosos') a.push('Caminhadas mais curtas');
-  if (r.ritmo === 'pausas' || r.trabalho === 'todo_dia' || r.planejado === 'improviso') a.push('Roteiro mais leve, com pausas');
+  if (r.ritmo === 'pausas' || r.planejado === 'improviso') a.push('Roteiro mais leve, com pausas');
   if (r.planejado === 'tudo') a.push('Roteiro completo, hora a hora');
   if (r.voltar_cedo === 'sim') a.push('Roteiro termina antes de escurecer');
   if (r.dieta && r.dieta !== 'tudo') a.push({ vegetariana: 'Restaurantes com prato sem carne', vegana: 'Restaurantes com prato vegano', pescetariana: 'Restaurantes com peixe e sem carne', tudo: '' }[r.dieta]);
@@ -162,13 +162,14 @@ function ajustes(r: Resp): string[] {
 }
 
 function nomeDoPerfil(r: Resp): string {
-  const a = r.genero === 'mulher';
+  // Feminino, masculino ou neutro (quem marcou Outro ou Prefiro não dizer).
+  const g = (f: string, m: string, n: string) => (r.genero === 'mulher' ? f : r.genero === 'homem' ? m : n);
   const v = r.viagem ?? [];
   if (v.length === 1 && v[0] === 'praia') return 'Pé na areia';
-  if (v.length === 1 && v[0] === 'historia') return a ? 'Caçadora de história' : 'Caçador de história';
-  if (v.length === 1 && v[0] === 'natureza') return a ? 'Exploradora da natureza' : 'Explorador da natureza';
-  if (v.length === 1 && v[0] === 'comida') return a ? 'Boa de garfo' : 'Bom de garfo';
-  return a ? 'Curiosa do mundo' : 'Curioso do mundo';
+  if (v.length === 1 && v[0] === 'historia') return g('Caçadora de história', 'Caçador de história', 'Coração histórico');
+  if (v.length === 1 && v[0] === 'natureza') return g('Exploradora da natureza', 'Explorador da natureza', 'Alma da natureza');
+  if (v.length === 1 && v[0] === 'comida') return g('Boa de garfo', 'Bom de garfo', 'Paladar viajante');
+  return g('Curiosa do mundo', 'Curioso do mundo', 'Gente do mundo');
 }
 
 export function JeitoDeViajar() {
@@ -236,9 +237,15 @@ export function JeitoDeViajar() {
     window.setTimeout(() => { setTocado(null); avancar(); }, 280);
   };
 
+  // 31/12: só vale o que está no caminho final (quem voltou e mudou uma resposta não carrega a que sumiu).
+  const valido = (): Resp => {
+    const campos = new Set<string>(lista.flatMap((x) => (x.id === 'q' ? [x.campo] : x.id === 'viagem' ? ['viagem'] : [])));
+    return Object.fromEntries(Object.entries(r).filter(([k]) => campos.has(k))) as Resp;
+  };
   const guardar = async () => {
-    await definirPreferencias(aplicarRespostas(preferencias ?? PADRAO, r));
-    if (sessao) await supabase.from('travel_preferences').update({ respostas: { ...r, versao: 1 } }).eq('user_id', sessao.user.id);
+    const rv = valido();
+    await definirPreferencias(aplicarRespostas(preferencias ?? PADRAO, rv));
+    if (sessao) await supabase.from('travel_preferences').update({ respostas: { ...rv, versao: 2 } }).eq('user_id', sessao.user.id);
   };
   const concluir = async (destino?: string) => {
     await guardar();

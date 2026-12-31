@@ -1858,3 +1858,8 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   por dieta, período do dia, evitar caminhadas longas, orçamento). Não perguntamos o que o app ainda não usa
   (milhas, sem lactose/glúten), para nada ser coletado à toa.
 - **Base:** pesquisa de 31/12 (research_notes/Dores de viajar por geração); números ainda a conferir na fonte.
+- **Revisão de lógica (31/12, fundadora):** o perfil vale para todas as viagens, então sai o que muda a cada viagem
+  ("vai trabalhar na viagem?"); gasto vira hábito ("costuma gastar"). Escadas e acessibilidade e o gasto passam a valer
+  para todas as idades. "Voltar antes de escurecer" diz que vale para todos os roteiros (o planejador não sabe quem vai
+  em cada viagem). Respostas de perguntas que saíram do caminho (voltou e mudou) não são gravadas. Texto neutro para
+  Outro e Prefiro não dizer. "Cidades com a sua cara" vem de destinos.tipos + dados/perfilDestinos.json (lote 1: 7 de 214).
