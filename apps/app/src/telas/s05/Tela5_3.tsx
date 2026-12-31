@@ -121,33 +121,35 @@ export function Tela5_3() {
   if (!demo) return (
     <main className="tela criar-conta" data-tela="5.3">
       <div className="criar-conta-capa">
-        <div className="criar-conta-voltar"><Voltar /></div>
+        <div className="criar-conta-topo">
+          <Voltar />
+          <div className="criar-conta-titulo">
+            <h1>Crie sua conta</h1>
+            <p>5 mil cidades esperando por você.</p>
+          </div>
+        </div>
         {/* 31/12 (fundadora): o planeta girando com as cidades. Só enfeite aqui (sem toque); carrega depois do formulário. */}
         <div className="criar-conta-globo" aria-hidden="true">
           <Suspense fallback={null}><Globo baixo zoom={0.55} aoEscolher={() => undefined} /></Suspense>
         </div>
-        <div className="criar-conta-titulo">
-          <h1>Crie sua conta.</h1>
-          <p>Grátis. Roteiros, gastos e amigos num lugar só.</p>
-          {/* Valor logo de cara, com número real da base (31/12: 5.604 cidades, 141 mil lugares). */}
-          <ul className="criar-conta-valor" aria-label="O que você ganha">
-            <li><b>5 mil+</b> cidades</li>
-            <li><b>140 mil</b> lugares</li>
-            <li><b>Passagem</b> com preço real</li>
-          </ul>
-          {/* A rota da conta: o avião anda uma parada a cada campo pronto. */}
-          <div className="criar-conta-rota" role="progressbar" aria-label="Cadastro" aria-valuemin={0} aria-valuemax={paradas} aria-valuenow={feitos}>
-            <span className="criar-conta-rota-linha" />
-            <span className="criar-conta-rota-feita" style={{ width: `${(feitos / paradas) * 100}%` }} />
-            {Array.from({ length: paradas + 1 }, (_, k) => <span key={k} className={k <= feitos ? 'criar-conta-parada feita' : 'criar-conta-parada'} style={{ left: `${(k / paradas) * 100}%` }} />)}
-            <span className="criar-conta-aviao" style={{ left: `${(feitos / paradas) * 100}%` }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="#fff" transform="rotate(90 12 12)" /></svg>
-            </span>
-          </div>
-        </div>
       </div>
       <form className="criar-conta-form" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
-        <div style={{ padding: '8px 20px calc(32px + env(safe-area-inset-bottom))' }}>
+        <div style={{ padding: '0 20px calc(32px + env(safe-area-inset-bottom))' }}>
+        {/* O cadastro é a passagem: de você para o mundo. O avião anda a cada campo pronto. */}
+        <div className="criar-conta-bilhete">
+          <div className="criar-conta-trecho">
+            <span><small>De</small>{nome.trim().split(' ')[0] || 'Você'}</span>
+            <span className="criar-conta-trecho-para"><small>Para</small>O mundo</span>
+          </div>
+              <div className="criar-conta-rota" role="progressbar" aria-label="Cadastro" aria-valuemin={0} aria-valuemax={paradas} aria-valuenow={feitos}>
+                <span className="criar-conta-rota-linha" />
+                <span className="criar-conta-rota-feita" style={{ width: `${(feitos / paradas) * 100}%` }} />
+                {Array.from({ length: paradas + 1 }, (_, k) => <span key={k} className={k <= feitos ? 'criar-conta-parada feita' : 'criar-conta-parada'} style={{ left: `${(k / paradas) * 100}%` }} />)}
+                <span className="criar-conta-aviao" style={{ left: `${(feitos / paradas) * 100}%` }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="#fff" transform="rotate(90 12 12)" /></svg>
+                </span>
+              </div>
+          <div className="criar-conta-picote" />
         {mensal > 0 ? <CartaoPlano mensal={mensal} guardado={guardadoPlano} /> : null}
         <Campo id="nome" rotulo="Nome" autoComplete="name" placeholder="Como quer ser chamado" valor={nome} aoMudar={setNome} />
         <Campo id="email" rotulo="E-mail" type="email" inputMode="email" autoComplete="email" placeholder="nome@email.com" valor={email} aoMudar={setEmail} />
@@ -179,6 +181,7 @@ export function Tela5_3() {
         {erro ? <div style={{ marginTop: '14px' }}><Aviso>{erro}</Aviso></div> : null}
         <div style={{ marginTop: '20px' }}>
           <BotaoPrincipal type="submit" disabled={enviando}>{enviando ? 'Criando sua conta…' : 'Criar conta'}</BotaoPrincipal>
+        </div>
         </div>
         {google ? <BotaoGoogle aoTocar={() => void comGoogle()} /> : null}
         <p className="criar-conta-entrar">Já tem conta? <button type="button" className="r-btn" onClick={() => navegar('/entrar')}>Entrar</button></p>
