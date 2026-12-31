@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { criarConta, emailValido, entrarComGoogle, googleDisponivel, regrasSenha, senhaValida, sugerirEmail } from '../../conta/servico';
-import { lerData, maiorDe18, mascararData } from '../../lib/idade';
+import { dataPlausivel, lerData, maiorDe18, mascararData, paraIso } from '../../lib/idade';
 import { useFluxoConta } from '../../conta/fluxo';
 import { ANA, useDemo, useValorInicial } from '../../dev/demo';
 import { usePlano } from '../../state/plano';
@@ -56,24 +56,24 @@ export function Tela5_3() {
   const atualizarPlano = usePlano((p) => p.atualizar);
   // A idade é pedida aqui, só na hora de criar a conta (antes a pessoa navega à vontade).
   const [nascimento, setNascimento] = useState('');
-  // 31/12 (fundadora): fora do modo demonstração, a idade é um toque ("Tenho 18 anos ou mais"), não a data.
-  const [declarou, setDeclarou] = useState(false);
+  // 31/12 (fundadora, D-184): a data exata é pedida e guardada no perfil. Quem já informou antes não repete.
+  const nascimentoGuardado = usePlano((p) => p.nascimento);
+  const pedirData = demo ? !maior18 : !nascimentoGuardado;
   const [google, setGoogle] = useState(false);
   // 31/12 (fundadora): ao criar a conta, a passagem é emitida (carimbo + avião decolando) antes de seguir.
   const [embarque, setEmbarque] = useState<string | null>(null);
   useEffect(() => { void googleDisponivel().then(setGoogle); }, []);
   /** Confere a idade (se ainda não foi conferida). false = parou (erro ou menor de 18). */
   const conferirIdade = (): boolean => {
-    if (maior18) return true;
-    if (!demo) {
-      if (!declarou) { setErro('Confirme que você tem 18 anos ou mais.'); return false; }
-      atualizarPlano({ maior18: true });
-      return true;
+    if (!pedirData) {
+      if (maior18) return true;
+      navegar('/menor-de-18', { replace: true });
+      return false;
     }
     const d = lerData(nascimento);
-    if (!d) { setErro('Confira a data de nascimento.'); return false; }
+    if (!d || !dataPlausivel(d, new Date())) { setErro('Confira a data de nascimento.'); return false; }
     const maior = maiorDe18(d, new Date());
-    atualizarPlano({ maior18: maior });
+    atualizarPlano({ maior18: maior, nascimento: paraIso(d) });
     if (!maior) { navegar('/menor-de-18', { replace: true }); return false; }
     return true;
   };
@@ -130,8 +130,8 @@ export function Tela5_3() {
 
   // 31/12 (fundadora: "não parece uma tela de criação de conta"): foto real no alto, rótulos à vista,
   // botão logo abaixo dos campos e "Já tem conta? Entrar". O modo demonstração segue o design.
-  const paradas = maior18 ? 3 : 4;
-  const feitos = [nome.trim().length >= 2, emailValido(email), senhaValida(senha), ...(maior18 ? [] : [declarou])].filter(Boolean).length;
+  const paradas = pedirData ? 4 : 3;
+  const feitos = [nome.trim().length >= 2, emailValido(email), senhaValida(senha), ...(pedirData ? [lerData(nascimento) !== null] : [])].filter(Boolean).length;
   if (!demo) return (
     <main className="tela criar-conta" data-tela="5.3">
       <div className="criar-conta-capa">
@@ -193,12 +193,10 @@ export function Tela5_3() {
             <span style={{ color: regras.letraENumero ? 'var(--verde)' : 'var(--texto-sec)' }}>{regras.letraENumero ? <span className="visualmente-oculto">Atendido: </span> : null}Uma letra e um número</span>
           </div>
         ) : null}
-        {!maior18 ? (
+        {pedirData ? (
           <>
-            <div className="criar-conta-idade">
-              <Caixa marcada={declarou} aoMudar={setDeclarou}>Tenho 18 anos ou mais</Caixa>
-              <button type="button" className="r-btn" onClick={() => navegar('/menor-de-18')}>Tenho menos</button>
-            </div>
+            <Campo id="nascimento" rotulo="Data de nascimento" inputMode="numeric" autoComplete="bday" placeholder="dd/mm/aaaa" valor={nascimento} aoMudar={(v) => setNascimento(mascararData(v))} aria-describedby="nascimento-ajuda" />
+            <span id="nascimento-ajuda" className="criar-conta-ajuda">Para conferir os 18 anos e adaptar o app a você.</span>
           </>
         ) : null}
         {erro ? <div style={{ marginTop: '14px' }}><Aviso>{erro}</Aviso></div> : null}

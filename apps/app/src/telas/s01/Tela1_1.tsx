@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { lerData, maiorDe18, mascararData } from '../../lib/idade';
+import { lerData, maiorDe18, mascararData, paraIso } from '../../lib/idade';
 import { usePlano } from '../../state/plano';
 
 /** 1.1 Antes de começar — conferência de idade e resumo de privacidade. */
@@ -17,9 +17,9 @@ export function Tela1_1() {
       setErro(true);
       return;
     }
-    // A data não é guardada: só o resultado "maior de 18" segue adiante.
+    // 31/12 (D-184): a data segue para o perfil quando a pessoa criar a conta.
     const maior = maiorDe18(nascimento, new Date());
-    atualizar({ maior18: maior });
+    atualizar({ maior18: maior, nascimento: paraIso(nascimento) });
     // Depois da idade, direto para o Início com os destinos (D-028): o resto se pergunta quando precisar.
     navegar(maior ? '/inicio' : '/menor-de-18', { replace: true });
   };
@@ -54,7 +54,7 @@ export function Tela1_1() {
           />
         </div>
         <div id="nascimento-nota" className="nota" style={{ marginTop: 12 }}>
-          Usamos a data só para conferir a idade. Guardamos apenas “maior de 18”, não o dia em que você nasceu.
+          Usamos a data para conferir a idade e adaptar o app a você. Só você vê.
         </div>
         <div className="cartao-apoio" style={{ marginTop: 12 }}>
           <div className="cartao-apoio-titulo">Como usamos seus dados</div>

@@ -1840,3 +1840,21 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - **Voltar:** no app todo é só a seta, sem caixa (área de toque de 44 px). Sobre foto mantém o círculo translúcido.
 - **Não feito (sincero):** pedir a data de nascimento depois de criar a conta. Criaria conta de menor de 18 antes de
   saber a idade (risco de LGPD). A data continua na passagem só para quem não confirmou a idade antes.
+
+## D-184 — Data de nascimento exata, gênero e o novo "Seu jeito de viajar" (31/12/2026)
+- **Pedido da fundadora:** guardar a data de nascimento exata de cada pessoa e o gênero, e fazer perguntas que
+  façam sentido para a idade, curtas, puláveis (menos a data), sem tela poluída. Substitui a parte da D-011
+  que dizia "não pergunta idade nem gênero".
+- **Onde fica:** `profiles.birth_date` e `profiles.gender` (mulher, homem, outro, nao_dizer). Só o dono lê
+  (RLS); nenhuma função pública devolve essas colunas. Respostas cruas em `travel_preferences.respostas`.
+  Aviso de privacidade atualizado (versão 31/12/2026). A cópia dos dados inclui os campos novos.
+- **Fluxo:** data pedida na porta (1.1) ou no cadastro e gravada ao criar a conta. Conta antiga ou pelo Google
+  sem data passa uma vez por `/bem-vindo/perfil?completar=1`. Menor de 18 vai para a tela de menor.
+- **Perguntas (uma por tela, um toque):** gênero; com quem viaja; qual é a sua viagem (fotos); depois por idade
+  (18–26: gasto por dia e famosos ou escondidos; 27–40: gasto e trabalho na viagem; 41–59: gasto e planejado ou
+  improviso; 60+: escadas e ritmo; "com pais ou avós" também pergunta escadas); mulher sozinha: voltar antes de
+  escurecer; comida. Termina com o nome do perfil sobre uma foto ("Exploradora da natureza").
+- **Para que serve cada uma:** vira as preferências que o app já usa (ordem do Descobrir, roteiro, restaurantes
+  por dieta, período do dia, evitar caminhadas longas, orçamento). Não perguntamos o que o app ainda não usa
+  (milhas, sem lactose/glúten), para nada ser coletado à toa.
+- **Base:** pesquisa de 31/12 (research_notes/Dores de viajar por geração); números ainda a conferir na fonte.

@@ -699,8 +699,3 @@ button.r-btn.inicio-entrar { height: 44px; padding: 0 18px; border-radius: 999px
 .criar-conta-carimbo small { display: block; font: 700 11px/14px 'Inter'; letter-spacing: .12em; text-transform: uppercase; }
 @keyframes criar-conta-carimba { from { transform: translateX(-50%) rotate(-8deg) scale(2.2); opacity: 0; } to { transform: translateX(-50%) rotate(-8deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .criar-conta-aviao, .criar-conta-rota-feita { transition: none; } .criar-conta-carimbo, .criar-conta-bilhete.emitido .criar-conta-aviao { animation: none; } }
-.criar-conta-idade { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-.criar-conta-idade > button.r-btn { min-height: 44px; padding: 0 4px; font: 600 14px 'Inter'; color: var(--texto-sec); }
-html:not(.modo-design) .tela .criar-conta-idade label > span[aria-hidden] { border: 2px solid var(--linha) !important; border-radius: 7px; background-color: #fff !important; color: transparent !important; transition: background .2s, border-color .2s; }
-html:not(.modo-design) .tela .criar-conta-idade label > input:checked + span[aria-hidden] { border-color: var(--vermelho, #C8553D) !important; background-color: var(--vermelho, #C8553D) !important; color: #fff !important; }
-html:not(.modo-design) .tela .criar-conta-idade label > input:focus-visible + span[aria-hidden] { outline: 2px solid var(--azul); outline-offset: 2px; }

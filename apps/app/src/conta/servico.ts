@@ -205,7 +205,7 @@ export function finalizarCadastro(sessao: Session): Promise<Resultado<'menor' | 
 
 async function finalizarCadastroUmaVez(sessao: Session): Promise<Resultado<'menor' | 'rede'>> {
   const plano = usePlano.getState();
-  // A data de nascimento nunca saiu do aparelho: só o resultado da tela 1.1.
+  // 31/12 (D-184): a data de nascimento vai para o perfil (só o dono lê).
   if (!plano.maior18) return { ok: false, motivo: 'menor' };
   const user = sessao.user;
   const meta = user.user_metadata as { display_name?: string; full_name?: string; name?: string; novidades_email?: boolean };
@@ -218,6 +218,7 @@ async function finalizarCadastroUmaVez(sessao: Session): Promise<Resultado<'meno
     language: plano.idiomaApp,
     spoken_languages: plano.idiomasFalados,
     birth_ok: true,
+    ...(plano.nascimento ? { birth_date: plano.nascimento } : {}),
     pais_residencia: plano.paisResidencia,
     moeda_referencia: plano.moedaReferencia,
     pais_passaporte: plano.paisPassaporte,

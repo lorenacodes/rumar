@@ -20,7 +20,7 @@ import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './li
 
 /** Rotas que abrem sem conta (D-128; 28/12: o app abre sem conta e pede a conta ao salvar a viagem). */
 const PUBLICAS = ['/inicio', '/descobrir', '/mapinha', '/lugar', '/destinos', '/para-onde-da', '/curiosos', '/idiomas', '/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r', '/cidade'];
-import { perfilCompleto } from './lib/perfilCompleto';
+import { perfilCompleto, temNascimento } from './lib/perfilCompleto';
 
 /** Raiz: links dos e-mails e sessão que terminou sozinha (28.7). */
 function Raiz() {
@@ -53,7 +53,11 @@ function Raiz() {
     if (!sessaoRaiz) return;
     const fora = ['/bem-vindo', '/conta', '/entrar', '/idade', '/privacidade', '/termos', '/sessao-terminou', '/dev'];
     if (pathname === '/' || fora.some((r) => pathname === r || pathname.startsWith(r + '/'))) return;
-    void perfilCompleto(sessaoRaiz.user.id).then((ok) => { if (!ok) navegar('/bem-vindo/usuario?completar=1', { replace: true }); });
+    void perfilCompleto(sessaoRaiz.user.id).then(async (ok) => {
+      if (!ok) return navegar('/bem-vindo/usuario?completar=1', { replace: true });
+      // 31/12 (fundadora): conta sem data de nascimento passa uma vez pelo "Seu jeito de viajar".
+      if (!(await temNascimento(sessaoRaiz.user.id))) navegar('/bem-vindo/perfil?completar=1', { replace: true });
+    });
   }, [sessaoRaiz, pathname, navegar]);
   useEffect(() => ouvirLinks(navegar), [navegar]);
   // Regra 16.6: o voltar do Android faz o mesmo que a seta ← e nunca fecha o app sem querer.
@@ -146,6 +150,7 @@ const JaFiz = sob(() => import('./telas/viagens/JaFiz'), 'JaFiz');
 const MinhasAvaliacoes = sob(() => import('./telas/s05/MinhasAvaliacoes'), 'MinhasAvaliacoes');
 const Viagem = sob(() => import('./telas/viagens/Viagem'), 'Viagem');
 const Montar = sob(() => import('./telas/viagem/Montar'), 'Montar');
+const JeitoDeViajar = sob(() => import('./telas/s05/JeitoDeViajar'), 'JeitoDeViajar');
 const Idioma = sob(() => import('./telas/viagens/Idioma'), 'Idioma');
 const Escolher = sob(() => import('./telas/viagens/Escolher'), 'Escolher');
 const Idiomas = sob(() => import('./telas/idiomas/Idiomas'), 'Idiomas');
@@ -244,7 +249,8 @@ const filhos: RouteObject[] = [
   { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },
   { path: '/bem-vindo/usuario', element: <Usuario primeiraVez /> },
-  { path: '/bem-vindo/jeito', element: <Montar soPerfil primeiraVez /> },
+  { path: '/bem-vindo/jeito', element: <Navigate to="/bem-vindo/perfil" replace /> },
+  { path: '/bem-vindo/perfil', element: <JeitoDeViajar /> },
   { path: '/perfil/usuario', element: <Usuario /> },
   { path: '/perfil/bloqueados', element: <Bloqueados /> },
   { path: '/perfil/privacidade', element: <Privacidade /> },
