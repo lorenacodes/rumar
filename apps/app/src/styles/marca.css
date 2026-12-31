@@ -730,3 +730,11 @@ html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { margin-top: 0; }
 
 .ec-estado { flex: none; height: 36px !important; min-height: 36px !important; max-width: 130px; padding: 0 12px !important; border-radius: 18px !important; border: 0 !important; font: 500 14px 'Inter', sans-serif; background: var(--cartao-2); color: var(--texto); }
 .ec-estado.on { background: var(--fundo-escuro); color: #fff; font-weight: 600; }
+
+/* Cadastro de lugar (31/12): parecidos que já estão no app, para não duplicar. */
+.cad-parecidos { margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: #FFF6E5; }
+.cad-parecidos p { margin: 0 0 4px; font: 600 14px 'Inter', sans-serif; }
+.cad-parecidos ul { list-style: none; margin: 0; padding: 0; }
+.cad-parecidos button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 44px; padding: 6px 0; text-align: left; }
+.cad-parecidos b { font: 600 15px 'Inter', sans-serif; }
+.cad-parecidos small { font-size: 13px; color: var(--texto-sec); }

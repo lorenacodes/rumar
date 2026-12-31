@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 
 import { useSessao } from '../../conta/servico';
-import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, meuTempoEPeriodo, PERIODOS, TEMPOS, type PeriodoVisita, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
+import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, meuPeriodo, PERIODOS, type PeriodoVisita, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { dinheiro } from '../../lib/moedas';
 import '../../styles/perfil.css';
@@ -56,8 +56,6 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [acessivel, setAcessivel] = useState<Acessivel | 'nao_sei' | null>(null);
   const [wifi, setWifi] = useState<Wifi | 'nao_sei' | null>(null);
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
-  // 31/12 (fundadora): sem perguntar quanto tempo ficou; o valor antigo é mantido ao editar.
-  const [tempo, setTempo] = useState<string | null>(null);
   const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
   useEffect(() => { let vivo = true; void meuObjetivo(placeId).then((o) => { if (vivo && o) setObjetivo(o); }); return () => { vivo = false; }; }, [placeId]);
   const [gasto, setGasto] = useState('');
@@ -102,7 +100,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (minha) {
       setNota(minha.nota); setComentario(minha.comentario ?? ''); setAcessivel(minha.acessivel); setWifi(minha.wifi ?? null);
       setGasto(minha.gasto_centavos != null ? textoDeCentavos(minha.gasto_centavos) : '');
-      void meuTempoEPeriodo(placeId).then((x) => { if (x) { setTempo(x.tempo_min ? String(x.tempo_min) : null); setPeriodo(x.periodo); } });
+      void meuPeriodo(placeId).then(setPeriodo);
     }
     setAberto(true); setMsg(null);
     // 28/12 (fundadora): fotos já escolhidas na caixa "Fotos de quem foi" vêm junto; a caixa fecha.
@@ -120,7 +118,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     const tripId = viagemParam.get('viagem');
     const { data: tv } = tripId ? await supabase.from('trips').select('data_ida').eq('id', tripId).maybeSingle() : { data: null };
     const visitouEm = (tv as { data_ida: string } | null)?.data_ida ?? minha?.visitou_em ?? null;
-    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm, tempoMin: tempo ? Number(tempo) : null, periodo });
+    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm, periodo });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
