@@ -10,6 +10,12 @@
 
 ## URGENTE
 
+- [ ] **U.3 Testar num Android de verdade (31/12, 1 a 2 h, grátis).** Nenhum teste foi feito em aparelho real ainda.
+      A lista pronta, em ordem, está em `docs/TESTES_ANDROID.md` (abrir, baralho, sem internet, foto grande, voltar).
+      Melhor num celular simples (2 a 3 GB). Me mande o modelo e o que falhou que eu corrijo.
+- [ ] **U.4 Decidir o teste de aparência (31/12).** 154 de 159 telas passam de 2% de diferença porque o app usa a
+      fonte Inter (D-173) e o design de referência ainda usa as fontes antigas. Escolha: atualizar o design de
+      referência para Inter (eu refaço as imagens de comparação) ou manter como está.
 - [ ] **U.2 Religar a proteção contra senhas vazadas (30/12, 2 min, grátis no plano Pro).** O Supabase avisa que está
       desligada; antes o app recusava senha vazada, hoje aceita. Onde: painel do Supabase → Authentication →
       Sign In / Providers → Email → "Prevent use of leaked passwords" → ligar e salvar. Me avise que eu rodo o teste.

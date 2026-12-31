@@ -40,6 +40,7 @@ export async function preparar(arquivo: File): Promise<Blob> {
   c.width = Math.round(img.width * escala);
   c.height = Math.round(img.height * escala);
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  img.close?.(); // libera a foto decodificada na hora (aparelho simples tem pouca memória)
   return new Promise((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('imagem'))), 'image/jpeg', 0.85));
 }
 
