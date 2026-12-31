@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { cidadesEmDestaque } from '../../lib/lugares';
+import { supabase } from '../../lib/supabase';
 import { marcarCidadeVisitada, minhasCidadesVisitadas } from '../../lib/cidadesVisitadas';
 import { BuscaGeral } from '../../ui/buscaGeral';
 import { Check } from '../../ui/check';
-import { FotoLugar } from '../../ui/foto';
+import { FotoLugar, temFoto } from '../../ui/foto';
 import { BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
 
 type Cidade = { id: string; nome: string };
@@ -20,7 +21,18 @@ export function JaFui({ primeiraVez = false }: { primeiraVez?: boolean }) {
   const [grade, setGrade] = useState<Cidade[] | null>(null);
   const [busca, setBusca] = useState(0);
   useEffect(() => {
-    void cidadesEmDestaque(24).then((l) => setGrade(l.map((c) => ({ id: c.destino_id, nome: c.nome }))), () => setGrade([]));
+    // Brasil primeiro (fundadora, 31/12). Só cidades da curadoria com foto: sem ranking de visitas inventado.
+    void (async () => {
+      const [l, r] = await Promise.all([
+        cidadesEmDestaque(60).catch(() => []),
+        supabase.from('destinos').select('id, nome, pais, peso').eq('tipos_fonte', 'curadoria'),
+      ]);
+      const ordem = new Map(l.map((c, k) => [c.destino_id, k]));
+      const lista = ((r.data ?? []) as { id: string; nome: string; pais: string; peso: number }[])
+        .filter((d) => temFoto(d.nome)) // sem quadrado vazio
+        .sort((a, b) => Number(b.pais === 'BR') - Number(a.pais === 'BR') || b.peso - a.peso || (ordem.get(a.id) ?? 999) - (ordem.get(b.id) ?? 999));
+      setGrade(lista.slice(0, 24).map((d) => ({ id: d.id, nome: d.nome })));
+    })();
     void minhasCidadesVisitadas().then(setMarcadas);
   }, []);
   const tem = (id: string) => marcadas.some((c) => c.id === id);
