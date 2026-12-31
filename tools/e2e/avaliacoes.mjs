@@ -32,7 +32,6 @@ await t.getByLabel(/Comentário/).fill('Teste automático: lindo e gratuito.');
 await t.getByLabel('Escolher fotos ou vídeos').setInputFiles(['tools/e2e/foto-teste.jpg', 'tools/e2e/foto-teste.jpg', 'tools/e2e/foto-teste.jpg', 'tools/e2e/foto-teste.jpg']);
 confere('várias mídias de uma vez (até 10)', (await t.locator('#avaliar img').count()) === 4);
 await t.getByRole('button', { name: 'Tirar este arquivo' }).first().click();
-await t.getByLabel(/São minhas/).check();
 await t.getByLabel(/Gastou por pessoa/).fill('25');
 await t.screenshot({ path: `${OUT}/01-formulario.png`, fullPage: true });
 await t.getByRole('button', { name: /^(Publicar|Salvar)$/ }).click(); await t.waitForTimeout(3000);

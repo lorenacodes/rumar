@@ -14,8 +14,7 @@ await p.locator('#busca-destino-geral').fill('Recife'); await p.waitForTimeout(2
 await p.locator('ul[aria-label="Cidades encontradas"] button').first().click(); await p.waitForTimeout(500);
 await p.getByRole('radio', { name: 'Evento' }).click();
 await p.getByLabel('Qual evento?').fill("REC'n'Play");
-await p.getByRole('radio', { name: 'Todos' }).click();
-confere('explica o "Todos"', await p.getByText('Quem tem conta vê o roteiro e as fotos').isVisible());
+confere('sem escolher quem vê (segue o perfil, 31/12)', (await p.getByRole('radiogroup', { name: 'Quem vê' }).count()) === 0);
 await p.getByRole('button', { name: 'Salvar viagem' }).click(); await p.waitForTimeout(5000);
 confere('abre a viagem', /#\/viagem\//.test(p.url()));
 confere('mostra o evento', await p.getByText("Evento: REC'n'Play").isVisible().catch(() => false));

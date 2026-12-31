@@ -56,12 +56,12 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [acessivel, setAcessivel] = useState<Acessivel | 'nao_sei' | null>(null);
   const [wifi, setWifi] = useState<Wifi | 'nao_sei' | null>(null);
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
+  // 31/12 (fundadora): sem perguntar quanto tempo ficou; o valor antigo é mantido ao editar.
   const [tempo, setTempo] = useState<string | null>(null);
   const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
   useEffect(() => { let vivo = true; void meuObjetivo(placeId).then((o) => { if (vivo && o) setObjetivo(o); }); return () => { vivo = false; }; }, [placeId]);
   const [gasto, setGasto] = useState('');
   const [arquivos, setArquivos] = useState<File[]>([]);
-  const [declaro, setDeclaro] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [denunciadas, setDenunciadas] = useState<string[]>([]);
@@ -114,7 +114,6 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   };
   const salvar = async () => {
     if (!nota) return setMsg('Escolha de 1 a 5 estrelas.');
-    if (arquivos.length && !declaro) return setMsg('Confirme que as fotos são suas.');
     setSalvando(true);
     const centavos = gasto ? centavosDoTexto(gasto) : null;
     // 29/12: avaliando a partir de uma viagem (?viagem=), a data da visita é a da viagem; assim o destaque separa as viagens.
@@ -125,7 +124,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
-    setSalvando(false); setAberto(false); setArquivos([]); setDeclaro(false); window.dispatchEvent(new Event('avaliacao-fechada'));
+    setSalvando(false); setAberto(false); setArquivos([]); window.dispatchEvent(new Event('avaliacao-fechada'));
     // 26/12: "Seu valor ajuda quem vem depois" (a fundadora gostou no ônibus e pediu aqui também).
     setMsg(falhou ? `Avaliação publicada. ${falhou} ${falhou === 1 ? 'arquivo não foi' : 'arquivos não foram'} enviados.` : centavos ? PUBLICADA_COM_VALOR : PUBLICADA);
     carregar();
@@ -204,12 +203,6 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
               </button>
             )}
             <input ref={seletor} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { escolher(e.target.files); e.target.value = ''; }} aria-label="Escolher fotos ou vídeos" />
-            {arquivos.length ? (
-              <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '13px', lineHeight: '18px', marginTop: '10px' }}>
-                <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} style={{ width: '22px', height: '22px', flex: 'none', marginTop: '1px' }} />
-                <span>São minhas, foram feitas aqui e podem aparecer na página do lugar. <a href="#/termos" style={{ color: 'var(--azul)' }}>Regras</a></span>
-              </label>
-            ) : null}
           </div>
 
 
@@ -218,7 +211,6 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
           {comida ? blocoGasto : null}
 
-          <Opcoes rotulo="Quanto tempo ficou?" valor={tempo} aoMudar={setTempo} opcoes={TEMPOS} />
           <Opcoes rotulo="Foi de" valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS} />
           <Opcoes rotulo="Com qual objetivo você foi?" valor={objetivo} aoMudar={setObjetivo} opcoes={OBJETIVOS} />
           <Opcoes rotulo="Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />

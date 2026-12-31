@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
+import { meuPerfilPrivado } from '../../lib/privacidadePerfil';
 import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
@@ -21,7 +22,10 @@ export function JaFiz() {
   const [ano, setAno] = useState(agora.getFullYear());
   const [noites, setNoites] = useState(3);
   const [pessoas, setPessoas] = useState(1);
-  const [quemVe, setQuemVe] = useState<'amigos' | 'publica' | 'privada'>('amigos');
+  // 31/12 (usuária nova): sem escolher quem vê aqui. Perfil público mostra para todos; privado, só amigos.
+  // Dá para mudar depois na própria viagem.
+  const [quemVe, setQuemVe] = useState<'amigos' | 'publica'>('publica');
+  useEffect(() => { if (sessao) void meuPerfilPrivado().then((privado) => setQuemVe(privado ? 'amigos' : 'publica')).catch(() => undefined); }, [sessao]);
   const [motivo, setMotivo] = useState<NonNullable<Viagem['motivo']>>('passeio');
   const [evento, setEvento] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -84,16 +88,6 @@ export function JaFiz() {
               <input className="r-input" maxLength={80} value={evento} onChange={(e) => setEvento(e.target.value)} placeholder="Ex.: REC'n'Play" style={seletor} />
             </label>
           ) : null}
-        </div>
-        <div role="radiogroup" aria-label="Quem vê" style={{ marginTop: '16px' }}>
-          <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quem vê as fotos</div>
-          <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-            {([['amigos', 'Amigos'], ['publica', 'Todos'], ['privada', 'Só eu']] as const).map(([id, nome]) => (
-              <button key={id} type="button" role="radio" aria-checked={quemVe === id} className="r-btn" onClick={() => setQuemVe(id)}
-                style={{ flex: 1, minHeight: '44px', borderRadius: '22px', textAlign: 'center', font: "600 15px 'Inter'", ...(quemVe === id ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }}>{nome}</button>
-            ))}
-          </div>
-          {quemVe === 'publica' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Quem tem conta vê o roteiro e as fotos. Hotel e gastos, não.</p> : null}
         </div>
         {futura ? <p style={{ fontSize: '14px', color: 'var(--vermelho)', margin: '8px 0 0' }}>Essa data ainda não chegou. Para planejar, use Nova viagem.</p> : null}
         {erro ? <p role="alert" style={{ fontSize: '14px', color: 'var(--vermelho)', margin: '8px 0 0' }}>{erro}</p> : null}
