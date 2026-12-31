@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as PE } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import frases from '../../dados/fraseDestinos.json';
 import perfis from '../../dados/perfilDestinos.json';
 import { supabase } from '../../lib/supabase';
 import { FotoDestino, temFoto } from '../../ui/foto';
@@ -14,6 +15,8 @@ import '../../styles/baralhoDestinos.css';
 type Dest = { id: string; nome: string; pais: string | null; regiao_nome: string | null; tipos: string[] | null; peso: number | null };
 const TIPO: Record<string, string> = { praia: 'praia', natureza: 'natureza', historica: 'história', cultural: 'cultura', gastronomia: 'comida boa', aventura: 'aventura', rural: 'campo', entretenimento: 'diversão' };
 const PAIS: Record<string, string> = { BR: 'Brasil', PT: 'Portugal', FR: 'França', IT: 'Itália', ES: 'Espanha', AR: 'Argentina', CL: 'Chile', UY: 'Uruguai', GB: 'Reino Unido', US: 'Estados Unidos' };
+/** Frase de desejo escrita à mão por cidade, conferida no artigo da Wikipédia citado (curadoria, 31/12). */
+const FRASES = frases as unknown as Record<string, { frase: string; fonte: string; url: string }>;
 const PERFIS = perfis as unknown as Record<string, { publico?: Record<string, number> }>;
 const FRASE: Record<string, string> = { casal: 'vão em casal', familia: 'vão em família', amigos: 'vão com amigos' };
 export const CHAVE_QUERO = 'voalar.quero-ir';
@@ -92,7 +95,7 @@ export function BaralhoDestinos() {
           }
           setFamosos(m);
           // Primeiro as cidades com o que mostrar (3 lugares conhecidos), as mais buscadas antes; depois o resto.
-          const tem = (d: Dest) => (m[d.id]?.length ?? 0) >= 3;
+          const tem = (d: Dest) => Boolean(FRASES[d.id]) || (m[d.id]?.length ?? 0) >= 3;
           const fortes = embaralhar(com.filter((d) => tem(d) && ((d.peso ?? 1) >= 3 || PERFIS[d.id])));
           setLista([...variada(fortes), ...embaralhar(com.filter((d) => tem(d) && !fortes.includes(d))), ...embaralhar(com.filter((d) => !tem(d)))]);
         });
@@ -161,8 +164,8 @@ export function BaralhoDestinos() {
             <span className="bd-info">
               <small>{onde(atual)}</small>
               <b>{atual.nome}</b>
-              {famosos[atual.id]?.length ? <span className="bd-famosos">{juntar(famosos[atual.id] ?? [])}</span> : null}
-              {quemVai(atual) ? <em>{quemVai(atual)}</em> : !famosos[atual.id]?.length ? <em>{(atual.tipos ?? []).slice(0, 2).map((t) => TIPO[t] ?? t).join(' e ')}</em> : null}
+              {FRASES[atual.id] ? <span className="bd-famosos">{FRASES[atual.id]?.frase}</span> : famosos[atual.id]?.length ? <span className="bd-famosos">{juntar(famosos[atual.id] ?? [])}</span> : null}
+              {quemVai(atual) ? <em>{quemVai(atual)}</em> : !famosos[atual.id]?.length && !FRASES[atual.id] ? <em>{(atual.tipos ?? []).slice(0, 2).map((t) => TIPO[t] ?? t).join(' e ')}</em> : null}
             </span>
           </div>
         ) : null}

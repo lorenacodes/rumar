@@ -136,7 +136,7 @@ export function Porta() {
           ) : (
             <>
           <h1>Viaje como<br /><em>quem mora lá</em></h1>
-          <p className="porta-sub">O famoso, o escondido e o grátis.</p>
+          <p className="porta-sub">Diga quanto tem. A gente mostra para onde dá e monta o roteiro.</p>
           {/* 28/12 (fundadora): sem a caixa de números (204 cidades soava pouco). */}
 
           <div className="porta-botoes">
