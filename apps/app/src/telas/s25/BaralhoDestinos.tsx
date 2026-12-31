@@ -33,11 +33,18 @@ function onde(d: Dest) {
   const pais = d.pais ? PAIS[d.pais.toUpperCase()] ?? d.pais : null;
   return d.pais?.toUpperCase() === 'BR' ? d.regiao_nome ?? 'Brasil' : pais;
 }
-function gancho(d: Dest): string {
+/** Quem vai (pesquisa com fonte, perfilDestinos.json), quando temos. */
+function quemVai(d: Dest): string | null {
   const p = PERFIS[d.id]?.publico;
-  if (p) { const [k, v] = Object.entries(p).filter(([k]) => FRASE[k]).sort((a, b) => b[1] - a[1])[0] ?? []; if (k && v) return `${v}% ${FRASE[k]}`; }
-  return (d.tipos ?? []).slice(0, 3).map((t) => TIPO[t] ?? t).join(' · ');
+  if (!p) return null;
+  const [k, v] = Object.entries(p).filter(([k]) => FRASE[k]).sort((a, b) => b[1] - a[1])[0] ?? [];
+  return k && v ? `${v}% ${FRASE[k]}` : null;
 }
+/** Os lugares mais conhecidos da cidade (lugares.fama: páginas na Wikipédia, Wikidata). Sem estádio nem hotel. */
+const CATS = ['atracoes', 'historico', 'praias', 'parques', 'museus', 'cultura', 'mercados'];
+const limpo = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, '').replace(/^(Monumento Natural|Bairro) d[aoe]s? /, '').replace(/ D([aoe]s?) /g, ' d$1 ');
+/** Fora: comércio, escritório e estádio que a Wikidata marca como atração. */
+const FORA = /business|center|centre|shopping|estádio|arena|stadium|hotel|edifício|torre empresarial/i;
 
 function variada(l: Dest[]): Dest[] {
   const usados = new Set<string>(); const topo: Dest[] = [];
@@ -62,6 +69,7 @@ const juntar = (l: string[]) => l.join(', ').replace(/, ([^,]*)$/, ' e $1');
 export function BaralhoDestinos() {
   const navegar = useNavigate();
   const [lista, setLista] = useState<Dest[] | null>(null);
+  const [famosos, setFamosos] = useState<Record<string, string[]>>({});
   const [pos, setPos] = useState(0);
   const [inicio, setInicio] = useState(0);
   const [amei, setAmei] = useState<Dest[]>([]);
@@ -74,8 +82,20 @@ export function BaralhoDestinos() {
   useEffect(() => {
     void supabase.from('destinos').select('id, nome, pais, regiao_nome, tipos, peso').eq('tipos_fonte', 'curadoria').then(({ data }) => {
       const com = ((data ?? []) as Dest[]).filter((d) => temFoto(d.nome));
-      const fortes = embaralhar(com.filter((d) => (d.peso ?? 1) >= 3 || PERFIS[d.id]));
-      setLista([...variada(fortes), ...embaralhar(com.filter((d) => (d.peso ?? 1) < 3 && !PERFIS[d.id]))]);
+      void supabase.from('lugares').select('destino_id, nome, fama').in('destino_id', com.map((d) => d.id)).in('categoria', CATS)
+        .eq('ativo', true).is('duplicado_de', null).neq('tipo', 'wikidata_Q483110').gte('fama', 2).order('fama', { ascending: false }).limit(3000)
+        .then(({ data: ls }) => {
+          const m: Record<string, string[]> = {};
+          for (const l of (ls ?? []) as { destino_id: string; nome: string }[]) {
+            const n = limpo(l.nome); const v = (m[l.destino_id] ??= []);
+            if (v.length < 3 && n.length <= 28 && !FORA.test(n) && !v.some((x) => x === n || x.includes(n) || n.includes(x))) v.push(n);
+          }
+          setFamosos(m);
+          // Primeiro as cidades com o que mostrar (3 lugares conhecidos), as mais buscadas antes; depois o resto.
+          const tem = (d: Dest) => (m[d.id]?.length ?? 0) >= 3;
+          const fortes = embaralhar(com.filter((d) => tem(d) && ((d.peso ?? 1) >= 3 || PERFIS[d.id])));
+          setLista([...variada(fortes), ...embaralhar(com.filter((d) => tem(d) && !fortes.includes(d))), ...embaralhar(com.filter((d) => !tem(d)))]);
+        });
     });
   }, []);
 
@@ -139,7 +159,8 @@ export function BaralhoDestinos() {
             <span className="bd-info">
               <small>{onde(atual)}</small>
               <b>{atual.nome}</b>
-              <em>{gancho(atual)}</em>
+              {famosos[atual.id]?.length ? <span className="bd-famosos">{juntar(famosos[atual.id] ?? [])}</span> : null}
+              {quemVai(atual) ? <em>{quemVai(atual)}</em> : !famosos[atual.id]?.length ? <em>{(atual.tipos ?? []).slice(0, 2).map((t) => TIPO[t] ?? t).join(' e ')}</em> : null}
             </span>
           </div>
         ) : null}
