@@ -78,3 +78,11 @@ describe('opções sem carne em restaurantes comuns (D-042)', () => {
     expect(filtrar([comOpcao('ch2', 'churrascaria', ['vegano'])], p).length).toBe(1);
   });
 });
+
+describe('prefsParaBanco', () => {
+  it('manda só colunas de travel_preferences (campos do aparelho ficam fora)', async () => {
+    const { prefsParaBanco } = await import('./comida');
+    const r = prefsParaBanco({ estilo: 'praia', cozinhasAmo: ['pizza'], refeicoes: ['cafe'], diferente: true } as never);
+    expect(r).toEqual({ estilo: 'praia', cozinhas_amo: ['pizza'], cozinhas_evito: [] });
+  });
+});

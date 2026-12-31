@@ -61,9 +61,16 @@ export function regrasDaDieta(d: Dieta | undefined): { tira: Cozinha[]; favorece
 export const NOME_DIETA: Record<Dieta, string> = { tudo: 'Como de tudo', vegetariana: 'Vegetariana', vegana: 'Vegana', pescetariana: 'Pescetariana' };
 
 /** Preferências e banco (colunas com "_"). */
+/**
+ * Só as colunas de travel_preferences vão ao banco. Campos que vivem só no aparelho (refeicoes, diferente)
+ * faziam o upsert inteiro falhar com 400 (31/12, achado no teste de cadastro), e a conta nova ficava sem preferências.
+ */
 export function prefsParaBanco<T extends { cozinhasAmo?: string[]; cozinhasEvito?: string[] }>(p: T): Record<string, unknown> {
-  const { cozinhasAmo, cozinhasEvito, ...resto } = p;
-  return { ...resto, cozinhas_amo: cozinhasAmo ?? [], cozinhas_evito: cozinhasEvito ?? [] };
+  const { cozinhasAmo, cozinhasEvito, ...resto } = p as T & Record<string, unknown>;
+  const colunas = COLUNAS_PREFS.split(', ').filter((c) => !c.startsWith('cozinhas_'));
+  const r: Record<string, unknown> = { cozinhas_amo: cozinhasAmo ?? [], cozinhas_evito: cozinhasEvito ?? [] };
+  for (const c of colunas) if (c in resto) r[c] = (resto as Record<string, unknown>)[c];
+  return r;
 }
 export function prefsDoBanco(r: Record<string, unknown>): Record<string, unknown> {
   const { cozinhas_amo, cozinhas_evito, ...resto } = r;

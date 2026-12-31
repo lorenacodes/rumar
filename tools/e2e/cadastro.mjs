@@ -30,7 +30,8 @@ console.log('— 2. Idade → Início com destinos (onboarding curto, D-028)');
 await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(2000); await passo('inicio-sem-conta');
 console.log('    vai direto ao Início:', p.url().endsWith('#/inicio'), '|', await texto(120));
 console.log('— 4. Preencher dados');
-await p.getByRole('button', { name: /^Criar conta/ }).first().click(); await passo('formulario');
+// 31/12 (D-185): o Início sem conta é o baralho; o formulário abre no fim dele ou direto pela rota.
+await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500); await passo('formulario');
 await p.locator('#nome').fill('Teste E2E'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })()));
 // 26/12: o aceite é o próprio toque em Criar conta (sem caixinha).
 await p.locator('#email').fill('e2e.teste@dominio-que-nao-existe-bovair.com.br');
@@ -56,14 +57,21 @@ await p.locator('#cidade-saida').fill('Aracaju'); await p.getByRole('option').fi
 if (!(await p.getByRole('button', { name: /Continuar/ }).isEnabled())) { await p.locator('#usuario').fill(`e2e.novo${Date.now() % 100000}`); await p.waitForTimeout(1800); }
 await p.getByRole('button', { name: /Continuar/ }).click();
 await p.waitForTimeout(2500); await passo('jeito-de-viajar');
-// 28/12: depois do @ vem "Seu jeito de viajar" (os gostos que montam o roteiro), com "Agora não" para pular.
-const naEtapaJeito = p.url().includes('bem-vindo/jeito') && (await texto(400)).includes('Seu jeito de viajar');
-const temAgoraNao = await p.getByRole('button', { name: 'Agora não' }).isVisible().catch(() => false);
-console.log('    etapa jeito de viajar:', naEtapaJeito, '| Agora não:', temAgoraNao);
-if (!naEtapaJeito || !temAgoraNao) erros.push('etapa Seu jeito de viajar não apareceu depois do @');
-await p.getByRole('button', { name: 'Agora não' }).click(); await p.waitForTimeout(2500); await passo('cadastro-concluido');
-console.log('    pulou para', p.url().split('#')[1], '|', await texto(160));
-if (!p.url().endsWith('#/bem-vindo')) erros.push('Agora não não levou a /bem-vindo');
+// 31/12 (D-184): depois do @ vem o perfil (data de nascimento, gênero e as perguntas do jeito de viajar).
+// A data já informada antes (tela de idade) não é pedida de novo.
+const naEtapaPerfil = p.url().includes('bem-vindo/perfil');
+console.log('    etapa perfil:', naEtapaPerfil, '| pede a data:', (await p.locator('#jeito-nascimento').count()) > 0);
+if (!naEtapaPerfil) erros.push('etapa de perfil (data de nascimento) não apareceu depois do @');
+if (await p.locator('#jeito-nascimento').count()) { await p.locator('#jeito-nascimento').fill('15031990'); await p.getByRole('button', { name: 'Continuar' }).click(); await p.waitForTimeout(800); }
+for (let k = 0; k < 14 && !(await p.locator('.jeito-fim').count()); k++) {
+  if (await p.locator('.jeito-foto').count()) { await p.locator('.jeito-foto').first().click(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Continuar' }).click(); }
+  else await p.getByRole('radio').first().click();
+  await p.waitForTimeout(900);
+}
+if (!(await p.locator('.jeito-fim').count())) erros.push('perguntas do perfil não chegaram ao fim');
+await p.getByRole('button', { name: 'Começar a explorar' }).click(); await p.waitForTimeout(2500); await passo('cadastro-concluido');
+console.log('    seguiu para', p.url().split('#')[1], '|', await texto(160));
+if (!p.url().endsWith('#/bem-vindo')) erros.push('Começar a explorar não levou a /bem-vindo');
 console.log('— 7. Perfil');
 await p.getByRole('button', { name: /Pular por agora|Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/perfil'); await p.waitForTimeout(3000); await passo('perfil');
