@@ -100,18 +100,12 @@ export function BaralhoDestinos() {
 
   return (
     <section className="bd" aria-label="Escolha para onde quer ir">
-      <div className="bd-topo">
-        <h2>Para onde você quer ir?</h2>
-        <span className="bd-pontos" aria-label={`${quero.length} de ${META} escolhidas`}>
-          {Array.from({ length: META }, (_, k) => <i key={k} className={k < quero.length ? 'cheio' : ''} />)}
-        </span>
-      </div>
       <div className="bd-mesa">
         {lista === null ? <div className="bd-cartao bd-cartao--vazio" aria-busy="true" /> : null}
-        {proximo ? <div className="bd-cartao bd-cartao--atras" aria-hidden="true"><FotoDestino nome={proximo.nome} credito={false} /></div> : null}
+        {proximo ? <div className="bd-cartao bd-cartao--atras" aria-hidden="true"><FotoDestino nome={proximo.nome} credito={false} /><span className="bd-sombra" /></div> : null}
         {atual ? (
-          <div key={atual.id} className="bd-cartao" onPointerDown={aoDescer} onPointerMove={aoMover} onPointerUp={aoSubir} onPointerCancel={() => { ini.current = null; setDx(0); }}
-            style={{ transform: `translateX(${desloc}px) rotate(${desloc / 20}deg)`, transition: ini.current ? 'none' : 'transform .25s ease' }}>
+          <div key={atual.id} className={pos === 0 && !dx ? 'bd-cartao bd-cartao--dica' : 'bd-cartao'} onPointerDown={aoDescer} onPointerMove={aoMover} onPointerUp={aoSubir} onPointerCancel={() => { ini.current = null; setDx(0); }}
+            style={{ transform: `translateX(${desloc}px) rotate(${desloc / 24}deg)`, transition: ini.current ? 'none' : 'transform .25s ease' }}>
             <FotoDestino nome={atual.nome} credito={false} prioridade />
             <span className="bd-sombra" aria-hidden="true" />
             <span className="bd-selo bd-selo--sim" style={{ opacity: Math.max(0, Math.min(1, desloc / 80)) }} aria-hidden="true">Quero ir</span>
@@ -123,14 +117,18 @@ export function BaralhoDestinos() {
             </span>
           </div>
         ) : null}
-      </div>
-      <div className="bd-botoes">
-        <button type="button" className="r-btn raio-proprio bd-btn bd-btn--nao" onClick={() => soltar(-1)} disabled={!atual} aria-label={atual ? `Passo ${atual.nome}` : 'Passo'}>
-          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-        </button>
-        <button type="button" className="r-btn raio-proprio bd-btn bd-btn--sim" onClick={() => soltar(1)} disabled={!atual} aria-label={atual ? `Quero ir a ${atual.nome}` : 'Quero ir'}>
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg>
-        </button>
+        <div className="bd-guia" aria-hidden="true">
+          <span className="bd-pontos">{Array.from({ length: META }, (_, k) => <i key={k} className={k < quero.length ? 'cheio' : ''} />)}</span>
+          <span className="bd-frase">{quero.length ? `Mais ${META - quero.length} e a gente mostra para onde dá` : 'Escolha 3 cidades que dão vontade'}</span>
+        </div>
+        <div className="bd-botoes">
+          <button type="button" className="r-btn raio-proprio bd-btn bd-btn--nao" onClick={() => soltar(-1)} disabled={!atual} aria-label={atual ? `Passo ${atual.nome}` : 'Passo'}>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+          </button>
+          <button type="button" className="r-btn raio-proprio bd-btn bd-btn--sim" onClick={() => soltar(1)} disabled={!atual} aria-label={atual ? `Quero ir a ${atual.nome}` : 'Quero ir'}>
+            <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg>
+          </button>
+        </div>
       </div>
       <button type="button" className="r-btn bd-sei" onClick={() => navegar('/viagens/nova')}>Já sei para onde vou</button>
     </section>

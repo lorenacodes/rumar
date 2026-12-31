@@ -49,3 +49,38 @@ html:not(.modo-design) .tela button.r-btn.bd-guardar { width: 100%; min-height: 
 .bd-botoes { margin-top: 14px; align-items: center; }
 .bd--fim .bd-valor { text-align: left; }
 html:not(.modo-design) .tela .bd-valor .campo-dinheiro input.r-input:not([type='checkbox']):not([type='radio']):not([type='file']) { text-align: left !important; }
+
+/* 31/12 v2 (fundadora: "primeira tela, ainda muito ruim"): tela cheia, logo branco sobre a foto, botões sobre a foto. */
+html:not(.modo-design) .tela.inicio--baralho > div:first-child { position: relative; }
+html:not(.modo-design) .tela.inicio--baralho .inicio-topo { position: absolute; z-index: 6; top: calc(14px + env(safe-area-inset-top)); left: 20px; right: 20px; }
+html:not(.modo-design) .tela.inicio--baralho .inicio-entrar { background: rgba(255, 255, 255, .18) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .35) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html:not(.modo-design) .tela.inicio--baralho .botao-favoritos > button { background: rgba(255, 255, 255, .18) !important; color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html:not(.modo-design) .tela.inicio--baralho .botao-favoritos svg path { stroke: #fff; }
+.inicio--baralho .bd { margin: calc(-22px - env(safe-area-inset-top)) -20px 0; }
+.inicio--baralho .bd-mesa { height: 100dvh; min-height: 560px; max-height: 920px; margin: 0; }
+.inicio--baralho .bd-cartao { border-radius: 0 0 34px 34px; box-shadow: none; }
+.inicio--baralho .bd-cartao--atras { transform: none; filter: brightness(.55); }
+.inicio--baralho .bd-sombra { background: linear-gradient(180deg, rgba(0, 0, 0, .38) 0%, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 42%, rgba(18, 10, 4, .55) 62%, rgba(18, 10, 4, .92) 100%); }
+.inicio--baralho .bd-info { left: 24px; right: 24px; bottom: calc(200px + env(safe-area-inset-bottom)); gap: 4px; }
+.inicio--baralho .bd-info small { font: 600 15px 'Inter'; letter-spacing: .01em; }
+.inicio--baralho .bd-info b { font: 800 46px/46px 'Inter'; letter-spacing: -0.04em; text-shadow: 0 2px 18px rgba(0, 0, 0, .3); }
+.inicio--baralho .bd-info em { font: 600 16px/21px 'Inter'; }
+.inicio--baralho .bd-guia { position: absolute; z-index: 4; left: 24px; right: 24px; top: calc(78px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.inicio--baralho .bd-pontos i { border-color: #fff; width: 10px; height: 10px; }
+.inicio--baralho .bd-pontos i.cheio { background: var(--amarelo); border-color: var(--amarelo); }
+.inicio--baralho .bd-frase { font: 600 14px 'Inter'; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
+.inicio--baralho .bd-botoes { position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(112px + env(safe-area-inset-bottom)); margin: 0; gap: 26px; pointer-events: none; }
+.inicio--baralho .bd-botoes button { pointer-events: auto; }
+html:not(.modo-design) .tela.inicio--baralho button.r-btn.bd-btn--nao { background: rgba(255, 255, 255, .2) !important; color: #fff; border: 1.5px solid rgba(255, 255, 255, .45) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: none; }
+.inicio--baralho .bd-sei { margin-top: 14px; }
+/* A primeira carta balança uma vez para mostrar que dá para arrastar. */
+.bd-cartao--dica { animation: bd-dica 1.6s .9s ease-in-out 1 both; }
+@keyframes bd-dica { 0%, 100% { transform: none; } 30% { transform: translateX(34px) rotate(1.4deg); } 60% { transform: translateX(-22px) rotate(-.9deg); } }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim { margin: calc(-22px - env(safe-area-inset-top)) -20px 0; padding: calc(96px + env(safe-area-inset-top)) 24px 36px; min-height: 100dvh; box-sizing: border-box;
+  background: radial-gradient(120% 70% at 50% 0%, #5a463a 0%, var(--fundo-escuro) 60%); border-radius: 0 0 34px 34px; }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim .bd-fim-titulo { color: #FBF4E9; }
+.inicio--baralho .bd--fim .bd-fim-sub { color: rgba(251, 244, 233, .75); }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim button.r-btn.bd-guardar { background: var(--amarelo) !important; color: #2A211B; }
+.inicio--baralho .bd--fim .bd-mais { color: rgba(251, 244, 233, .7); }
+@media (prefers-reduced-motion: reduce) { .bd-cartao--dica { animation: none !important; } }
+.inicio--baralho .bd-selo { top: calc(130px + env(safe-area-inset-top)); }

@@ -475,10 +475,10 @@ export function Inicio() {
   // Sessão ainda carregando, mas há conta guardada: espera em vez de desenhar (e baixar fotos) o Início sem conta.
   if (sessao === undefined && !useDemoInicio && haSessaoGuardada()) return <main className="tela" aria-busy="true" />;
   return (
-    <main className="tela" data-tela="inicio" data-real="inicio">
+    <main className={semConta ? 'tela inicio--baralho' : 'tela'} data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>
         <div className="inicio-topo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Logo altura={26} className="logo-na-tela" />
+          <Logo altura={26} className="logo-na-tela" versao={semConta ? 'animada' : 'principal'} />
           <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {/* 31/12: sem conta, "Entrar" sempre à vista no topo (o convite completo fica mais abaixo). */}
             {!sessao && sessao !== undefined && !useDemoInicio ? <button type="button" className="r-btn inicio-entrar" onClick={() => navegar('/entrar')}>Entrar</button> : null}
