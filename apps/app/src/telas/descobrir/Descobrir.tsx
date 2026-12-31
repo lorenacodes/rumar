@@ -143,9 +143,12 @@ export function Descobrir() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cidade: só a da URL (?d=). Sem ela, mural geral.
+  const dPedido = useRef<string | null>(null);
   useEffect(() => {
     const d = params.get('d');
-    if (d && d !== destino?.id) { setTrocando(false); void destinoPorId(d).then((x) => x && setDestino(x)); }
+    dPedido.current = d;
+    // Só aceita a resposta se a URL ainda pede essa cidade (31/12: sair da cidade antes de ela carregar a trazia de volta).
+    if (d && d !== destino?.id) { setTrocando(false); void destinoPorId(d).then((x) => x && dPedido.current === d && setDestino(x)); }
     else if (!d && destino) setDestino(null);
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cidades do mural geral: favoritas e das próximas viagens primeiro, depois as mais fotografadas.
