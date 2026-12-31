@@ -162,8 +162,6 @@ export function Porta() {
         <button type="button" className="r-btn" onClick={() => navegar('/termos')}>Termos</button>
         <span aria-hidden="true">·</span>
         <button type="button" className="r-btn" onClick={() => navegar('/privacidade')}>Privacidade</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" className="r-btn" onClick={() => navegar('/site')}>Conhecer o app</button>
       </footer>
     </main>
   );
