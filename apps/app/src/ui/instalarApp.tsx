@@ -13,7 +13,8 @@ type PedidoInstalar = Event & { prompt: () => Promise<void>; userChoice: Promise
 const CHAVE = 'voalar.instalar.fechado';
 const QUINZE = 14 * 24 * 3600 * 1000;
 // Telas de entrada (porta, idade, conta): o convite cobriria o botão principal.
-const ENTRADA = /^\/(idade|menor-de-18|entrar|conta|convite|site)$/;
+// 31/12: também nas subtelas (/conta/criar, /conta/codigo) e no começo da conta (/bem-vindo/...): o aviso cobria o "Continuar".
+const ENTRADA = /^\/(idade|menor-de-18|entrar|conta|convite|site|bem-vindo|perfil-viajante)(\/|$)/;
 // Na porta (primeira tela) o convite fica no alto, sobre a foto, para não cobrir o Começar.
 const PORTA = /^\/(comecar)?$/;
 
