@@ -21,7 +21,7 @@ import { listarViagens } from '../../lib/viagens';
 import { useDestinoAtual } from '../../state/destino';
 import { useViajante } from '../../state/viajante';
 import { Abas } from '../../ui/abas';
-import { EscolherDestino } from '../../ui/escolherDestino';
+import { BuscaGeral } from '../../ui/buscaGeral';
 import { Voltar } from '../../ui/pecas';
 import { FotoLugar } from '../../ui/foto';
 import { Mapa } from '../../ui/Mapa';
@@ -106,6 +106,7 @@ export function Descobrir() {
   // Botões de cidade no topo: só as da pessoa (próximas viagens e favoritas). Nada aleatório (fundadora, 10/12).
   const [minhasCidades, setMinhasCidades] = useState<{ destino_id: string; nome: string }[]>([]);
   const [trocando, setTrocando] = useState(false);
+  const [digitando, setDigitando] = useState('');
   const filtro = (params.get('ver') ?? 'para-voce') as Filtro;
   const lista = params.get('modo') === 'lista';
   const arrastar = params.get('arrastar') === '1';
@@ -245,10 +246,6 @@ export function Descobrir() {
     <main className="tela" data-tela="descobrir" data-real="descobrir">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
         {destino && !trocando ? <Voltar rotulo="Todas as cidades" aoTocar={todasAsCidades} /> : null}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-          <div />
-          {trocando ? <button type="button" className="r-btn" onClick={() => setTrocando(false)} style={{ minHeight: '44px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>Cancelar</button> : null}
-        </div>
         {destino && !trocando ? (
           // Desejo primeiro: a cidade aparece em foto real antes de qualquer lista.
           <div style={{ position: 'relative', height: '260px', marginTop: '8px', borderRadius: '12px', overflow: 'hidden', background: 'var(--fundo-escuro)' }}>
@@ -266,13 +263,18 @@ export function Descobrir() {
         {destino && !trocando && !viagem && emViagem?.destino_id === destino.id ? <RevistaDaViagem tripId={emViagem.id} destinoId={destino.id} /> : null}
         {destino && !trocando && !viagem && emViagem?.destino_id !== destino.id ? <ConviteRoteiro destinoId={destino.id} cidade={destino.nome} /> : null}
         {trocando ? (
-          <div style={{ marginTop: '10px' }}>
-            {/* 28/12 (fundadora): "Não sabe para onde?" saiu da tela e mora dentro da busca. */}
-            <button type="button" className="r-btn vg-link-dinheiro" onClick={() => navegar('/para-onde-da')} style={{ margin: '4px 0 10px' }}>Não sabe para onde? Veja o que cabe no bolso ›</button>
-            <EscolherDestino autoFoco aoEscolher={irParaCidade} />
-            <p style={{ fontSize: '13px', color: 'var(--texto-sec)', margin: '6px 0 0' }}>Qualquer cidade do Brasil e destinos lá fora.</p>
-            {/* D-100: filtros por estado e tipo só aparecem depois que a pessoa toca na busca. */}
-            {!destino ? <ExplorarCidades aoEscolher={irParaCidade} /> : null}
+          <div style={{ marginTop: '14px' }}>
+            {/* 31/12 (fundadora): tocar na busca não muda a tela; a mesma barra vira campo, com Cancelar ao lado.
+                Uma busca só, para cidades e lugares; os filtros de estado e tipo ficam embaixo e somem enquanto a pessoa digita. */}
+            <BuscaGeral autoFoco aoDigitar={setDigitando} aoCancelar={() => setTrocando(false)}
+              aoEscolher={(r) => (r.tipo === 'cidade' ? void destinoPorId(r.id).then((d) => d && irParaCidade(d)) : navegar(`/lugar/${r.id}`))} />
+            {!digitando.trim() ? (
+              <>
+                <button type="button" className="r-btn vg-link-dinheiro" onClick={() => navegar('/para-onde-da')} style={{ margin: '12px 0 0' }}>Não sabe para onde? Veja o que cabe no bolso ›</button>
+                {/* D-100: filtros por estado e tipo só aparecem depois que a pessoa toca na busca. */}
+                {!destino ? <ExplorarCidades aoEscolher={irParaCidade} /> : null}
+              </>
+            ) : null}
           </div>
         ) : null}
         {!destino && !trocando ? (
@@ -290,7 +292,7 @@ export function Descobrir() {
                   <button type="button" className="r-btn" onClick={() => setTrocando(true)} aria-label="Escolher cidade"
               style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '54px', flex: 1, minWidth: 0, padding: '0 18px', borderRadius: '27px', background: '#fff', boxShadow: '0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06)', color: 'var(--texto-sec)', font: "500 16px 'Inter'", textAlign: 'left' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-              Para onde você vai?
+              Busque cidade ou lugar
             </button>
                   <button type="button" className="r-btn vit-arrastar" aria-label="Escolher lugares arrastando" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set('arrastar', '1'); return n; }, { replace: false })}>
                     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="16" rx="2.5" transform="rotate(12 13.5 11.5)" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="4" y="5" width="12" height="16" rx="2.5" fill="#fff" stroke="currentColor" strokeWidth="1.8" /><path d="M10 15.6s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7Z" fill="currentColor" /></svg>

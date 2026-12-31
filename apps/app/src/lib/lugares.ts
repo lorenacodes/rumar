@@ -1,3 +1,4 @@
+import { guardado } from './guardado';
 /**
  * Destinos e lugares de qualquer cidade (banco do Voalar, coletados do OpenStreetMap pela
  * automação "Lugares"). O app só lê; a coleta é agendada e com limites.
@@ -451,10 +452,21 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
   };
 }
 
+export type ResultadoBusca = { tipo: 'cidade' | 'lugar'; id: string; nome: string; detalhe: string | null; destino_id: string; categoria: string | null; foto: string | null };
+/** Busca do Descobrir (31/12): cidades e lugares juntos, sem acento e tolerante a erro de digitação (busca_geral). */
+export async function buscaGeral(termo: string, limite = 8): Promise<ResultadoBusca[]> {
+  const { data, error } = await supabase.rpc('busca_geral', { termo, limite });
+  if (error) throw error;
+  return (data ?? []) as ResultadoBusca[];
+}
+
 /** Cidades com mais lugares fotografados (para o Descobrir sem cidade escolhida, D-036). */
 export async function cidadesEmDestaque(n = 16): Promise<{ destino_id: string; nome: string; pais: string }[]> {
-  const { data } = await supabase.rpc('cidades_em_destaque', { n });
-  return (data ?? []) as { destino_id: string; nome: string; pais: string }[];
+  return guardado(`cidades-destaque-${n}`, 12 * 3600e3, async () => {
+    const { data, error } = await supabase.rpc('cidades_em_destaque', { n });
+    if (error) throw error;
+    return (data ?? []) as { destino_id: string; nome: string; pais: string }[];
+  });
 }
 
 /** Mural de várias cidades, intercaladas, só com foto, os mais reconhecidos primeiro. */
@@ -484,12 +496,11 @@ export async function nomesDestinos(ids: string[]): Promise<Map<string, string>>
 /** Explorar cidades do Brasil por estado e por tipo (praia, natureza, histórica…) (D-084). */
 export const TIPOS_CIDADE: Record<string, string> = { praia: 'Praia', natureza: 'Natureza', historica: 'Histórica', cultural: 'Cultural', gastronomia: 'Gastronomia', aventura: 'Aventura', rural: 'Campo', entretenimento: 'Diversão' };
 export const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
-export async function explorarCidades(f: { uf?: string | null; tipo?: string | null; termo?: string }): Promise<Destino[]> {
+export async function explorarCidades(f: { uf?: string | null; tipo?: string | null }): Promise<Destino[]> {
   let q = supabase.from('destinos').select('*').like('id', 'br-%');
   if (f.uf) q = q.eq('regiao', f.uf);
   if (f.tipo) q = q.contains('tipos', [f.tipo]);
-  if (f.termo?.trim()) q = q.ilike('nome', `%${f.termo.trim().replace(/[,()%]/g, '')}%`);
-  if (!f.uf && !f.tipo && !f.termo?.trim()) q = q.gte('peso', 2);
+  if (!f.uf && !f.tipo) q = q.gte('peso', 2);
   const { data } = await q.order('peso', { ascending: false }).order('nome').limit(60);
   return (data ?? []) as Destino[];
 }

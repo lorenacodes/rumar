@@ -249,7 +249,9 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }:
       </Link>
       {fotos.length ? (
         <div className="vit-post-foto">
-          <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`}>
+          {/* 31/12 (fundadora): o nome por cima da foto não segura o dedo; arrastar em qualquer parte passa a foto
+              e um toque abre o lugar. */}
+          <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`} onClick={() => navegar(`/lugar/${p.place_id}`)}>
             {fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
           </div>
           {fotos.length > 1 ? <span className="vit-post-n">1/{fotos.length}</span> : null}

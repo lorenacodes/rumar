@@ -1,3 +1,4 @@
+import { guardado } from './guardado';
 /** Curiosidades do mundo (D-039): lugares curiosos do planeta, com resumo da Wikipédia em português. */
 import { Capacitor } from '@capacitor/core';
 import { hojeLocal } from './datas';
@@ -18,8 +19,13 @@ export interface Curiosidade {
 export const sementeDoDia = () => hojeLocal();
 
 export async function curiosidades(pagina: number, porPagina = 10): Promise<Curiosidade[]> {
-  const { data } = await supabase.rpc('curiosidades_feed', { pagina, por_pagina: porPagina, semente: sementeDoDia(), sem_sombrios: false });
-  return (data ?? []) as Curiosidade[];
+  const semente = sementeDoDia();
+  // A ordem é a do dia: a cópia vale para o dia todo (a chave muda com a data).
+  return guardado(`curiosidades-${semente}-${pagina}-${porPagina}`, 24 * 3600e3, async () => {
+    const { data, error } = await supabase.rpc('curiosidades_feed', { pagina, por_pagina: porPagina, semente, sem_sombrios: false });
+    if (error) throw error;
+    return (data ?? []) as Curiosidade[];
+  });
 }
 
 export async function curiosidade(id: string): Promise<Curiosidade | null> {

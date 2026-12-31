@@ -642,6 +642,8 @@ html:not(.modo-design) .tela .vit-post .vit-quero.ativo { background: none; colo
 .vit-post-querem, .vit-post-texto, .vit-post-detalhes { margin-left: 10px !important; margin-right: 10px !important; }
 .vit-post .lf-comentarios { padding: 0 10px 12px; }
 .vit-post-foto .vit-post-n { right: auto; left: 12px; }
+.vit-post-foto .vit-post-sobre, .vit-post-foto .vit-post-n { pointer-events: none; }
+.vit-post-fotos { cursor: pointer; }
 
 .vit-post-roteiro { display: inline-block; margin: -6px 10px 14px; font: 700 14px 'Inter'; color: #C8553D; text-decoration: none; }
 html:not(.modo-design) .tela .vit-post .vit-post-levar { margin-left: auto; margin-right: 4px; min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; background: none; color: var(--texto); }
@@ -709,3 +711,22 @@ body:has(.bd-sem-rede, .vit-sem-rede) .aviso-servidor { display: none !important
 html.com-faixa main.tela { margin-top: calc(44px + env(safe-area-inset-top)); height: calc(100dvh - 44px - env(safe-area-inset-top)) !important; }
 html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { height: 100dvh !important; }
 html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { margin-top: 0; }
+
+/* Busca do Descobrir aberta (31/12): mesma pílula da barra fechada, agora digitável. */
+.busca-pilula { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 54px; padding: 0 18px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06); color: var(--texto-sec); }
+.busca-pilula input, .busca-pilula input:focus, .busca-pilula input:focus-visible { flex: 1; min-width: 0; height: 54px; border: 0 !important; outline: 0 !important; box-shadow: none !important; border-radius: 0; background: transparent; font: 500 16px 'Inter', sans-serif; color: var(--texto); padding: 0; -webkit-appearance: none; appearance: none; }
+.busca-pilula input::placeholder { color: var(--texto-sec); }
+.busca-pilula input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.busca-cancelar { flex: none; min-height: 44px; color: var(--azul); font: 600 15px 'Inter', sans-serif; }
+.busca-lista { list-style: none; margin: 8px 0 0; padding: 0; }
+.busca-lista button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 0; text-align: left; border-bottom: 1px solid var(--linha); }
+.busca-lista img, .busca-icone { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--cartao-2); }
+.busca-icone.cidade { background: var(--cartao-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20V9l5-3v14M9 20V4l7 4v12M16 20v-8l4 2v6M2 20h20' fill='none' stroke='%237a6a5e' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px no-repeat; }
+.busca-icone.lugar { background: var(--cartao-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z' fill='none' stroke='%237a6a5e' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='10' r='2.2' fill='none' stroke='%237a6a5e' stroke-width='1.6'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.busca-lista .busca-texto { flex: 1; min-width: 0; }
+.busca-lista b { display: block; font: 600 16px/21px 'Inter', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busca-lista small { display: block; font-size: 13px; color: var(--texto-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busca-nada { padding: 14px 0; font-size: 15px; color: var(--texto-sec); }
+
+.ec-estado { flex: none; height: 36px !important; min-height: 36px !important; max-width: 130px; padding: 0 12px !important; border-radius: 18px !important; border: 0 !important; font: 500 14px 'Inter', sans-serif; background: var(--cartao-2); color: var(--texto); }
+.ec-estado.on { background: var(--fundo-escuro); color: #fff; font-weight: 600; }

@@ -33,8 +33,14 @@ confere('busca por nome acha o Paço do Frevo', /Paço do Frevo/.test(await p.lo
 await p.goto(URL + '#/descobrir'); await p.waitForTimeout(4000);
 await p.getByRole('button', { name: 'Escolher cidade' }).click(); await p.waitForTimeout(800);
 const sec = p.getByRole('region', { name: 'Explorar cidades' });
-const lupaOk = await p.evaluate(() => ['#busca-cidade'].every((id) => { const i = document.querySelector(id); const g = i.parentElement.querySelector('svg'); return i.getBoundingClientRect().left + parseFloat(getComputedStyle(i).paddingLeft) >= g.getBoundingClientRect().right; }));
-confere('texto da busca não fica embaixo da lupa', lupaOk);
+// 31/12: uma busca só, na mesma barra, para cidades e lugares, sem acento e com erro de digitação.
+const barra = await p.locator('.busca-pilula').boundingBox();
+confere('a barra aberta fica no mesmo lugar', barra && Math.abs(barra.y - 73) < 30 && (await p.locator('input[type=search]').count()) === 1);
+await p.locator('#busca-geral').fill('odoya'); await p.waitForTimeout(3000);
+confere('"odoya" acha o restaurante Odoyá', /Odoyá/.test(await p.getByRole('list', { name: 'Resultados' }).innerText().catch(() => '')));
+await p.locator('#busca-geral').fill('gramdo'); await p.waitForTimeout(3000);
+confere('"gramdo" acha a cidade de Gramado', /^Gramado/.test(await p.getByRole('list', { name: 'Resultados' }).getByRole('button').first().innerText().catch(() => '')));
+await p.locator('#busca-geral').fill('');
 confere('compacto: sem lista antes de buscar', (await sec.locator('li').count()) === 0);
 const altura = (await sec.boundingBox())?.height ?? 999;
 confere(`compacto: bloco baixo (${Math.round(altura)} px)`, altura < 180);
@@ -44,9 +50,9 @@ if (await sec.getByRole('button', { name: /^Ver mais/ }).count()) await sec.getB
 const cidades = await sec.locator('li').allInnerTexts();
 confere('cidades de praia da Bahia', cidades.length > 0 && cidades.every((t) => /· BA/.test(t) && /Praia/.test(t)));
 await sec.locator('#estado-cidade').selectOption(''); await sec.getByRole('group', { name: 'Tipo de viagem' }).getByRole('button', { name: 'Praia' }).click();
-await p.locator('#busca-cidade').fill('pernambuco'); await p.waitForTimeout(3000);
+await sec.locator('#estado-cidade').selectOption('PE'); await p.waitForTimeout(3000);
 const pe = await sec.locator('li').allInnerTexts();
-confere('digitar o estado filtra pelo estado', pe.length > 0 && pe.every((t) => /· PE/.test(t)));
+confere('o estado filtra as cidades', pe.length > 0 && pe.every((t) => /· PE/.test(t)));
 if (OUT) { await sec.scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/busca-cidades.png` }); }
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');
 await b.close(); process.exit(erros.length ? 1 : 0);

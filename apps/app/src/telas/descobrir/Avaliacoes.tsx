@@ -142,9 +142,13 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const destaque = (lista ?? []).length >= 2 ? [...(lista ?? [])].filter((x) => x.comentario && x.nota >= 4).sort((x, y) => y.nota - x.nota)[0]?.comentario?.split(/(?<=[.!?])\s/)[0]?.slice(0, 110) ?? null : null;
   const apagarMinha = () => { if (minha && window.confirm('Apagar sua avaliação e as fotos dela?')) void apagarAvaliacao(minha.id).then(() => { setAberto(false); setMsg(null); carregar(); }); };
   const editarMinha = () => { abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); };
-  // Gasto por pessoa: em restaurante, café e bar vem logo depois da nota (é o que mais ajuda quem vai depois).
+  // Gasto por pessoa (31/12, fundadora): a pergunta segue o que a pessoa marcou. Em restaurante, café e bar vem logo
+  // depois do comentário; nos outros lugares, aparece depois de escolher o objetivo.
+  const rotuloGasto = comida || objetivo === 'comer' ? 'Quanto custou a refeição, por pessoa?'
+    : objetivo === 'lazer' || objetivo === 'cultura' || objetivo === 'natureza' ? 'Quanto pagou no passeio, por pessoa?'
+    : objetivo === 'compras' ? 'Quanto gastou nas compras, por pessoa?' : 'Quanto gastou, por pessoa?';
   const blocoGasto = (
-    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Gastou por pessoa <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
+    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>{rotuloGasto} <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
       <CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={moeda} />
     </label>
   );
@@ -213,10 +217,9 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
 
           <Opcoes rotulo="Foi de" valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS} />
           <Opcoes rotulo="Com qual objetivo você foi?" valor={objetivo} aoMudar={setObjetivo} opcoes={OBJETIVOS} />
+          {!comida && (objetivo || gasto) ? blocoGasto : null}
           <Opcoes rotulo="Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
           <Opcoes rotulo="Dá para ir de cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
-
-          {!comida ? blocoGasto : null}
 
           <div className="mf-acoes" style={{ marginTop: '18px' }}>
             <button type="button" className="r-btn mf-cancelar" onClick={() => (setAberto(false), setArquivos([]), window.dispatchEvent(new Event('avaliacao-fechada')))}>Cancelar</button>
