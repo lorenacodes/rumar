@@ -92,12 +92,11 @@ function passos(idade: number | null, r: Resp, pedirNascimento: boolean): Passo[
     { id: 'criancas', nome: 'Com crianças', icone: I.crianca }, { id: 'idosos', nome: 'Com pais ou avós', icone: I.avos }] });
   lista.push({ id: 'viagem' });
   const faixa = idade == null ? 'adulto' : idade <= 26 ? 'jovem' : idade <= 40 ? 'adulto' : idade <= 59 ? 'meio' : 'senior';
-  if (faixa !== 'senior') lista.push({ id: 'q', campo: 'gasto', pergunta: 'Quanto dá para gastar por dia?', para: 'Sem passagem e hotel. O roteiro cabe nisso.', grade: true, ops: GASTO });
+  if (faixa !== 'senior') lista.push({ id: 'q', campo: 'gasto', pergunta: 'Quanto você costuma gastar por dia?', para: 'Sem passagem e hotel.', grade: true, ops: GASTO });
   if (faixa === 'jovem') lista.push({ id: 'q', campo: 'escondido', pergunta: 'Famosos do feed ou escondidos?', para: 'Muda os lugares que aparecem primeiro.', ops: [
     { id: 'famosos', nome: 'Os famosos', sub: 'Quero a foto que todo mundo tira' }, { id: 'escondidos', nome: 'Os escondidos', sub: 'Onde pouca gente vai' }] });
-  if (faixa === 'adulto') lista.push({ id: 'q', campo: 'trabalho', pergunta: 'Vai trabalhar durante a viagem?', para: 'O roteiro deixa horas livres.', ops: [
-    { id: 'nao', nome: 'Não, é férias', sub: 'Dia livre para passear' }, { id: 'horas', nome: 'Umas horas', sub: 'Passeios de manhã ou à tarde' }, { id: 'todo_dia', nome: 'Todo dia', sub: 'Roteiro leve, fim do dia livre' }] });
-  if (faixa === 'meio') lista.push({ id: 'q', campo: 'planejado', pergunta: 'Na viagem, você é:', para: 'Roteiro completo ou só o essencial.', ops: [
+  // 31/12 (fundadora): o perfil vale para todas as viagens; o que muda a cada viagem (trabalhar nela) não entra aqui.
+  if (faixa === 'adulto' || faixa === 'meio') lista.push({ id: 'q', campo: 'planejado', pergunta: 'Na viagem, você é:', para: 'Roteiro completo ou só o essencial.', ops: [
     { id: 'tudo', nome: 'Tudo planejado', sub: 'Cada hora no lugar' }, { id: 'meio', nome: 'Meio a meio', sub: 'O principal e espaço livre' }, { id: 'improviso', nome: 'De improviso', sub: 'Só sugestões do dia' }] });
   if (faixa === 'senior' || r.companhia === 'idosos') lista.push({ id: 'q', campo: 'escadas', pergunta: 'Escadas e caminhadas longas?', para: 'O roteiro anda menos e evita subidas.', ops: [
     { id: 'sem_problema', nome: 'Sem problema', sub: 'Pode andar à vontade' }, { id: 'evitar', nome: 'Prefiro evitar', sub: 'Menos caminhada, mais transporte' }, { id: 'acessibilidade', nome: 'Preciso de acessibilidade', sub: 'Sem escadas no caminho' }] });
