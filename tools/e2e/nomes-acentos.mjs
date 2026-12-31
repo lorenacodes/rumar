@@ -30,7 +30,8 @@ async function rodada(largura, comConta) {
   await p.goto(URL + '#/descobrir?d=br-2611606'); await p.waitForTimeout(4000);
   await p.getByRole('tab', { name: /^Restaurantes/ }).click(); await p.waitForTimeout(2500);
   for (const termo of ['Espaço Moe', 'espaco moe']) {
-    await p.locator('#busca-lugar').fill(termo); await p.waitForTimeout(3000);
+    await p.locator('#busca-lugar').fill(termo);
+    await p.locator('main').getByText(/Espaço Moe/).first().waitFor({ timeout: 12000 }).catch(() => {}); await p.waitForTimeout(500);
     const texto = await p.locator('main').innerText();
     confere(`busca "${termo}" mostra "Espaço Moe"`, /Espaço Moe/.test(texto));
     confere(`busca "${termo}" não mostra "Espaco"`, !/Espaco/.test(texto));

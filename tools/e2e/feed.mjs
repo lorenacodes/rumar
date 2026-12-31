@@ -72,7 +72,8 @@ await p.goto(URL + '#/descobrir?d=br-2927408'); await p.getByRole('heading', { n
 await p.getByRole('button', { name: /Todas as cidades/ }).click(); await p.waitForTimeout(2500);
 confere('"Todas as cidades" volta ao mural geral', !/d=/.test(p.url()) && (await p.getByRole('heading', { name: 'Lugares para conhecer.' }).count()) === 1);
 await p.getByRole('button', { name: 'Escolher cidade' }).click(); await p.waitForTimeout(800);
-confere('tocar na busca abre o campo e os filtros de cidade', await p.locator('#busca-destino-geral').isVisible() && await p.locator('#estado-cidade').isVisible());
+// 31/12: a busca aberta é a busca geral (cidades e lugares), no mesmo lugar da fechada.
+confere('tocar na busca abre o campo e os filtros de cidade', await p.locator('#busca-geral').isVisible() && await p.locator('#estado-cidade').isVisible());
 await p.goto(URL + '#/descobrir?d=br-3304557'); await p.getByRole('heading', { name: /O que viver em Rio/ }).waitFor({ timeout: 20000 }); await p.waitForTimeout(4000);
 const posts = p.locator('article.postal');
 confere(`feed aparece por padrão (${await posts.count()} posts)`, (await posts.count()) >= 8);
