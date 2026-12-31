@@ -16,12 +16,6 @@
 - [ ] **U.4 Decidir o teste de aparência (31/12).** 154 de 159 telas passam de 2% de diferença porque o app usa a
       fonte Inter (D-173) e o design de referência ainda usa as fontes antigas. Escolha: atualizar o design de
       referência para Inter (eu refaço as imagens de comparação) ou manter como está.
-- [ ] **U.6 Autorizar juntar 3 lugares repetidos (31/12, decisão, grátis).** Avaliações e fotos passam para o lugar
-  original e a cópia sai do app; os arquivos das fotos não são tocados. Dá para desfazer.
-  - Arena Fonte Nova (sua, Salvador): já existia (Wikidata, a 462 m).
-  - Olinda Art & Grill: duas cópias a 365 m; uma vazia.
-  - "Ilha dos Frades, Salvador - BA, Brasil" (Nana): já existia como Ilha dos Frades (praia, Salvador); a cópia
-    ficou como restaurante em Madre de Deus.
 - [ ] **U.5 Autorizar duas limpezas no banco (31/12, decisão, grátis).**
       (a) Apagar 27 arquivos de álbum soltos (fotos sem registro, ninguém vê; 26 de contas de teste e 1 de uma conta
       real). É irreversível, por isso espero o seu "pode".
@@ -314,3 +308,6 @@
   limitado a 1 por segundo, sem custo). Decidir se libero o endereço nominatim.openstreetmap.org no ambiente.
   Andamento dos selos: 26 lugares em 6 de 208 cidades.
 - [ ] (29/12, opcional) Apagar no painel do Supabase (Storage, balde `fotos-viagem`) o arquivo órfão `a07eb0d4-…/e579f5ca-…_9aaaa3ef-….jpg`: a foto duplicada do álbum já saiu do banco; o arquivo (~200 KB) não aparece em lugar nenhum, só ocupa espaço. O banco não deixa apagar por SQL.
+- [x] U.6 (31/12) Juntar 3 lugares repetidos: Arena Fonte Nova → wd-q6499360; Ilha dos Frades → wd-q20056100;
+  Olinda Art & Grill vazio desativado (fica o usr-e637…). Avaliações, fotos e salvos movidos; arquivos intactos.
+  Para desfazer: os ids antigos (usr-3e11…, usr-b6f7…, usr-8fbc…) seguem no banco com ativo=false.
