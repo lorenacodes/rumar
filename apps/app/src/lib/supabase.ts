@@ -16,8 +16,11 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     fetch: (entrada, opcoes) => {
       const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
       const metodo = opcoes?.method ?? (entrada instanceof Request ? entrada.method : 'GET');
-      if (eEscrita(url, metodo)) houveEscrita();
-      return fetch(entrada, opcoes);
+      if (!eEscrita(url, metodo)) return fetch(entrada, opcoes);
+      // Invalida no começo e de novo no fim: uma leitura que saiu durante a gravação pode voltar com o dado
+      // de antes (31/12: o pedido de exclusão gravava, mas a tela mostrava o perfil antigo).
+      houveEscrita();
+      return fetch(entrada, opcoes).finally(houveEscrita);
     },
   },
 });

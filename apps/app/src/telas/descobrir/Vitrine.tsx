@@ -325,6 +325,8 @@ function FileiraCartoes({ f }: { f: Fileira }) {
 
 export function Vitrine() {
   const [fileiras, setFileiras] = useState<Fileira[] | null>(null);
+  const [semRede, setSemRede] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
   const [posts, setPosts] = useState<Post[]>([]);
   const [social, setSocial] = useState<Map<string, SocialDaFoto>>(new Map());
   const [urls, setUrls] = useState<Map<string, string>>(new Map());
@@ -394,9 +396,12 @@ export function Vitrine() {
   useEffect(() => {
     if (saida === undefined) return;
     setFileiras(null);
+    setSemRede(false);
     let vivo = true;
-    void carregarFileiras(bolso).then(async (l) => {
+    void carregarFileiras(bolso).catch(() => [] as Fileira[]).then(async (l) => {
       if (!vivo) return;
+      // Nada veio (sem rede ou banco fora do ar, 31/12): avisa e tenta de novo, sem esqueleto eterno.
+      if (!l.length) { setSemRede(true); return; }
       setFileiras(l);
       const p = fileiraPassagens(saida, bolso, await voosPromessa(saida));
       if (!vivo || !p) return;
@@ -409,7 +414,12 @@ export function Vitrine() {
       });
     });
     return () => { vivo = false; };
-  }, [bolso, saida]);
+  }, [bolso, saida, tentativa]);
+  useEffect(() => {
+    if (!semRede) return;
+    const voltou = () => setTentativa((t) => t + 1);
+    window.addEventListener('online', voltou); return () => window.removeEventListener('online', voltou);
+  }, [semRede]);
   const mais = async () => {
     if (carregando.current || fim) return;
     carregando.current = true;
@@ -462,7 +472,12 @@ export function Vitrine() {
       <HojeNoVoalar itens={itensHoje} temPreco={itensHoje.some((i) => i.linha.startsWith('Ida e volta'))} />
       <EspecialDaEpoca />
       {saida ? <NaSuaCidade cidade={saida.nome} /> : null}
-      {fileiras ? blocos : <div className="mural-esqueleto" aria-label="Carregando" />}
+      {fileiras ? blocos : semRede ? (
+        <div role="alert" className="vit-sem-rede">
+          <p>Sem conexão agora.</p>
+          <button type="button" className="r-btn" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</button>
+        </div>
+      ) : <div className="mural-esqueleto" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
     </div>
   );

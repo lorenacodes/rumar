@@ -699,3 +699,8 @@ button.r-btn.inicio-entrar { height: 44px; padding: 0 18px; border-radius: 999px
 .criar-conta-carimbo small { display: block; font: 700 11px/14px 'Inter'; letter-spacing: .12em; text-transform: uppercase; }
 @keyframes criar-conta-carimba { from { transform: translateX(-50%) rotate(-8deg) scale(2.2); opacity: 0; } to { transform: translateX(-50%) rotate(-8deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .criar-conta-aviao, .criar-conta-rota-feita { transition: none; } .criar-conta-carimbo, .criar-conta-bilhete.emitido .criar-conta-aviao { animation: none; } }
+
+/* Descobrir sem conexão (31/12): uma frase e o botão de tentar de novo, no lugar do esqueleto que não acabava. */
+.vit-sem-rede { padding: 48px 0 24px; text-align: center; }
+.vit-sem-rede p { margin: 0 0 16px; font: 600 18px/24px 'Inter'; color: var(--texto); }
+html:not(.modo-design) .tela button.r-btn.vit-sem-rede, html:not(.modo-design) .tela .vit-sem-rede button.r-btn { min-height: 48px; padding: 0 28px; border-radius: 24px !important; background: var(--fundo-escuro) !important; color: #FBF4E9; font: 700 15px 'Inter'; }

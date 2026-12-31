@@ -153,3 +153,7 @@ html:not(.modo-design) .tela.inicio--baralho { padding-bottom: 0 !important; }
 .bd-fim-fotos small { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 7px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .75)); color: #fff; font: 700 12px/14px 'Inter'; text-align: center; }
 @keyframes bd-leque { from { transform: translateX(-50%) rotate(0); opacity: 0; } }
 .bd-fim-nomes { margin: 6px 0 0; font: 600 16px/22px 'Inter'; color: var(--amarelo); }
+
+/* Sem conexão (31/12): o cartão para de pulsar e oferece tentar de novo. */
+.bd-cartao--vazio.bd-sem-rede { animation: none; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px 24px calc(48px + env(safe-area-inset-bottom)); color: #FBF4E9; font: 700 22px/28px 'Inter'; }
+html:not(.modo-design) .tela.inicio--baralho .bd-sem-rede button.r-btn.bd-guardar { display: flex; align-items: center; justify-content: center; background: var(--amarelo) !important; color: #2A211B; }
