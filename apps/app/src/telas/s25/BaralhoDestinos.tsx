@@ -55,6 +55,8 @@ function gosto(l: Dest[]): string | null {
   const top = [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => TIPO[t] ?? t);
   return top.length ? top.join(' e ') : null;
 }
+/** Ícone cresce e aparece conforme a carta vai para o lado. */
+const fase = (d: number) => { const t = Math.max(0, Math.min(1, d / 110)); return { opacity: t, transform: `translateY(-50%) scale(${0.4 + t * 0.8})` }; };
 const juntar = (l: string[]) => l.join(', ').replace(/, ([^,]*)$/, ' e $1');
 
 export function BaralhoDestinos() {
@@ -66,6 +68,7 @@ export function BaralhoDestinos() {
   const [dx, setDx] = useState(0);
   const [saindo, setSaindo] = useState<0 | 1 | -1>(0);
   const [mexeu, setMexeu] = useState(false);
+  const [estouro, setEstouro] = useState<{ dir: 1 | -1; n: number } | null>(null);
   const ini = useRef<{ x: number } | null>(null);
 
   useEffect(() => {
@@ -83,7 +86,7 @@ export function BaralhoDestinos() {
 
   const soltar = (dir: 1 | -1) => {
     if (!atual || saindo) return;
-    setSaindo(dir); setMexeu(true);
+    setSaindo(dir); setMexeu(true); setEstouro((e) => ({ dir, n: (e?.n ?? 0) + 1 }));
     window.setTimeout(() => {
       if (dir === 1) {
         const novo = [...amei, atual];
@@ -131,8 +134,8 @@ export function BaralhoDestinos() {
             style={mexeu ? { transform: `translateX(${desloc}px) rotate(${desloc / 24}deg)`, transition: ini.current ? 'none' : 'transform .25s ease' } : undefined}>
             <FotoDestino nome={atual.nome} credito={false} prioridade />
             <span className="bd-sombra" aria-hidden="true" />
-            <span className="bd-selo bd-selo--sim" style={mexeu ? { opacity: Math.max(0, Math.min(1, desloc / 80)) } : undefined} aria-hidden="true">Amei</span>
-            <span className="bd-selo bd-selo--nao" style={mexeu ? { opacity: Math.max(0, Math.min(1, -desloc / 80)) } : undefined} aria-hidden="true">Não amei</span>
+            <span className="bd-icone bd-icone--sim" style={mexeu ? fase(desloc) : undefined} aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg></span>
+            <span className="bd-icone bd-icone--nao" style={mexeu ? fase(-desloc) : undefined} aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span>
             <span className="bd-info">
               <small>{onde(atual)}</small>
               <b>{atual.nome}</b>
@@ -140,14 +143,19 @@ export function BaralhoDestinos() {
             </span>
           </div>
         ) : null}
+        {estouro ? (
+          <span key={estouro.n} className={`bd-estouro bd-estouro--${estouro.dir === 1 ? 'sim' : 'nao'}`} aria-hidden="true">
+            {estouro.dir === 1 ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg>{[0, 1, 2, 3, 4, 5].map((k) => <b key={k} style={{ ['--a' as string]: `${k * 60}deg` }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg></b>)}</> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>}
+          </span>
+        ) : null}
         <div className="bd-guia" aria-hidden="true">
           <span className="bd-barras">{Array.from({ length: RODADA }, (_, k) => <i key={k} className={k < vistas ? 'cheio' : k === vistas ? 'agora' : ''} />)}</span>
           <span className="bd-frase">Qual te dá vontade de ir?</span>
         </div>
         {!mexeu && atual ? (
           <div className="bd-ensina" aria-hidden="true">
-            <span className="bd-ensina-nao"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>Não amei</span>
-            <span className="bd-ensina-sim">Amei<svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+            <span className="bd-ensina-nao"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></i>Não amei</span>
+            <span className="bd-ensina-sim">Amei<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg></i></span>
           </div>
         ) : null}
         <button type="button" className="r-btn bd-oculto" onClick={() => soltar(-1)} disabled={!atual}>{atual ? `Não amei ${atual.nome}` : 'Não amei'}</button>
