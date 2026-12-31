@@ -147,3 +147,9 @@ html:not(.modo-design) .tela.inicio--baralho { padding-bottom: 0 !important; }
 @keyframes bd-voa { from { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } to { transform: rotate(var(--a)) translateY(-110px) scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bd-icone, .bd-estouro *, .bd-estouro > svg { animation: none !important; } }
 .bd-famosos { font: 600 17px/23px 'Inter'; color: #fff; margin-top: 4px; text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
+/* Leque mostra todas as que amou (até 5), com o nome em cada foto. */
+.bd-fim-fotos { width: 100%; height: 220px; }
+.bd-fim-fotos span { width: 128px; height: 176px; transform: translateX(calc(-50% + var(--k) * var(--passo, 70px))) rotate(calc(var(--k) * 7deg)) translateY(calc(var(--k) * var(--k) * 4px)); }
+.bd-fim-fotos small { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 7px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .75)); color: #fff; font: 700 12px/14px 'Inter'; text-align: center; }
+@keyframes bd-leque { from { transform: translateX(-50%) rotate(0); opacity: 0; } }
+.bd-fim-nomes { margin: 6px 0 0; font: 600 16px/22px 'Inter'; color: var(--amarelo); }

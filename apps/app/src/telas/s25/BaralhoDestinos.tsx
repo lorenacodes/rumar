@@ -44,7 +44,7 @@ function quemVai(d: Dest): string | null {
 const CATS = ['atracoes', 'historico', 'praias', 'parques', 'museus', 'cultura', 'mercados'];
 const limpo = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, '').replace(/^(Monumento Natural|Bairro) d[aoe]s? /, '').replace(/ D([aoe]s?) /g, ' d$1 ');
 /** Fora: comércio, escritório e estádio que a Wikidata marca como atração. */
-const FORA = /business|center|centre|shopping|estádio|arena|stadium|hotel|edifício|torre empresarial/i;
+const FORA = /business|center|centre|shopping|estádio|arena|stadium|hotel|edifício|torre empresarial|[&\d]|\b(museum|memorial|building|tower|bridge|square|street|station|gallery|hall|church|cathedral|palace|garden|gardens|park|market|house|center|of|the)\b/i;
 
 function variada(l: Dest[]): Dest[] {
   const usados = new Set<string>(); const topo: Dest[] = [];
@@ -126,20 +126,22 @@ export function BaralhoDestinos() {
   const desloc = saindo ? saindo * 520 : dx;
 
   if (fim) {
-    const ultimas = amei.slice(-3);
+    const ultimas = amei.slice(-5);
+    const meio = (ultimas.length - 1) / 2;
+    const passo = ultimas.length > 3 ? 48 : 70;
     const seu = gosto(amei);
     return (
       <section className="bd bd--fim" aria-label="Suas escolhas">
         {ultimas.length ? (
           <div className="bd-fim-fotos" aria-hidden="true">
-            {ultimas.map((d, k) => <span key={d.id} style={{ ['--k' as string]: k - (ultimas.length - 1) / 2 + 1 }}><FotoDestino nome={d.nome} credito={false} /></span>)}
+            {ultimas.map((d, k) => <span key={d.id} style={{ ['--k' as string]: k - meio, ['--passo' as string]: `${passo}px`, zIndex: k }}><FotoDestino nome={d.nome} credito={false} /></span>)}
           </div>
         ) : null}
-        <h2 className="bd-fim-titulo">{ultimas.length ? `Você amou ${juntar(ultimas.map((d) => d.nome))}.` : 'Nenhuma te pegou?'}</h2>
+        <h2 className="bd-fim-titulo">{amei.length === 0 ? 'Nenhuma te pegou?' : amei.length <= 2 ? `Você amou ${juntar(amei.map((d) => d.nome))}.` : `${amei.length} cidades com a sua cara.`}</h2>
+        {amei.length > 2 ? <p className="bd-fim-nomes">{juntar(amei.map((d) => d.nome))}</p> : null}
         <p className="bd-fim-sub">{ultimas.length ? (seu ? `Seu lado: ${seu}.` : 'Bom gosto.') : 'Tem muito mais. Bora ver outras.'}</p>
         {amei.length ? <button type="button" className="r-btn raio-proprio bd-guardar" onClick={() => navegar('/conta/criar')}>Criar conta e guardar {amei.length === 1 ? 'esta' : `as ${amei.length}`}</button> : null}
         <button type="button" className={amei.length ? 'r-btn bd-mais' : 'r-btn raio-proprio bd-guardar'} onClick={() => setInicio(pos)} disabled={!atual}>Ver mais cidades</button>
-        <button type="button" className="r-btn bd-mais" onClick={() => navegar('/descobrir')}>Continuar sem conta</button>
       </section>
     );
   }
