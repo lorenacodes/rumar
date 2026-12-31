@@ -4,6 +4,7 @@ import { hojeLocal } from '../../lib/datas';
 import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
+import { estadoServidor } from '../../lib/conexao';
 import { aceitarConvite, listarViagens, sairDaViagem, type Viagem } from '../../lib/viagens';
 import { supabase } from '../../lib/supabase';
 import { Abas } from '../../ui/abas';
@@ -250,9 +251,10 @@ export function Viagens() {
                 <Pilha lista={prox} rotulo="Próximas viagens" />
               ) : (
                 <div className="vg-vazio-cartao">
+                  {estadoServidor() === 'fora' ? <b>Suas viagens aparecem quando a conexão voltar.</b> : <>
                   <b>Nenhuma viagem marcada</b>
                   <span>Escolha um destino e monte o roteiro.</span>
-                  <BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal>
+                  <BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal></>}
                 </div>
               )) : null}
               {dados && aba === 'feitas' ? (

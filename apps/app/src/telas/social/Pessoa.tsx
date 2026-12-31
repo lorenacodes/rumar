@@ -1,4 +1,5 @@
 import { assinarComMini } from '../../lib/miniatura';
+import { estadoServidor } from '../../lib/conexao';
 import { fotoNaMedida } from '../../lib/fotoCommons';
 import { Logo } from '../../ui/logo';
 import { useEffect, useMemo, useState } from 'react';
@@ -169,7 +170,7 @@ export function Pessoa() {
   if (p === undefined) return <main className="tela" aria-busy="true" />;
   if (p === null) return (
     <main className="tela" data-tela="pessoa">
-      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}><Voltar para="/perfil/amigos" /><p style={{ fontSize: '15px' }}>Perfil não encontrado.</p></div>
+      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}><Voltar para="/perfil/amigos" /><p style={{ fontSize: '15px' }}>{estadoServidor() === 'fora' ? 'O perfil aparece quando a conexão voltar.' : 'Perfil não encontrado.'}</p></div>
     </main>
   );
 

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
+import { falhaDoServidor, respostaDoServidor } from './conexao';
 import { eEscrita, houveEscrita } from './emVoo';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -16,11 +17,13 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     fetch: (entrada, opcoes) => {
       const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
       const metodo = opcoes?.method ?? (entrada instanceof Request ? entrada.method : 'GET');
-      if (!eEscrita(url, metodo)) return fetch(entrada, opcoes);
+      // Funções do servidor respondem 503 de propósito (ex.: hotéis ainda desligado): só banco, contas e fotos contam.
+      const vigiar = (p: Promise<Response>) => (/\/functions\/v1\//.test(url) ? p : p.then((r) => { respostaDoServidor(r.status); return r; }, (e: unknown) => { falhaDoServidor(e); throw e; }));
+      if (!eEscrita(url, metodo)) return vigiar(fetch(entrada, opcoes));
       // Invalida no começo e de novo no fim: uma leitura que saiu durante a gravação pode voltar com o dado
       // de antes (31/12: o pedido de exclusão gravava, mas a tela mostrava o perfil antigo).
       houveEscrita();
-      return fetch(entrada, opcoes).finally(houveEscrita);
+      return vigiar(fetch(entrada, opcoes)).finally(houveEscrita);
     },
   },
 });
