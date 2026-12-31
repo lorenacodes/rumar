@@ -40,6 +40,8 @@ try {
   confere('aviso de privacidade completo', /O que guardamos e por quê/i.test(await texto()) && /São Paulo/.test(await texto()));
   await p.goto(URL + '#/entrar'); await p.waitForTimeout(800);
   confere('entrar sem botões Google/celular falsos', !/Continuar com Google|Continuar com o celular/.test(await texto()));
+} catch (e) {
+  erros.push(`parou: ${String(e.message).split('\n')[0].slice(0, 200)}`);
 } finally {
   // Rede de segurança (31/12): mesmo se a tela falhar, a conta de teste nunca fica marcada para apagar.
   try {
