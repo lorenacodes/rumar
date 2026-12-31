@@ -1871,5 +1871,6 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   Rodadas de 5 cartas variadas (praia, história, natureza, comida, exterior), só arrastar (Amei / Não amei, com dica animada até o primeiro toque). No fim: leque das que amou, "Seu lado: X e Y" (tipos das escolhidas) e "Criar conta e guardar". Sem abas e sem pergunta de dinheiro (fundadora, 31/12).
   As escolhidas ficam no aparelho e viram favoritos quando a pessoa entra. Saem do Início sem conta os blocos
   destaque, No Brasil e Lá fora; ficam Lugares curiosos, o convite e a busca.
-- **Porta:** botão principal "Criar conta" (direto para /conta/criar); "Explorar sem conta" vira link. Substitui o
+- **Porta (revisto 31/12):** "Criar conta" abre o baralho; o fim do baralho ("Criar conta e guardar") leva ao cadastro. Saem "Explorar sem conta" e "Conhecer o app".
+- **Frase de cada carta:** escrita à mão por cidade (`dados/fraseDestinos.json`, fonte: artigo da Wikipédia em português, cada fato conferido no texto). Lote 1: 43 de 214 cidades; Goiânia e Palmas ficaram de fora (fato não confirmado). Sem frase: os 3 lugares mais conhecidos (lugares.fama), sem nomes em inglês. Substitui o
   "Começar" da D-157/28-12.
