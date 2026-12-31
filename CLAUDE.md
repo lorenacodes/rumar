@@ -45,6 +45,33 @@
   e intuitiva: ícone no lugar de botão de texto quando o sentido é óbvio (lápis = editar, engrenagem = ajustes),
   nada sobreposto a mapa/foto sem necessidade, agrupar o que é parecido, nada repetido, sem texto que sobra. Buscar
   uma solução criativa (que conte uma história, gere vontade), não a mais óbvia. Conferir no print antes de publicar.
+
+## Diretriz permanente: trabalho proativo (31/12/2026) — vale para toda tarefa futura
+Pedido da fundadora, para não depender do histórico da conversa. Não é só para a próxima tarefa.
+- **Fazer mais que o pedido.** Antes de mexer: ler o código relacionado e procurar erros, bugs, inconsistências e
+  riscos de desempenho, segurança, acessibilidade e uso que afetem a tarefa ou que ela possa quebrar.
+- **Revisão obrigatória de tudo o que for novo:** funciona (inclusive falhas, estado e sincronia; com conta e sem
+  conta)? desempenho (pedidos repetidos, carregamentos à toa, imagens no tamanho certo)? segurança (RLS,
+  permissões, exposição de dados, autenticação)? uso (estados de carregando, erro e vazio; 390 px)? compatibilidade
+  (web, app Android/WebView, diferenças entre navegadores)? Implementado não é concluído.
+- **Autorizado sem perguntar caso a caso:** correção de bugs, desempenho, refatoração segura, responsividade, ajuste
+  de interface que preserve o design, testes, erros de integração, segurança sem risco para a produção, consertar
+  inconsistências entre funcionalidades. Investigar, corrigir, testar e contar.
+- **Continua exigindo autorização:** custo ou serviço pago, apagar ou mudar dados de forma irreversível, mudança
+  sensível de produção, credenciais, migração arriscada, decisão que mude o funcionamento ou a proposta do produto.
+- **Preservar o que funciona:** identidade visual, design, animações, navegação, funcionalidades, dados dos
+  usuários, privacidade, web e Android. Nada de trocar o que é bom por preferência ou para "simplificar".
+- **Testes fazem parte da entrega:** tsc, vitest, e2e da área (com e sem conta), segurança, 390 px, build de
+  produção; depois a bateria completa (regra "Nunca deixar nada faltando"). Falhou: investigar e corrigir. Nunca
+  apagar ou afrouxar teste para passar, nunca dizer que testou o que não testou; o que não rodou, dizer por quê.
+  Combina com "Publicar na hora": publica com tsc, print e testes da área ok; só diz "concluído" após a bateria.
+- **Documentar o que é novo:** decisões em `docs/produto/DECISOES.md`; como funciona, dependências e cuidados de
+  manutenção em `docs/arquitetura.md` (ou no comentário do próprio módulo, se for pequeno). Sem arquivos redundantes.
+- **Relatório no fim de cada tarefa, na conversa (texto, não arquivo), ⚠️ primeiro:** 1) pedido e o que foi feito;
+  2) problemas extras encontrados; 3) corrigidos por conta própria; 4) melhorias extras; 5) testes e resultados;
+  6) arquivos criados/alterados; 7) o que ficou; 8) o que precisa da autorização dela; 9) riscos e limites.
+  Sem problemas extras: dizer isso. Sem teste: dizer isso.
+
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito

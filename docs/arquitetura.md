@@ -20,3 +20,19 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
 - **Rotas:** hash router (funciona igual no Capacitor e no navegador). As rotas
   `/dev/telas/*` só existem nos modos `development` e `dev-telas`.
 - **Backend:** Supabase, projeto "rumar" (`iunrivtuhwaytmwclmui`, São Paulo, plano Pro), separado da Buovai. Tabelas por migrações versionadas em `supabase/migrations/`. Ver `supabase/README.md`.
+
+## Peças novas de 31/12/2026
+- **`lib/guardado.ts`**: cópia no aparelho (localStorage, prefixo `voalar.guardado.`) com validade; mostra a cópia
+  na hora e atualiza por trás; junta pedidos iguais em andamento; não guarda lista vazia. Usado em cidades em
+  destaque (12 h), globo (12 h) e curiosidades (24 h). Cuidado: mudar o formato da resposta exige trocar a chave.
+- **Busca geral (`busca_geral`, migração `20261231200000`)**: cidades e lugares juntos, sem acento e com erro de
+  digitação (pg_trgm, índices `destinos_busca_trgm` e `lugares_busca_trgm` na coluna `busca`). ~20 ms.
+  Componente `ui/buscaGeral.tsx` (Descobrir, "Onde você já foi?"); Postar e Cadastrar lugar chamam
+  `buscaGeral()` direto. Termo com menos de 3 letras só acha cidade por começo do nome.
+- **Duplicados de lugar**: `cadastrar_lugar` recusa o mesmo nome na mesma cidade; o cadastro mostra
+  "Já está no app?" com parecidos da cidade; o Postar só oferece cadastrar depois que a busca respondeu.
+- **`cidades_visitadas` (migração `20261231210000`)**: cidade marcada sem foto e sem data. RLS: cada um marca e tira
+  o seu; ver segue `privado.ve_perfil`. `perfil_vitrine` conta essas cidades. Entra na exportação (LGPD).
+  Tela `telas/destinos/JaFui.tsx` (`/bem-vindo/ja-fui` no cadastro, `/ja-fui` pelo perfil).
+- **Mala do post**: só aparece com viagem para a cidade do post. `queroIrNaCidade()` (lib/mapinha) põe no roteiro
+  os "Quero ir" da cidade quando a viagem é criada.
