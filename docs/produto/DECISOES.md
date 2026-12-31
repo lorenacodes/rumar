@@ -1874,3 +1874,11 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - **Porta (revisto 31/12):** "Criar conta" abre o baralho; o fim do baralho ("Criar conta e guardar") leva ao cadastro. Saem "Explorar sem conta" e "Conhecer o app".
 - **Frase de cada carta:** escrita à mão por cidade (`dados/fraseDestinos.json`, fonte: artigo da Wikipédia em português, cada fato conferido no texto). Lote 1: 43 de 214 cidades; Goiânia e Palmas ficaram de fora (fato não confirmado). Sem frase: os 3 lugares mais conhecidos (lugares.fama), sem nomes em inglês. Substitui o
   "Começar" da D-157/28-12.
+
+## 31/12/2026 — Feedback da primeira usuária nova
+- Avaliação e Postar sem "as fotos são minhas" (já está nos Termos) e sem "Quanto tempo ficou?".
+- Quem vê a viagem feita segue o perfil: público mostra para todos.
+- Uma busca só (busca_geral): cidades e lugares, sem acento e com erro de digitação; a barra não muda ao abrir.
+- Valor por pessoa aparece depois do objetivo, com a pergunta certa (refeição, passeio, compras).
+- Contra lugar duplicado: o banco já recusa o mesmo nome na mesma cidade; o cadastro mostra os parecidos
+  ("Já está no app?") e o Postar só oferece cadastrar depois que a busca respondeu.
