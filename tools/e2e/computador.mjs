@@ -73,6 +73,8 @@ async function computador(comConta) {
   await p.screenshot({ path: `tools/e2e/out/computador-inicio${comConta ? '-conta' : ''}.png` });
 
   await ir(p, '/descobrir');
+  // 31/12: espera os cartões do mosaico (a espera fixa às vezes acabava antes deles).
+  await p.locator('.mural-pins .postal-frente').nth(7).waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
   const pins = await p.evaluate(() => {
     const cols = [...document.querySelectorAll('.mural-pins > .mural-coluna')];
     const alturas = [...document.querySelectorAll('.mural-pins .postal-frente')].slice(0, 8).map((f) => Math.round(f.getBoundingClientRect().height));
