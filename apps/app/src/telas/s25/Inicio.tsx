@@ -14,7 +14,7 @@ import DESTINOS from '../../dados/destinos.json';
 import { destinoPorId, destinoPorNome } from '../../lib/lugares';
 import { climaDaViagem, textoDoDia } from '../../lib/clima';
 import { cancelarExclusao, estadoExclusao, estadoNovidades, responderNovidades } from '../../lib/privacidade';
-import { meusFavoritos, minhasAmizades, type Favorito } from '../../lib/social';
+import { favoritar, meusFavoritos, minhasAmizades, type Favorito } from '../../lib/social';
 import { meuUsuario } from '../../lib/usuario';
 import { lugarPorId } from '../../lib/catalogo';
 import { useViajante } from '../../state/viajante';
@@ -33,6 +33,7 @@ import { abaixo, useAvisoDaViagem } from './AvisoPassagem';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { BotaoPrincipal } from '../../ui/pecas';
 import { usePlano } from '../../state/plano';
+import { BaralhoDestinos, CHAVE_QUERO } from './BaralhoDestinos';
 import { PertoDeVoce } from './PertoDeVoce';
 
 interface DestinoCartao { nome: string; pais: string; foto?: string | null; tracos: string[] }
@@ -452,13 +453,24 @@ export function Inicio() {
     return () => { window.clearInterval(t); el.removeEventListener('pointerdown', mexeu); el.removeEventListener('wheel', mexeu); el.removeEventListener('touchstart', mexeu); };
   }, [destaques]);
   // Sem foto repetida (26/12): o que já está no carrossel de destaques não volta nas fileiras de baixo.
-  const noTopo = new Set(destaques.slice(0, 10).map((d) => d.nome));
+  const noTopo = new Set([...destaques.slice(0, 10).map((d) => d.nome), ...(sessao ? [] : COLAGEM)]);
   const brasil = COM_FOTO.filter((d) => d.pais === 'Brasil' && !noTopo.has(d.nome));
   const fora = COM_FOTO.filter((d) => d.pais !== 'Brasil' && !noTopo.has(d.nome));
   const primeiroNome = (nome ?? '').split(' ')[0];
   const dias = viagem ? diasAte(viagem.data_ida) : null;
   const [avisoPassagem] = useAvisoDaViagem(viagem && !hoje ? viagem.id : null);
 
+  const semConta = !sessao && sessao !== undefined && !useDemoInicio;
+  // Quem escolheu cidades no baralho antes de ter conta: viram favoritos ao entrar.
+  useEffect(() => {
+    if (!sessao) return;
+    let l: { nome: string; pais: string | null; regiao: string | null; id: string }[] = [];
+    try { l = JSON.parse(localStorage.getItem(CHAVE_QUERO) ?? '[]'); } catch { l = []; }
+    if (!l.length) return;
+    localStorage.removeItem(CHAVE_QUERO);
+    const pais = (c: string | null) => ({ BR: 'Brasil', PT: 'Portugal', FR: 'França', IT: 'Itália', ES: 'Espanha', AR: 'Argentina', CL: 'Chile', UY: 'Uruguai', GB: 'Reino Unido', US: 'Estados Unidos' } as Record<string, string>)[(c ?? '').toUpperCase()] ?? c ?? '';
+    void Promise.all(l.map((d) => favoritar({ chave: `${d.nome}|${pais(d.pais)}`, nome: d.nome, regiao: d.regiao, pais: pais(d.pais), destino_id: d.id }, true))).then(() => meusFavoritos().then(setFavs));
+  }, [sessao]);
   if (vaiParaViagens) return <Navigate to="/pessoa/eu" replace />;
   // Sessão ainda carregando, mas há conta guardada: espera em vez de desenhar (e baixar fotos) o Início sem conta.
   if (sessao === undefined && !useDemoInicio && haSessaoGuardada()) return <main className="tela" aria-busy="true" />;
@@ -481,15 +493,17 @@ export function Inicio() {
           </div>
         ) : null}
 
-        {!useDemoInicio && (!sessao || viagem === null) ? <OQueFaz /> : null}
+        {/* 31/12 (fundadora escolheu o baralho): sem conta, o Início é um baralho de destinos, não um catálogo. */}
+        {semConta ? <BaralhoDestinos /> : null}
+        {!useDemoInicio && sessao && viagem === null ? <OQueFaz /> : null}
         {/* 31/12 (fundadora: testador não conseguiu criar conta): o convite fica na página, não numa barra
             fixa sobre as abas (o aviso de instalar cobria o botão no iPhone). */}
         {!sessao && sessao !== undefined && !useDemoInicio ? (
           <ConviteConta />
         ) : null}
-        <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
+        {semConta ? null : <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
           {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao ? 'Para onde agora?' : 'Para onde você quer ir?'}
-        </h1>
+        </h1>}
 
         {sessao && pend ? (
           <Pendencias convites={pend.convites} pedidos={pend.pedidos} />
@@ -537,7 +551,7 @@ export function Inicio() {
         {/* 26/12: "Para onde mais dá?" foi para Viagens e a pergunta de novidades fica no cadastro e no Perfil (Início organizado). */}
         {/* Remonta quando a ordem muda (favoritos chegam depois): senão o deslize fica preso no meio. */}
         {/* Viajando: as ideias de outros destinos saem; fica o que está em volta (acima). */}
-        {!hoje ? <>
+        {!hoje && !semConta ? <>
         <div ref={carrossel} key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>
           {destaques.slice(0, 10).map((d, i, l) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoGrande d={d} favorito={favs.some((f) => f.nome === d.nome)} i={i} total={l.length} /></div>)}
         </div>
@@ -548,12 +562,12 @@ export function Inicio() {
           <div style={{ marginTop: '14px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Planejar uma viagem</BotaoPrincipal></div>
         ) : null}
 
-        {!hoje && brasil.length ? <><Rot t="No Brasil" />
+        {!hoje && !semConta && brasil.length ? <><Rot t="No Brasil" />
         <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div></> : null}
         {sessao ? <ViagensDaGalera /> : null}
         {sessao ? <AmigosEstiveram /> : null}
         <Curiosos />
-        {!hoje && fora.length ? <><Rot t="Lá fora" />
+        {!hoje && !semConta && fora.length ? <><Rot t="Lá fora" />
         <div role="list" aria-label="Destinos no exterior" className="fileira" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div></> : null}
 
         {/* Favoritos agora ficam no coração do topo; aqui fica só a busca para quem não entrou. */}
