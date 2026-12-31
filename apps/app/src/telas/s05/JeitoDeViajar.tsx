@@ -11,7 +11,9 @@ import { supabase } from '../../lib/supabase';
 import { usePlano } from '../../state/plano';
 import { useViajante } from '../../state/viajante';
 import { Check } from '../../ui/check';
-import { FotoDestino } from '../../ui/foto';
+import { FotoDestino, temFoto } from '../../ui/foto';
+import { Info } from '../../ui/info';
+import { cidadesComSuaCara, type DestinoCurado } from '../../lib/cidadesComSuaCara';
 import '../../styles/jeito.css';
 
 /**
@@ -73,24 +75,6 @@ const VIAGENS: { id: NonNullable<Resp['viagem']>[number]; nome: string; foto: st
   { id: 'natureza', nome: 'Natureza', foto: 'Foz do Iguaçu' },
   { id: 'comida', nome: 'Comida', foto: 'aligre' },
 ];
-
-/** Cidades com foto no app, por tipo de viagem (curadoria do voalar). Brasil primeiro. */
-const CIDADES: Record<NonNullable<Resp['viagem']>[number], { id: string; nome: string; fora?: boolean }[]> = {
-  praia: [{ id: 'br-2605459', nome: 'Fernando de Noronha' }, { id: 'br-2704302', nome: 'Maceió' }, { id: 'br-4205407', nome: 'Florianópolis' }, { id: 'br-2800308', nome: 'Aracaju' }],
-  historia: [{ id: 'br-3146107', nome: 'Ouro Preto' }, { id: 'br-2927408', nome: 'Salvador' }, { id: 'br-2706703', nome: 'Penedo' }, { id: 'pt-lisboa', nome: 'Lisboa', fora: true }, { id: 'it-roma', nome: 'Roma', fora: true }],
-  natureza: [{ id: 'br-4108304', nome: 'Foz do Iguaçu' }, { id: 'br-5002209', nome: 'Bonito' }, { id: 'br-4309100', nome: 'Gramado' }, { id: 'cl-santiago', nome: 'Santiago', fora: true }],
-  comida: [{ id: 'br-2611606', nome: 'Recife' }, { id: 'br-3550308', nome: 'São Paulo' }, { id: 'fr-paris', nome: 'Paris', fora: true }, { id: 'ar-buenos-aires', nome: 'Buenos Aires', fora: true }],
-};
-
-function cidadesPara(r: Resp): { id: string; nome: string }[] {
-  const tipos = r.viagem?.length ? r.viagem : (['praia', 'historia', 'natureza'] as const);
-  // Orçamento curto: só Brasil (passagem para fora pesa mais que o dia).
-  const soBrasil = r.gasto === 'ate100' || r.gasto === 'ate250';
-  const filas = tipos.map((t) => CIDADES[t].filter((c) => !soBrasil || !c.fora));
-  const saida: { id: string; nome: string }[] = [];
-  for (let k = 0; saida.length < 3 && k < 6; k++) for (const f of filas) { const c = f[k]; if (c && saida.length < 3 && !saida.some((x) => x.id === c.id)) saida.push(c); }
-  return saida;
-}
 
 const GASTO: Op[] = [
   { id: 'ate100', nome: 'R$ 100', sub: 'por dia, ou menos' }, { id: 'ate250', nome: 'R$ 250', sub: 'por dia' },
@@ -202,6 +186,10 @@ export function JeitoDeViajar() {
   const [data, setData] = useState('');
   const [erro, setErro] = useState('');
   const [tocado, setTocado] = useState<string | null>(null);
+  const [curados, setCurados] = useState<DestinoCurado[] | null>(null);
+  useEffect(() => {
+    void supabase.from('destinos').select('id, nome, pais, tipos, peso').eq('tipos_fonte', 'curadoria').then(({ data: d }) => setCurados((d as DestinoCurado[] | null) ?? []));
+  }, []);
 
   useEffect(() => {
     if (!sessao) { setNascimentoBanco(null); return; }
@@ -266,24 +254,26 @@ export function JeitoDeViajar() {
   const pulavel = passo.id !== 'nascimento' && passo.id !== 'fim';
 
   if (passo.id === 'fim') {
-    const cidades = cidadesPara(r);
+    const cidades = curados ? cidadesComSuaCara(curados, r, idade, temFoto) : [];
+    const fontes = [...new Set(cidades.map((c) => c.fonte).filter(Boolean))];
     const feitos = ajustes(r);
     return (
       <main className="tela jeito jeito--fim" data-tela="jeito" data-tema="creme">
         <section className="jeito-fim" key="fim">
           <p className="jeito-fim-rotulo">{nome ? `Pronto, ${nome}. Você é` : 'Pronto. Você é'}</p>
           <h1>{nomeDoPerfil(r)}</h1>
-          <h2 className="jeito-fim-sub">Cidades com a sua cara</h2>
-          <ul className="jeito-cidades">
+          {curados && !cidades.length ? null : <h2 className="jeito-fim-sub">Cidades com a sua cara</h2>}
+          <ul className="jeito-cidades" aria-busy={curados === null}>
             {cidades.map((c, k) => (
               <li key={c.id} style={{ animationDelay: `${0.15 + k * 0.12}s` }}>
                 <button type="button" className="r-btn" onClick={() => void concluir(`/descobrir?d=${c.id}`)} aria-label={`Ver ${c.nome}`}>
                   <FotoDestino nome={c.nome} credito={false} prioridade={k === 0} />
-                  <span>{c.nome}</span>
+                  <span>{c.nome}<small>{c.motivo}</small></span>
                 </button>
               </li>
             ))}
           </ul>
+          {fontes.length ? <Info rotulo="De onde vem" style={{ marginTop: '4px' }}>{fontes.join('. ')}.</Info> : null}
           {feitos.length ? (
             <>
               <h2 className="jeito-fim-sub">Já ajustamos para você</h2>

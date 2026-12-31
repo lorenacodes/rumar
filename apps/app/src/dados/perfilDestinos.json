@@ -1,0 +1,42 @@
+{
+  "_sobre": "Quem costuma ir a cada destino (curadoria voalar, 31/12/2026). Só entra número com fonte pública citada. publico em % dos visitantes; idade = faixa predominante; relevo = 'ladeiras' quando estudo aponta barreira para idosos/mobilidade reduzida. Lote 1: 7 de 214 cidades da curadoria.",
+  "br-2605459": {
+    "publico": { "casal": 42, "amigos": 26, "sozinho": 16 },
+    "idade": [25, 34],
+    "fonte": "Pesquisa Visite Fernando de Noronha (Convention & Visitors Bureau)",
+    "url": "https://diariodoturismo.com.br/quem-visita-fernando-de-noronha-e-quanto-gasta-pesquisa-revela-perfil-dos-turistas/"
+  },
+  "br-4309100": {
+    "publico": { "casal": 34, "familia": 46, "criancas": 31 },
+    "idade": [30, 44],
+    "fonte": "Secretaria de Turismo de Gramado (2022) e Observatório do Turismo (2025)",
+    "url": "https://www.mercadoeeventos.com.br/?p=652363"
+  },
+  "br-4108304": {
+    "publico": { "familia": 42, "casal": 30 },
+    "idade": [32, 50],
+    "fonte": "Observatório Nacional de Turismo Sustentável, Itaipu Parquetec (2025)",
+    "url": "https://www.itaipuparquetec.org.br/wp-content/uploads/2025/12/Pesquisa-Perfil-de-Visitantes-CTI-Setembro-2025.pdf"
+  },
+  "br-3509700": {
+    "publico": { "casal": 53, "familia": 30, "amigos": 11, "sozinho": 6 },
+    "fonte": "Estudo de demanda de Campos do Jordão (2023)",
+    "url": "https://www.mercadoeeventos.com.br/?p=522883"
+  },
+  "br-3146107": {
+    "idade": [21, 30],
+    "relevo": "ladeiras",
+    "fonte": "Prefeitura de Ouro Preto (2024); UFMG, caminhabilidade de idosos no centro histórico",
+    "url": "https://www.itatiaia.com.br/ouropreto/pesquisa-traca-perfil-dos-turistas-que-visitaram-ouro-preto-em-2024/"
+  },
+  "br-3303807": {
+    "relevo": "ladeiras",
+    "fonte": "Rodrigues e Cheibub, Licere UFMG (2021): calçamento pé de moleque dificulta a mobilidade",
+    "url": "https://periodicos.ufmg.br/index.php/licere/article/view/36344"
+  },
+  "br-2927408": {
+    "relevo": "ladeiras",
+    "fonte": "UNEB (2023): Pelourinho parcialmente acessível para mobilidade reduzida",
+    "url": "https://saberaberto.uneb.br/bitstreams/4947a510-9cdd-4b8f-9ce0-a0c87ac8d9f6/download"
+  }
+}

@@ -86,3 +86,5 @@ html:not(.modo-design) .tela.jeito[data-tema='noite'] { --j-fundo: #3a2f27; --j-
 html:not(.modo-design) .tela.jeito { padding-left: 0 !important; padding-right: 0 !important; overflow-x: hidden; }
 html:not(.modo-design) .tela.jeito > * { box-sizing: border-box; width: 100%; max-width: 100%; padding-left: 20px; padding-right: 20px; }
 html:not(.modo-design) .tela.jeito .jeito-cta { display: flex; align-items: center; justify-content: center; text-align: center; }
+.jeito-cidades span small { display: block; margin-top: 3px; font: 500 11px/14px 'Inter'; color: rgba(255, 255, 255, .9); }
+.jeito-cidades button::after { background: linear-gradient(transparent 35%, rgba(0, 0, 0, .7)); }
