@@ -124,11 +124,17 @@ export function Tela5_3() {
         <div className="criar-conta-voltar"><Voltar /></div>
         {/* 31/12 (fundadora): o planeta girando com as cidades. Só enfeite aqui (sem toque); carrega depois do formulário. */}
         <div className="criar-conta-globo" aria-hidden="true">
-          <Suspense fallback={null}><Globo baixo aoEscolher={() => undefined} /></Suspense>
+          <Suspense fallback={null}><Globo baixo zoom={0.55} aoEscolher={() => undefined} /></Suspense>
         </div>
         <div className="criar-conta-titulo">
           <h1>Crie sua conta.</h1>
           <p>Grátis. Roteiros, gastos e amigos num lugar só.</p>
+          {/* Valor logo de cara, com número real da base (31/12: 5.604 cidades, 141 mil lugares). */}
+          <ul className="criar-conta-valor" aria-label="O que você ganha">
+            <li><b>5 mil+</b> cidades</li>
+            <li><b>140 mil</b> lugares</li>
+            <li><b>Passagem</b> com preço real</li>
+          </ul>
           {/* A rota da conta: o avião anda uma parada a cada campo pronto. */}
           <div className="criar-conta-rota" role="progressbar" aria-label="Cadastro" aria-valuemin={0} aria-valuemax={paradas} aria-valuenow={feitos}>
             <span className="criar-conta-rota-linha" />

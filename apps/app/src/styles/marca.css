@@ -661,7 +661,7 @@ button.r-btn.inicio-entrar { height: 44px; padding: 0 18px; border-radius: 999px
 /* Criar conta (31/12): planeta girando no alto, título e a rota do cadastro logo abaixo. */
 .criar-conta-capa { position: relative; padding-top: env(safe-area-inset-top); }
 .criar-conta-voltar { position: absolute; z-index: 3; top: calc(14px + env(safe-area-inset-top)); left: 16px; }
-.criar-conta-globo { height: 300px; padding-top: 24px; box-sizing: border-box; overflow: hidden; pointer-events: none; }
+.criar-conta-globo { height: 255px; overflow: hidden; pointer-events: none; }
 .criar-conta-globo .globo--baixo { margin: 0; }
 .criar-conta-globo .globo--baixo .globo-mapa { height: 300px; }
 .criar-conta-globo .globo-dica, .criar-conta-globo .maplibregl-ctrl-attrib { display: none; }
@@ -680,3 +680,6 @@ button.r-btn.inicio-entrar { height: 44px; padding: 0 18px; border-radius: 999px
 .criar-conta-entrar button.r-btn, .criar-conta-legal button.r-btn { display: inline; min-height: 0; padding: 0; color: var(--azul); font-weight: 600; font-size: inherit; }
 .criar-conta-legal { margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--texto-sec); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .criar-conta-aviao, .criar-conta-rota-feita { transition: none; } }
+.criar-conta-valor { list-style: none; display: flex; gap: 8px; margin: 14px 0 0; padding: 0; }
+.criar-conta-valor li { flex: 1; padding: 10px 8px; border-radius: 14px; background: var(--superficie, #fff); border: 1px solid var(--linha); font: 400 12px/16px 'Inter'; color: var(--texto-sec); text-align: center; }
+.criar-conta-valor b { display: block; font: 700 17px/22px 'Inter'; color: var(--texto); }
