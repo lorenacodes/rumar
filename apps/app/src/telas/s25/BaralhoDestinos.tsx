@@ -85,15 +85,10 @@ export function BaralhoDestinos() {
           {quero.slice(-3).map((d, k) => <span key={d.id} style={{ ['--k' as string]: k }}><FotoDestino nome={d.nome} credito={false} /></span>)}
         </div>
         <h2 className="bd-fim-titulo">{nomes.slice(-3).join(', ').replace(/, ([^,]*)$/, ' e $1')}. Bom gosto.</h2>
-        <p className="bd-fim-sub">Quanto você tem para viajar?</p>
-        <form className="bd-valor" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${paraUrl(valor)}` : ''}`); }}>
-          <CampoDinheiro rotulo="Quanto você tem para viajar, em reais" placeholder="2.000,00" valor={valor} aoMudar={setValor} style={{ flex: 1 }} />
-          <button type="submit" className="r-btn raio-proprio bd-seta" aria-label="Ver para onde dá">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </button>
-        </form>
+        <p className="bd-fim-sub">Guarde e monte a viagem quando quiser.</p>
         <button type="button" className="r-btn raio-proprio bd-guardar" onClick={() => navegar('/conta/criar')}>Criar conta e guardar as {quero.length}</button>
         <button type="button" className="r-btn bd-mais" onClick={() => setQuero([])}>Ver mais cidades</button>
+        <button type="button" className="r-btn bd-mais" onClick={() => navegar('/descobrir')}>Continuar sem conta</button>
       </section>
     );
   }
@@ -130,7 +125,6 @@ export function BaralhoDestinos() {
           </button>
         </div>
       </div>
-      <button type="button" className="r-btn bd-sei" onClick={() => navegar('/viagens/nova')}>Já sei para onde vou</button>
     </section>
   );
 }

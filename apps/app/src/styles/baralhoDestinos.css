@@ -84,3 +84,10 @@ html:not(.modo-design) .tela.inicio--baralho .bd--fim button.r-btn.bd-guardar { 
 .inicio--baralho .bd--fim .bd-mais { color: rgba(251, 244, 233, .7); }
 @media (prefers-reduced-motion: reduce) { .bd-cartao--dica { animation: none !important; } }
 .inicio--baralho .bd-selo { top: calc(130px + env(safe-area-inset-top)); }
+/* Sem abas (31/12): botões descem; a carta usa a tela toda. */
+.inicio--baralho .bd-mesa { height: calc(100dvh + 22px); }
+.inicio--baralho .bd-cartao { border-radius: 0; }
+.inicio--baralho .bd-botoes { bottom: calc(34px + env(safe-area-inset-bottom)); }
+.inicio--baralho .bd-info { bottom: calc(128px + env(safe-area-inset-bottom)); }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim { border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
+html:not(.modo-design) .tela.inicio--baralho { padding-bottom: 0 !important; }

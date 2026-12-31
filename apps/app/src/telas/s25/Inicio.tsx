@@ -305,25 +305,6 @@ function OQueFaz() {
   );
 }
 
-/** Convite para criar conta (31/12): uma passagem pequena, a mesma ideia da tela de cadastro, com o avião na rota. */
-function ConviteConta() {
-  const navegar = useNavigate();
-  return (
-    <section aria-label="Criar conta" className="convite-conta convite-bilhete">
-      <div className="convite-bilhete-rota" aria-hidden="true">
-        <b>Você</b>
-        <span className="convite-bilhete-linha"><span className="convite-bilhete-aviao"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z" /></svg></span></span>
-        <b>O mundo</b>
-      </div>
-      <div className="convite-bilhete-baixo">
-        <p className="convite-conta-texto">Roteiros, gastos e amigos num lugar só.</p>
-        <button type="button" className="r-btn convite-bilhete-botao" onClick={() => navegar('/conta/criar')}>Criar conta</button>
-      </div>
-    </section>
-  );
-}
-
-
 /** Coração no topo: favoritos à mão (destinos e lugares que quero ir). */
 export function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean }) {
   const navegar = useNavigate();
@@ -496,11 +477,6 @@ export function Inicio() {
         {/* 31/12 (fundadora escolheu o baralho): sem conta, o Início é um baralho de destinos, não um catálogo. */}
         {semConta ? <BaralhoDestinos /> : null}
         {!useDemoInicio && sessao && viagem === null ? <OQueFaz /> : null}
-        {/* 31/12 (fundadora: testador não conseguiu criar conta): o convite fica na página, não numa barra
-            fixa sobre as abas (o aviso de instalar cobria o botão no iPhone). */}
-        {!sessao && sessao !== undefined && !useDemoInicio ? (
-          <ConviteConta />
-        ) : null}
         {semConta ? null : <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
           {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao ? 'Para onde agora?' : 'Para onde você quer ir?'}
         </h1>}
@@ -566,18 +542,19 @@ export function Inicio() {
         <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div></> : null}
         {sessao ? <ViagensDaGalera /> : null}
         {sessao ? <AmigosEstiveram /> : null}
-        <Curiosos />
+        {semConta ? null : <Curiosos />}
         {!hoje && !semConta && fora.length ? <><Rot t="Lá fora" />
         <div role="list" aria-label="Destinos no exterior" className="fileira" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div></> : null}
 
         {/* Favoritos agora ficam no coração do topo; aqui fica só a busca para quem não entrou. */}
-        {!sessao ? (
+        {!sessao && !semConta ? (
           <button type="button" className="r-btn" onClick={() => navegar('/descobrir')} style={{ minHeight: '44px', marginTop: '10px', color: 'var(--azul)', fontWeight: 600 }}>Buscar qualquer cidade do Brasil ou do mundo</button>
         ) : null}
         <div style={{ height: '24px' }} />
       </div>
 
-      <Abas ativa="inicio" logoAbaixoDoRodape={!sessao} />
+      {/* 31/12 (fundadora): sem conta, só o baralho; sem o menu de abas. */}
+      {semConta ? null : <Abas ativa="inicio" logoAbaixoDoRodape={!sessao} />}
     </main>
   );
 }
