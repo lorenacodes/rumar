@@ -11,7 +11,6 @@ import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
 import { adicionarItem, listarViagens } from '../../lib/viagens';
-import { guardarPendentes } from '../../lib/mapinha';
 import { hojeLocal } from '../../lib/datas';
 import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
 import { CabeEmQuanto, escolherHoje, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
@@ -32,7 +31,7 @@ import type { Preferencias } from '../../lib/planejador';
 type Post = {
   avaliacao_id: string; user_id: string; nome: string | null; username: string | null; place_id: string; lugar: string;
   destino_id: string; nota: number; comentario: string | null; criada_em: string; fotos: string[]; gasto_centavos: number | null;
-  foto_ids: string[]; acessivel: Acessivel | null; wifi: string | null; objetivo: Objetivo | null; tempo_min: number | null; periodo: 'manha' | 'tarde' | 'noite' | null; querem_ir: number | null; roteiro_id: string | null;
+  foto_ids: string[]; acessivel: Acessivel | null; wifi: string | null; objetivo: Objetivo | null; periodo: 'manha' | 'tarde' | 'noite' | null; querem_ir: number | null; roteiro_id: string | null;
 };
 type Cartao = { onde?: string; destino?: string | null; id: string; nome: string; categoria: CategoriaLugar | null; foto: string | null; selo?: string | null; linha?: string | null; rota?: string };
 type Fileira = { chave: string; titulo: string; sub: string; info?: string; itens: Cartao[] };
@@ -173,7 +172,6 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }:
   const navegar = useNavigate();
   // 29/12 (fundadora): o que a pessoa contou na avaliação, curto, para quem vai depois.
   const detalhes = [
-    p.tempo_min ? `Ficou ${p.tempo_min >= 300 ? 'meio dia' : p.tempo_min >= 60 ? `${p.tempo_min / 60}h` : `${p.tempo_min} min`}` : null,
     p.periodo ? { manha: 'De manhã', tarde: 'À tarde', noite: 'À noite' }[p.periodo] : null,
     p.wifi ? (p.wifi === 'sim' ? 'Wi-Fi livre' : 'Sem Wi-Fi livre') : null,
     p.acessivel ? NOME_ACESSIVEL[p.acessivel] : null,
@@ -204,17 +202,19 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }:
     if (comDica) fecharDica();
     if (!sessao) return navegar('/entrar');
     if (levado === 'sim' && viagem) return navegar(`/viagem/${viagem}?aba=roteiro`);
-    if (!viagem) { guardarPendentes(p.destino_id, [{ place_id: p.place_id, nome: nomeLugar(p.lugar) } as never]); return navegar(`/viagens/nova?d=${p.destino_id}`); }
+    if (!viagem) return;
     setLevado('indo');
     const ok = await adicionarItem(viagem, p.place_id, 1, 'afternoon');
     setLevado(ok ? 'sim' : 'nao');
   };
   // 29/12 (fundadora: "muito gritando"): ícone discreto, na cor das outras ações; o texto fica só para leitor de tela.
-  const levarBotao = (
+  // 31/12 (fundadora: "pode criar um monte de viagem que nunca vai fazer"): a mala só aparece com viagem para a
+  // cidade. Sem viagem, vale o "Quero ir": o lugar entra no roteiro quando ela criar a viagem para lá.
+  const levarBotao = !viagem ? null : (
     <span className="vit-post-levar-caixa">
     {comDica ? <button type="button" className="r-btn vit-dica" onClick={fecharDica}>Leve para sua viagem</button> : null}
     <button type="button" className={`r-btn vit-post-levar${levado === 'sim' ? ' feito' : ''}`} onClick={() => void levar()} disabled={levado === 'indo'}
-      aria-label={levado === 'sim' ? 'Está na sua viagem. Abrir roteiro' : viagem ? 'Pôr na minha viagem' : 'Planejar viagem para cá'}>
+      aria-label={levado === 'sim' ? 'Está na sua viagem. Abrir roteiro' : 'Pôr na minha viagem'}>
       {/* O mesmo ícone da aba Viagens, com "+" (ou visto) no canto. */}
       <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true">
         <rect x="2.5" y="8" width="16" height="11.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />

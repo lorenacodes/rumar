@@ -15,7 +15,7 @@ import { carregarPerfil, salvarCidadeDeSaida, useSessao } from '../../conta/serv
 import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
 import type { Cidade } from '../../lib/cidades';
 import { seguirRoteiro } from '../../lib/seguirRoteiro';
-import { colocarNaViagem, tomarPendentes } from '../../lib/mapinha';
+import { colocarNaViagem, queroIrNaCidade, tomarPendentes } from '../../lib/mapinha';
 import { comoPeriodo, textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
 import { nivelDoOrcamento, NOME_NIVEL, type Nivel } from '../../lib/nivel';
 import { mesAno, preverPoupanca } from '../../lib/previsao';
@@ -255,8 +255,11 @@ export function NovaViagem() {
     const origem = params.get('roteiro');
     if (origem && await seguirRoteiro(origem, id)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
     // D-155: o que a pessoa tocou no mapinha entra no roteiro.
-    const doMapinha = tomarPendentes(destino.id);
-    if (doMapinha.length && await colocarNaViagem(id, noites, doMapinha)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
+    // 31/12 (fundadora): os lugares que marcou "Quero ir" nesta cidade entram também.
+    const vistos = new Set<string>();
+    const paraLevar = [...tomarPendentes(destino.id), ...(await queroIrNaCidade(destino.id).catch(() => []))]
+      .filter((l) => (!l.place_id || vistos.has(l.place_id) ? false : (vistos.add(l.place_id), true)));
+    if (paraLevar.length && await colocarNaViagem(id, noites, paraLevar)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
     navegar(`/viagem/${id}`, { replace: true });
   };
 

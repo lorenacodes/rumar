@@ -158,3 +158,15 @@ export async function colocarNaViagem(tripId: string, noites: number, lugares: P
   }
   return n;
 }
+
+/** Lugares que a pessoa marcou "Quero ir" numa cidade (31/12): entram no roteiro quando ela cria a viagem para lá. */
+export async function queroIrNaCidade(destinoId: string): Promise<{ place_id: string; nome: string }[]> {
+  const { data: s } = await supabase.auth.getSession();
+  const uid = s.session?.user.id;
+  if (!uid) return [];
+  const { data: salvos } = await supabase.from('saved_places').select('place_id').eq('user_id', uid).limit(500);
+  const ids = ((salvos ?? []) as { place_id: string }[]).map((x) => x.place_id);
+  if (!ids.length) return [];
+  const { data } = await supabase.from('lugares').select('id, nome').eq('destino_id', destinoId).in('id', ids.slice(0, 400));
+  return ((data ?? []) as { id: string; nome: string }[]).map((l) => ({ place_id: l.id, nome: l.nome }));
+}
