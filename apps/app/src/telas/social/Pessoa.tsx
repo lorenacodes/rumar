@@ -341,7 +341,7 @@ export function Pessoa() {
               <CompletarPerfil itens={[
                 { id: 'foto', titulo: 'Foto de perfil', texto: 'Seus amigos te acham mais fácil.', botao: 'Pôr foto', feito: !semFoto, icone: ICONES.foto, ir: () => navegar('/perfil/nome') },
                 { id: 'bio', titulo: 'Sua bio', texto: 'Conte em uma frase como você viaja.', botao: 'Escrever', feito: Boolean(p.bio), icone: ICONES.bio, ir: () => setEditando(true) },
-                { id: 'cidade', titulo: 'Uma cidade onde já foi', texto: 'Ganha o carimbo e a foto no mapa.', botao: 'Registrar', feito: vividas.length > 0 || porLugar.length > 0, icone: ICONES.cidade, ir: () => navegar('/viagens/ja-fiz') },
+                { id: 'cidade', titulo: 'Uma cidade onde já foi', texto: 'Ganha o carimbo e a foto no mapa.', botao: 'Registrar', feito: vividas.length > 0 || porLugar.length > 0, icone: ICONES.cidade, ir: () => navegar('/ja-fui') },
                 { id: 'avaliar', titulo: 'Sua primeira avaliação', texto: 'Ajude quem vai depois de você.', botao: 'Avaliar', feito: avaliou, icone: ICONES.avaliar, ir: () => navegar('/descobrir') },
                 { id: 'jeito', titulo: 'Seu jeito de viajar', texto: 'Sugestões com a sua cara.', botao: 'Responder', feito: temJeito, icone: ICONES.jeito, ir: () => navegar('/bem-vindo/perfil?completar=1') },
                 { id: 'amigo', titulo: 'Seu primeiro amigo', texto: 'Planejar junto é mais fácil.', botao: 'Encontrar', feito: nAmigos > 0, icone: ICONES.amigo, ir: () => navegar('/perfil/amigos') },
@@ -402,7 +402,7 @@ export function Pessoa() {
                     <span className="perfil-carimbo-foto">{c.foto ? <img {...fotoNaMedida(c.foto)} alt="" loading="lazy" /> : <FotoLugar id={c.cidade} proporcao="1" credito={false} compacto />}</span>
                     <span className="perfil-carimbo-t">
                       <b>{c.cidade}</b>
-                      <small>{new Date(c.data).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}</small>
+                      {c.data ? <small>{new Date(c.data).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}</small> : null}
                       {medias.get(c.destinoId) ? <Pontos nota={medias.get(c.destinoId)!} /> : null}
                     </span>
                   </button>
@@ -468,16 +468,20 @@ async function mediasPorCidade(userId: string): Promise<Map<string, number>> {
 type CidadePorLugar = { destinoId: string; cidade: string; lat: number; lon: number; pais: string; data: string; foto: string | null };
 /** Cidades dos lugares que a pessoa avaliou ou fotografou (a primeira vez que esteve lá). */
 async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
-  const [av, ft] = await Promise.all([
+  const [av, ft, cv] = await Promise.all([
     supabase.from('avaliacoes').select('place_id, created_at').eq('user_id', userId).limit(500),
     supabase.from('fotos_enviadas').select('place_id, created_at, caminho, tipo').eq('user_id', userId).eq('status', 'aprovada').limit(500),
+    // 31/12: cidades marcadas em "Onde você já foi?" (sem foto e sem data).
+    supabase.from('cidades_visitadas').select('destino_id').eq('user_id', userId).limit(500),
   ]);
   const linhas = [...((av.data ?? []) as { place_id: string; created_at: string }[]), ...((ft.data ?? []) as { place_id: string; created_at: string }[])];
-  if (!linhas.length) return [];
-  const { data: lug } = await supabase.from('lugares').select('id, destino_id').in('id', [...new Set(linhas.map((l) => l.place_id))].slice(0, 400));
+  const marcadas = ((cv.data ?? []) as { destino_id: string }[]).map((x) => x.destino_id);
+  if (!linhas.length && !marcadas.length) return [];
+  const { data: lug } = linhas.length ? await supabase.from('lugares').select('id, destino_id').in('id', [...new Set(linhas.map((l) => l.place_id))].slice(0, 400)) : { data: [] };
   const destDoLugar = new Map(((lug ?? []) as { id: string; destino_id: string }[]).map((l) => [l.id, l.destino_id]));
   const primeira = new Map<string, string>();
   for (const l of linhas) { const d = destDoLugar.get(l.place_id); if (d && (!primeira.has(d) || l.created_at < primeira.get(d)!)) primeira.set(d, l.created_at); }
+  for (const d of marcadas) if (!primeira.has(d)) primeira.set(d, ''); // sem data: não inventamos quando foi
   if (!primeira.size) return [];
   // A foto do carimbo é a da própria pessoa naquela cidade.
   const caminhoDe = new Map<string, string>();
@@ -552,7 +556,8 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem, viagens, aoEs
         .sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || b.fotos.length - a.fotos.length));
     })();
   }, [c.destinoId, userId, (viagem?.fotos ?? []).map((f) => f.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
-  const quando = new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const quando = c.data ? new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : '';
+  const esteve = (quem: string) => (quando ? `${quem} esteve aqui em ${quando}` : `${quem} esteve aqui`);
   const todosLugares = lugares;
   const daViagem = (id: string) => (todosLugares ?? []).filter((l) => !viagens || viagens.length < 2 || (viagemDe.get(l.id) ?? viagens[0]!.id) === id);
   // 29/12 (fundadora): a cidade não recebe nota direta; vale a média das notas dos lugares.
@@ -574,7 +579,7 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem, viagens, aoEs
       .map((foto, k) => ({ tipo: 'lugar', id: l.id, foto, nome: l.nome, nota: k === 0 ? l.nota : null, comentario: k === 0 ? l.comentario : null })));
     const varias = viagens && viagens.length > 1;
     const telas: TelaStory[] = [
-      { tipo: 'capa', foto: capaStory, titulo: c.cidade, linha: varias ? `${primeiro} esteve aqui ${viagens!.length} vezes` : [`${primeiro} esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · '), media },
+      { tipo: 'capa', foto: capaStory, titulo: c.cidade, linha: varias ? `${primeiro} esteve aqui ${viagens!.length} vezes` : [esteve(primeiro), viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · '), media },
       // Várias viagens: cada uma abre com o mês e as noites, e depois os lugares daquela viagem.
       ...(varias ? viagens!.flatMap((x): TelaStory[] => {
         const ls = daViagem(x.id);
@@ -592,7 +597,7 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem, viagens, aoEs
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div>
             <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{c.cidade}</h2>
-            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[viagens && viagens.length > 1 ? `Você esteve aqui ${viagens.length} vezes` : primeiro ? `${primeiro} esteve aqui em ${quando}` : `Você esteve aqui em ${quando}`, viagem && !(viagens && viagens.length > 1) ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : '', viagem?.quemVe ?? ''].filter(Boolean).join(' · ')}</span>
+            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[viagens && viagens.length > 1 ? `Você esteve aqui ${viagens.length} vezes` : esteve(primeiro || 'Você'), viagem && !(viagens && viagens.length > 1) ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : '', viagem?.quemVe ?? ''].filter(Boolean).join(' · ')}</span>
             {media ? <span className="carimbo-media"><Estrelas nota={media} tamanho={18} /><b>{media.toFixed(1).replace('.', ',')}</b><Info rotulo="média dos lugares">Média das notas que {primeiro || 'você'} deu aos lugares daqui.</Info></span> : null}
           </div>
           <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">

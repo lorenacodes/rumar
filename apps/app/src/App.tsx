@@ -134,6 +134,7 @@ const ImportarMaps = sob(() => import('./telas/descobrir/ImportarMaps'), 'Import
 const Avisos = sob(() => import('./telas/avisos/Avisos'), 'Avisos');
 const Cidade = sob(() => import('./telas/cidade/Cidade'), 'Cidade');
 const Destinos = sob(() => import('./telas/destinos/Destinos'), 'Destinos');
+const JaFui = sob(() => import('./telas/destinos/JaFui'), 'JaFui');
 const Mapinha = sob(() => import('./telas/mapinha/Mapinha'), 'Mapinha');
 const Porta = sob(() => import('./telas/porta/Porta'), 'Porta');
 const Convite = sob(() => import('./telas/convite/Convite'), 'Convite');
@@ -249,6 +250,8 @@ const filhos: RouteObject[] = [
   { path: '/comecar', element: <Porta /> },
   { path: '/bem-vindo', element: <Destinos primeiraVez /> },
   { path: '/bem-vindo/usuario', element: <Usuario primeiraVez /> },
+  { path: '/bem-vindo/ja-fui', element: <JaFui primeiraVez /> },
+  { path: '/ja-fui', element: <JaFui /> },
   { path: '/bem-vindo/jeito', element: <Navigate to="/bem-vindo/perfil" replace /> },
   { path: '/bem-vindo/perfil', element: <JeitoDeViajar /> },
   { path: '/perfil/usuario', element: <Usuario /> },

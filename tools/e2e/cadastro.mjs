@@ -73,6 +73,9 @@ await p.getByRole('button', { name: 'Começar a explorar' }).click(); await p.wa
 console.log('    seguiu para', p.url().split('#')[1], '|', await texto(160));
 if (!p.url().endsWith('#/bem-vindo')) erros.push('Começar a explorar não levou a /bem-vindo');
 console.log('— 7. Perfil');
+await p.getByRole('button', { name: /Pular por agora|Continuar/ }).click(); await p.waitForTimeout(2500);
+// 31/12: depois dos lugares que quer conhecer, "Onde você já foi?" (sem foto).
+if (!(await p.getByRole('heading', { name: 'Onde você já foi?' }).isVisible().catch(() => false))) erros.push('não perguntou "Onde você já foi?"');
 await p.getByRole('button', { name: /Pular por agora|Continuar/ }).click(); await p.waitForTimeout(1500);
 await p.goto(URL + '#/perfil'); await p.waitForTimeout(3000); await passo('perfil');
 console.log('   ', await texto(150));
