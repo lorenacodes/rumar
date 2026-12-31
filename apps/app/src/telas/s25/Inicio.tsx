@@ -31,7 +31,7 @@ import { DESTINOS_COM_FOTO, FotoDestino } from '../../ui/foto';
 import { Info } from '../../ui/info';
 import { abaixo, useAvisoDaViagem } from './AvisoPassagem';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
-import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
+import { BotaoPrincipal } from '../../ui/pecas';
 import { usePlano } from '../../state/plano';
 import { PertoDeVoce } from './PertoDeVoce';
 
@@ -431,7 +431,11 @@ export function Inicio() {
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>
         <div className="inicio-topo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Logo altura={26} className="logo-na-tela" />
-          {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {/* 31/12: sem conta, "Entrar" sempre à vista no topo (o convite completo fica mais abaixo). */}
+            {!sessao && sessao !== undefined && !useDemoInicio ? <button type="button" className="r-btn inicio-entrar" onClick={() => navegar('/entrar')}>Entrar</button> : null}
+            {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
+          </span>
         </div>
         {exclusao ? (
           <div role="status" className="aviso-exclusao" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', margin: '12px 0 18px', padding: '8px 8px 8px 14px', borderRadius: '14px', background: '#FBE7DF', color: 'var(--texto)', fontSize: '14px', lineHeight: '18px' }}>
@@ -442,6 +446,14 @@ export function Inicio() {
         ) : null}
 
         {!useDemoInicio && (!sessao || viagem === null) ? <OQueFaz /> : null}
+        {/* 31/12 (fundadora: testador não conseguiu criar conta): o convite fica na página, não numa barra
+            fixa sobre as abas (o aviso de instalar cobria o botão no iPhone). */}
+        {!sessao && sessao !== undefined && !useDemoInicio ? (
+          <section aria-label="Criar conta" className="convite-conta">
+            <p className="convite-conta-texto">Conta grátis: roteiros, dinheiro e amigos num lugar só.</p>
+            <BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta</BotaoPrincipal>
+          </section>
+        ) : null}
         <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
           {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao ? 'Para onde agora?' : 'Para onde você quer ir?'}
         </h1>
@@ -515,18 +527,9 @@ export function Inicio() {
         {!sessao ? (
           <button type="button" className="r-btn" onClick={() => navegar('/descobrir')} style={{ minHeight: '44px', marginTop: '10px', color: 'var(--azul)', fontWeight: 600 }}>Buscar qualquer cidade do Brasil ou do mundo</button>
         ) : null}
-        <div style={{ height: sessao ? '24px' : '110px' }} />
+        <div style={{ height: '24px' }} />
       </div>
 
-      {!sessao && sessao !== undefined ? (
-        <div className="rodape" style={{ padding: '10px 20px 10px', borderTop: '1px solid var(--linha)', background: 'var(--fundo)', bottom: 'calc(64px + env(safe-area-inset-bottom))' }}>
-          <div style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)', marginBottom: '8px' }}>Conta grátis: roteiros, dinheiro e amigos num lugar só.</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '8px' }}>
-            <BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta</BotaoPrincipal>
-            <BotaoContorno onClick={() => navegar('/entrar')}>Entrar</BotaoContorno>
-          </div>
-        </div>
-      ) : null}
       <Abas ativa="inicio" logoAbaixoDoRodape={!sessao} />
     </main>
   );

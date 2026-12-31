@@ -11,7 +11,10 @@ for (const largura of [390, 320]) {
   // 26/12: limpo como Instagram. Sem caixinhas: o aceite é o texto sob o botão, com links para ler.
   confere(`${largura}px: aceite em uma linha sob o botão, sem caixinhas`, (await p.getByText(/Ao criar a conta, você aceita os/).count()) === 1 && (await p.getByRole('checkbox').count()) === 0
     && (await p.getByRole('button', { name: 'Termos' }).count()) === 1 && (await p.getByRole('button', { name: 'Política de Privacidade' }).count()) === 1);
-  confere(`${largura}px: nome do campo dentro dele`, (await p.locator('#senha').getAttribute('placeholder')) === 'Senha' && (await p.locator('#nome').getAttribute('placeholder')) === 'Seu nome');
+  // 31/12 (fundadora: "não parece uma tela de criação de conta"): rótulo à vista sobre cada campo, exemplo dentro.
+  confere(`${largura}px: rótulo à vista em cada campo`, await p.getByText('Nome', { exact: true }).isVisible() && await p.getByText('Senha', { exact: true }).isVisible() && (await p.locator('#email').getAttribute('placeholder')) === 'nome@email.com');
+  confere(`${largura}px: rota com avião (andamento do cadastro)`, (await p.getByRole('progressbar', { name: 'Cadastro' }).count()) === 1);
+  confere(`${largura}px: "Já tem conta? Entrar"`, (await p.getByText(/Já tem conta\?/).count()) === 1);
   await p.locator('#senha').fill('abc12345');
   await p.getByRole('button', { name: 'Mostrar senha' }).click();
   confere(`${largura}px: mostrar senha`, (await p.locator('#senha').getAttribute('type')) === 'text');

@@ -9,7 +9,7 @@ const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypa
 const erros = [];
 const confere = (r, ok) => { console.log(`   ${ok ? 'ok ' : 'X  '} ${r}`); if (!ok) erros.push(r); };
 async function pagina(entrar) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await logar(ctx);
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); if (entrar) await logar(ctx);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new globalThis.URL(URL).origin });
   const p = await ctx.newPage();
   // A Wikimedia bloqueia este ambiente (429): sem isso a faixa tira os cartões cuja foto falha e fica vazia.
@@ -52,8 +52,7 @@ for (const entrar of [false]) {
   const copiado = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
   confere('Compartilhar gera o texto com o nome e "Vi no Voalar"', copiado.length > 30 && /Vi no Voalar/.test(copiado));
   await visivel.getByRole('button', { name: /do Quero ir$/ }).click(); await p.waitForTimeout(500);
-  await p.goto(URL + '#/descobrir'); await p.waitForTimeout(4000); await todasCidades(p);
-  confere('Descobrir tem o convite para as curiosidades', (await p.getByRole('button', { name: /^Curiosidades do mundo:/ }).count()) === 1);
+  // 28/12 (fundadora): o convite com foto do Descobrir saiu; a faixa do Início é a entrada (conferida acima).
 }
 await b.close();
 console.log(erros.length ? `ERROS:\n${erros.join('\n')}` : 'Tudo certo.');

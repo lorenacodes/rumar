@@ -3,7 +3,7 @@
  *  Tocar num destino abre a Nova viagem com a data do voo, o valor e o aeroporto escolhido. */
 import { chromium } from 'playwright';
 import { passo } from './lib/passos.mjs';
-import { comConta as logar, semCidade } from './lib/conta.mjs';
+import { comConta as logar, sessaoDe } from './lib/conta.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const senha = process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA'); })();
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
@@ -13,12 +13,18 @@ const nova = async (w, conta) => { const ctx = await b.newContext({ viewport: { 
 const idade = async (p) => { await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(2500); };
 
 // D-128: sem conta o app não abre. Conta sem cidade no perfil (e2e.bia) chega com o valor pelo link.
-console.log('— Conta sem cidade no perfil, saindo de Aracaju');
-await semCidade('e2e.bia');
+// 29/12: a cidade do perfil é obrigatória (conta sem cidade não existe mais). A saída de Aracaju vem do "Trocar",
+// que grava a cidade no perfil: guarda a da e2e.bia e devolve no fim.
+console.log('— Conta trocando a saída para Aracaju');
+const SB = 'https://iunrivtuhwaytmwclmui.supabase.co'; const PK = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
+const sBia = await sessaoDe('e2e.bia'); const hBia = { apikey: PK, Authorization: `Bearer ${sBia.access_token}`, 'Content-Type': 'application/json' };
+const cidadeBia = (await (await fetch(`${SB}/rest/v1/profiles?user_id=eq.${sBia.user.id}&select=origin,origin_city`, { headers: hBia })).json())[0];
+const devolverCidade = () => fetch(`${SB}/rest/v1/profiles?user_id=eq.${sBia.user.id}`, { method: 'PATCH', headers: hBia, body: JSON.stringify(cidadeBia) });
 let p = await nova(390, 'e2e.bia');
 await idade(p);
 await p.goto(URL + '#/para-onde-da?v=1500'); await p.waitForTimeout(1500);
 confere('abre "Para onde dá" com o valor', p.url().includes('#/para-onde-da?v=1500') && (await p.locator('#valor').inputValue()) === '1.500,00');
+await p.getByRole('button', { name: 'Trocar' }).click(); await p.waitForTimeout(500);
 await p.locator('#saida').fill('Aracaju'); await p.waitForTimeout(1500); await p.getByRole('option').first().click(); await p.waitForTimeout(14000);
 const status = await p.locator('main').innerText();
 const cartoes = p.locator('.pod-cartao');
@@ -46,6 +52,7 @@ if (await outra.count()) {
   confere('Nova viagem com a data e o valor preenchidos', idaCampo === u.searchParams.get('ida') && guardadoCampo === '1.500,00');
 } else console.log('   - Aracaju com passagens suficientes hoje; alternativa não conferida');
 await p.context().close();
+await devolverCidade();
 
 console.log('— Com conta (cidade do perfil), 1366 px');
 p = await nova(1366);

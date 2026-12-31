@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
+import { useSessao } from '../conta/servico';
 
 /**
  * Convite para ter o voalar na tela inicial (28/12, fundadora).
@@ -30,6 +31,7 @@ export function InstalarApp() {
   const [modo, setModo] = useState<'android' | 'iphone' | null>(null);
   const [pedido, setPedido] = useState<PedidoInstalar | null>(null);
   const { pathname } = useLocation();
+  const sessao = useSessao();
 
   useEffect(() => {
     if (!deveMostrar()) return;
@@ -42,6 +44,8 @@ export function InstalarApp() {
   }, []);
 
   if (!modo || ENTRADA.test(pathname)) return null;
+  // 31/12: sem conta, só na porta (no alto). No Início ele cobria o "Criar conta" no iPhone e o testador não conseguiu entrar.
+  if (!sessao && !PORTA.test(pathname)) return null;
   const fechar = () => { localStorage.setItem(CHAVE, String(Date.now())); setModo(null); };
   const instalar = async () => {
     if (!pedido) return;
