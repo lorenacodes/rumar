@@ -263,25 +263,61 @@ const diasAte = (iso: string) => Math.round((Date.parse(`${iso}T12:00:00`) - Dat
  * Início: dá vontade de viajar logo na primeira tela (fotos de destinos), mostra a próxima
  * viagem com contagem regressiva para quem tem conta e convida a criar conta sem bloquear nada.
  */
-const COLAGEM = ['Lisboa', 'Florianópolis', 'Barcelona'].filter((n) => DESTINOS_COM_FOTO.includes(n));
+const COLAGEM = ['Lisboa', 'Fernando de Noronha', 'Paris', 'Gramado', 'Rio de Janeiro', 'Buenos Aires'].filter((n) => DESTINOS_COM_FOTO.includes(n));
 
-/** O que o app faz (D-048; limpo em 26/12): uma foto grande, a frase, uma linha e o botão. Sem caixa escura nem slogan. */
+/**
+ * O que o app faz (31/12, fundadora: "nada de especial, sem animação"): destinos que trocam sozinhos com zoom lento,
+ * o nome da cidade sobe a cada troca e a pergunta do dinheiro fica sobre a foto (D-113). Sem preço inventado.
+ */
 function OQueFaz() {
   const navegar = useNavigate();
   const [valor, setValor] = useState('');
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (COLAGEM.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % COLAGEM.length); }, 4200);
+    return () => window.clearInterval(t);
+  }, []);
   return (
-    <section aria-label="O que o Voalar faz" className="oquefaz-limpo">
-      {COLAGEM[0] ? (
-        <span className="oquefaz-limpo-foto" aria-hidden="true"><FotoDestino nome={COLAGEM[0]} credito={false} /></span>
-      ) : null}
-      {/* D-113: o começo do app é a pergunta do dinheiro; a resposta é para onde dá, com passagem real. */}
-      <h2 className="oquefaz-limpo-titulo">Quanto você tem para viajar?</h2>
-      <p className="oquefaz-limpo-sub">A gente mostra para onde dá.</p>
-      <form className="pergunta-valor" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${paraUrl(valor)}` : ''}`); }}>
-        <CampoDinheiro rotulo="Quanto você tem para viajar, em reais" placeholder="2.000,00" valor={valor} aoMudar={setValor} style={{ flex: 1 }} />
-        <button type="submit" className="r-btn botao-largo oquefaz-limpo-botao">Ver para onde dá</button>
-      </form>
+    <section aria-label="O que o Voalar faz" className="oquefaz-limpo inicio-hero">
+      <span className="inicio-hero-fotos" aria-hidden="true">
+        {COLAGEM.map((n, k) => (
+          <span key={n} className={k === i ? 'inicio-hero-foto ativa' : 'inicio-hero-foto'}>
+            {Math.abs(k - i) <= 1 || (i === COLAGEM.length - 1 && k === 0) ? <FotoDestino nome={n} credito={false} prioridade={k === 0} /> : null}
+          </span>
+        ))}
+      </span>
+      <span className="inicio-hero-sombra" aria-hidden="true" />
+      <span className="inicio-hero-cidade" aria-hidden="true"><span key={i}>{COLAGEM[i]}</span></span>
+      <div className="inicio-hero-texto">
+        <h2 className="oquefaz-limpo-titulo">Quanto você tem para viajar?</h2>
+        <p className="oquefaz-limpo-sub">A gente mostra para onde dá.</p>
+        <form className="pergunta-valor inicio-hero-form" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${paraUrl(valor)}` : ''}`); }}>
+          <CampoDinheiro rotulo="Quanto você tem para viajar, em reais" placeholder="2.000,00" valor={valor} aoMudar={setValor} style={{ flex: 1 }} />
+          <button type="submit" className="r-btn oquefaz-limpo-botao" aria-label="Ver para onde dá">
+            <span>Ver para onde dá</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </form>
+      </div>
       <button type="button" className="r-btn pergunta-valor-outro" onClick={() => navegar('/viagens/nova')}>Já sei para onde vou</button>
+    </section>
+  );
+}
+
+/** Convite para criar conta (31/12): uma passagem pequena, a mesma ideia da tela de cadastro, com o avião na rota. */
+function ConviteConta() {
+  const navegar = useNavigate();
+  return (
+    <section aria-label="Criar conta" className="convite-conta convite-bilhete">
+      <div className="convite-bilhete-rota" aria-hidden="true">
+        <b>Você</b>
+        <span className="convite-bilhete-linha"><span className="convite-bilhete-aviao"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z" /></svg></span></span>
+        <b>O mundo</b>
+      </div>
+      <div className="convite-bilhete-picote" aria-hidden="true" />
+      <p className="convite-conta-texto">Roteiros, gastos e amigos num lugar só.</p>
+      <button type="button" className="r-btn convite-bilhete-botao" onClick={() => navegar('/conta/criar')}>Criar conta grátis</button>
     </section>
   );
 }
@@ -398,7 +434,7 @@ export function Inicio() {
   }, [sessao, vaiParaViagens]);
 
   // 27/12: o destino da próxima viagem já aparece no cartão grande; não repete logo abaixo.
-  const destaques = useMemo(() => ordenar(favs).filter((d) => !viagem || d.nome !== viagem.destino), [favs, viagem]);
+  const destaques = useMemo(() => ordenar(favs).filter((d) => (!viagem || d.nome !== viagem.destino) && (Boolean(sessao) || !COLAGEM.includes(d.nome))), [favs, viagem, sessao]);
   // Fotos que passam sozinhas (D-099): a cada 5 s o carrossel anda um cartão; para por 12 s quando a pessoa mexe.
   const carrossel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -449,10 +485,7 @@ export function Inicio() {
         {/* 31/12 (fundadora: testador não conseguiu criar conta): o convite fica na página, não numa barra
             fixa sobre as abas (o aviso de instalar cobria o botão no iPhone). */}
         {!sessao && sessao !== undefined && !useDemoInicio ? (
-          <section aria-label="Criar conta" className="convite-conta">
-            <p className="convite-conta-texto">Conta grátis: roteiros, dinheiro e amigos num lugar só.</p>
-            <BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta</BotaoPrincipal>
-          </section>
+          <ConviteConta />
         ) : null}
         <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
           {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao ? 'Para onde agora?' : 'Para onde você quer ir?'}
