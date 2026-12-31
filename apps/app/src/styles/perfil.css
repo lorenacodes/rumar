@@ -458,3 +458,32 @@ html:not(.modo-design) .tela button.r-btn.pst-lugar { display: flex; align-items
 .pst-rodape { position: sticky; bottom: 0; margin-top: auto; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(transparent, #FBF6EE 30%); display: flex; justify-content: center; }
 html:not(.modo-design) .tela button.r-btn.pst-publicar { width: 100%; max-width: 480px; }
 @media (prefers-reduced-motion: reduce) { .pst *, .pst { animation: none !important; } .pst-rota .pst-linha { clip-path: none; } .pst-aviao { offset-distance: 100%; } }
+
+/* "Complete seu perfil" (31/12): cartões que deslizam, como no Instagram. */
+.completar { margin: 18px -20px 0; }
+.completar-topo { display: flex; align-items: baseline; justify-content: space-between; padding: 0 20px; }
+.completar-topo h2 { margin: 0; font: 700 17px/22px 'Inter'; color: var(--texto); }
+.completar-topo span { font: 400 14px 'Inter'; color: var(--texto-sec); }
+.completar-topo span b { color: var(--vermelho, #C8553D); }
+.completar-barra { margin: 8px 20px 0; height: 4px; border-radius: 4px; background: var(--linha); overflow: hidden; }
+.completar-barra span { display: block; height: 100%; border-radius: 4px; background: var(--vermelho, #C8553D); transition: width .6s ease; }
+.completar-cartoes { list-style: none; display: flex; gap: 10px; margin: 12px 0 0; padding: 0 20px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.completar-cartoes::-webkit-scrollbar { display: none; }
+.completar-cartoes li { flex: 0 0 150px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 16px 12px 14px; border-radius: 18px; background: var(--superficie, #fff); border: 1px solid var(--linha); }
+.completar-icone { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--texto); color: var(--texto); font-size: 22px; }
+.completar-cartoes li b { margin-top: 4px; font: 700 14px/18px 'Inter'; color: var(--texto); }
+.completar-cartoes li small { font: 400 12px/16px 'Inter'; color: var(--texto-sec); min-height: 32px; }
+.completar-cartoes li button.r-btn { margin-top: auto; width: 100%; min-height: 36px; border-radius: 10px; background: var(--vermelho, #C8553D); color: #fff; font: 600 14px 'Inter'; }
+.completar-cartoes li.feito { opacity: .6; }
+.completar-cartoes li.feito .completar-icone { border-color: var(--verde, #2F7D5B); color: var(--verde, #2F7D5B); }
+.completar-ok { margin-top: auto; min-height: 36px; display: grid; place-items: center; font: 600 14px 'Inter'; color: var(--verde, #2F7D5B); }
+.completar { margin: 16px 0 0; }
+.completar-topo, .completar-barra { padding: 0; margin-left: 0; margin-right: 0; }
+.completar-topo h2 { font-size: 16px; }
+.completar-cartoes { padding: 0 0 4px; gap: 8px; }
+.completar-cartoes li { flex: 0 0 124px; padding: 12px 10px; gap: 4px; border-radius: 16px; }
+.completar-icone { width: 40px; height: 40px; }
+.completar-icone svg { width: 20px; height: 20px; }
+.completar-cartoes li b { font-size: 13px; line-height: 17px; }
+.completar-cartoes li small { font-size: 12px; line-height: 15px; min-height: 30px; }
+.completar-cartoes li button.r-btn { min-height: 32px; font-size: 13px; border-radius: 9px; }
