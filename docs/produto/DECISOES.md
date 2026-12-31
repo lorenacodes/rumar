@@ -1829,3 +1829,14 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   As 38 fotos antigas seguem sem miniatura (caem na original).
 - Medido (4G lento simulado, CPU 4x): app aberto com conta, LCP 10,0–10,4 s → 5,2–5,5 s. Viagem: fotos baixadas
   3,75 → 1,37 MB. Descobrir: 6,3 → 3,8 MB.
+
+## D-183 — Criar conta como passagem "de você para o mundo" e voltar minimalista (31/12/2026)
+- **Contexto:** um testador não conseguiu criar conta no iPhone (o aviso de instalar cobria o botão) e a fundadora achou
+  a tela sem cara de cadastro, sem movimento e sem valor à vista.
+- **Decisão:** sem conta, o aviso de instalar só aparece na porta; o Início tem o convite na página e "Entrar" no topo.
+  "Crie sua conta" fica no alto, com o planeta girando (cidades com foto) e o cadastro numa passagem "De Você → Para o
+  mundo": o nome vira a origem, o avião anda a cada campo, Google primeiro (quando ligado) e, ao criar, carimbo
+  "Boa viagem, Nome. Passagem emitida" e o avião decola antes da tela do código (sem animação para quem pede menos movimento).
+- **Voltar:** no app todo é só a seta, sem caixa (área de toque de 44 px). Sobre foto mantém o círculo translúcido.
+- **Não feito (sincero):** pedir a data de nascimento depois de criar a conta. Criaria conta de menor de 18 antes de
+  saber a idade (risco de LGPD). A data continua na passagem só para quem não confirmou a idade antes.

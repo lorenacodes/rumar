@@ -57,6 +57,8 @@ export function Tela5_3() {
   // A idade é pedida aqui, só na hora de criar a conta (antes a pessoa navega à vontade).
   const [nascimento, setNascimento] = useState('');
   const [google, setGoogle] = useState(false);
+  // 31/12 (fundadora): ao criar a conta, a passagem é emitida (carimbo + avião decolando) antes de seguir.
+  const [embarque, setEmbarque] = useState<string | null>(null);
   useEffect(() => { void googleDisponivel().then(setGoogle); }, []);
   /** Confere a idade (se ainda não foi conferida). false = parou (erro ou menor de 18). */
   const conferirIdade = (): boolean => {
@@ -102,7 +104,12 @@ export function Tela5_3() {
     const r = await criarConta({ nome, email, senha, novidades });
     setEnviando(false);
     setFluxo({ email, tipoCodigo: 'signup', ...(r.ok ? { enviadoEm: Date.now(), erros: 0 } : {}) });
-    if (r.ok) return navegar('/conta/codigo');
+    if (r.ok) {
+      if (demo || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return navegar('/conta/codigo');
+      setEmbarque(nome.trim().split(' ')[0] || 'você');
+      window.setTimeout(() => navegar('/conta/codigo'), 1700);
+      return;
+    }
     if (r.motivo === 'existe') return navegar('/conta/ja-existe');
     const mensagens: Record<string, string> = {
       email_invalido: 'Esse e-mail não existe ou tem um erro de digitação. Confira o endereço (por exemplo, gmail.com).',
@@ -136,20 +143,27 @@ export function Tela5_3() {
       <form className="criar-conta-form" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
         <div style={{ padding: '0 20px calc(32px + env(safe-area-inset-bottom))' }}>
         {/* O cadastro é a passagem: de você para o mundo. O avião anda a cada campo pronto. */}
-        <div className="criar-conta-bilhete">
+        <div className={embarque ? 'criar-conta-bilhete emitido' : 'criar-conta-bilhete'}>
+          {embarque ? <div className="criar-conta-carimbo" role="status">Boa viagem, {embarque}.<small>Passagem emitida</small></div> : null}
           <div className="criar-conta-trecho">
             <span><small>De</small>{nome.trim().split(' ')[0] || 'Você'}</span>
             <span className="criar-conta-trecho-para"><small>Para</small>O mundo</span>
           </div>
               <div className="criar-conta-rota" role="progressbar" aria-label="Cadastro" aria-valuemin={0} aria-valuemax={paradas} aria-valuenow={feitos}>
                 <span className="criar-conta-rota-linha" />
-                <span className="criar-conta-rota-feita" style={{ width: `${(feitos / paradas) * 100}%` }} />
+                <span className="criar-conta-rota-feita" style={{ width: `${(embarque ? 1 : feitos / paradas) * 100}%` }} />
                 {Array.from({ length: paradas + 1 }, (_, k) => <span key={k} className={k <= feitos ? 'criar-conta-parada feita' : 'criar-conta-parada'} style={{ left: `${(k / paradas) * 100}%` }} />)}
-                <span className="criar-conta-aviao" style={{ left: `${(feitos / paradas) * 100}%` }}>
+                <span className="criar-conta-aviao" style={{ left: `${(embarque ? 1 : feitos / paradas) * 100}%` }}>
                   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="#fff" transform="rotate(90 12 12)" /></svg>
                 </span>
               </div>
           <div className="criar-conta-picote" />
+        {google ? (
+          <>
+            <BotaoGoogle aoTocar={() => void comGoogle()} />
+            <p className="criar-conta-ou"><span>ou com e-mail</span></p>
+          </>
+        ) : null}
         {mensal > 0 ? <CartaoPlano mensal={mensal} guardado={guardadoPlano} /> : null}
         <Campo id="nome" rotulo="Nome" autoComplete="name" placeholder="Como quer ser chamado" valor={nome} aoMudar={setNome} />
         <Campo id="email" rotulo="E-mail" type="email" inputMode="email" autoComplete="email" placeholder="nome@email.com" valor={email} aoMudar={setEmail} />
@@ -183,7 +197,6 @@ export function Tela5_3() {
           <BotaoPrincipal type="submit" disabled={enviando}>{enviando ? 'Criando sua conta…' : 'Criar conta'}</BotaoPrincipal>
         </div>
         </div>
-        {google ? <BotaoGoogle aoTocar={() => void comGoogle()} /> : null}
         <p className="criar-conta-entrar">Já tem conta? <button type="button" className="r-btn" onClick={() => navegar('/entrar')}>Entrar</button></p>
         <p className="aceite-legal criar-conta-legal">
           Ao criar a conta, você aceita os{' '}

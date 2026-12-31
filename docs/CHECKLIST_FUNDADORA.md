@@ -98,15 +98,16 @@
       real (a LGPD exige um canal para pedidos sobre dados). Pode ser o próprio Gmail do item 1.1. Me passe o
       endereço (não é segredo) e eu coloco no app. **O app citava um Instagram "@bovair.app": ele é seu?** Se não
       for, foi bom ter tirado; se for, me avise que eu volto a mostrar.
-- [ ] **1.6 Entrar com o Google (grátis, ~15 min) — o que mais aumenta cadastros. ADIADO pela fundadora em 26/12; fazer antes de chamar testadores.** O site
-      público já existe. O botão já está pronto no app (criar conta e entrar) e aparece sozinho quando isto for ligado.
+- [ ] **1.6 Entrar com o Google (grátis, ~15 min) — o que mais aumenta cadastros. Para depois (fundadora, 31/12).** O site
+      público já existe. O botão já está pronto no app e aparece sozinho quando isto for ligado: desde 31/12 é a primeira
+      opção da passagem em "Crie sua conta" ("Continuar com Google", depois "ou com e-mail").
       1. console.cloud.google.com → projeto `app-viagens` → **Google Auth Platform** → **Branding**: nome do app
-         **Bo Vair**; e-mail de suporte; sem logotipo (logo exige revisão do Google, que demora); página inicial
+         **voalar**; e-mail de suporte; sem logotipo (logo exige revisão do Google, que demora); página inicial
          `https://lorenacodes.github.io/rumar/`; privacidade `https://lorenacodes.github.io/rumar/#/privacidade`;
          termos `https://lorenacodes.github.io/rumar/#/termos`; domínios autorizados `lorenacodes.github.io` e
          `iunrivtuhwaytmwclmui.supabase.co`; e-mail de contato. Salvar.
       2. **Audience (Público)** → **Publicar app** → confirmar (fica "Em produção").
-      3. **Clients (Clientes)** → Criar cliente → Aplicativo da Web → nome "Bo Vair web" → Origens JavaScript:
+      3. **Clients (Clientes)** → Criar cliente → Aplicativo da Web → nome "voalar web" → Origens JavaScript:
          `https://lorenacodes.github.io` → URIs de redirecionamento: `https://iunrivtuhwaytmwclmui.supabase.co/auth/v1/callback`
          → Criar → guarde o ID do cliente e a chave secreta (não cole no chat).
       4. Supabase → Authentication → **Sign In / Providers** → **Google** → ligar → colar ID e chave → salvar.
