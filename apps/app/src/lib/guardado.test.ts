@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { guardado } from './guardado';
 
+// O ambiente dos testes não tem localStorage: um substituto em memória.
+const mem = new Map<string, string>();
+globalThis.localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear(), key: () => null, length: 0 } as Storage;
+
 describe('guardado', () => {
   beforeEach(() => localStorage.clear());
   it('busca na primeira vez e usa a cópia depois', async () => {
