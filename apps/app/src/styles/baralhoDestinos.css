@@ -91,3 +91,33 @@ html:not(.modo-design) .tela.inicio--baralho .bd--fim button.r-btn.bd-guardar { 
 .inicio--baralho .bd-info { bottom: calc(128px + env(safe-area-inset-bottom)); }
 html:not(.modo-design) .tela.inicio--baralho .bd--fim { border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
 html:not(.modo-design) .tela.inicio--baralho { padding-bottom: 0 !important; }
+
+/* v3 (31/12, fundadora): sem botões, só arrastar; dica animada; 5 cartas com barras de progresso. */
+.bd-oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.inicio--baralho .bd-guia { flex-direction: column; align-items: stretch; gap: 10px; }
+.bd-barras { display: flex; gap: 5px; }
+.bd-barras i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .32); overflow: hidden; position: relative; }
+.bd-barras i.cheio { background: #fff; }
+.bd-barras i.agora::after { content: ''; position: absolute; inset: 0; background: var(--amarelo); transform-origin: left; animation: bd-barra 2.4s ease-in-out infinite alternate; }
+@keyframes bd-barra { from { transform: scaleX(.15); } to { transform: scaleX(.6); } }
+.inicio--baralho .bd-frase { font: 700 20px/24px 'Inter'; letter-spacing: -0.02em; }
+.inicio--baralho .bd-info { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* A carta balança sem parar até o primeiro toque, e as palavras acendem junto. */
+.bd-cartao--dica { animation: bd-balanca 2.6s 0.6s ease-in-out infinite; }
+@keyframes bd-balanca { 0%, 100% { transform: none; } 25% { transform: translateX(46px) rotate(2deg); } 50% { transform: none; } 75% { transform: translateX(-46px) rotate(-2deg); } }
+.bd-cartao--dica .bd-selo--sim { animation: bd-selo-sim 2.6s .6s ease-in-out infinite; }
+.bd-cartao--dica .bd-selo--nao { animation: bd-selo-nao 2.6s .6s ease-in-out infinite; }
+.bd-selo { opacity: 0; }
+@keyframes bd-selo-sim { 0%, 10%, 45%, 100% { opacity: 0; } 25% { opacity: 1; } }
+@keyframes bd-selo-nao { 0%, 55%, 95%, 100% { opacity: 0; } 75% { opacity: 1; } }
+.bd-ensina { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: calc(34px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; pointer-events: none; }
+.bd-ensina span { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; font: 700 15px 'Inter'; color: #fff;
+  background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .4); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.bd-ensina-sim { background: var(--acao) !important; border-color: var(--acao) !important; animation: bd-acende-sim 2.6s .6s ease-in-out infinite; }
+.bd-ensina-nao { animation: bd-acende-nao 2.6s .6s ease-in-out infinite; }
+@keyframes bd-acende-sim { 0%, 50%, 100% { transform: none; } 25% { transform: translateX(6px) scale(1.08); } }
+@keyframes bd-acende-nao { 0%, 50%, 100% { transform: none; } 75% { transform: translateX(-6px) scale(1.08); } }
+.bd-fim-fotos span { transform: translateX(calc(-50% + (var(--k) - 1) * 70px)) rotate(calc((var(--k) - 1) * 9deg)); }
+@media (prefers-reduced-motion: reduce) { .bd-cartao--dica, .bd-ensina span, .bd-selo, .bd-barras i::after { animation: none !important; } }
+.inicio--baralho .bd-selo { top: calc(190px + env(safe-area-inset-top)); }
+@keyframes bd-balanca { 0%, 100% { transform: none; } 25% { transform: translateX(28px) rotate(1.5deg); } 50% { transform: none; } 75% { transform: translateX(-28px) rotate(-1.5deg); } }

@@ -1868,7 +1868,7 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - **Pedido da fundadora:** o Início sem conta parecia catálogo (4 blocos iguais de fotos); ela escolheu o baralho.
 - **Como ficou:** uma cidade por vez (curadoria de `destinos` com foto, genérico por destino_id), arrastar ou tocar
   em coração e X. O cartão traz região e um gancho real (quem vai, de `perfilDestinos.json`, ou os tipos da cidade).
-  Com 3 "quero ir": leque das 3, "Quanto você tem para viajar?" (vai para Para onde dá) e "Criar conta e guardar as 3".
+  Rodadas de 5 cartas variadas (praia, história, natureza, comida, exterior), só arrastar (Amei / Não amei, com dica animada até o primeiro toque). No fim: leque das que amou, "Seu lado: X e Y" (tipos das escolhidas) e "Criar conta e guardar". Sem abas e sem pergunta de dinheiro (fundadora, 31/12).
   As escolhidas ficam no aparelho e viram favoritos quando a pessoa entra. Saem do Início sem conta os blocos
   destaque, No Brasil e Lá fora; ficam Lugares curiosos, o convite e a busca.
 - **Porta:** botão principal "Criar conta" (direto para /conta/criar); "Explorar sem conta" vira link. Substitui o
