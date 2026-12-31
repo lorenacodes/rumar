@@ -32,7 +32,6 @@ const GOSTOS: { id: Gosto; nome: string }[] = [
   { id: 'compras', nome: 'Compras' },
   { id: 'noite', nome: 'Sair à noite' },
   { id: 'gente', nome: 'Conhecer gente' },
-  { id: 'lgbt', nome: 'Cena LGBTQIA+' },
 ];
 const EVITAR: { id: Evitar; nome: string }[] = [
   { id: 'lotados', nome: 'Lugares muito cheios' },

@@ -6,7 +6,7 @@ import { baixarMeusDados, cancelarExclusao, CONTATO_PRIVACIDADE, estadoExclusao,
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { campo, Rotulo } from '../viagens/comum';
 
-const VERSAO_AVISO = '21/11/2026';
+const VERSAO_AVISO = '31/12/2026';
 // Contato de privacidade: a fundadora informa (checklist 7.4). Sem ele, não inventamos um canal.
 const contato = CONTATO_PRIVACIDADE ?? 'pelo e-mail de contato (em breve aqui)';
 
@@ -99,9 +99,10 @@ export function Privacidade() {
 export function AvisoPrivacidade() {
   const linhas: [string, string, string, string][] = [
     ['Conta: nome, e-mail e senha (guardada com proteção pelo provedor de login)', 'Entrar e guardar seus planos', 'Execução de contrato', 'Enquanto a conta existir'],
-    ['Idade: só "maior de 18" (a data de nascimento não é guardada)', 'Conferir a idade mínima', 'Obrigação legal', 'Enquanto a conta existir'],
+    ['Data de nascimento (só você vê)', 'Conferir a idade mínima e adaptar perguntas e sugestões à sua idade', 'Obrigação legal e execução de contrato', 'Enquanto a conta existir'],
+    ['Gênero (opcional, só você vê)', 'Adaptar dicas de segurança e o texto do app', 'Consentimento', 'Até você apagar ou excluir a conta'],
     ['Cidade de onde sai, país, moeda e idiomas', 'Calcular custos e sugerir viagens e aulas', 'Execução de contrato', 'Enquanto a conta existir'],
-    ['Jeito de viajar (gostos, ritmo, orçamento)', 'Montar roteiros que combinem com você', 'Execução de contrato', 'Enquanto a conta existir'],
+    ['Jeito de viajar (com quem viaja, gostos, ritmo, orçamento, comida, acessibilidade)', 'Montar roteiros e sugestões que combinem com você e entender quem usa o app (sem nome, em conjunto)', 'Execução de contrato e legítimo interesse', 'Enquanto a conta existir'],
     ['Viagens, roteiros, gastos, economia e tarefas', 'Planejar e acompanhar a viagem', 'Execução de contrato', 'Enquanto a conta existir'],
     ['Gastos de comida, transporte e passeios anotados na viagem, somados sem nome', 'Mostrar quanto gasta por dia quem foi a cada cidade (só com 5 pessoas ou mais)', 'Legítimo interesse', 'Entram na soma por 12 meses'],
     ['E-mail para novidades (opcional)', 'Enviar lançamentos e dicas de viagem', 'Consentimento', 'Até você desligar em Perfil → Privacidade'],

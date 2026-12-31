@@ -40,6 +40,8 @@ import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
 import { salvarCidadeDeSaida } from '../../conta/servico';
 import { rotuloCidade } from '../../lib/cidades';
 import '../../styles/perfil.css';
+import { useViajante } from '../../state/viajante';
+import { CompletarPerfil, ICONES } from './CompletarPerfil';
 
 type Fase = 'agora' | 'proximas' | 'foi';
 const NOME_FASE: Record<Fase, string> = { agora: 'Viajando agora', proximas: 'Vai viajar', foi: 'Já foi' };
@@ -105,6 +107,13 @@ export function Pessoa() {
   const [pedidos, setPedidos] = useState<Amizade[]>([]);
   // Onde fica cada cidade das viagens (para o mapa de onde já esteve).
   const [semFoto, setSemFoto] = useState(false);
+  // 31/12: "Complete seu perfil" precisa saber se já avaliou algum lugar.
+  const [avaliou, setAvaliou] = useState<boolean | null>(null);
+  const temJeito = Boolean(useViajante((v) => v.preferencias));
+  useEffect(() => {
+    if (param !== 'eu' || !id) return;
+    void supabase.from('avaliacoes').select('place_id', { count: 'exact', head: true }).eq('user_id', id).then(({ count }) => setAvaliou((count ?? 0) > 0));
+  }, [param, id]);
   const [coords, setCoords] = useState<Map<string, { lat: number; lon: number; pais: string }>>(new Map());
   // 28/12 (fundadora): avaliar ou postar foto de um lugar também carimba a cidade dele (e põe no mapa).
   const [porLugar, setPorLugar] = useState<CidadePorLugar[]>([]);
@@ -327,6 +336,16 @@ export function Pessoa() {
                 }}>{priv?.bloqueei ? 'Desbloquear' : 'Bloquear'}</button>
               ) : null}
             </div>
+            {p.eu && !como && avaliou !== null && viagens !== null ? (
+              <CompletarPerfil itens={[
+                { id: 'foto', titulo: 'Foto de perfil', texto: 'Seus amigos te acham mais fácil.', botao: 'Pôr foto', feito: !semFoto, icone: ICONES.foto, ir: () => navegar('/perfil/nome') },
+                { id: 'bio', titulo: 'Sua bio', texto: 'Conte em uma frase como você viaja.', botao: 'Escrever', feito: Boolean(p.bio), icone: ICONES.bio, ir: () => setEditando(true) },
+                { id: 'cidade', titulo: 'Uma cidade onde já foi', texto: 'Ganha o carimbo e a foto no mapa.', botao: 'Registrar', feito: vividas.length > 0 || porLugar.length > 0, icone: ICONES.cidade, ir: () => navegar('/viagens/ja-fiz') },
+                { id: 'avaliar', titulo: 'Sua primeira avaliação', texto: 'Ajude quem vai depois de você.', botao: 'Avaliar', feito: avaliou, icone: ICONES.avaliar, ir: () => navegar('/descobrir') },
+                { id: 'jeito', titulo: 'Seu jeito de viajar', texto: 'Sugestões com a sua cara.', botao: 'Responder', feito: temJeito, icone: ICONES.jeito, ir: () => navegar('/bem-vindo/perfil?completar=1') },
+                { id: 'amigo', titulo: 'Seu primeiro amigo', texto: 'Planejar junto é mais fácil.', botao: 'Encontrar', feito: nAmigos > 0, icone: ICONES.amigo, ir: () => navegar('/perfil/amigos') },
+              ]} />
+            ) : null}
             {!p.eu && priv && !priv.posso_ver && !priv.bloqueei ? (
               <div className="perfil-privado">
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>

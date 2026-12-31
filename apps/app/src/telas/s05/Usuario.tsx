@@ -77,7 +77,7 @@ export function Usuario({ primeiraVez = false }: { primeiraVez?: boolean }) {
   const jaTemArroba = primeiraVez && Boolean(atual) && valor === atual;
   const podeSalvar = (jaTemArroba || (!bloqueadoAte && !formato && (sit === 'livre' || (sit === 'seu' && primeiraVez)))) && !salvando && (!primeiraVez || Boolean(cidade.escolhida));
   // Conta antiga que só veio completar volta para o Início; conta nova segue o começo.
-  const seguir = () => (primeiraVez ? navegar(completar ? '/inicio' : '/bem-vindo/jeito', { replace: true }) : navegar(-1));
+  const seguir = () => (primeiraVez ? navegar(completar ? '/inicio' : '/bem-vindo/perfil', { replace: true }) : navegar(-1));
 
   const salvar = async () => {
     setSalvando(true);

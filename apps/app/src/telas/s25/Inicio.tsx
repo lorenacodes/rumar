@@ -14,7 +14,7 @@ import DESTINOS from '../../dados/destinos.json';
 import { destinoPorId, destinoPorNome } from '../../lib/lugares';
 import { climaDaViagem, textoDoDia } from '../../lib/clima';
 import { cancelarExclusao, estadoExclusao, estadoNovidades, responderNovidades } from '../../lib/privacidade';
-import { meusFavoritos, minhasAmizades, type Favorito } from '../../lib/social';
+import { favoritar, meusFavoritos, minhasAmizades, type Favorito } from '../../lib/social';
 import { meuUsuario } from '../../lib/usuario';
 import { lugarPorId } from '../../lib/catalogo';
 import { useViajante } from '../../state/viajante';
@@ -31,8 +31,9 @@ import { DESTINOS_COM_FOTO, FotoDestino } from '../../ui/foto';
 import { Info } from '../../ui/info';
 import { abaixo, useAvisoDaViagem } from './AvisoPassagem';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
-import { BotaoContorno, BotaoPrincipal } from '../../ui/pecas';
+import { BotaoPrincipal } from '../../ui/pecas';
 import { usePlano } from '../../state/plano';
+import { BaralhoDestinos, CHAVE_QUERO } from './BaralhoDestinos';
 import { PertoDeVoce } from './PertoDeVoce';
 
 interface DestinoCartao { nome: string; pais: string; foto?: string | null; tracos: string[] }
@@ -263,29 +264,46 @@ const diasAte = (iso: string) => Math.round((Date.parse(`${iso}T12:00:00`) - Dat
  * Início: dá vontade de viajar logo na primeira tela (fotos de destinos), mostra a próxima
  * viagem com contagem regressiva para quem tem conta e convida a criar conta sem bloquear nada.
  */
-const COLAGEM = ['Lisboa', 'Florianópolis', 'Barcelona'].filter((n) => DESTINOS_COM_FOTO.includes(n));
+const COLAGEM = ['Lisboa', 'Fernando de Noronha', 'Paris', 'Gramado', 'Rio de Janeiro', 'Buenos Aires'].filter((n) => DESTINOS_COM_FOTO.includes(n));
 
-/** O que o app faz (D-048; limpo em 26/12): uma foto grande, a frase, uma linha e o botão. Sem caixa escura nem slogan. */
+/**
+ * O que o app faz (31/12, fundadora: "nada de especial, sem animação"): destinos que trocam sozinhos com zoom lento,
+ * o nome da cidade sobe a cada troca e a pergunta do dinheiro fica sobre a foto (D-113). Sem preço inventado.
+ */
 function OQueFaz() {
   const navegar = useNavigate();
   const [valor, setValor] = useState('');
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (COLAGEM.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % COLAGEM.length); }, 4200);
+    return () => window.clearInterval(t);
+  }, []);
   return (
-    <section aria-label="O que o Voalar faz" className="oquefaz-limpo">
-      {COLAGEM[0] ? (
-        <span className="oquefaz-limpo-foto" aria-hidden="true"><FotoDestino nome={COLAGEM[0]} credito={false} /></span>
-      ) : null}
-      {/* D-113: o começo do app é a pergunta do dinheiro; a resposta é para onde dá, com passagem real. */}
-      <h2 className="oquefaz-limpo-titulo">Quanto você tem para viajar?</h2>
-      <p className="oquefaz-limpo-sub">A gente mostra para onde dá.</p>
-      <form className="pergunta-valor" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${paraUrl(valor)}` : ''}`); }}>
-        <CampoDinheiro rotulo="Quanto você tem para viajar, em reais" placeholder="2.000,00" valor={valor} aoMudar={setValor} style={{ flex: 1 }} />
-        <button type="submit" className="r-btn botao-largo oquefaz-limpo-botao">Ver para onde dá</button>
-      </form>
+    <section aria-label="O que o Voalar faz" className="oquefaz-limpo inicio-hero">
+      <span className="inicio-hero-fotos" aria-hidden="true">
+        {COLAGEM.map((n, k) => (
+          <span key={n} className={k === i ? 'inicio-hero-foto ativa' : 'inicio-hero-foto'}>
+            {Math.abs(k - i) <= 1 || (i === COLAGEM.length - 1 && k === 0) ? <FotoDestino nome={n} credito={false} prioridade={k === 0} /> : null}
+          </span>
+        ))}
+      </span>
+      <span className="inicio-hero-sombra" aria-hidden="true" />
+      <span className="inicio-hero-cidade" aria-hidden="true"><span key={i}>{COLAGEM[i]}</span></span>
+      <div className="inicio-hero-texto">
+        <h2 className="oquefaz-limpo-titulo">Quanto você tem para viajar?</h2>
+        <p className="oquefaz-limpo-sub">A gente mostra para onde dá.</p>
+        <form className="pergunta-valor inicio-hero-form" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${paraUrl(valor)}` : ''}`); }}>
+          <CampoDinheiro rotulo="Quanto você tem para viajar, em reais" placeholder="2.000,00" valor={valor} aoMudar={setValor} style={{ flex: 1 }} />
+          <button type="submit" className="r-btn oquefaz-limpo-botao" aria-label="Ver para onde dá">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </form>
+      </div>
       <button type="button" className="r-btn pergunta-valor-outro" onClick={() => navegar('/viagens/nova')}>Já sei para onde vou</button>
     </section>
   );
 }
-
 
 /** Coração no topo: favoritos à mão (destinos e lugares que quero ir). */
 export function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: boolean }) {
@@ -398,7 +416,7 @@ export function Inicio() {
   }, [sessao, vaiParaViagens]);
 
   // 27/12: o destino da próxima viagem já aparece no cartão grande; não repete logo abaixo.
-  const destaques = useMemo(() => ordenar(favs).filter((d) => !viagem || d.nome !== viagem.destino), [favs, viagem]);
+  const destaques = useMemo(() => ordenar(favs).filter((d) => (!viagem || d.nome !== viagem.destino) && (Boolean(sessao) || !COLAGEM.includes(d.nome))), [favs, viagem, sessao]);
   // Fotos que passam sozinhas (D-099): a cada 5 s o carrossel anda um cartão; para por 12 s quando a pessoa mexe.
   const carrossel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -416,22 +434,37 @@ export function Inicio() {
     return () => { window.clearInterval(t); el.removeEventListener('pointerdown', mexeu); el.removeEventListener('wheel', mexeu); el.removeEventListener('touchstart', mexeu); };
   }, [destaques]);
   // Sem foto repetida (26/12): o que já está no carrossel de destaques não volta nas fileiras de baixo.
-  const noTopo = new Set(destaques.slice(0, 10).map((d) => d.nome));
+  const noTopo = new Set([...destaques.slice(0, 10).map((d) => d.nome), ...(sessao ? [] : COLAGEM)]);
   const brasil = COM_FOTO.filter((d) => d.pais === 'Brasil' && !noTopo.has(d.nome));
   const fora = COM_FOTO.filter((d) => d.pais !== 'Brasil' && !noTopo.has(d.nome));
   const primeiroNome = (nome ?? '').split(' ')[0];
   const dias = viagem ? diasAte(viagem.data_ida) : null;
   const [avisoPassagem] = useAvisoDaViagem(viagem && !hoje ? viagem.id : null);
 
+  const semConta = !sessao && sessao !== undefined && !useDemoInicio;
+  // Quem escolheu cidades no baralho antes de ter conta: viram favoritos ao entrar.
+  useEffect(() => {
+    if (!sessao) return;
+    let l: { nome: string; pais: string | null; regiao: string | null; id: string }[] = [];
+    try { l = JSON.parse(localStorage.getItem(CHAVE_QUERO) ?? '[]'); } catch { l = []; }
+    if (!l.length) return;
+    localStorage.removeItem(CHAVE_QUERO);
+    const pais = (c: string | null) => ({ BR: 'Brasil', PT: 'Portugal', FR: 'França', IT: 'Itália', ES: 'Espanha', AR: 'Argentina', CL: 'Chile', UY: 'Uruguai', GB: 'Reino Unido', US: 'Estados Unidos' } as Record<string, string>)[(c ?? '').toUpperCase()] ?? c ?? '';
+    void Promise.all(l.map((d) => favoritar({ chave: `${d.nome}|${pais(d.pais)}`, nome: d.nome, regiao: d.regiao, pais: pais(d.pais), destino_id: d.id }, true))).then(() => meusFavoritos().then(setFavs));
+  }, [sessao]);
   if (vaiParaViagens) return <Navigate to="/pessoa/eu" replace />;
   // Sessão ainda carregando, mas há conta guardada: espera em vez de desenhar (e baixar fotos) o Início sem conta.
   if (sessao === undefined && !useDemoInicio && haSessaoGuardada()) return <main className="tela" aria-busy="true" />;
   return (
-    <main className="tela" data-tela="inicio" data-real="inicio">
+    <main className={semConta ? 'tela inicio--baralho' : 'tela'} data-tela="inicio" data-real="inicio">
       <div style={{ padding: 'calc(22px + env(safe-area-inset-top)) 20px 0' }}>
         <div className="inicio-topo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Logo altura={26} className="logo-na-tela" />
-          {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
+          <Logo altura={26} className="logo-na-tela" versao={semConta ? 'animada' : 'principal'} />
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {/* 31/12: sem conta, "Entrar" sempre à vista no topo (o convite completo fica mais abaixo). */}
+            {!sessao && sessao !== undefined && !useDemoInicio ? <button type="button" className="r-btn inicio-entrar" onClick={() => navegar('/entrar')}>Entrar</button> : null}
+            {!useDemoInicio ? <BotaoFavoritos quantos={favs.length} sessao={Boolean(sessao)} /> : null}
+          </span>
         </div>
         {exclusao ? (
           <div role="status" className="aviso-exclusao" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', margin: '12px 0 18px', padding: '8px 8px 8px 14px', borderRadius: '14px', background: '#FBE7DF', color: 'var(--texto)', fontSize: '14px', lineHeight: '18px' }}>
@@ -441,10 +474,12 @@ export function Inicio() {
           </div>
         ) : null}
 
-        {!useDemoInicio && (!sessao || viagem === null) ? <OQueFaz /> : null}
-        <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
+        {/* 31/12 (fundadora escolheu o baralho): sem conta, o Início é um baralho de destinos, não um catálogo. */}
+        {semConta ? <BaralhoDestinos /> : null}
+        {!useDemoInicio && sessao && viagem === null ? <OQueFaz /> : null}
+        {semConta ? null : <h1 className="inicio-titulo" style={{ margin: '14px 0 0', font: "600 28px/33px 'Inter'", letterSpacing: '-0.02em' }}>
           {sessao && hoje ? `Boa viagem${primeiroNome ? `, ${primeiroNome}` : ''}!` : sessao ? 'Para onde agora?' : 'Para onde você quer ir?'}
-        </h1>
+        </h1>}
 
         {sessao && pend ? (
           <Pendencias convites={pend.convites} pedidos={pend.pedidos} />
@@ -492,7 +527,7 @@ export function Inicio() {
         {/* 26/12: "Para onde mais dá?" foi para Viagens e a pergunta de novidades fica no cadastro e no Perfil (Início organizado). */}
         {/* Remonta quando a ordem muda (favoritos chegam depois): senão o deslize fica preso no meio. */}
         {/* Viajando: as ideias de outros destinos saem; fica o que está em volta (acima). */}
-        {!hoje ? <>
+        {!hoje && !semConta ? <>
         <div ref={carrossel} key={destaques.slice(0, 10).map((d) => d.nome).join('|')} role="list" aria-label="Destinos em destaque" className="fileira fileira-destaques" style={{ ...fileira, marginTop: '14px' }}>
           {destaques.slice(0, 10).map((d, i, l) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoGrande d={d} favorito={favs.some((f) => f.nome === d.nome)} i={i} total={l.length} /></div>)}
         </div>
@@ -503,31 +538,23 @@ export function Inicio() {
           <div style={{ marginTop: '14px' }}><BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Planejar uma viagem</BotaoPrincipal></div>
         ) : null}
 
-        {!hoje && brasil.length ? <><Rot t="No Brasil" />
+        {!hoje && !semConta && brasil.length ? <><Rot t="No Brasil" />
         <div role="list" aria-label="Destinos no Brasil" className="fileira" style={fileira}>{brasil.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={brasil.length} /></div>)}</div></> : null}
         {sessao ? <ViagensDaGalera /> : null}
         {sessao ? <AmigosEstiveram /> : null}
-        <Curiosos />
-        {!hoje && fora.length ? <><Rot t="Lá fora" />
+        {semConta ? null : <Curiosos />}
+        {!hoje && !semConta && fora.length ? <><Rot t="Lá fora" />
         <div role="list" aria-label="Destinos no exterior" className="fileira" style={fileira}>{fora.map((d, i) => <div role="listitem" key={d.nome} style={{ display: 'contents' }}><CartaoPequeno d={d} i={i} total={fora.length} /></div>)}</div></> : null}
 
         {/* Favoritos agora ficam no coração do topo; aqui fica só a busca para quem não entrou. */}
-        {!sessao ? (
+        {!sessao && !semConta ? (
           <button type="button" className="r-btn" onClick={() => navegar('/descobrir')} style={{ minHeight: '44px', marginTop: '10px', color: 'var(--azul)', fontWeight: 600 }}>Buscar qualquer cidade do Brasil ou do mundo</button>
         ) : null}
-        <div style={{ height: sessao ? '24px' : '110px' }} />
+        <div style={{ height: '24px' }} />
       </div>
 
-      {!sessao && sessao !== undefined ? (
-        <div className="rodape" style={{ padding: '10px 20px 10px', borderTop: '1px solid var(--linha)', background: 'var(--fundo)', bottom: 'calc(64px + env(safe-area-inset-bottom))' }}>
-          <div style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)', marginBottom: '8px' }}>Conta grátis: roteiros, dinheiro e amigos num lugar só.</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '8px' }}>
-            <BotaoPrincipal onClick={() => navegar('/conta/criar')}>Criar conta</BotaoPrincipal>
-            <BotaoContorno onClick={() => navegar('/entrar')}>Entrar</BotaoContorno>
-          </div>
-        </div>
-      ) : null}
-      <Abas ativa="inicio" logoAbaixoDoRodape={!sessao} />
+      {/* 31/12 (fundadora): sem conta, só o baralho; sem o menu de abas. */}
+      {semConta ? null : <Abas ativa="inicio" logoAbaixoDoRodape={!sessao} />}
     </main>
   );
 }

@@ -1,4 +1,3 @@
-import { fotoNaMedida } from '../../lib/fotoCommons';
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as PE } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -259,7 +258,7 @@ function Carta({ c, camada, subir = 0, aoFalhar }: { c: CartaLugar; camada: 0 | 
     <article className={`carta carta--${camada}`} aria-hidden={camada !== 0} aria-label={camada === 0 ? c.nome : undefined}
       style={camada ? { transform: `translateY(${desce}px) scale(${escala})` } : undefined}>
       <div className="carta-foto">
-        {c.curadoria ? <FotoLugar id={c.id} proporcao="3 / 4" credito={false} /> : <img {...fotoNaMedida(c.foto!)} alt={camada === 0 ? `Foto de ${c.nome}` : ''} draggable={false} onError={aoFalhar} />}
+        {c.curadoria ? <FotoLugar id={c.id} proporcao="3 / 4" credito={false} /> : <img src={c.foto!} alt={camada === 0 ? `Foto de ${c.nome}` : ''} draggable={false} onError={aoFalhar} />}
       </div>
       {camada < 2 ? (
         <div className="carta-texto">

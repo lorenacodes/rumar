@@ -20,7 +20,7 @@ const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
 const calmo = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const COM_FOTO = Object.entries(FOTOS as Record<string, { arquivo: string }>).filter(([, f]) => f.arquivo.startsWith('fotos/destaque-'));
 
-export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEscolher: (id: string) => void; foco?: { lat: number; lon: number; nome: string; id?: string } | null; baixo?: boolean; sobre?: ReactNode }) {
+export function Globo({ aoEscolher, foco = null, baixo = false, sobre, zoom = 1.15 }: { zoom?: number; aoEscolher: (id: string) => void; foco?: { lat: number; lon: number; nome: string; id?: string } | null; baixo?: boolean; sobre?: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
   // 28/12 (fundadora): na nova viagem, ao escolher a cidade, o planeta para de girar e voa até ela.
   const focoRef = useRef(foco);
@@ -71,7 +71,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
       if (!vivo || !caixa.current) return;
       maplibregl.setWorkerUrl(urlDoWorker);
       try {
-        m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [-45, -12], zoom: 1.15, maxPitch: 78, attributionControl: { compact: true }, renderWorldCopies: false });
+        m = new maplibregl.Map({ container: caixa.current, style: ESTILO, center: [-45, -12], zoom, maxPitch: 78, attributionControl: { compact: true }, renderWorldCopies: false });
       } catch { return; }
       const mapa = m;
       mapaRef.current = m;
@@ -153,7 +153,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre }: { aoEsc
     pinosRef.current.forEach((x) => x.remove()); pinosRef.current = [];
     const rotulos = (ver: boolean) => { for (const c of mapa.getStyle().layers) if (c.type === 'symbol' && !/poi|^pontinhos/.test(c.id)) mapa.setLayoutProperty(c.id, 'visibility', ver ? 'visible' : 'none'); };
     for (const c of ['pontinhos', 'pontinhos-nome']) if (mapa.getLayer(c)) mapa.setLayoutProperty(c, 'visibility', foco ? 'none' : 'visible');
-    if (!foco) { try { mapa.setTerrain(null); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom: 1.15, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
+    if (!foco) { try { mapa.setTerrain(null); } catch { /* sem relevo */ } rotulos(false); mapa.easeTo({ zoom, pitch: 0, bearing: 0, duration: calmo() ? 0 : 900 }); return; }
     // 3D realista (o mesmo do mapinha, grátis): relevo real, sombra dos morros, prédios em volume e nomes dos bairros.
     try {
       if (!mapa.getSource('relevo')) {

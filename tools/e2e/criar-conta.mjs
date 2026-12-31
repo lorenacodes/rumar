@@ -11,7 +11,10 @@ for (const largura of [390, 320]) {
   // 26/12: limpo como Instagram. Sem caixinhas: o aceite é o texto sob o botão, com links para ler.
   confere(`${largura}px: aceite em uma linha sob o botão, sem caixinhas`, (await p.getByText(/Ao criar a conta, você aceita os/).count()) === 1 && (await p.getByRole('checkbox').count()) === 0
     && (await p.getByRole('button', { name: 'Termos' }).count()) === 1 && (await p.getByRole('button', { name: 'Política de Privacidade' }).count()) === 1);
-  confere(`${largura}px: nome do campo dentro dele`, (await p.locator('#senha').getAttribute('placeholder')) === 'Senha' && (await p.locator('#nome').getAttribute('placeholder')) === 'Seu nome');
+  // 31/12 (fundadora: "não parece uma tela de criação de conta"): rótulo à vista sobre cada campo, exemplo dentro.
+  confere(`${largura}px: rótulo à vista em cada campo`, await p.getByText('Nome', { exact: true }).isVisible() && await p.getByText('Senha', { exact: true }).isVisible() && (await p.locator('#email').getAttribute('placeholder')) === 'nome@email.com');
+  confere(`${largura}px: rota com avião (andamento do cadastro)`, (await p.getByRole('progressbar', { name: 'Cadastro' }).count()) === 1);
+  confere(`${largura}px: "Já tem conta? Entrar"`, (await p.getByText(/Já tem conta\?/).count()) === 1);
   await p.locator('#senha').fill('abc12345');
   await p.getByRole('button', { name: 'Mostrar senha' }).click();
   confere(`${largura}px: mostrar senha`, (await p.locator('#senha').getAttribute('type')) === 'text');
@@ -28,18 +31,20 @@ for (const largura of [390, 320]) {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await p.goto(URL); await p.waitForTimeout(2500);
   // Sem conta: abre a porta de entrada (D-157) com Criar conta grátis e Já tenho conta, sem pedir idade.
-  confere('porta de entrada com Começar e Já tenho conta, sem pedir idade', /#\/comecar/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
-    && await p.getByRole('button', { name: 'Começar' }).isVisible() && await p.getByRole('button', { name: 'Já tenho conta' }).isVisible());
+  confere('porta de entrada com Criar conta, Já tenho conta e Explorar sem conta, sem pedir idade', /#\/comecar/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
+    && await p.getByRole('button', { name: 'Explorar sem conta' }).isVisible() && await p.getByRole('button', { name: 'Já tenho conta' }).isVisible());
   // 28/12 (D-128 revisto): sem conta dá para navegar; perfil pede conta.
-  await p.getByRole('button', { name: 'Começar' }).click(); await p.waitForTimeout(2500);
+  await p.getByRole('button', { name: 'Explorar sem conta' }).click(); await p.waitForTimeout(2500);
   confere('Começar abre o Início sem conta', /#\/inicio/.test(p.url()));
   await p.goto(URL + '#/perfil/amigos'); await p.waitForTimeout(2500);
   confere('sem conta, amigos pede conta (volta para a porta)', /#\/comecar/.test(p.url()));
   await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500);
-  confere('cadastro pede a data de nascimento', (await p.locator('#nascimento').count()) === 1);
+  // 31/12 (fundadora): a idade é um toque, não a data.
+  confere('cadastro pede a confirmação de 18 anos', await p.getByText('Tenho 18 anos ou mais').isVisible());
   await p.locator('#nome').fill('Teste'); await p.locator('#email').fill('teste@exemplo.com'); await p.locator('#senha').fill('abc12345');
-  await p.locator('#nascimento').fill('01012015');
-  await p.getByRole('button', { name: /Criar conta/ }).click(); await p.waitForTimeout(1200);
+  await p.getByRole('button', { name: /^Criar conta$/ }).click(); await p.waitForTimeout(800);
+  confere('sem marcar os 18 anos não cria conta', /#\/conta\/criar/.test(p.url()) && await p.getByText('Confirme que você tem 18 anos ou mais.').isVisible());
+  await p.getByRole('button', { name: 'Tenho menos' }).click(); await p.waitForTimeout(1200);
   confere('menor de 18 não cria conta', /#\/menor-de-18/.test(p.url()));
 }
 // Senha que já vazou na internet: o Supabase recusa (nenhuma conta é criada) e o app diz o motivo em português.

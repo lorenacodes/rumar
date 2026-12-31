@@ -16,9 +16,14 @@ for (const largura of [390, 320]) {
   confere(`${largura}px: selo de popularidade`, t.includes('Conhecido na cidade'));
   confere(`${largura}px: o que torna especial`, t.includes('São João do Recife'));
   confere(`${largura}px: história`, /Arraial do Bom Jesus/.test(t));
-  for (const btn of await p.locator('button[aria-expanded="false"][aria-controls]').all()) await btn.click().catch(() => {});
-  await p.waitForTimeout(300);
-  confere(`${largura}px: fonte da pesquisa (em Fonte)`, (await p.locator('a[href*="folhape.com.br"]').count()) > 0);
+  // Há mais de um "Fonte" na ficha e abrir um fecha o outro: confere a cada abertura.
+  let achou = false;
+  for (const btn of await p.locator('button[aria-controls]').filter({ hasText: 'Fonte' }).all()) {
+    if ((await btn.getAttribute('aria-expanded')) === 'false') await btn.click().catch(() => {});
+    await p.waitForTimeout(300);
+    if ((await p.locator('a[href*="folhape.com.br"]').count()) > 0) { achou = true; break; }
+  }
+  confere(`${largura}px: fonte da pesquisa (em Fonte)`, achou);
   confere(`${largura}px: sem rolagem para o lado`, (await p.evaluate(() => document.documentElement.scrollWidth)) <= largura);
   // Filtro "Pouco conhecidos".
   await p.goto(URL + '#/descobrir?d=br-2611606&modo=lista'); await p.waitForTimeout(4000);

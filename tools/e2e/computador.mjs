@@ -57,7 +57,7 @@ async function computador(comConta) {
   } else { await ir(p, '/viagens'); confere('viajando: Perto de você em Viagens', await perto(p)); await ir(p, '/inicio'); } // 28/12: o Início é o perfil; Perto de você mora em Viagens
   if (!comConta) {
     // 26/12: boas-vindas limpa, com uma foto grande só (antes, colagem de 3 em caixa escura).
-    const fotoGrande = await p.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
+    const fotoGrande = await p.evaluate(() => { const e = document.querySelector('.inicio-hero-foto.ativa'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
     // A faixa de boas-vindas agora só aparece para quem ainda não tem viagem (a conta de teste tem).
     if (fotoGrande) confere(`foto grande na faixa de boas-vindas (${fotoGrande}px)`, fotoGrande > 600);
   }
@@ -73,6 +73,8 @@ async function computador(comConta) {
   await p.screenshot({ path: `tools/e2e/out/computador-inicio${comConta ? '-conta' : ''}.png` });
 
   await ir(p, '/descobrir');
+  // 31/12: espera os cartões do mosaico (a espera fixa às vezes acabava antes deles).
+  await p.locator('.mural-pins .postal-frente').nth(7).waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
   const pins = await p.evaluate(() => {
     const cols = [...document.querySelectorAll('.mural-pins > .mural-coluna')];
     const alturas = [...document.querySelectorAll('.mural-pins .postal-frente')].slice(0, 8).map((f) => Math.round(f.getBoundingClientRect().height));
@@ -131,7 +133,7 @@ await ir(m, '/descobrir');
 const pinsCel = await m.evaluate(() => ({ colunas: document.querySelectorAll('.mural-pins > .mural-coluna').length, sobra: document.querySelector('.tela').scrollWidth - document.querySelector('.tela').clientWidth }));
 confere(`Descobrir no celular em 2 colunas, sem rolar para o lado (${pinsCel.colunas})`, pinsCel.colunas === 2 && pinsCel.sobra <= 1);
 await ir(m, '/inicio');
-const fotoCel = await m.evaluate(() => { const e = document.querySelector('.oquefaz-limpo-foto'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
+const fotoCel = await m.evaluate(() => { const e = document.querySelector('.inicio-hero-foto.ativa'); return e && e.querySelector('img') ? Math.round(e.getBoundingClientRect().width) : 0; });
 if (fotoCel) confere(`foto grande também no celular (${fotoCel}px)`, fotoCel > 300);
 if (await m.locator('.fileira-destaques').count()) {
   const mosaicoCel = await m.evaluate(() => {

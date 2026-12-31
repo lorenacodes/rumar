@@ -5,10 +5,12 @@ import type { Cidade } from '../lib/cidades';
 
 /**
  * Plano montado sem cadastro (telas 1.x). Fica só no aparelho até a pessoa
- * guardar na conta (5.3). Nunca guarda a data de nascimento: só "maior de 18".
+ * guardar na conta (5.3). Desde 31/12 guarda também a data de nascimento (vai para o perfil ao criar a conta).
  */
 export interface Plano {
   maior18: boolean;
+  /** Data de nascimento "aaaa-mm-dd" (31/12, D-184). */
+  nascimento: string | null;
   cidade: string;
   /** Cidade escolhida na lista, com os aeroportos próximos: é dela que saem os custos. */
   origem: Cidade | null;
@@ -35,6 +37,7 @@ interface PlanoState extends Plano {
 
 export const PLANO_INICIAL: Plano = {
   maior18: false,
+  nascimento: null,
   cidade: '',
   origem: null,
   idiomaApp: 'pt',
@@ -73,6 +76,7 @@ export const ORIGEM_ANA: Cidade = {
 /** Plano de exemplo da Ana S. (especificação, "Decisões fixas"). */
 export const PLANO_ANA: Plano = {
   maior18: true,
+  nascimento: null,
   cidade: 'Aracaju, Brasil',
   origem: ORIGEM_ANA,
   idiomaApp: 'pt',

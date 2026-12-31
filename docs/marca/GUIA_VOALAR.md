@@ -81,7 +81,7 @@ A logo é desenho em SVG: nunca escreva "voalar" em Inter para fazer as vezes de
 ## Instagram
 - Posts 1080 × 1350, story 1080 × 1920, perfil 1080 × 1080.
 - Fundo creme com faixa terracota de cerca de 20%. Uma ideia por arte, sem emojis.
-- Frase: "Viaje como quem mora lá. Comece pela sua cidade. Vá até onde der."
+- Frase: "Viaje como quem mora lá. Diga quanto tem. A gente mostra para onde dá e monta o roteiro."
 
 ## Bom uso da marca
 Faça:
@@ -99,7 +99,7 @@ Não faça:
 ## Voz
 - Acolhedora, curiosa e direta. Dá vontade de ir. Pouco texto, sem emojis.
 - "voalar" sempre em minúsculas.
-- Slogan: "Viaje como quem mora lá. Comece pela sua cidade. Vá até onde der."
+- Slogan: "Viaje como quem mora lá. Diga quanto tem. A gente mostra para onde dá e monta o roteiro."
 - Não usar "o famoso, o escondido e o grátis" (pedido da fundadora, 30/12/2026).
 - Não prometer o que não dá para provar. O app não vende passagem nem hotel.
 
@@ -112,7 +112,7 @@ Público: brasileiros de 20 a 45 anos que viajam com orçamento e querem fugir d
 - Nome: voalar | roteiros de viagem
 - Bio:
   Viaje como quem mora lá
-  Comece pela sua cidade
+  Diga quanto tem, a gente mostra para onde dá
   Roteiro que cabe no seu bolso
   Em breve
 

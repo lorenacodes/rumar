@@ -78,7 +78,7 @@ Regra da fundadora (09/12): nada feito de qualquer jeito. Só entra como pronto 
 
 ## 3b. Medir se é útil (D-111): rodar toda semana e anotar no Diário
 ```sql
-with reais as (select id, created_at from auth.users where email not like 'e2e.%' and email not like '%@bovair.com.br'),
+with reais as (select id, created_at from auth.users where email not like 'e2e.%' and email not like '%bovair.com.br'),
 atividade as (select user_id, created_at::date d from trips union all select user_id, created_at::date from trip_members
   union all select criado_por, created_at::date from trip_spend union all select criado_por, created_at::date from trip_tasks
   union all select user_id, created_at::date from saved_places)
@@ -87,8 +87,22 @@ select (select count(*) from reais) contas, (select count(*) from reais where cr
   (select count(*) from (select a.user_id from atividade a join reais r on r.id=a.user_id group by 1 having count(distinct d)>=2) x) voltaram;
 ```
 26/12/2026: 5 contas, 3 com viagem, 2 voltaram em outro dia.
+30/12/2026: 5 contas (1 nova na semana, sem confirmar o e-mail), 3 com viagem. Filtro corrigido para `%bovair.com.br`:
+os testes criam contas em domínios falsos `...-bovair.com.br` que inflavam a contagem.
 
 ## 4. Diário
+
+### 30/12/2026 (rotina diária, junto com a etapa de desempenho)
+- Supabase ficou pausado por fatura (U.1); paga e reativada no mesmo dia. Erros do app (24 h): nenhum; 7 dias: 3
+  "Script error." sem detalhe (erro de script de outro domínio, ex. mapa embutido), sem ação.
+- Achado: proteção contra senhas vazadas do Supabase desligada (aviso do painel; teste criar-conta falha). Não mudei:
+  configuração sensível. Virou U.2 no checklist.
+- Achado: um cadastro real pelo APK em 30/12 recusado por "senha fraca" e não repetido. A tela já diz o motivo; vale
+  rever se o texto convence a tentar de novo (sem número suficiente para concluir).
+- Fotos dos premiados (Openverse, amostra 87): 0 de 87, Openverse respondeu 429 (limite). Nada gravado; a rodada diária
+  automática tenta de novo. A rodada das 17h de 30/12 falhou porque o banco estava pausado.
+- Testes desatualizados corrigidos: seguir-roteiro (botão agora "Seguir o roteiro de ..."), perfil-vivido ("Onde
+  reservou" na folha não é nota da cidade), pesquisa-lugares (dois "Fonte" na ficha; abrir um fecha o outro).
 
 ### 26/12/2026 (rotina das 13:17)
 - Preparação ok: Supabase certo, senha de teste presente. Erros do app (24 h): nenhum.

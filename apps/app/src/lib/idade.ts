@@ -1,6 +1,6 @@
 /**
- * Conferência de idade (tela 1.1). A data é usada só aqui, no aparelho:
- * o servidor recebe apenas `birth_ok = true` (docs/ESPECIFICACAO.md, seção 8).
+ * Conferência de idade (tela 1.1 e cadastro). Até 30/12 a data ficava só no aparelho; desde 31/12 (D-184,
+ * pedido da fundadora) a data exata vai para profiles.birth_date (só o dono lê) para adaptar o app à idade.
  */
 
 /** Aplica a máscara "dd / mm / aaaa" enquanto a pessoa digita. */
@@ -22,12 +22,34 @@ export function lerData(texto: string): { dia: number; mes: number; ano: number 
   return { dia, mes, ano };
 }
 
-/** Tem 18 anos ou mais em `hoje`? */
-export function maiorDe18(nascimento: { dia: number; mes: number; ano: number }, hoje: Date): boolean {
-  const ano = hoje.getFullYear();
+type Data = { dia: number; mes: number; ano: number };
+
+/** Idade completa em `hoje`. */
+export function idadeEm(nascimento: Data, hoje: Date): number {
   const mes = hoje.getMonth() + 1;
   const dia = hoje.getDate();
-  let idade = ano - nascimento.ano;
+  let idade = hoje.getFullYear() - nascimento.ano;
   if (mes < nascimento.mes || (mes === nascimento.mes && dia < nascimento.dia)) idade -= 1;
-  return idade >= 18;
+  return idade;
+}
+
+/** Tem 18 anos ou mais em `hoje`? */
+export function maiorDe18(nascimento: Data, hoje: Date): boolean {
+  return idadeEm(nascimento, hoje) >= 18;
+}
+
+/** Data para o banco: "aaaa-mm-dd". */
+export function paraIso(n: Data): string {
+  return `${n.ano}-${String(n.mes).padStart(2, '0')}-${String(n.dia).padStart(2, '0')}`;
+}
+
+/** "aaaa-mm-dd" do banco para a data, ou null. */
+export function deIso(iso: string | null | undefined): Data | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+  return m ? { ano: Number(m[1]), mes: Number(m[2]), dia: Number(m[3]) } : null;
+}
+
+/** Data plausível de nascimento (não no futuro, não antes de 1900). */
+export function dataPlausivel(n: Data, hoje: Date): boolean {
+  return n.ano >= 1900 && idadeEm(n, hoje) >= 0 && idadeEm(n, hoje) <= 120;
 }

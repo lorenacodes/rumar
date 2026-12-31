@@ -1,3 +1,4 @@
+import { linhaDoMeuPerfil } from '../lib/meuPerfil';
 /**
  * Conta (seção 5 do design) sobre o Supabase Auth.
  * Regras: docs/ESPECIFICACAO.md, seções 5 e 8. Nada de senha, código ou e-mail em log.
@@ -170,7 +171,7 @@ export async function carregarDaConta(): Promise<void> {
   const user = s.session?.user;
   if (!user) return;
   const [perfil, plano] = await Promise.all([
-    supabase.from('profiles').select('display_name, origin_city, origin, language, spoken_languages, birth_ok, pais_residencia, moeda_referencia, pais_passaporte').eq('user_id', user.id).maybeSingle(),
+    linhaDoMeuPerfil(user.id),
     supabase.from('savings_plan').select('monthly_cents, saved_cents').eq('user_id', user.id).maybeSingle(),
   ]);
   const atual = usePlano.getState();
@@ -204,7 +205,7 @@ export function finalizarCadastro(sessao: Session): Promise<Resultado<'menor' | 
 
 async function finalizarCadastroUmaVez(sessao: Session): Promise<Resultado<'menor' | 'rede'>> {
   const plano = usePlano.getState();
-  // A data de nascimento nunca saiu do aparelho: só o resultado da tela 1.1.
+  // 31/12 (D-184): a data de nascimento vai para o perfil (só o dono lê).
   if (!plano.maior18) return { ok: false, motivo: 'menor' };
   const user = sessao.user;
   const meta = user.user_metadata as { display_name?: string; full_name?: string; name?: string; novidades_email?: boolean };
@@ -217,6 +218,7 @@ async function finalizarCadastroUmaVez(sessao: Session): Promise<Resultado<'meno
     language: plano.idiomaApp,
     spoken_languages: plano.idiomasFalados,
     birth_ok: true,
+    ...(plano.nascimento ? { birth_date: plano.nascimento } : {}),
     pais_residencia: plano.paisResidencia,
     moeda_referencia: plano.moedaReferencia,
     pais_passaporte: plano.paisPassaporte,
@@ -287,7 +289,7 @@ export async function garantirPerfil(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
   const sessao = data.session;
   if (!sessao) return false;
-  const existe = await supabase.from('profiles').select('user_id').eq('user_id', sessao.user.id).maybeSingle();
+  const existe = await linhaDoMeuPerfil(sessao.user.id);
   if (existe.error) return false;
   if (existe.data) return true;
   if (finalizando) return (await finalizando).ok;
@@ -338,12 +340,15 @@ const PASTA_FOTOS = 'fotos-perfil';
 const caminhoFoto = (userId: string) => `${userId}/perfil.jpg`;
 
 export async function carregarPerfil(): Promise<Perfil | null> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return null;
-  let { data } = await supabase.from('profiles').select('display_name, origin_city, origin, photo_updated_at').eq('user_id', u.user.id).maybeSingle();
+  // 30/12 (desempenho): a sessão guardada basta para saber quem é (o banco confere o token); a linha do perfil é a
+  // mesma lida pelas outras partes do app (lib/meuPerfil.ts), sem nova ida ao banco.
+  const user = (await supabase.auth.getSession()).data.session?.user;
+  if (!user) return null;
+  const u = { user };
+  let { data } = await linhaDoMeuPerfil(user.id);
   // Sem perfil (conta criada antes da correção): cria agora e lê de novo.
   if (!data && (await garantirPerfil())) {
-    ({ data } = await supabase.from('profiles').select('display_name, origin_city, origin, photo_updated_at').eq('user_id', u.user.id).maybeSingle());
+    ({ data } = await linhaDoMeuPerfil(user.id));
   }
   if (!data) return null;
   let foto: string | null = null;
@@ -352,7 +357,7 @@ export async function carregarPerfil(): Promise<Perfil | null> {
     // O número da versão evita mostrar a foto antiga guardada no aparelho.
     if (assinada.data) foto = `${assinada.data.signedUrl}&v=${Date.parse(data.photo_updated_at as string)}`;
   }
-  return { display_name: data.display_name, origin_city: data.origin_city, origem: (data.origin as Cidade | null) ?? null, email: u.user.email ?? '', foto };
+  return { display_name: data.display_name as string, origin_city: data.origin_city as string | null, origem: (data.origin as Cidade | null) ?? null, email: u.user.email ?? '', foto };
 }
 
 export async function salvarPerfil(nome: string, origem: Cidade | null): Promise<boolean> {

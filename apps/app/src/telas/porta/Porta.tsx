@@ -130,14 +130,13 @@ export function Porta() {
               {erroLogin ? <p className="porta-erro" role="alert">{erroLogin}</p> : null}
               <div className="porta-botoes">
                 <button type="submit" className="r-btn porta-btn principal" disabled={enviando || !email || !senha}>{enviando ? 'Entrando…' : 'Entrar'}</button>
-                <button type="button" className="r-btn porta-btn linha" onClick={() => { setEntrando(false); setErroLogin(null); }}>Criar conta grátis</button>
+                <button type="button" className="r-btn porta-btn linha" onClick={() => navegar('/conta/criar')}>Criar conta grátis</button>
               </div>
             </form>
           ) : (
             <>
           <h1>Viaje como<br /><em>quem mora lá</em></h1>
-          {/* 30/12 (fundadora): não usar "o famoso, o escondido e o grátis". */}
-          <p className="porta-sub">Comece pela sua cidade. Vá até onde der.</p>
+          <p className="porta-sub">Diga quanto tem. A gente mostra para onde dá e monta o roteiro.</p>
           {/* 28/12 (fundadora): sem a caixa de números (204 cidades soava pouco). */}
 
           <div className="porta-botoes">
@@ -147,9 +146,11 @@ export function Porta() {
                 Continuar com Google
               </button>
             ) : null}
-            {/* 28/12 (fundadora): o app abre sem conta; a conta é pedida ao salvar a viagem. */}
-            <button type="button" className="r-btn porta-btn principal" onClick={() => seguir(() => navegar('/inicio'))}>Começar</button>
+            {/* 31/12 (fundadora: "quem aperta em criar conta quer criar a conta"): o botão leva direto ao cadastro.
+                O app continua abrindo sem conta (28/12), pelo link discreto. */}
+            <button type="button" className="r-btn porta-btn principal" onClick={() => seguir(() => navegar('/conta/criar'))}>Criar conta</button>
             <button type="button" className="r-btn porta-btn linha" onClick={() => { setEntrando(true); setErro(null); }}>Já tenho conta</button>
+            <button type="button" className="r-btn porta-explorar" onClick={() => seguir(() => navegar('/inicio'))}>Explorar sem conta</button>
           </div>
             </>
           )}

@@ -1829,3 +1829,47 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   As 38 fotos antigas seguem sem miniatura (caem na original).
 - Medido (4G lento simulado, CPU 4x): app aberto com conta, LCP 10,0–10,4 s → 5,2–5,5 s. Viagem: fotos baixadas
   3,75 → 1,37 MB. Descobrir: 6,3 → 3,8 MB.
+
+## D-183 — Criar conta como passagem "de você para o mundo" e voltar minimalista (31/12/2026)
+- **Contexto:** um testador não conseguiu criar conta no iPhone (o aviso de instalar cobria o botão) e a fundadora achou
+  a tela sem cara de cadastro, sem movimento e sem valor à vista.
+- **Decisão:** sem conta, o aviso de instalar só aparece na porta; o Início tem o convite na página e "Entrar" no topo.
+  "Crie sua conta" fica no alto, com o planeta girando (cidades com foto) e o cadastro numa passagem "De Você → Para o
+  mundo": o nome vira a origem, o avião anda a cada campo, Google primeiro (quando ligado) e, ao criar, carimbo
+  "Boa viagem, Nome. Passagem emitida" e o avião decola antes da tela do código (sem animação para quem pede menos movimento).
+- **Voltar:** no app todo é só a seta, sem caixa (área de toque de 44 px). Sobre foto mantém o círculo translúcido.
+- **Não feito (sincero):** pedir a data de nascimento depois de criar a conta. Criaria conta de menor de 18 antes de
+  saber a idade (risco de LGPD). A data continua na passagem só para quem não confirmou a idade antes.
+
+## D-184 — Data de nascimento exata, gênero e o novo "Seu jeito de viajar" (31/12/2026)
+- **Pedido da fundadora:** guardar a data de nascimento exata de cada pessoa e o gênero, e fazer perguntas que
+  façam sentido para a idade, curtas, puláveis (menos a data), sem tela poluída. Substitui a parte da D-011
+  que dizia "não pergunta idade nem gênero".
+- **Onde fica:** `profiles.birth_date` e `profiles.gender` (mulher, homem, outro, nao_dizer). Só o dono lê
+  (RLS); nenhuma função pública devolve essas colunas. Respostas cruas em `travel_preferences.respostas`.
+  Aviso de privacidade atualizado (versão 31/12/2026). A cópia dos dados inclui os campos novos.
+- **Fluxo:** data pedida na porta (1.1) ou no cadastro e gravada ao criar a conta. Conta antiga ou pelo Google
+  sem data passa uma vez por `/bem-vindo/perfil?completar=1`. Menor de 18 vai para a tela de menor.
+- **Perguntas (uma por tela, um toque):** gênero; com quem viaja; qual é a sua viagem (fotos); depois por idade
+  (18–26: gasto por dia e famosos ou escondidos; 27–40: gasto e trabalho na viagem; 41–59: gasto e planejado ou
+  improviso; 60+: escadas e ritmo; "com pais ou avós" também pergunta escadas); mulher sozinha: voltar antes de
+  escurecer; comida. Termina com o nome do perfil sobre uma foto ("Exploradora da natureza").
+- **Para que serve cada uma:** vira as preferências que o app já usa (ordem do Descobrir, roteiro, restaurantes
+  por dieta, período do dia, evitar caminhadas longas, orçamento). Não perguntamos o que o app ainda não usa
+  (milhas, sem lactose/glúten), para nada ser coletado à toa.
+- **Base:** pesquisa de 31/12 (research_notes/Dores de viajar por geração); números ainda a conferir na fonte.
+- **Revisão de lógica (31/12, fundadora):** o perfil vale para todas as viagens, então sai o que muda a cada viagem
+  ("vai trabalhar na viagem?"); gasto vira hábito ("costuma gastar"). Escadas e acessibilidade e o gasto passam a valer
+  para todas as idades. "Voltar antes de escurecer" diz que vale para todos os roteiros (o planejador não sabe quem vai
+  em cada viagem). Respostas de perguntas que saíram do caminho (voltou e mudou) não são gravadas. Texto neutro para
+  Outro e Prefiro não dizer. "Cidades com a sua cara" vem de destinos.tipos + dados/perfilDestinos.json (lote 1: 7 de 214).
+
+## D-185 — Início sem conta vira baralho de destinos; "Criar conta" leva direto ao cadastro (31/12/2026)
+- **Pedido da fundadora:** o Início sem conta parecia catálogo (4 blocos iguais de fotos); ela escolheu o baralho.
+- **Como ficou:** uma cidade por vez (curadoria de `destinos` com foto, genérico por destino_id), arrastar ou tocar
+  em coração e X. O cartão traz região e um gancho real (quem vai, de `perfilDestinos.json`, ou os tipos da cidade).
+  Rodadas de 5 cartas variadas (praia, história, natureza, comida, exterior), só arrastar (Amei / Não amei, com dica animada até o primeiro toque). No fim: leque das que amou, "Seu lado: X e Y" (tipos das escolhidas) e "Criar conta e guardar". Sem abas e sem pergunta de dinheiro (fundadora, 31/12).
+  As escolhidas ficam no aparelho e viram favoritos quando a pessoa entra. Saem do Início sem conta os blocos
+  destaque, No Brasil e Lá fora; ficam Lugares curiosos, o convite e a busca.
+- **Porta:** botão principal "Criar conta" (direto para /conta/criar); "Explorar sem conta" vira link. Substitui o
+  "Começar" da D-157/28-12.

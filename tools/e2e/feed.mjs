@@ -16,8 +16,8 @@ const erros = [];
 const confere = (rotulo, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${rotulo}`); if (!ok) erros.push(`FALHOU: ${rotulo}`); };
 async function pagina() {
   const p = await (await logar(await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }))).newPage();
-  // FOTO_TESTE=1: troca as fotos da Wikimedia por uma foto de teste (ambientes que a Wikimedia bloqueia com 429).
-  if (process.env.FOTO_TESTE) { const jpg = (await import('node:fs')).readFileSync('tools/e2e/foto-teste.jpg'); await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: jpg })); }
+  // A Wikimedia recusa este ambiente (429): por padrão troca as fotos por uma de teste. FOTO_REAL=1 usa as reais.
+  if (!process.env.FOTO_REAL) { const jpg = (await import('node:fs')).readFileSync('tools/e2e/foto-teste.jpg'); await p.route(/wikimedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: jpg })); }
   p.on('response', (r) => r.url().includes('supabase.co') && r.status() >= 400 && !r.url().includes('/functions/') && erros.push(`${r.status()} ${r.url().split('?')[0].split('.co')[1]}`));
   p.on('pageerror', (e) => erros.push(`JS: ${e.message.slice(0, 160)}`));
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click();
@@ -31,7 +31,7 @@ let p = await pagina();
 await p.evaluate(() => localStorage.setItem('bovair.descobrir.dica', '1'));
 // 29/12 (fundadora): o Descobrir é um feed (avaliações públicas e fileiras); as cartas abrem pelo botão ao lado da busca.
 await p.goto(URL + '#/descobrir'); await todasCidades(p);
-await p.locator('.vit-fileira').first().waitFor({ timeout: 30000 }).catch(() => {});
+await p.locator('.vit-fileira').nth(1).waitFor({ timeout: 30000 }).catch(() => {});
 confere('Descobrir mostra o feed com fileiras', (await p.locator('.vit-fileira').count()) >= 2);
 await p.getByRole('button', { name: 'Escolher lugares arrastando' }).click();
 await p.locator('.cartas-arrastar article.carta').first().waitFor({ timeout: 30000 }).catch(() => {}); await p.waitForTimeout(800);
@@ -110,7 +110,7 @@ const rioId = await p.evaluate(async () => {
   const r = await fetch(`https://${k.slice(3, -11)}.supabase.co/rest/v1/trips`, { method: 'POST', headers: { apikey: 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG', Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ user_id: s.user.id, destino: 'Rio de Janeiro', destino_id: 'br-3304557', data_ida: '2027-03-10', noites: 3, viajantes: 1 }) });
   return (await r.json())[0]?.id;
 });
-await p.goto(URL + `#/descobrir?d=br-3304557&viagem=${rioId}`); await p.waitForTimeout(5000); // D-100: "No roteiro" só quando veio da viagem
+await p.goto(URL + `#/descobrir?d=br-3304557&viagem=${rioId}`); await p.getByRole('button', { name: /No roteiro/ }).first().waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(500); // D-100: "No roteiro" só quando veio da viagem
 confere('menu com 3 abas (Início é o perfil)', (await p.locator('nav[aria-label="Abas"] button').allInnerTexts()).map((t) => t.split('\n').pop()).join('|') === 'Início|Descobrir|Viagens');
 // D-100: o verso do postal (motivos "Combina") saiu da tela limpa; a ordem por afinidade continua.
 confere('botão "No roteiro" (já tem viagem para o Rio)', (await p.getByRole('button', { name: /No roteiro/ }).count()) > 0);

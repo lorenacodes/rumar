@@ -577,6 +577,14 @@ html:not(.modo-design) .voltar {
   width: 40px !important; padding: 0 !important; justify-content: center;
 }
 html:not(.modo-design) .voltar .voltar-texto { display: none; }
+/* 31/12 (fundadora): voltar mais minimalista no app todo: só a seta, sem caixa. Área de toque segue 44 px.
+   Sobre foto mantém um círculo translúcido para a seta não sumir. */
+html:not(.modo-design) .voltar:not(.voltar--foto) {
+  width: 44px !important; height: 44px !important; margin-left: -12px !important;
+  background: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: 50%;
+}
+html:not(.modo-design) .voltar:not(.voltar--foto) .voltar-icone { width: 24px; height: 24px; }
+html:not(.modo-design) .voltar:not(.voltar--foto):active { background: var(--cartao-2) !important; }
 html:not(.modo-design) .rotulo-secao { font: 700 18px/24px 'Inter' !important; letter-spacing: -0.01em; margin: 26px 0 10px !important; }
 html[data-tema="claro"]:not(.modo-design) :is(.quando-ir, .voos, .convite) {
   background: #fff !important; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 20px rgba(16, 24, 40, 0.07); border: 0 !important;
@@ -706,3 +714,60 @@ html:not(.modo-design) .tela h2.perfil-h2 { font-size: 17px !important; line-hei
   html:not(.modo-design) .site-acoes { margin-top: 16px; }
 }
 @media (max-width: 699px) { html:not(.modo-design) .site-foto span.site-foto-nome { display: none; } }
+
+/* Início sem conta (31/12, fundadora: "sem criatividade, sem animação"): destinos que trocam sozinhos,
+   zoom lento, nome da cidade subindo e a pergunta do dinheiro sobre a foto. */
+html:not(.modo-design) .tela .inicio-hero { position: relative; margin-top: 14px; }
+.inicio-hero-fotos, .inicio-hero-sombra { position: absolute; inset: 0 0 52px 0; border-radius: 28px; overflow: hidden; }
+.inicio-hero-fotos { background: var(--fundo-escuro); }
+.inicio-hero-foto { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.inicio-hero-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
+.inicio-hero-foto.ativa { opacity: 1; }
+.inicio-hero-foto.ativa img { animation: inicio-zoom 6.5s ease-out forwards; }
+@keyframes inicio-zoom { from { transform: scale(1.02); } to { transform: scale(1.14) translateY(-1.5%); } }
+.inicio-hero-sombra { pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .28) 0%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, .1) 46%, rgba(20, 12, 6, .82) 100%); }
+.inicio-hero-cidade { position: absolute; top: 16px; left: 16px; z-index: 2; height: 32px; overflow: hidden; padding: 0 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.inicio-hero-cidade span { display: block; font: 600 14px/32px 'Inter'; color: #fff; animation: inicio-cidade .6s cubic-bezier(.2, .8, .2, 1); }
+@keyframes inicio-cidade { from { transform: translateY(100%); opacity: 0; } }
+.inicio-hero-texto { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; min-height: 440px; padding: 0 18px 18px; box-sizing: border-box; }
+html:not(.modo-design) .tela .inicio-hero .oquefaz-limpo-titulo { margin: 0; color: #fff; font: 800 32px/35px 'Inter'; letter-spacing: -0.03em; animation: inicio-sobe .7s .1s both cubic-bezier(.2, .8, .2, 1); }
+html:not(.modo-design) .tela .inicio-hero .oquefaz-limpo-sub { margin: 6px 0 0; color: rgba(255, 255, 255, .86); animation: inicio-sobe .7s .2s both cubic-bezier(.2, .8, .2, 1); }
+@keyframes inicio-sobe { from { opacity: 0; transform: translateY(16px); } }
+.inicio-hero-form { display: flex; align-items: stretch; gap: 0; margin-top: 16px; padding: 5px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); animation: inicio-sobe .7s .3s both cubic-bezier(.2, .8, .2, 1); }
+html:not(.modo-design) .tela .inicio-hero-form .r-input { border: 0 !important; background: transparent !important; box-shadow: none !important; min-height: 50px; font-size: 18px; font-weight: 700; }
+html:not(.modo-design) .tela .inicio-hero-form .oquefaz-limpo-botao { width: auto; flex: none; margin: 0; min-height: 50px; padding: 0 16px; gap: 6px; border-radius: 14px; background: var(--acao); color: #fff; font: 700 15px 'Inter'; display: flex; align-items: center; }
+.inicio-hero .pergunta-valor-outro { position: relative; z-index: 2; display: block; margin: 12px auto 0; min-height: 40px; }
+
+/* Convite para criar conta: passagem pequena com o avião andando na rota. */
+html:not(.modo-design) .tela .convite-bilhete { position: relative; margin-top: 18px; padding: 16px 18px 18px; border: 0; border-radius: 22px; background: var(--fundo-escuro); color: #FBF4E9; overflow: hidden; }
+.convite-bilhete-rota { display: flex; align-items: center; gap: 10px; font: 700 13px 'Inter'; color: #FBF4E9; }
+.convite-bilhete-rota b:last-child { color: var(--amarelo); }
+.convite-bilhete-linha { position: relative; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, rgba(251, 244, 233, .45) 0 6px, transparent 6px 12px); }
+.convite-bilhete-aviao { position: absolute; top: 50%; left: 0; color: var(--amarelo); transform: translate(-50%, -50%) rotate(90deg); animation: convite-voa 3.6s ease-in-out infinite; }
+.convite-bilhete-aviao svg { display: block; }
+@keyframes convite-voa { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.convite-bilhete-picote { margin: 14px -18px 12px; border-top: 2px dashed rgba(251, 244, 233, .22); position: relative; }
+.convite-bilhete-picote::before, .convite-bilhete-picote::after { content: ''; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--fundo); }
+.convite-bilhete-picote::before { left: -9px; } .convite-bilhete-picote::after { right: -9px; }
+html:not(.modo-design) .tela .convite-bilhete .convite-conta-texto { margin: 0 0 12px; font: 600 17px/23px 'Inter'; color: #FBF4E9; }
+.convite-bilhete-botao { width: 100%; min-height: 50px; border-radius: 14px; background: var(--amarelo); color: #2A211B; font: 700 16px 'Inter'; display: flex; align-items: center; justify-content: center; }
+@media (min-width: 700px) { .inicio-hero-texto { min-height: 420px; max-width: 560px; } }
+@media (prefers-reduced-motion: reduce) {
+  .inicio-hero-foto.ativa img, .inicio-hero-cidade span, .convite-bilhete-aviao, .inicio-hero .oquefaz-limpo-titulo, .inicio-hero .oquefaz-limpo-sub, .inicio-hero-form { animation: none !important; }
+  .convite-bilhete-aviao { left: 50%; }
+}
+/* 31/12 (fundadora: "dois botões enormes brigando"): valor numa barra só com seta; convite numa faixa fina. */
+html:not(.modo-design) .tela .inicio-hero-form { flex-direction: row !important; align-items: center; padding: 5px 5px 5px 4px; border-radius: 30px; }
+html:not(.modo-design) .tela .inicio-hero-form .oquefaz-limpo-botao { width: 50px !important; height: 50px; min-height: 50px; padding: 0; border-radius: 50%; justify-content: center; }
+html:not(.modo-design) .tela .convite-bilhete { padding: 14px 16px; border-radius: 18px; }
+.convite-bilhete-rota { font-size: 12px; }
+.convite-bilhete-baixo { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+html:not(.modo-design) .tela .convite-bilhete .convite-conta-texto { flex: 1; margin: 0; font: 500 14px/19px 'Inter'; color: rgba(251, 244, 233, .85); }
+.convite-bilhete-botao { flex: none; width: auto; min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: 14px; }
+html:not(.modo-design) .tela .inicio-hero-form .oquefaz-limpo-botao { border-radius: 50% !important; }
+html:not(.modo-design) .tela .inicio-hero-form .campo-dinheiro, html:not(.modo-design) .tela .inicio-hero-form .campo-dinheiro * { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+html:not(.modo-design) .tela .inicio-hero-form .oquefaz-limpo-botao { background: var(--acao) !important; }
+html:not(.modo-design) .tela .inicio-hero-form button.r-btn.oquefaz-limpo-botao { border-radius: 50% !important; padding: 0 !important; }
+html:not(.modo-design) .tela .inicio-hero-form .campo-dinheiro input.r-input:not([type='checkbox']):not([type='radio']):not([type='file']) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html:not(.modo-design) .tela .convite-bilhete button.r-btn.convite-bilhete-botao { border-radius: 20px !important; padding: 0 16px !important; }

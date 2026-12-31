@@ -55,7 +55,10 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   const rest = await p.locator('main ul li').count();
   confere(`${cidade}: categoria Restaurantes (${rest} na 1ª página)`, rest > 0);
   // Nome: usa a primeira palavra do primeiro restaurante
-  const primeiro = (await p.locator('main ul li').first().innerText()).split('\n').map((l) => l.trim()).find((l) => l.length >= 4) ?? '';
+  // 30/12: o cartão mostra o rótulo (ex.: "Gastronomia") antes do nome; o nome é a linha antes da que tem "·".
+  const linhas = (await p.locator('main ul li').first().innerText()).split('\n').map((l) => l.trim()).filter(Boolean);
+  const iPonto = linhas.findIndex((l) => l.includes('·'));
+  const primeiro = (iPonto > 0 ? linhas[iPonto - 1] : linhas.find((l) => l.length >= 4)) ?? '';
   const palavra = primeiro.split(' ').find((w) => w.length >= 4) ?? primeiro.slice(0, 4);
   await p.locator('#busca-lugar').fill(palavra); await p.waitForTimeout(2000);
   confere(`${cidade}: busca por nome "${palavra}"`, (await p.locator('main ul li').count()) > 0);
@@ -85,8 +88,11 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   // 29/12: Quero ir virou o coração da ficha.
   if (await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).count()) { await p.getByRole('button', { name: /^Tirar .* do Quero ir$/ }).first().click(); await p.waitForTimeout(800); }
   // Página da curadoria (Paris) ainda é a antiga: botão "Quero ir" que vira "Salvo".
-  await p.getByRole('button', { name: /^Quero ir(: |$)/ }).first().click(); await p.waitForTimeout(1500);
-  confere(`${cidade}: salvar lugar`, (await p.getByRole('button', { name: /^Tirar .* do Quero ir$|^Salvo|Tirar de Quero ir/ }).count()) > 0);
+  // 30/12: na curadoria o botão é "+ Quero ir" e, salvo, vira "Quero ir" pressionado (aria-pressed).
+  const salvoCuradoria = () => p.locator('button[aria-pressed="true"]').filter({ hasText: /^Quero ir$/ });
+  if (await salvoCuradoria().count()) { await salvoCuradoria().first().click(); await p.waitForTimeout(800); }
+  await p.getByRole('button', { name: /^(\+ )?Quero ir(: |$)/ }).first().click(); await p.waitForTimeout(1500);
+  confere(`${cidade}: salvar lugar`, (await p.getByRole('button', { name: /^Tirar .* do Quero ir$|^Salvo|Tirar de Quero ir/ }).count()) + (await salvoCuradoria().count()) > 0);
   await foto(`${cidade}-lugar`);
   resumo.push(`${cidade}: ${total} lugares, ${rest} restaurantes na 1ª página, ${marcadores} no mapa, foto no lugar: ${fotos ? 'sim' : 'não'}`);
 }

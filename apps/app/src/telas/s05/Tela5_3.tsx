@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { criarConta, emailValido, entrarComGoogle, googleDisponivel, regrasSenha, senhaValida, sugerirEmail } from '../../conta/servico';
-import { lerData, maiorDe18, mascararData } from '../../lib/idade';
+import { dataPlausivel, lerData, maiorDe18, mascararData, paraIso } from '../../lib/idade';
 import { useFluxoConta } from '../../conta/fluxo';
 import { ANA, useDemo, useValorInicial } from '../../dev/demo';
 import { usePlano } from '../../state/plano';
 import { Aviso, BotaoPrincipal, Caixa, Campo, Rodape, Voltar } from '../../ui/pecas';
 import { BotaoGoogle } from '../../ui/botaoGoogle';
+
+const Globo = lazy(() => import('../mapinha/Globo').then((m) => ({ default: m.Globo })));
 
 /** Cartão com o plano deste aparelho enquanto o destino ainda não foi escolhido. */
 function CartaoPlano({ mensal, guardado }: { mensal: number; guardado: number }) {
@@ -54,15 +56,24 @@ export function Tela5_3() {
   const atualizarPlano = usePlano((p) => p.atualizar);
   // A idade é pedida aqui, só na hora de criar a conta (antes a pessoa navega à vontade).
   const [nascimento, setNascimento] = useState('');
+  // 31/12 (fundadora, D-184): a data exata é pedida e guardada no perfil. Quem já informou antes não repete.
+  const nascimentoGuardado = usePlano((p) => p.nascimento);
+  const pedirData = demo ? !maior18 : !nascimentoGuardado;
   const [google, setGoogle] = useState(false);
+  // 31/12 (fundadora): ao criar a conta, a passagem é emitida (carimbo + avião decolando) antes de seguir.
+  const [embarque, setEmbarque] = useState<string | null>(null);
   useEffect(() => { void googleDisponivel().then(setGoogle); }, []);
   /** Confere a idade (se ainda não foi conferida). false = parou (erro ou menor de 18). */
   const conferirIdade = (): boolean => {
-    if (maior18) return true;
+    if (!pedirData) {
+      if (maior18) return true;
+      navegar('/menor-de-18', { replace: true });
+      return false;
+    }
     const d = lerData(nascimento);
-    if (!d) { setErro('Confira a data de nascimento.'); return false; }
+    if (!d || !dataPlausivel(d, new Date())) { setErro('Confira a data de nascimento.'); return false; }
     const maior = maiorDe18(d, new Date());
-    atualizarPlano({ maior18: maior });
+    atualizarPlano({ maior18: maior, nascimento: paraIso(d) });
     if (!maior) { navegar('/menor-de-18', { replace: true }); return false; }
     return true;
   };
@@ -100,7 +111,12 @@ export function Tela5_3() {
     const r = await criarConta({ nome, email, senha, novidades });
     setEnviando(false);
     setFluxo({ email, tipoCodigo: 'signup', ...(r.ok ? { enviadoEm: Date.now(), erros: 0 } : {}) });
-    if (r.ok) return navegar('/conta/codigo');
+    if (r.ok) {
+      if (demo || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return navegar('/conta/codigo');
+      setEmbarque(nome.trim().split(' ')[0] || 'você');
+      window.setTimeout(() => navegar('/conta/codigo'), 1700);
+      return;
+    }
     if (r.motivo === 'existe') return navegar('/conta/ja-existe');
     const mensagens: Record<string, string> = {
       email_invalido: 'Esse e-mail não existe ou tem um erro de digitação. Confira o endereço (por exemplo, gmail.com).',
@@ -111,6 +127,94 @@ export function Tela5_3() {
     };
     setErro(mensagens[r.motivo] ?? 'Não conseguimos criar a conta agora. Confira a internet e tente de novo.');
   };
+
+  // 31/12 (fundadora: "não parece uma tela de criação de conta"): foto real no alto, rótulos à vista,
+  // botão logo abaixo dos campos e "Já tem conta? Entrar". O modo demonstração segue o design.
+  const paradas = pedirData ? 4 : 3;
+  const feitos = [nome.trim().length >= 2, emailValido(email), senhaValida(senha), ...(pedirData ? [lerData(nascimento) !== null] : [])].filter(Boolean).length;
+  if (!demo) return (
+    <main className="tela criar-conta" data-tela="5.3">
+      <div className="criar-conta-capa">
+        <div className="criar-conta-topo">
+          <Voltar />
+          <div className="criar-conta-titulo">
+            <h1>Crie sua conta</h1>
+            <p>5 mil cidades esperando por você.</p>
+          </div>
+        </div>
+        {/* 31/12 (fundadora): o planeta girando com as cidades. Só enfeite aqui (sem toque); carrega depois do formulário. */}
+        <div className="criar-conta-globo" aria-hidden="true">
+          <Suspense fallback={null}><Globo baixo zoom={0.55} aoEscolher={() => undefined} /></Suspense>
+        </div>
+      </div>
+      <form className="criar-conta-form" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
+        <div style={{ padding: '0 20px calc(32px + env(safe-area-inset-bottom))' }}>
+        {/* O cadastro é a passagem: de você para o mundo. O avião anda a cada campo pronto. */}
+        <div className={embarque ? 'criar-conta-bilhete emitido' : 'criar-conta-bilhete'}>
+          {embarque ? <div className="criar-conta-carimbo" role="status">Boa viagem, {embarque}.<small>Passagem emitida</small></div> : null}
+          <div className="criar-conta-trecho">
+            <span><small>De</small>{nome.trim().split(' ')[0] || 'Você'}</span>
+            <span className="criar-conta-trecho-para"><small>Para</small>O mundo</span>
+          </div>
+              <div className="criar-conta-rota" role="progressbar" aria-label="Cadastro" aria-valuemin={0} aria-valuemax={paradas} aria-valuenow={feitos}>
+                <span className="criar-conta-rota-linha" />
+                <span className="criar-conta-rota-feita" style={{ width: `${(embarque ? 1 : feitos / paradas) * 100}%` }} />
+                {Array.from({ length: paradas + 1 }, (_, k) => <span key={k} className={k <= feitos ? 'criar-conta-parada feita' : 'criar-conta-parada'} style={{ left: `${(k / paradas) * 100}%` }} />)}
+                <span className="criar-conta-aviao" style={{ left: `${(embarque ? 1 : feitos / paradas) * 100}%` }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="#fff" transform="rotate(90 12 12)" /></svg>
+                </span>
+              </div>
+          <div className="criar-conta-picote" />
+        {google ? (
+          <>
+            <BotaoGoogle aoTocar={() => void comGoogle()} />
+            <p className="criar-conta-ou"><span>ou com e-mail</span></p>
+          </>
+        ) : null}
+        {mensal > 0 ? <CartaoPlano mensal={mensal} guardado={guardadoPlano} /> : null}
+        <Campo id="nome" rotulo="Nome" autoComplete="name" placeholder="Como quer ser chamado" valor={nome} aoMudar={setNome} />
+        <Campo id="email" rotulo="E-mail" type="email" inputMode="email" autoComplete="email" placeholder="nome@email.com" valor={email} aoMudar={setEmail} />
+        {sugerirEmail(email) ? (
+          <button type="button" className="r-btn" onClick={() => setEmail(sugerirEmail(email)!)} style={{ fontSize: '14px', lineHeight: '20px', color: 'var(--azul)', fontWeight: 600, marginTop: '6px' }}>
+            Você quis dizer {sugerirEmail(email)}?
+          </button>
+        ) : null}
+        <div className="campo-com-acao" style={{ position: 'relative' }}>
+          <Campo id="senha" rotulo="Senha" type={verSenha ? 'text' : 'password'} autoComplete="new-password" placeholder="Mínimo 8, com letra e número" valor={senha} aoMudar={setSenha} aria-describedby="regras-senha" />
+          {senha ? (
+            <button type="button" className="r-btn campo-acao" aria-pressed={verSenha} aria-label={verSenha ? 'Esconder senha' : 'Mostrar senha'} onClick={() => setVerSenha(!verSenha)}
+              style={{ position: 'absolute', right: '6px', bottom: '2px', minHeight: '44px', padding: '0 12px', color: 'var(--azul)', fontWeight: 600, fontSize: '14px' }}>{verSenha ? 'Esconder' : 'Mostrar'}</button>
+          ) : null}
+        </div>
+        {senha ? (
+          <div id="regras-senha" style={{ fontSize: '13px', lineHeight: '20px', marginTop: '4px' }}>
+            <span style={{ color: regras.tamanho ? 'var(--verde)' : 'var(--texto-sec)' }}>{regras.tamanho ? <span className="visualmente-oculto">Atendido: </span> : null}Pelo menos 8 caracteres</span>
+            {' · '}
+            <span style={{ color: regras.letraENumero ? 'var(--verde)' : 'var(--texto-sec)' }}>{regras.letraENumero ? <span className="visualmente-oculto">Atendido: </span> : null}Uma letra e um número</span>
+          </div>
+        ) : null}
+        {pedirData ? (
+          <>
+            <Campo id="nascimento" rotulo="Data de nascimento" inputMode="numeric" autoComplete="bday" placeholder="dd/mm/aaaa" valor={nascimento} aoMudar={(v) => setNascimento(mascararData(v))} aria-describedby="nascimento-ajuda" />
+            <span id="nascimento-ajuda" className="criar-conta-ajuda">Para conferir os 18 anos e adaptar o app a você.</span>
+          </>
+        ) : null}
+        {erro ? <div style={{ marginTop: '14px' }}><Aviso>{erro}</Aviso></div> : null}
+        <div style={{ marginTop: '20px' }}>
+          <BotaoPrincipal type="submit" disabled={enviando}>{enviando ? 'Criando sua conta…' : 'Criar conta'}</BotaoPrincipal>
+        </div>
+        </div>
+        <p className="criar-conta-entrar">Já tem conta? <button type="button" className="r-btn" onClick={() => navegar('/entrar')}>Entrar</button></p>
+        <p className="aceite-legal criar-conta-legal">
+          Ao criar a conta, você aceita os{' '}
+          <button type="button" className="r-btn" onClick={() => navegar('/termos')}>Termos</button>
+          {' '}e a{' '}
+          <button type="button" className="r-btn" onClick={() => navegar('/privacidade')}>Política de Privacidade</button>.
+        </p>
+        </div>
+      </form>
+    </main>
+  );
 
   return (
     <main className="tela" data-tela="5.3">

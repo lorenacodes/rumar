@@ -1,3 +1,4 @@
+import { linhaDoMeuPerfil } from './meuPerfil';
 /**
  * Direitos do titular (LGPD, art. 18): baixar os dados e excluir a conta.
  * Exclusão: confere a senha, marca o pedido e dá 14 dias para desistir; depois a função
@@ -16,9 +17,9 @@ export const PRAZO_EXCLUSAO_DIAS = 14;
 export const CONTATO_PRIVACIDADE: string | null = (import.meta.env.VITE_CONTATO_PRIVACIDADE as string | undefined) || null;
 
 export async function estadoExclusao(): Promise<{ pedidaEm: string; apagaEm: Date } | null> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return null;
-  const { data } = await supabase.from('profiles').select('deletion_requested_at').eq('user_id', u.user.id).maybeSingle();
+  const uid = (await supabase.auth.getSession()).data.session?.user.id;
+  if (!uid) return null;
+  const { data } = await linhaDoMeuPerfil(uid);
   const em = data?.deletion_requested_at as string | null | undefined;
   return em ? { pedidaEm: em, apagaEm: new Date(new Date(em).getTime() + PRAZO_EXCLUSAO_DIAS * 86_400_000) } : null;
 }

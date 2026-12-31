@@ -1,0 +1,155 @@
+/* Baralho de destinos do Início sem conta (31/12). */
+.bd { margin-top: 12px; }
+.bd-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html:not(.modo-design) .tela .bd-topo h2 { margin: 0; font: 800 26px/30px 'Inter'; letter-spacing: -0.03em; color: var(--texto); }
+.bd-pontos { display: flex; gap: 6px; }
+.bd-pontos i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--acao); transition: background-color .3s, transform .3s; }
+.bd-pontos i.cheio { background: var(--acao); transform: scale(1.15); }
+.bd-mesa { position: relative; height: min(62dvh, 520px); margin-top: 14px; }
+.bd-cartao { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; background: var(--fundo-escuro); touch-action: pan-y; user-select: none; cursor: grab;
+  box-shadow: 0 18px 40px rgba(58, 47, 39, .28); animation: bd-chega .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes bd-chega { from { transform: scale(.94); opacity: .6; } }
+.bd-cartao img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; animation: bd-zoom 9s ease-out forwards; }
+@keyframes bd-zoom { to { transform: scale(1.1); } }
+.bd-cartao--atras { transform: scale(.94) translateY(14px); filter: brightness(.7); box-shadow: none; animation: none; }
+.bd-cartao--atras img { animation: none; }
+.bd-cartao--vazio { animation: bd-pulsa 1.2s ease-in-out infinite alternate; }
+@keyframes bd-pulsa { to { opacity: .7; } }
+.bd-sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(20, 12, 6, .85) 100%); pointer-events: none; }
+.bd-info { position: absolute; left: 20px; right: 20px; bottom: 20px; color: #fff; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
+.bd-info small { font: 600 14px 'Inter'; opacity: .85; }
+.bd-info b { font: 800 38px/40px 'Inter'; letter-spacing: -0.035em; }
+.bd-info em { font: 500 15px/20px 'Inter'; font-style: normal; color: var(--amarelo); margin-top: 4px; }
+.bd-selo { position: absolute; top: 26px; padding: 6px 14px; border: 3px solid currentColor; border-radius: 12px; font: 800 22px 'Inter'; text-transform: none; pointer-events: none; }
+.bd-selo--sim { left: 20px; color: #7CE0A8; transform: rotate(-12deg); }
+.bd-selo--nao { right: 20px; color: #fff; transform: rotate(12deg); }
+.bd-botoes { display: flex; justify-content: center; gap: 28px; margin-top: 16px; }
+html:not(.modo-design) .tela button.r-btn.bd-btn { width: 64px; height: 64px; border-radius: 50% !important; padding: 0 !important; display: grid; place-items: center; transition: transform .15s; }
+html:not(.modo-design) .tela button.r-btn.bd-btn:active { transform: scale(.9); }
+html:not(.modo-design) .tela button.r-btn.bd-btn--nao { background: #fff !important; color: var(--texto); box-shadow: 0 4px 14px rgba(58, 47, 39, .14); }
+html:not(.modo-design) .tela button.r-btn.bd-btn--sim { width: 72px; height: 72px; background: var(--acao) !important; color: #fff; box-shadow: 0 8px 20px rgba(200, 85, 61, .4); }
+.bd-sei { display: block; margin: 8px auto 0; min-height: 44px; color: var(--acao); font: 600 15px 'Inter'; }
+
+.bd--fim { text-align: center; padding: 8px 0 4px; }
+.bd-fim-fotos { position: relative; height: 210px; margin: 6px auto 0; width: 260px; }
+.bd-fim-fotos span { position: absolute; top: 10px; left: 50%; width: 140px; height: 186px; border-radius: 18px; overflow: hidden; border: 4px solid #fff; box-shadow: 0 10px 24px rgba(58, 47, 39, .25);
+  transform: translateX(calc(-50% + (var(--k) - 1) * 70px)) rotate(calc((var(--k) - 1) * 9deg)); animation: bd-leque .6s calc(var(--k) * .08s) both cubic-bezier(.2, .8, .2, 1); }
+@keyframes bd-leque { from { transform: translateX(-50%) rotate(0); opacity: 0; } }
+.bd-fim-fotos img { width: 100%; height: 100%; object-fit: cover; }
+html:not(.modo-design) .tela .bd-fim-titulo { margin: 14px 0 0; font: 800 26px/30px 'Inter'; letter-spacing: -0.03em; color: var(--texto); }
+.bd-fim-sub { margin: 6px 0 0; font: 500 16px 'Inter'; color: var(--texto-sec); }
+.bd-valor { display: flex; align-items: center; margin-top: 14px; padding: 5px 5px 5px 4px; border-radius: 30px; background: #fff; box-shadow: 0 8px 24px rgba(58, 47, 39, .14); }
+html:not(.modo-design) .tela .bd-valor .campo-dinheiro input.r-input:not([type='checkbox']):not([type='radio']):not([type='file']) { background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 50px; font-size: 18px; font-weight: 700; }
+html:not(.modo-design) .tela button.r-btn.bd-seta { flex: none; width: 50px; height: 50px; border-radius: 50% !important; padding: 0 !important; display: grid; place-items: center; background: var(--acao) !important; color: #fff; }
+html:not(.modo-design) .tela button.r-btn.bd-guardar { width: 100%; min-height: 50px; margin-top: 12px; border-radius: 25px !important; background: var(--fundo-escuro) !important; color: #FBF4E9; font: 700 15px 'Inter'; }
+.bd-mais { display: block; margin: 6px auto 0; min-height: 44px; color: var(--texto-sec); font: 600 14px 'Inter'; }
+@media (prefers-reduced-motion: reduce) { .bd-cartao, .bd-cartao img, .bd-fim-fotos span { animation: none !important; } }
+/* Cabe na tela: topo (~120) + título + botões + abas (~110). */
+.bd-mesa { height: clamp(340px, calc(100dvh - 340px), 540px); }
+.bd-botoes { margin-top: 14px; align-items: center; }
+.bd--fim .bd-valor { text-align: left; }
+html:not(.modo-design) .tela .bd-valor .campo-dinheiro input.r-input:not([type='checkbox']):not([type='radio']):not([type='file']) { text-align: left !important; }
+
+/* 31/12 v2 (fundadora: "primeira tela, ainda muito ruim"): tela cheia, logo branco sobre a foto, botões sobre a foto. */
+html:not(.modo-design) .tela.inicio--baralho > div:first-child { position: relative; }
+html:not(.modo-design) .tela.inicio--baralho .inicio-topo { position: absolute; z-index: 6; top: calc(14px + env(safe-area-inset-top)); left: 20px; right: 20px; }
+html:not(.modo-design) .tela.inicio--baralho .inicio-entrar { background: rgba(255, 255, 255, .18) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .35) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html:not(.modo-design) .tela.inicio--baralho .botao-favoritos > button { background: rgba(255, 255, 255, .18) !important; color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html:not(.modo-design) .tela.inicio--baralho .botao-favoritos svg path { stroke: #fff; }
+.inicio--baralho .bd { margin: calc(-22px - env(safe-area-inset-top)) -20px 0; }
+.inicio--baralho .bd-mesa { height: 100dvh; min-height: 560px; max-height: 920px; margin: 0; }
+.inicio--baralho .bd-cartao { border-radius: 0 0 34px 34px; box-shadow: none; }
+.inicio--baralho .bd-cartao--atras { transform: none; filter: brightness(.55); }
+.inicio--baralho .bd-sombra { background: linear-gradient(180deg, rgba(0, 0, 0, .38) 0%, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 42%, rgba(18, 10, 4, .55) 62%, rgba(18, 10, 4, .92) 100%); }
+.inicio--baralho .bd-info { left: 24px; right: 24px; bottom: calc(200px + env(safe-area-inset-bottom)); gap: 4px; }
+.inicio--baralho .bd-info small { font: 600 15px 'Inter'; letter-spacing: .01em; }
+.inicio--baralho .bd-info b { font: 800 46px/46px 'Inter'; letter-spacing: -0.04em; text-shadow: 0 2px 18px rgba(0, 0, 0, .3); }
+.inicio--baralho .bd-info em { font: 600 16px/21px 'Inter'; }
+.inicio--baralho .bd-guia { position: absolute; z-index: 4; left: 24px; right: 24px; top: calc(78px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.inicio--baralho .bd-pontos i { border-color: #fff; width: 10px; height: 10px; }
+.inicio--baralho .bd-pontos i.cheio { background: var(--amarelo); border-color: var(--amarelo); }
+.inicio--baralho .bd-frase { font: 600 14px 'Inter'; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
+.inicio--baralho .bd-botoes { position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(112px + env(safe-area-inset-bottom)); margin: 0; gap: 26px; pointer-events: none; }
+.inicio--baralho .bd-botoes button { pointer-events: auto; }
+html:not(.modo-design) .tela.inicio--baralho button.r-btn.bd-btn--nao { background: rgba(255, 255, 255, .2) !important; color: #fff; border: 1.5px solid rgba(255, 255, 255, .45) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: none; }
+.inicio--baralho .bd-sei { margin-top: 14px; }
+/* A primeira carta balança uma vez para mostrar que dá para arrastar. */
+.bd-cartao--dica { animation: bd-dica 1.6s .9s ease-in-out 1 both; }
+@keyframes bd-dica { 0%, 100% { transform: none; } 30% { transform: translateX(34px) rotate(1.4deg); } 60% { transform: translateX(-22px) rotate(-.9deg); } }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim { margin: calc(-22px - env(safe-area-inset-top)) -20px 0; padding: calc(96px + env(safe-area-inset-top)) 24px 36px; min-height: 100dvh; box-sizing: border-box;
+  background: radial-gradient(120% 70% at 50% 0%, #5a463a 0%, var(--fundo-escuro) 60%); border-radius: 0 0 34px 34px; }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim .bd-fim-titulo { color: #FBF4E9; }
+.inicio--baralho .bd--fim .bd-fim-sub { color: rgba(251, 244, 233, .75); }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim button.r-btn.bd-guardar { background: var(--amarelo) !important; color: #2A211B; }
+.inicio--baralho .bd--fim .bd-mais { color: rgba(251, 244, 233, .7); }
+@media (prefers-reduced-motion: reduce) { .bd-cartao--dica { animation: none !important; } }
+.inicio--baralho .bd-selo { top: calc(130px + env(safe-area-inset-top)); }
+/* Sem abas (31/12): botões descem; a carta usa a tela toda. */
+.inicio--baralho .bd-mesa { height: calc(100dvh + 22px); }
+.inicio--baralho .bd-cartao { border-radius: 0; }
+.inicio--baralho .bd-botoes { bottom: calc(34px + env(safe-area-inset-bottom)); }
+.inicio--baralho .bd-info { bottom: calc(128px + env(safe-area-inset-bottom)); }
+html:not(.modo-design) .tela.inicio--baralho .bd--fim { border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
+html:not(.modo-design) .tela.inicio--baralho { padding-bottom: 0 !important; }
+
+/* v3 (31/12, fundadora): sem botões, só arrastar; dica animada; 5 cartas com barras de progresso. */
+.bd-oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.inicio--baralho .bd-guia { flex-direction: column; align-items: stretch; gap: 10px; }
+.bd-barras { display: flex; gap: 5px; }
+.bd-barras i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .32); overflow: hidden; position: relative; }
+.bd-barras i.cheio { background: #fff; }
+.bd-barras i.agora::after { content: ''; position: absolute; inset: 0; background: var(--amarelo); transform-origin: left; animation: bd-barra 2.4s ease-in-out infinite alternate; }
+@keyframes bd-barra { from { transform: scaleX(.15); } to { transform: scaleX(.6); } }
+.inicio--baralho .bd-frase { font: 700 20px/24px 'Inter'; letter-spacing: -0.02em; }
+.inicio--baralho .bd-info { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* A carta balança sem parar até o primeiro toque, e as palavras acendem junto. */
+.bd-cartao--dica { animation: bd-balanca 2.6s 0.6s ease-in-out infinite; }
+@keyframes bd-balanca { 0%, 100% { transform: none; } 25% { transform: translateX(46px) rotate(2deg); } 50% { transform: none; } 75% { transform: translateX(-46px) rotate(-2deg); } }
+.bd-cartao--dica .bd-selo--sim { animation: bd-selo-sim 2.6s .6s ease-in-out infinite; }
+.bd-cartao--dica .bd-selo--nao { animation: bd-selo-nao 2.6s .6s ease-in-out infinite; }
+.bd-selo { opacity: 0; }
+@keyframes bd-selo-sim { 0%, 10%, 45%, 100% { opacity: 0; } 25% { opacity: 1; } }
+@keyframes bd-selo-nao { 0%, 55%, 95%, 100% { opacity: 0; } 75% { opacity: 1; } }
+.bd-ensina { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: calc(34px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; pointer-events: none; }
+.bd-ensina span { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; font: 700 15px 'Inter'; color: #fff;
+  background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .4); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.bd-ensina-sim { background: var(--acao) !important; border-color: var(--acao) !important; animation: bd-acende-sim 2.6s .6s ease-in-out infinite; }
+.bd-ensina-nao { animation: bd-acende-nao 2.6s .6s ease-in-out infinite; }
+@keyframes bd-acende-sim { 0%, 50%, 100% { transform: none; } 25% { transform: translateX(6px) scale(1.08); } }
+@keyframes bd-acende-nao { 0%, 50%, 100% { transform: none; } 75% { transform: translateX(-6px) scale(1.08); } }
+.bd-fim-fotos span { transform: translateX(calc(-50% + (var(--k) - 1) * 70px)) rotate(calc((var(--k) - 1) * 9deg)); }
+@media (prefers-reduced-motion: reduce) { .bd-cartao--dica, .bd-ensina span, .bd-selo, .bd-barras i::after { animation: none !important; } }
+.inicio--baralho .bd-selo { top: calc(190px + env(safe-area-inset-top)); }
+@keyframes bd-balanca { 0%, 100% { transform: none; } 25% { transform: translateX(28px) rotate(1.5deg); } 50% { transform: none; } 75% { transform: translateX(-28px) rotate(-1.5deg); } }
+
+/* v4 (31/12): coração e X no lugar dos selos de texto; crescem com o arrasto; estouro ao soltar. */
+.bd-selo { display: none; }
+.bd-icone { position: absolute; top: 42%; z-index: 3; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+  opacity: 0; transform: translateY(-50%) scale(.4); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.bd-icone svg { width: 54px; height: 54px; }
+.bd-icone--sim { left: 26px; background: var(--acao); color: #fff; }
+.bd-icone--nao { right: 26px; background: rgba(255, 255, 255, .94); color: #2A211B; }
+.bd-cartao--dica .bd-icone--sim { animation: bd-ic-sim 2.6s .6s ease-in-out infinite; }
+.bd-cartao--dica .bd-icone--nao { animation: bd-ic-nao 2.6s .6s ease-in-out infinite; }
+@keyframes bd-ic-sim { 0%, 8%, 45%, 100% { opacity: 0; transform: translateY(-50%) scale(.4); } 25% { opacity: 1; transform: translateY(-50%) scale(1.05); } }
+@keyframes bd-ic-nao { 0%, 55%, 95%, 100% { opacity: 0; transform: translateY(-50%) scale(.4); } 75% { opacity: 1; transform: translateY(-50%) scale(1.05); } }
+.bd-ensina span { gap: 8px; }
+.bd-ensina i { display: grid; place-items: center; width: 22px; height: 22px; }
+.bd-ensina i svg { width: 18px; height: 18px; }
+.bd-estouro { position: absolute; z-index: 5; top: 42%; left: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; display: grid; place-items: center; }
+.bd-estouro > svg { width: 120px; height: 120px; animation: bd-pop .6s cubic-bezier(.2, .9, .3, 1.3) forwards; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .35)); }
+.bd-estouro--sim > svg { color: var(--acao); }
+.bd-estouro--nao > svg { color: #fff; }
+@keyframes bd-pop { 0% { transform: scale(.2); opacity: 0; } 35% { transform: scale(1.15); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+.bd-estouro b { position: absolute; width: 26px; height: 26px; color: var(--amarelo); animation: bd-voa .7s ease-out forwards; }
+.bd-estouro b:nth-of-type(even) { color: var(--acao); }
+.bd-estouro b svg { width: 100%; height: 100%; }
+@keyframes bd-voa { from { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } to { transform: rotate(var(--a)) translateY(-110px) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bd-icone, .bd-estouro *, .bd-estouro > svg { animation: none !important; } }
+.bd-famosos { font: 600 17px/23px 'Inter'; color: #fff; margin-top: 4px; text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
+/* Leque mostra todas as que amou (até 5), com o nome em cada foto. */
+.bd-fim-fotos { width: 100%; height: 220px; }
+.bd-fim-fotos span { width: 128px; height: 176px; transform: translateX(calc(-50% + var(--k) * var(--passo, 70px))) rotate(calc(var(--k) * 7deg)) translateY(calc(var(--k) * var(--k) * 4px)); }
+.bd-fim-fotos small { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 7px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .75)); color: #fff; font: 700 12px/14px 'Inter'; text-align: center; }
+@keyframes bd-leque { from { transform: translateX(-50%) rotate(0); opacity: 0; } }
+.bd-fim-nomes { margin: 6px 0 0; font: 600 16px/22px 'Inter'; color: var(--amarelo); }
