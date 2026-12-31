@@ -295,8 +295,7 @@ function OQueFaz() {
         <form className="pergunta-valor inicio-hero-form" onSubmit={(e) => { e.preventDefault(); navegar(`/para-onde-da${valor ? `?v=${paraUrl(valor)}` : ''}`); }}>
           <CampoDinheiro rotulo="Quanto você tem para viajar, em reais" placeholder="2.000,00" valor={valor} aoMudar={setValor} style={{ flex: 1 }} />
           <button type="submit" className="r-btn oquefaz-limpo-botao" aria-label="Ver para onde dá">
-            <span>Ver para onde dá</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>
         </form>
       </div>
@@ -315,9 +314,10 @@ function ConviteConta() {
         <span className="convite-bilhete-linha"><span className="convite-bilhete-aviao"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z" /></svg></span></span>
         <b>O mundo</b>
       </div>
-      <div className="convite-bilhete-picote" aria-hidden="true" />
-      <p className="convite-conta-texto">Roteiros, gastos e amigos num lugar só.</p>
-      <button type="button" className="r-btn convite-bilhete-botao" onClick={() => navegar('/conta/criar')}>Criar conta grátis</button>
+      <div className="convite-bilhete-baixo">
+        <p className="convite-conta-texto">Roteiros, gastos e amigos num lugar só.</p>
+        <button type="button" className="r-btn convite-bilhete-botao" onClick={() => navegar('/conta/criar')}>Criar conta</button>
+      </div>
     </section>
   );
 }

@@ -757,3 +757,17 @@ html:not(.modo-design) .tela .convite-bilhete .convite-conta-texto { margin: 0 0
   .inicio-hero-foto.ativa img, .inicio-hero-cidade span, .convite-bilhete-aviao, .inicio-hero .oquefaz-limpo-titulo, .inicio-hero .oquefaz-limpo-sub, .inicio-hero-form { animation: none !important; }
   .convite-bilhete-aviao { left: 50%; }
 }
+/* 31/12 (fundadora: "dois botões enormes brigando"): valor numa barra só com seta; convite numa faixa fina. */
+html:not(.modo-design) .tela .inicio-hero-form { flex-direction: row !important; align-items: center; padding: 5px 5px 5px 4px; border-radius: 30px; }
+html:not(.modo-design) .tela .inicio-hero-form .oquefaz-limpo-botao { width: 50px !important; height: 50px; min-height: 50px; padding: 0; border-radius: 50%; justify-content: center; }
+html:not(.modo-design) .tela .convite-bilhete { padding: 14px 16px; border-radius: 18px; }
+.convite-bilhete-rota { font-size: 12px; }
+.convite-bilhete-baixo { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+html:not(.modo-design) .tela .convite-bilhete .convite-conta-texto { flex: 1; margin: 0; font: 500 14px/19px 'Inter'; color: rgba(251, 244, 233, .85); }
+.convite-bilhete-botao { flex: none; width: auto; min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: 14px; }
+html:not(.modo-design) .tela .inicio-hero-form .oquefaz-limpo-botao { border-radius: 50% !important; }
+html:not(.modo-design) .tela .inicio-hero-form .campo-dinheiro, html:not(.modo-design) .tela .inicio-hero-form .campo-dinheiro * { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+html:not(.modo-design) .tela .inicio-hero-form .oquefaz-limpo-botao { background: var(--acao) !important; }
+html:not(.modo-design) .tela .inicio-hero-form button.r-btn.oquefaz-limpo-botao { border-radius: 50% !important; padding: 0 !important; }
+html:not(.modo-design) .tela .inicio-hero-form .campo-dinheiro input.r-input:not([type='checkbox']):not([type='radio']):not([type='file']) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html:not(.modo-design) .tela .convite-bilhete button.r-btn.convite-bilhete-botao { border-radius: 20px !important; padding: 0 16px !important; }

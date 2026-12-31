@@ -31,10 +31,10 @@ for (const largura of [390, 320]) {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await p.goto(URL); await p.waitForTimeout(2500);
   // Sem conta: abre a porta de entrada (D-157) com Criar conta grátis e Já tenho conta, sem pedir idade.
-  confere('porta de entrada com Começar e Já tenho conta, sem pedir idade', /#\/comecar/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
-    && await p.getByRole('button', { name: 'Começar' }).isVisible() && await p.getByRole('button', { name: 'Já tenho conta' }).isVisible());
+  confere('porta de entrada com Criar conta, Já tenho conta e Explorar sem conta, sem pedir idade', /#\/comecar/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
+    && await p.getByRole('button', { name: 'Explorar sem conta' }).isVisible() && await p.getByRole('button', { name: 'Já tenho conta' }).isVisible());
   // 28/12 (D-128 revisto): sem conta dá para navegar; perfil pede conta.
-  await p.getByRole('button', { name: 'Começar' }).click(); await p.waitForTimeout(2500);
+  await p.getByRole('button', { name: 'Explorar sem conta' }).click(); await p.waitForTimeout(2500);
   confere('Começar abre o Início sem conta', /#\/inicio/.test(p.url()));
   await p.goto(URL + '#/perfil/amigos'); await p.waitForTimeout(2500);
   confere('sem conta, amigos pede conta (volta para a porta)', /#\/comecar/.test(p.url()));

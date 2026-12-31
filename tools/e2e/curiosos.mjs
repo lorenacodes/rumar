@@ -26,7 +26,7 @@ for (const entrar of [false]) {
   const p = await pagina(entrar);
   // 28/12: com conta, a faixa mora no Descobrir (Início virou Viagens).
   // Sem conta, o Início abre depois do "Começar" da porta.
-  if (!entrar) { await p.goto(URL); await p.waitForTimeout(2500); await p.getByRole('button', { name: 'Começar' }).click(); await p.waitForTimeout(3000); }
+  if (!entrar) { await p.goto(URL); await p.waitForTimeout(2500); await p.getByRole('button', { name: 'Explorar sem conta' }).click(); await p.waitForTimeout(3000); }
   await p.goto(URL + (entrar ? '#/descobrir' : '#/inicio')); await todasCidades(p); await p.waitForTimeout(2500);
   // Sem conta: a faixa do Início. Com conta: o convite com foto do Descobrir (uma entrada só).
   const faixa = p.getByRole('list', { name: 'Lugares curiosos' });
