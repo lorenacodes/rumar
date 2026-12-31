@@ -21,7 +21,8 @@ async function pagina(entrar) {
 }
 // 28/12 (D-128): sem conta o app só mostra a porta; a faixa é testada com conta, no Descobrir.
 // 28/12 (noite): o convite do Descobrir saiu (fundadora); a faixa "Lugares curiosos" do Início sem conta é a entrada.
-for (const entrar of [false]) {
+// 31/12 (D-185): sem conta o Início é o baralho; a faixa é testada com conta, pelo convite do Descobrir.
+for (const entrar of [true]) {
   console.log(entrar ? '— Com conta' : '— Sem conta');
   const p = await pagina(entrar);
   // 28/12: com conta, a faixa mora no Descobrir (Início virou Viagens).
@@ -36,7 +37,12 @@ for (const entrar of [false]) {
     primeiro = (await faixa.getByRole('button').first().innerText()).split('\n')[0];
     await faixa.getByRole('button').first().click(); await p.waitForTimeout(3500);
   } else {
-    await p.getByRole('button', { name: /^Curiosidades do mundo:/ }).click(); await p.waitForTimeout(3500);
+    // 31/12: a entrada com conta é a fileira "Lugares com história" do Descobrir.
+    const hist = p.getByRole('region', { name: 'Lugares com história' }).getByRole('listitem');
+    await hist.first().waitFor({ timeout: 20000 });
+    confere('Descobrir tem a fileira Lugares com história', (await hist.count()) >= 3);
+    primeiro = ((await hist.first().getAttribute('aria-label')) ?? '').split(',')[0];
+    await hist.first().click(); await p.waitForTimeout(3500);
   }
   const fichas = p.locator('article.ficha');
   confere(`abre a ficha tocada primeiro (${primeiro})`, /#\/curiosos/.test(p.url()) && (primeiro === null || (await fichas.first().getAttribute('aria-label')) === primeiro));
