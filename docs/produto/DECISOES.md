@@ -1882,3 +1882,5 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Valor por pessoa aparece depois do objetivo, com a pergunta certa (refeição, passeio, compras).
 - Contra lugar duplicado: o banco já recusa o mesmo nome na mesma cidade; o cadastro mostra os parecidos
   ("Já está no app?") e o Postar só oferece cadastrar depois que a busca respondeu.
+- "Onde você já foi?" (cadastro, depois de "quer conhecer", e em /ja-fui): marca cidade sem foto e sem data.
+  Guarda só a cidade (cidades_visitadas); o carimbo no perfil não mostra data, para não inventar quando foi.
