@@ -3,44 +3,44 @@
  "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes",
  "moedas": {
   "EUR": {
-   "venda": 6.0546,
-   "data": "2026-12-29"
+   "venda": 6.0288,
+   "data": "2026-12-30"
   },
   "USD": {
-   "venda": 5.6797,
-   "data": "2026-12-29"
+   "venda": 5.6768,
+   "data": "2026-12-30"
   },
   "GBP": {
-   "venda": 7.257,
-   "data": "2026-12-29"
+   "venda": 7.2294,
+   "data": "2026-12-30"
   },
   "CHF": {
-   "venda": 6.5578,
-   "data": "2026-12-29"
+   "venda": 6.5529,
+   "data": "2026-12-30"
   },
   "CAD": {
-   "venda": 3.9459,
-   "data": "2026-12-29"
+   "venda": 3.9436,
+   "data": "2026-12-30"
   },
   "AUD": {
-   "venda": 3.6986,
-   "data": "2026-12-29"
+   "venda": 3.6831,
+   "data": "2026-12-30"
   },
   "JPY": {
-   "venda": 0.03492,
-   "data": "2026-12-29"
+   "venda": 0.03499,
+   "data": "2026-12-30"
   },
   "DKK": {
-   "venda": 0.81,
-   "data": "2026-12-29"
+   "venda": 0.8065,
+   "data": "2026-12-30"
   },
   "NOK": {
-   "venda": 0.5693,
-   "data": "2026-12-29"
+   "venda": 0.5683,
+   "data": "2026-12-30"
   },
   "SEK": {
-   "venda": 0.5394,
-   "data": "2026-12-29"
+   "venda": 0.5379,
+   "data": "2026-12-30"
   }
  }
 }
