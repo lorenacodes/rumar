@@ -3,6 +3,7 @@
  * Visual copiado do Fluxo Unificado; aqui só entra semântica e comportamento.
  */
 import type { CSSProperties, InputHTMLAttributes, ReactNode } from 'react';
+import { useRef } from 'react';
 import { Check } from './check';
 import { useNavigate } from 'react-router-dom';
 
@@ -76,12 +77,14 @@ export function BotaoPrincipal({
   disabled?: boolean;
   type?: 'button' | 'submit';
 }) {
+  // Toque duplo rápido não repete a ação (31/12: "Adicionar gasto" gravava o gasto duas vezes).
+  const ultimo = useRef(0);
   return (
     <button
       type={type}
       className="r-btn"
       disabled={disabled}
-      onClick={onClick}
+      onClick={onClick ? () => { const agora = Date.now(); if (agora - ultimo.current < 800) return; ultimo.current = agora; onClick(); } : undefined}
       style={{
         width: '100%',
         height: '56px',

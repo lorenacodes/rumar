@@ -1274,6 +1274,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
   const [limite, setLimite] = useState(textoDeCentavos(v.viagem.orcamento_centavos));
   const [mudarOrc, setMudarOrc] = useState(false);
   const [anotar, setAnotar] = useState(false);
+  const enviandoGasto = useRef(false);
   const [aberta, setAberta] = useState<string | null>(null);
   const [desc, setDesc] = useState('');
   const [valor, setValor] = useState('');
@@ -1393,7 +1394,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
             <CampoDinheiro rotulo="Valor em reais" valor={valor} aoMudar={setValor} />
             <div style={{ display: 'flex', gap: '8px' }}>
               <button type="button" className="r-btn tarefa-acao" style={{ flex: 1, height: '48px' }} onClick={() => setAnotar(false)}>Cancelar</button>
-              <span style={{ flex: 2 }}><BotaoPrincipal onClick={() => { if (desc && valor) void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: centavosDoTexto(valor) }).then(() => (setDesc(''), setValor(''), setAnotar(false), recarregar())); }}>Adicionar gasto</BotaoPrincipal></span>
+              <span style={{ flex: 2 }}><BotaoPrincipal onClick={() => { if (!desc || !valor || enviandoGasto.current) return; enviandoGasto.current = true; void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: centavosDoTexto(valor) }).then(() => (setDesc(''), setValor(''), setAnotar(false), recarregar())).finally(() => { enviandoGasto.current = false; }); }}>Adicionar gasto</BotaoPrincipal></span>
             </div>
           </div>
         ) : (
