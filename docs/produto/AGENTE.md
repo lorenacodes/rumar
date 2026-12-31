@@ -92,6 +92,24 @@ os testes criam contas em domínios falsos `...-bovair.com.br` que inflavam a co
 
 ## 4. Diário
 
+### 31/12/2026 (rotina diária, junto com a auditoria de estabilidade)
+- Supabase certo; erros_app 24 h: 1 ("Failed to fetch dynamically imported module", #/viagens/nova, 01:22, logo após
+  uma publicação; o app já recarrega sozinho nesse caso). Sem ação.
+- Tarefa do dia: auditoria (pedido da fundadora). Bugs reais achados e corrigidos:
+  - pedido de exclusão gravava, mas a tela dizia "Senha incorreta" (leitura em corrida, otimização de 30/12;
+    `lib/supabase.ts` invalida também no fim da escrita);
+  - prefs do cadastro falhavam com 400 desde 26/12 (`lib/comida.ts`);
+  - servidor fora (fatura): baralho e Descobrir em branco para sempre; com conta, vazio falso ("Nenhuma viagem
+    marcada"). Agora: faixa "Sem conexão agora" / "Conexão de volta. Atualizar", cópia do aparelho e mudanças
+    guardadas (`lib/conexao.ts`, `ui/semInternet.tsx`, `lib/offline.ts`);
+  - WebView antiga (Chrome < 92): `.at()` e `crypto.randomUUID` (`lib/compat.ts`); memória da foto liberada.
+  - fotos antigas: o aparelho da dona gera a miniatura que falta (`lib/miniatura.ts`). Das 37 sem miniatura, só 10
+    têm registro no banco; 27 são arquivos de álbum soltos (sem registro), ninguém vê. Não apaguei (irreversível).
+- Erro meu, pego pela bateria e desfeito: trava de toque duplo no BotaoPrincipal engolia "Criar viagem" (a1a0b89).
+- Testes novos: `servidor-fora.mjs`, `conta-perfil.mjs` (senha, nome, moderação), miniaturas no `ataque.mjs`.
+- Depende da fundadora: U.2 (senha vazada), U.3 (Android real, `docs/TESTES_ANDROID.md`), U.4 (teste de aparência),
+  apagar os 27 arquivos soltos, fechar a troca de foto aprovada (regra no banco).
+
 ### 30/12/2026 (rotina diária, junto com a etapa de desempenho)
 - Supabase ficou pausado por fatura (U.1); paga e reativada no mesmo dia. Erros do app (24 h): nenhum; 7 dias: 3
   "Script error." sem detalhe (erro de script de outro domínio, ex. mapa embutido), sem ação.

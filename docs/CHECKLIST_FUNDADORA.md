@@ -16,6 +16,11 @@
 - [ ] **U.4 Decidir o teste de aparência (31/12).** 154 de 159 telas passam de 2% de diferença porque o app usa a
       fonte Inter (D-173) e o design de referência ainda usa as fontes antigas. Escolha: atualizar o design de
       referência para Inter (eu refaço as imagens de comparação) ou manter como está.
+- [ ] **U.5 Autorizar duas limpezas no banco (31/12, decisão, grátis).**
+      (a) Apagar 27 arquivos de álbum soltos (fotos sem registro, ninguém vê; 26 de contas de teste e 1 de uma conta
+      real). É irreversível, por isso espero o seu "pode".
+      (b) Fechar uma brecha pequena: quem enviou uma foto pode apagá-la e subir outra com o mesmo nome, e a nova
+      herda o "aprovada". A correção é uma regra no banco (não deixa apagar o arquivo enquanto a foto existe).
 - [ ] **U.2 Religar a proteção contra senhas vazadas (30/12, 2 min, grátis no plano Pro).** O Supabase avisa que está
       desligada; antes o app recusava senha vazada, hoje aceita. Onde: painel do Supabase → Authentication →
       Sign In / Providers → Email → "Prevent use of leaked passwords" → ligar e salvar. Me avise que eu rodo o teste.
