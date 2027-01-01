@@ -259,6 +259,9 @@ html:not(.modo-design) {
 }
 html:not(.modo-design) body,
 html:not(.modo-design) body *:not(svg):not(path) { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
+/* 01/01/2027 (U.4): no modo das telas de teste, a mesma reserva sem serifa da produção. As telas geradas escrevem
+   só 'Inter'; o que a Inter não tem (ex.: ≈) caía numa fonte com serifa, mais alta, que nunca aparece no app real. */
+html.modo-design body *:not(svg):not(path) { font-family: 'Inter', sans-serif !important; }
 html:not(.modo-design) :is(h1, h2, h3, b, strong) { letter-spacing: -0.02em !important; }
 html:not(.modo-design) body * { word-spacing: normal !important; }
 html:not(.modo-design) .abas::before { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 700; letter-spacing: -0.03em; color: var(--azul); }

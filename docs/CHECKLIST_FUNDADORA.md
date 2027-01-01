@@ -13,11 +13,15 @@
 - [ ] **U.3 Testar num Android de verdade (31/12, 1 a 2 h, grátis).** Nenhum teste foi feito em aparelho real ainda.
       A lista pronta, em ordem, está em `docs/TESTES_ANDROID.md` (abrir, baralho, sem internet, foto grande, voltar).
       Melhor num celular simples (2 a 3 GB). Me mande o modelo e o que falhou que eu corrijo.
-- [ ] **U.4 Decidir o teste de aparência (31/12).** 154 de 159 telas passam de 2% de diferença porque o app usa a
-      fonte Inter (D-173) e o design de referência ainda usa as fontes antigas. Escolha: atualizar o design de
-      referência para Inter (eu refaço as imagens de comparação) ou manter como está.
-      01/01/2027: por causa disso o CI fica vermelho em toda publicação e o APK de teste do Android não é gerado
-      desde 28/12 (o passo do APK só roda com o CI verde). Decidir destrava os dois.
+- [ ] **U.4 Aprovar 12 telas como referência do teste de aparência (atualizado 01/01/2027, decisão, grátis).**
+      Já resolvido sem você: o APK de teste voltou a ser gerado (01/01, 03:19); a fonte Inter (D-173) e o nome
+      voalar (D-172) entram na comparação; e um erro de fonte das telas de teste foi corrigido. O teste voltou de
+      5 para 147 de 159 telas dentro dos 2%, sem afrouxar o limite.
+      Falta você: 12 telas (1.1, 1.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.13, 5.14, 5.15, 5.16) mudaram por decisão sua
+      depois do design (a linha pequena acima do título saiu pelo "pouco texto"; 5.14 "Editar perfil" foi refeita).
+      Escolha: (a) "pode": a tela de hoje vira a referência dessas 12 (eu gravo e o CI fica verde; mudança nelas
+      passa a ser pega contra a tela de hoje); ou (b) manter o design antigo como referência (o teste visual segue
+      vermelho nessas 12, mas não segura mais o APK).
 - [ ] **U.5 Autorizar duas limpezas no banco (31/12, decisão, grátis).**
       (a) Apagar 27 arquivos de álbum soltos (fotos sem registro, ninguém vê; 26 de contas de teste e 1 de uma conta
       real). É irreversível, por isso espero o seu "pode".
