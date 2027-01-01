@@ -78,3 +78,28 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
   `SUPABASE_ACCESS_TOKEN` (CHECKLIST 5.5). Até lá, publicação pela ferramenta do Supabase, conferindo depois.
 - Números que ainda não chegaram (amigos, "Complete seu perfil", ideia de viagem) aparecem como um bloco que pisca,
   nunca como "0" ou texto provisório. Teste: `tools/e2e/banco-lento.mjs` (simula 500/57014 e atraso de 4 s).
+- **Perfil sem cópia no aparelho** (`Pessoa.tsx`, `.perfil-esqueleto`): barra de cima, cartão e menu aparecem na hora,
+  com blocos que piscam no lugar de foto, nome e números. Nenhum dado até o banco responder.
+- **"Sem foto" também fica guardado** (`fotoDoDestino`): `false` por 12 h (a coleta ainda traz fotos); foto por 7 dias.
+  `guardado()` aceita validade por valor. Erro do banco não fica guardado.
+- **"Hoje no voalar"**: lugares e fotos (sem preço) das cidades com passagem ficam 6 h no aparelho
+  (`hoje-extras|<ids>`); se um dos 4 pedidos falha, nada é guardado. Preço sempre vem de `buscarParaOndeDa`.
+
+## Avaliação de capacidade do Supabase (preparada em 01/01/2027; rodar só depois da coleta)
+Já feito e medido (não repetir): leituras iguais viram uma; cidades em destaque em cache (pg_cron); capas em lote;
+índice de "grátis com foto"; perfil, passagens, capas e "Hoje" no aparelho. Medições de 01/01 (ruidosas, coleta
+rodando): Descobrir com conta 101 -> 56 pedidos; "Hoje" (segunda abertura) 4,8 s -> 0,4 s; perfil estrutura 0,16 s.
+Estado em 01/01 03:40 UTC: coleta 3.339 de 5.571 cidades; 60 conexões de limite, 33 em uso; banco 116 MB, 100% das
+leituras da memória; o que aperta é o processador (compartilhado no plano atual).
+
+Quando a coleta terminar (consulta 1 de `tools/capacidade/retrato.sql` perto de 5.571):
+1. `retrato.sql` inteiro, "antes" (guardar o resultado).
+2. `node tools/capacidade/concorrencia.mjs --depois-da-coleta` (build local em `URL`, conta e2e.ana). Níveis 1, 5,
+   10, 20, 40 pessoas abrindo o app sem parar, 45 s cada; para sozinho em 2% de erro ou 8 s de p95. Só leituras.
+3. `retrato.sql` consultas 2, 4 e 6 durante o nível mais alto e de novo depois.
+4. Painel do Supabase (Reports -> Database): processador e memória nos horários que o resultado anota.
+5. Responder: até quantas pessoas ao mesmo tempo a abertura fica abaixo de 3 s sem erro; o que estoura primeiro
+   (processador, conexões ou consulta lenta); quais consultas do item 4 cresceram. Mudar de plano só com o "pode" da
+   fundadora e o custo em reais na frente.
+Limites do teste: roda de um lugar só (não é a rede de um celular); não cobre gravações (fotos, avaliações) nem a
+função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar é bem mais que 40 usuários no dia.

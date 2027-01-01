@@ -1931,3 +1931,11 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   "Tentar de novo" (nunca "Perfil não encontrado" nem "Nenhuma viagem marcada").
 - Sem custo: cache das cidades em destaque no próprio banco (pg_cron, a cada 30 min) e uma função que busca a capa de
   várias cidades de uma vez.
+
+## Abertura sem espera, teste de aparência e capacidade (01/01/2027)
+- Perfil sem cópia no aparelho mostra só a estrutura (barra, cartão, menu) com blocos que piscam; nenhum dado
+  provisório. "Hoje no voalar" guarda lugares e fotos (nunca preço) por 6 h; preço sempre vem da busca do dia.
+- Teste de aparência: o design é comparado na fonte Inter (D-173) e com o nome voalar (D-172), como já era com os
+  emojis (D-037). Limite continua 2%. Tela mudada por decisão da fundadora só vira "referência aprovada"
+  (`tools/visual/aprovadas.json`) com o "pode" dela (U.4). O teste visual não segura mais o APK de teste.
+- Capacidade: roteiro pronto (`tools/capacidade/`), só depois da coleta; nenhum teste de carga com a coleta rodando.

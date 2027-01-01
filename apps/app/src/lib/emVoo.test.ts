@@ -50,6 +50,9 @@ describe('emVoo (29/12)', () => {
     expect(eEscrita('https://x.supabase.co/rest/v1/rpc/viagens_visiveis_v2', 'POST')).toBe(false);
     expect(eEscrita('https://x.supabase.co/rest/v1/rpc/entrar_por_convite', 'POST')).toBe(true);
     expect(eEscrita('https://x.supabase.co/rest/v1/rpc/funcao_nova_qualquer', 'POST')).toBe(true);
+    // 01/01/2027: fotos das cidades e busca só leem (antes contavam como escrita e esvaziavam o cache a cada pedido).
+    expect(eEscrita('https://x.supabase.co/rest/v1/rpc/fotos_dos_destinos', 'POST')).toBe(false);
+    expect(eEscrita('https://x.supabase.co/rest/v1/rpc/busca_geral', 'POST')).toBe(false);
     expect(eEscrita('https://x.supabase.co/storage/v1/object/sign/fotos-enviadas', 'POST')).toBe(false);
     expect(eEscrita('https://x.supabase.co/storage/v1/object/fotos-enviadas/a.jpg', 'POST')).toBe(true);
   });
