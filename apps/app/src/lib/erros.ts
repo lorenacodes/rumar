@@ -8,9 +8,20 @@ const vistos = new Set<string>();
 let enviados = 0;
 const limpar = (t: string) => t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/https?:\/\/\S+/g, '[url]').replace(/\d{6,}/g, '[n]');
 
+export function descrever(x: unknown): string {
+  if (!x || typeof x !== 'object') return String(x);
+  const o = x as Record<string, unknown>;
+  const partes = ['message', 'code', 'status', 'type', 'name', 'details', 'hint']
+    .map((k) => (o[k] != null && typeof o[k] !== 'object' ? `${k}=${String(o[k]).slice(0, 80)}` : null)).filter(Boolean);
+  const erroDentro = o.error instanceof Error ? `error=${o.error.message}` : null;
+  return `${x.constructor?.name ?? 'Object'}{${[...partes, erroDentro].filter(Boolean).join(' ')}}`;
+}
+
 export function registrarErro(erro: unknown, onde?: string) {
   try {
-    const e = erro instanceof Error ? erro : new Error(String(erro));
+    // 01/01/2027: objeto que não é Error (ex.: erro do Supabase, evento de mapa) virava "[object Object]";
+    // agora grava o tipo e as partes que dizem o que foi (mensagem, código, status), sem dados pessoais.
+    const e = erro instanceof Error ? erro : new Error(descrever(erro));
     const mensagem = limpar(`${onde ? `${onde}: ` : ''}${e.message || 'erro sem mensagem'}`).slice(0, 300);
     if (vistos.has(mensagem) || enviados >= 5) return;
     vistos.add(mensagem); enviados++;

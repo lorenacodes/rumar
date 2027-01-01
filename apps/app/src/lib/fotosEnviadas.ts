@@ -6,7 +6,7 @@
 import { assinarComMini, comMini, enviarMini } from './miniatura';
 import { supabase } from './supabase';
 
-export interface FotoEnviada { id: string; place_id: string; caminho: string; tipo: 'lugar' | 'prato' | 'video'; legenda: string | null; usuario: string | null; url: string }
+export interface FotoEnviada { id: string; place_id: string; caminho: string; tipo: 'lugar' | 'prato' | 'video'; legenda: string | null; usuario: string | null; user_id?: string | null; url: string }
 export interface FotoGoogle { url: string; autores: { nome: string; link: string | null }[] }
 export interface Pendente { id: string; place_id: string; caminho: string; tipo: 'lugar' | 'prato' | 'video'; legenda: string | null; created_at: string; url: string; mini: string }
 
@@ -21,16 +21,51 @@ async function assinar(caminhos: string[]): Promise<Map<string, string>> {
 
 /** Fotos aprovadas de vários lugares de uma vez (para o mural). */
 export async function fotosAprovadas(ids: string[]): Promise<Map<string, FotoEnviada[]>> {
-  const faltam = ids.filter((i) => !cache.has(i));
-  if (faltam.length) {
-    const { data } = await supabase.rpc('fotos_do_lugar', { ids: faltam.slice(0, 200) });
+  const faltam = [...new Set(ids.filter((i) => !cache.has(i)))];
+  // Em partes de 200 (limite do pedido); falha de rede não marca o lugar como "sem foto" (tenta de novo depois).
+  for (let k = 0; k < faltam.length; k += 200) {
+    const parte = faltam.slice(k, k + 200);
+    const { data, error } = await supabase.rpc('fotos_do_lugar', { ids: parte });
+    if (error) continue;
     const linhas = (data ?? []) as Omit<FotoEnviada, 'url'>[];
     const urls = await assinar(linhas.map((l) => l.caminho));
-    for (const i of faltam) cache.set(i, []);
-    for (const l of linhas) if (urls.get(l.caminho)) cache.get(l.place_id)!.push({ ...l, url: urls.get(l.caminho)! });
+    for (const i of parte) cache.set(i, []);
+    for (const l of linhas) if (urls.get(l.caminho)) cache.get(l.place_id)?.push({ ...l, url: urls.get(l.caminho)! });
   }
   return new Map(ids.map((i) => [i, cache.get(i) ?? []]));
 }
+
+/**
+ * Capa de quem foi (01/01/2027): a primeira foto aprovada do lugar (foto do lugar antes de prato; sem vídeo).
+ * Junta os pedidos feitos no mesmo instante num só (uma lista de 20 lugares = 1 pedido).
+ */
+const fila = new Map<string, ((f: FotoEnviada[]) => void)[]>();
+let agendado = false;
+/** Fotos (sem vídeo) para mostrar: as do lugar antes das de prato. */
+export function fotosParaMostrar(lista: FotoEnviada[] | undefined): FotoEnviada[] {
+  const fotos = (lista ?? []).filter((f) => f.tipo !== 'video');
+  return [...fotos.filter((f) => f.tipo === 'lugar'), ...fotos.filter((f) => f.tipo !== 'lugar')];
+}
+export function capaDe(lista: FotoEnviada[] | undefined): FotoEnviada | null {
+  return fotosParaMostrar(lista)[0] ?? null;
+}
+/** Fotos aprovadas de um lugar; junta os pedidos feitos no mesmo instante num só (uma tela = 1 pedido). */
+export function fotosEnviadasDe(id: string): Promise<FotoEnviada[]> {
+  if (cache.has(id)) return Promise.resolve(fotosParaMostrar(cache.get(id)));
+  return new Promise((resolve) => {
+    fila.set(id, [...(fila.get(id) ?? []), resolve]);
+    if (agendado) return;
+    agendado = true;
+    setTimeout(() => {
+      const pedidos = new Map(fila); fila.clear(); agendado = false;
+      void fotosAprovadas([...pedidos.keys()]).then(
+        (m) => { for (const [i, rs] of pedidos) for (const r of rs) r(fotosParaMostrar(m.get(i))); },
+        () => { for (const rs of pedidos.values()) for (const r of rs) r([]); },
+      );
+    }, 30);
+  });
+}
+export const capaEnviada = (id: string) => fotosEnviadasDe(id).then((fs) => fs[0] ?? null);
 
 /** Reduz para no máximo 1600 px e JPEG (menos dados, sem metadados de localização da câmera). */
 export async function preparar(arquivo: File): Promise<Blob> {

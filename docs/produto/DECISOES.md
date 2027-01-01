@@ -1884,3 +1884,12 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   ("Já está no app?") e o Postar só oferece cadastrar depois que a busca respondeu.
 - "Onde você já foi?" (cadastro, depois de "quer conhecer", e em /ja-fui): marca cidade sem foto e sem data.
   Guarda só a cidade (cidades_visitadas); o carimbo no perfil não mostra data, para não inventar quando foi.
+
+## 01/01/2027 — Fotos de quem foi em todo lugar
+- Foto publicada entra na hora (já era assim desde 19/11): quem posta responde por ela. Denúncia esconde a foto
+  até ser revista (necessário para tirar do ar o que for denunciado; não é aprovação prévia).
+- Sem foto nossa (base/curadoria), a foto de quem foi vira a capa: roteiro, página do lugar, mapinha e cidade.
+- Foto grande (roteiro e capa do lugar) vai passando: a nossa primeiro, depois as de quem foi, a cada 4 s.
+  Miniaturas de lista ficam paradas (muitas girando cansam e gastam internet).
+- Cada foto de quem foi mostra o @ de quem postou; tocar abre o perfil (sem conta, leva para criar conta,
+  como qualquer perfil).

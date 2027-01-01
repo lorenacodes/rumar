@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useCapaEnviada } from '../../ui/foto';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { supabase } from '../../lib/supabase';
@@ -193,6 +194,9 @@ export function Cidade() {
 
 function Miniatura({ l }: { l: LugarMapinha }) {
   const [falhou, setFalhou] = useState(false);
+  // 01/01/2027: sem foto da base, a foto de quem foi; só sem nenhuma, o desenho.
+  const enviada = useCapaEnviada(l.place_id ?? '', !l.foto && Boolean(l.place_id));
+  if (!l.foto && enviada) return <span className="m"><img src={enviada} alt="" loading="lazy" /></span>;
   if (!l.foto || falhou) return <span className={`m desenho ${l.tipo}`} dangerouslySetInnerHTML={{ __html: desenhoDoLugar(l.nome, l.categoria, l.categoria) }} />;
   return <span className="m"><img src={fotoPequena(l.foto)} alt="" loading="lazy" onError={(e) => { if (e.currentTarget.src !== l.foto) e.currentTarget.src = l.foto!; else setFalhou(true); }} /></span>;
 }

@@ -568,6 +568,17 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   // "Outra opção" (26/12, fundadora): mesma categoria, perto de onde a pessoa está (se ela deixar) ou da parada.
   const [buscandoOutra, setBuscandoOutra] = useState<string | null>(null);
   const [semOutra, setSemOutra] = useState<string | null>(null);
+  // 01/01/2027 (fundadora): lugar sem foto da base mostra a foto de quem foi (ex.: Odoyá). Um pedido para o dia todo.
+  const [comFotoEnviada, setComFotoEnviada] = useState<Set<string>>(new Set());
+  const semFotoDaBase = itens.filter(({ it, l }) => it.dia === dia && !basePorId(l.id)?.foto && !temFoto(l.id) && !l.id.startsWith('livre-')).map(({ l }) => l.id).sort().join(',');
+  useEffect(() => {
+    if (!semFotoDaBase) return;
+    let vivo = true;
+    void import('../../lib/fotosEnviadas').then((m) => m.fotosAprovadas(semFotoDaBase.split(','))).then((mapa) => {
+      if (vivo) setComFotoEnviada((antes) => new Set([...antes, ...[...mapa].filter(([, fs]) => fs.some((f) => f.tipo !== 'video')).map(([k]) => k)]));
+    }, () => undefined);
+    return () => { vivo = false; };
+  }, [semFotoDaBase]);
   const pedirOutra = async (it: Item, l: Lugar) => {
     setBuscandoOutra(it.id); setSemOutra(null);
     const aqui = await ondeEstou();
@@ -678,11 +689,12 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
               <div style={{ minWidth: 0, paddingLeft: '8px', paddingBottom: ultimo ? 0 : '6px' }}>
                 <article className="roteiro-cartao" style={{ background: '#fff', borderRadius: '16px', padding: '10px', overflow: 'hidden' }}>
                   {/* 26/12 (fundadora): o roteiro mostra a foto do lugar grande, para dar vontade de ir. Só foto real. */}
-                  {basePorId(l.id)?.foto || temFoto(l.id) ? (
-                    <button type="button" className="r-btn roteiro-foto" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-hidden="true" tabIndex={-1}
-                      style={{ display: 'block', width: 'calc(100% + 20px)', margin: '-10px -10px 10px', overflow: 'hidden', borderRadius: '16px 16px 0 0' }}>
-                      <FotoLugar id={l.id} proporcao="16 / 9" credito={false} />
-                    </button>
+                  {basePorId(l.id)?.foto || temFoto(l.id) || comFotoEnviada.has(l.id) ? (
+                    // A foto abre o lugar (o nome logo abaixo é o botão acessível); o "@" de quem postou abre o perfil.
+                    <div className="roteiro-foto" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)}
+                      style={{ display: 'block', width: 'calc(100% + 20px)', margin: '-10px -10px 10px', overflow: 'hidden', borderRadius: '16px 16px 0 0', cursor: 'pointer' }}>
+                      <FotoLugar id={l.id} proporcao="16 / 9" credito={false} passando />
+                    </div>
                   ) : null}
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
                   <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-label={`${l.nome}: detalhes`}

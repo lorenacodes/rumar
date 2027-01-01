@@ -738,3 +738,13 @@ html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { margin-top: 0; }
 .cad-parecidos button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 44px; padding: 6px 0; text-align: left; }
 .cad-parecidos b { font: 600 15px 'Inter', sans-serif; }
 .cad-parecidos small { font-size: 13px; color: var(--texto-sec); }
+
+/* "@" de quem postou a foto (01/01/2027): abre o perfil; toque de 32 px, legível sobre qualquer foto. */
+.foto-autor {
+  position: absolute; left: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; min-height: 32px;
+  padding: 0 10px; border-radius: 16px; background: rgba(0, 0, 0, .55); color: #fff; font: 600 12px/1 'Inter';
+  text-decoration: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.foto-autor:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Na capa do lugar o pé da foto é do nome; o "@" fica logo abaixo do coração. */
+.lugar-capa .foto-autor { z-index: 3; top: calc(62px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 14px; }

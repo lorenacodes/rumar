@@ -110,6 +110,64 @@ export function RotuloFoto({ nome, style }: { nome: string; style?: CSSPropertie
   return <span style={style}>Foto de {nome}</span>;
 }
 
+/** Foto de quem foi: endereço e quem publicou (para abrir o perfil). */
+export interface FotoDeQuemFoi { url: string; usuario: string | null; userId: string | null }
+/** Fotos aprovadas de quem foi ao lugar (undefined enquanto carrega; módulo carregado só quando precisa). */
+export function useFotosEnviadas(id: string, ligado: boolean): FotoDeQuemFoi[] | undefined {
+  const [fotos, setFotos] = useState<FotoDeQuemFoi[] | undefined>(undefined);
+  useEffect(() => {
+    setFotos(undefined);
+    if (!ligado || !id || id.startsWith('livre-')) { setFotos([]); return; }
+    let vivo = true;
+    void import('../lib/fotosEnviadas').then((m) => m.fotosEnviadasDe(id)).then(
+      (fs) => { if (vivo) setFotos(fs.map((f) => ({ url: f.url, usuario: f.usuario, userId: f.user_id ?? null }))); },
+      () => { if (vivo) setFotos([]); });
+    return () => { vivo = false; };
+  }, [id, ligado]);
+  return fotos;
+}
+/** A primeira foto de quem foi (capa quando não há foto da base). */
+export function useCapaEnviada(id: string, ligado: boolean): string | null {
+  return useFotosEnviadas(id, ligado)?.[0]?.url ?? null;
+}
+
+/** "@pessoa" sobre a foto de quem foi: abre o perfil de quem publicou (01/01/2027, fundadora). */
+function QuemPublicou({ f }: { f: FotoDeQuemFoi }) {
+  if (!f.userId) return null;
+  return (
+    <a className="foto-autor" href={`#/pessoa/${f.userId}`} onClick={(e) => e.stopPropagation()} aria-label={`Foto de ${f.usuario ? `@${f.usuario}` : 'quem foi'}: ver perfil`}>
+      {f.usuario ? `@${f.usuario}` : 'Ver quem postou'}
+    </a>
+  );
+}
+
+/**
+ * Fotos que passam (01/01/2027, fundadora): a nossa foto primeiro e depois as de quem foi, uma a cada 4 s.
+ * Só baixa a da vez e a próxima; sem movimento se a pessoa pediu menos animação (fica a primeira).
+ */
+function RodaDeFotos({ camadas, proporcao }: { camadas: { foto: React.ReactNode; autor?: FotoDeQuemFoi }[]; proporcao: string }) {
+  const [i, setI] = useState(0);
+  const [ate, setAte] = useState(0);
+  useEffect(() => setAte((a) => Math.max(a, i)), [i]);
+  useEffect(() => {
+    if (camadas.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setI((x) => (x + 1) % camadas.length), 4000);
+    return () => clearInterval(t);
+  }, [camadas.length]);
+  return (
+    <div className="roda-fotos" style={{ position: 'relative', width: '100%', aspectRatio: proporcao, overflow: 'hidden', background: 'var(--cartao-2)' }}>
+      {camadas.map((c, k) => (k > ate + 1 ? null : (
+        <div key={k} aria-hidden={k !== i} style={{ position: 'absolute', inset: 0, opacity: k === i ? 1 : 0, transition: 'opacity .8s ease', pointerEvents: k === i ? 'auto' : 'none' }}>
+          {c.foto}{c.autor ? <QuemPublicou f={c.autor} /> : null}
+        </div>
+      )))}
+      <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 8, display: 'flex', justifyContent: 'center', gap: '4px', pointerEvents: 'none' }}>
+        {camadas.map((_, k) => <span key={k} style={{ width: '6px', height: '6px', borderRadius: '50%', background: k === i ? '#fff' : 'rgba(255,255,255,.5)', boxShadow: '0 0 2px rgba(0,0,0,.4)' }} />)}
+      </span>
+    </div>
+  );
+}
+
 /** Existe foto para esta chave? (para mostrar o aviso "sem foto" em vez de um bloco vazio) */
 export function temFoto(nome: string): boolean {
   return Boolean(embutidas[nome]);
@@ -119,10 +177,30 @@ export function temFoto(nome: string): boolean {
  * Foto do lugar com o aviso discreto quando não há foto conferida: nunca imagem
  * aleatória, nunca espaço quebrado.
  */
-export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto = false, prioridade = false }: { id: string; proporcao?: string; credito?: boolean; compacto?: boolean; prioridade?: boolean }) {
+export function FotoLugar({ id, proporcao = '16 / 9', credito = true, compacto = false, prioridade = false, passando = false }: { id: string; proporcao?: string; credito?: boolean; compacto?: boolean; prioridade?: boolean; passando?: boolean }) {
   const tem = temFoto(id);
   const base = !tem ? basePorId(id) : null;
+  // 01/01/2027 (fundadora): sem foto da base, vale a foto de quem foi (antes da ilustrativa);
+  // com "passando", a nossa foto e as de quem foi vão passando.
+  const enviadas = useFotosEnviadas(id, passando || (!tem && !base?.foto)) ?? [];
+  const enviada = enviadas[0] ?? null;
+  const nome = base?.nome ?? '';
+  if (passando && (tem || base?.foto ? 1 : 0) + enviadas.length >= 2) {
+    const nossa = base?.foto
+      ? <FotoDaBase url={base.foto} pagina={base.foto_pagina} creditoTexto={base.foto_credito ?? null} nome={nome} proporcao={proporcao} credito={credito} />
+      : tem ? <div style={{ position: 'relative', width: '100%', height: '100%' }}><FotoDestino nome={id} credito={credito} prioridade={prioridade} /></div> : null;
+    const delas = enviadas.slice(0, 8).map((f) => ({ foto: <FotoDaBase url={f.url} pagina={null} creditoTexto={null} nome={nome} proporcao={proporcao} credito={false} />, autor: f }));
+    return <RodaDeFotos proporcao={proporcao} camadas={nossa ? [{ foto: nossa }, ...delas] : delas} />;
+  }
   if (base?.foto) return <FotoDaBase url={base.foto} pagina={base.foto_pagina} creditoTexto={base.foto_credito ?? null} nome={base.nome} proporcao={proporcao} credito={credito} />;
+  if (enviada) {
+    return (
+      <div style={{ position: 'relative' }}>
+        <FotoDaBase url={enviada.url} pagina={null} creditoTexto={null} nome={nome} proporcao={proporcao} credito={false} />
+        {!compacto ? <QuemPublicou f={enviada} /> : null}
+      </div>
+    );
+  }
   const ilustrativa = !tem && base && ILUSTRATIVAS_LIGADAS ? fotoIlustrativa(base) : null;
   if (ilustrativa) return <FotoIlustrativa foto={ilustrativa} proporcao={proporcao} compacto={compacto} />;
   return (

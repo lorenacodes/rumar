@@ -22,7 +22,7 @@ import { linkWhatsApp } from '../../lib/whatsapp';
 import { BotaoWhatsApp } from '../../ui/whatsapp';
 import { afinidade } from '../../lib/planejador';
 import { useViajante } from '../../state/viajante';
-import { FotoLugar } from '../../ui/foto';
+import { FotoLugar, useFotosEnviadas } from '../../ui/foto';
 import { Voltar } from '../../ui/pecas';
 import { Info } from '../../ui/info';
 import { gastosDosLugares, type GastoLugar } from '../../lib/avaliacoes';
@@ -203,6 +203,8 @@ function LugarDaBase() {
   const l = lugarPorId(id)!;
   const { salvos, alternarSalvo } = useViajante();
   const salvo = salvos.includes(id);
+  // 01/01/2027 (fundadora): fotos de quem foi passam junto com a nossa; sem a nossa, elas viram a capa.
+  const fotosDeQuemFoi = useFotosEnviadas(id, true);
   const [fontes, setFontes] = React.useState<{ url: string; titulo: string | null; tipo: string }[]>([]);
   // 26/12: quem chega pelo mural geral não sabia em que cidade fica o lugar.
   const [cidade, setCidade] = React.useState<string | null>(null);
@@ -230,9 +232,9 @@ function LugarDaBase() {
   return (
     <main className="tela lugar-ficha" data-tela="lugar" data-real="lugar">
       {/* 29/12 (fundadora: "dá pra melhorar"): foto grande com o nome por cima, Quero ir como coração, ações em ícones. */}
-      {b.foto ? (
+      {b.foto || fotosDeQuemFoi?.length ? (
         <div className="lugar-capa">
-          <FotoLugar id={id} proporcao="4 / 5" credito={false} />
+          <FotoLugar id={id} proporcao="4 / 5" credito={false} passando />
           <div className="lugar-capa-topo">
             <Voltar sobreFoto />
             {coracao}
@@ -244,7 +246,7 @@ function LugarDaBase() {
         </div>
       ) : <><div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><Voltar />{coracao}</div><CapaAlternativa placeId={id} nome={b.nome} /></>}
       <div style={{ padding: '16px 20px 28px' }}>
-        {b.foto ? null : <>
+        {b.foto || fotosDeQuemFoi?.length ? null : <>
           <h1 style={{ margin: '0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
           <p style={{ margin: '4px 0 0', font: "500 14px/18px 'Inter'", color: 'var(--texto-sec)' }}>{[cidade, nomeTipo(b.tipo)].filter(Boolean).join(' · ')}</p>
         </>}

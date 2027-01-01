@@ -36,3 +36,11 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
   Tela `telas/destinos/JaFui.tsx` (`/bem-vindo/ja-fui` no cadastro, `/ja-fui` pelo perfil).
 - **Mala do post**: só aparece com viagem para a cidade do post. `queroIrNaCidade()` (lib/mapinha) põe no roteiro
   os "Quero ir" da cidade quando a viagem é criada.
+
+## Fotos de quem foi (01/01/2027)
+- `lib/fotosEnviadas.ts`: `fotosAprovadas(ids)` (RPC `fotos_do_lugar`, agora com `user_id` do autor; partes de 200;
+  falha de rede não marca "sem foto") e `fotosEnviadasDe(id)`, que junta os pedidos do mesmo instante em um só.
+- `ui/foto.tsx`: `FotoLugar` usa a foto de quem foi quando não há a nossa; com `passando`, mostra a roda
+  (`RodaDeFotos`: só baixa a da vez e a próxima; parada com "menos animação"). `QuemPublicou` = "@" com link.
+  O card do roteiro é um `div` clicável (o nome abaixo é o botão acessível) para o "@" poder ser link.
+- `lib/erros.ts`: erro que não é `Error` é gravado com tipo, mensagem e código (antes "[object Object]").
