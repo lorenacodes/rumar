@@ -1,5 +1,6 @@
 /** Criar conta (app): um aceite só, mostrar senha, exemplo claro na senha e erro que diz o que falta. Não cria conta. */
 import { chromium } from 'playwright';
+import { cadastroSemEmail } from './lib/semEmail.mjs';
 const URL = process.env.URL ?? 'http://localhost:8793/';
 const b = await chromium.launch();
 const erros = []; const confere = (r, ok) => { console.log(`   ${ok ? '✓' : '✗'} ${r}`); if (!ok) erros.push(r); };
@@ -48,7 +49,9 @@ for (const largura of [390, 320]) {
   await p.locator('#nascimento').fill('01012015'); await p.getByRole('button', { name: /^Criar conta$/ }).click(); await p.waitForTimeout(1200);
   confere('menor de 18 não cria conta', /#\/menor-de-18/.test(p.url()));
 }
-// Senha que já vazou na internet: o Supabase recusa (nenhuma conta é criada) e o app diz o motivo em português.
+// Senha que já vazou na internet: o app diz o motivo em português. 01/01/2027: a resposta do Supabase é simulada
+// (lib/semEmail.mjs). O cadastro de verdade criava uma conta falsa e mandava e-mail a cada rodada, porque a proteção
+// contra senhas vazadas estava desligada no painel. Se ela está ligada, quem diz é o Supabase (Security Advisor).
 {
   const bv = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
   const p = await (await bv.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -56,7 +59,9 @@ for (const largura of [390, 320]) {
   await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500);
   await p.locator('#nome').fill('Teste Senha'); await p.locator('#email').fill(`teste.vazada.${Date.now()}@exemplo-inexistente-bovair.com.br`);
   await p.locator('#senha').fill('password123');
+  const soltar = await cadastroSemEmail(p, 422, { code: 'weak_password', msg: 'Password is known to be weak and easy to guess, please choose a different one.' });
   await p.getByRole('button', { name: /^Criar conta/ }).click(); await p.waitForTimeout(4000);
+  await soltar();
   confere('senha vazada: diz que vazou e pede outra', await p.getByText('Essa senha já vazou na internet. Escolha outra.').isVisible());
   await bv.close();
 }

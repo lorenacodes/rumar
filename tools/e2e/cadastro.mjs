@@ -10,6 +10,7 @@
  *   node tools/e2e/cadastro.mjs
  */
 import { chromium } from 'playwright';
+import { cadastroSemEmail } from './lib/semEmail.mjs';
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 import { mkdirSync } from 'node:fs';
 mkdirSync(OUT, { recursive: true });
@@ -34,8 +35,14 @@ console.log('— 4. Preencher dados');
 await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500); await passo('formulario');
 await p.locator('#nome').fill('Teste E2E'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })()));
 // 26/12: o aceite é o próprio toque em Criar conta (sem caixinha).
-await p.locator('#email').fill('e2e.teste@dominio-que-nao-existe-bovair.com.br');
-await p.getByRole('button', { name: /^Criar conta/ }).click(); await p.waitForTimeout(2500); await passo('email-inexistente');
+// 01/01/2027: a resposta do Supabase é simulada (lib/semEmail.mjs): o cadastro de verdade mandava e-mail
+// para um domínio que não existe, e o Gmail de envio recebia a devolução a cada rodada.
+{
+  const soltar = await cadastroSemEmail(p, 400, { code: 'email_address_invalid', msg: 'Email address is invalid' });
+  await p.locator('#email').fill('e2e.teste@dominio-que-nao-existe-bovair.com.br');
+  await p.getByRole('button', { name: /^Criar conta/ }).click(); await p.waitForTimeout(2500); await passo('email-inexistente');
+  await soltar();
+}
 console.log('    mensagem:', (await texto(2000)).match(/Esse e-mail[^.]*\./)?.[0]);
 console.log('— 5. Código (usuário de teste com código conhecido no banco; nenhum e-mail enviado)');
 await p.evaluate(() => localStorage.setItem('bovair.cadastro', JSON.stringify({ state: { email: 'e2e.teste@bovair.com.br', tipoCodigo: 'signup', enviadoEm: Date.now(), erros: 0 }, version: 1 })));

@@ -85,6 +85,11 @@
 
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
 
+- [ ] **1.7 Religar a proteção contra senhas vazadas (01/01/2027, antes do lançamento).** O aviso de segurança do
+      Supabase diz que ela está desligada, e o teste de senha vazada conseguiu criar 14 contas com `password123`.
+      Como: Supabase → Authentication → configurações de senha → ligar a opção de recusar senhas vazadas. Só você faz (é
+      segurança da conta). Depois, se quiser, eu apago as 14 contas falsas de teste (`...@exemplo-inexistente-bovair.com.br`).
+
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por
       hora, pode não entregar para pessoas de fora). **Jeito grátis, sem domínio e sem MEI: usar um Gmail.**
       1. Crie um Gmail só para o app (ex.: bovair.app@gmail.com) e ligue a verificação em 2 etapas.
