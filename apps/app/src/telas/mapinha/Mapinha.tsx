@@ -91,7 +91,7 @@ export function Mapinha() {
     if (!escolhidos.length) return navegar('/inicio', { replace: true });
     setSalvando(true);
     if (viagem) {
-      await colocarNaViagem(viagem.id, viagem.noites, escolhidos);
+      await colocarNaViagem(viagem.id, viagem.noites, escolhidos, { porSemEncaixe: true }); // escolha manual: o roteiro avisa
       return navegar(`/viagem/${viagem.id}?aba=roteiro`, { replace: true });
     }
     guardarPendentes(destino.id, escolhidos);

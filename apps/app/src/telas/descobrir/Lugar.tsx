@@ -1,5 +1,5 @@
 import { MapaGoogle } from '../../ui/mapaGoogle';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { Check } from '../../ui/check';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -25,7 +25,7 @@ import { useViajante } from '../../state/viajante';
 import { FotoLugar, useFotosEnviadas } from '../../ui/foto';
 import { Voltar } from '../../ui/pecas';
 import { Info } from '../../ui/info';
-import { abreNoPeriodo } from '../../lib/horario';
+import { abreNoPeriodo, encaixeNaViagem } from '../../lib/horario';
 import { feriadosDoDestino } from '../../lib/feriados';
 import { gastosDosLugares, type GastoLugar } from '../../lib/avaliacoes';
 import { Avaliacoes } from './Avaliacoes';
@@ -53,7 +53,10 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada, horar
       // Só viagens para a cidade deste lugar (e que ainda não acabaram).
       const editaveis = v.minhas.filter((x) => x.status === 'ativo' && x.papel !== 'leitor' && (!destinoId || x.destino_id === destinoId) && x.data_ida >= new Date(Date.parse(hoje) - x.noites * 864e5).toISOString().slice(0, 10));
       setViagens(editaveis);
-      if (!params.get('viagem') || !editaveis.some((x) => x.id === params.get('viagem'))) setViagem(editaveis[0]?.id ?? '');
+      // A viagem e o dia vêm do link (ex.: "Adicionar lugar no dia 2"); ao trocar de link na mesma ficha, seguem o novo.
+      const pedida = params.get('viagem');
+      setViagem(pedida && editaveis.some((x) => x.id === pedida) ? pedida : editaveis[0]?.id ?? '');
+      if (params.get('dia')) setDia(Number(params.get('dia')));
       setCarregou(true);
     });
   }, [params, sessao, destinoId]);
@@ -86,6 +89,14 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada, horar
   }
   const v = viagens.find((x) => x.id === viagem);
   const NOMES: Record<string, string> = { morning: 'Manhã', afternoon: 'Tarde', evening: 'Fim de tarde', night: 'Noite' };
+  // D-187: o horário entra na própria escolha (opções marcadas "fechado") e, se a escolha não dá, o botão principal
+  // já é a alternativa que dá. Sem horário conhecido, nada muda.
+  const h = horarioNaViagem(horario, v);
+  const fechadoNoDia = (n: number) => h !== null && slots.every((s) => h.abre(n, s) === false);
+  const conflito = h !== null && h.abre(dia, periodo) === false;
+  const alt = conflito && v ? encaixeNaViagem(horario, v.data_ida, v.noites, feriadosDoDestino(v.destino_id), { dia, periodo }, slots) : null;
+  const adicionar = (d: number, p: string, hora: string | null, ciente: boolean) => void adicionarItem(viagem, placeId, d, p, false, hora, false, ciente)
+    .then((ok) => { setMsg(ok ? 'Adicionado. O orçamento e o mapa já consideram este lugar.' : 'Não deu para adicionar. Confira se você pode editar esta viagem.'); if (ok) { setDia(d); setPeriodo(p); } });
   const sel = { ...{ display: 'block', width: '100%', boxSizing: 'border-box' as const, borderBottom: '2px solid var(--texto)', padding: '8px 0', font: "500 16px 'Inter'", background: 'transparent', color: 'var(--texto)' } };
   return (
     <div style={caixa}>
@@ -95,58 +106,64 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada, horar
           <select value={viagem} onChange={(e) => setViagem(e.target.value)} style={sel}>{viagens.map((x) => <option key={x.id} value={x.id}>{x.destino} · {x.data_ida.split('-').reverse().join('/')}</option>)}</select>
         </label>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Dia
-          <select value={dia} onChange={(e) => setDia(Number(e.target.value))} style={sel}>{Array.from({ length: (v?.noites ?? 0) + 1 }, (_, i) => <option key={i} value={i + 1}>Dia {i + 1}</option>)}</select>
+          <select value={dia} onChange={(e) => setDia(Number(e.target.value))} style={sel}>{Array.from({ length: (v?.noites ?? 0) + 1 }, (_, i) => <option key={i} value={i + 1}>Dia {i + 1}{fechadoNoDia(i + 1) ? ' · fechado' : ''}</option>)}</select>
         </label>
         <label style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>Quando
-          <select value={periodo} onChange={(e) => setPeriodo(e.target.value)} style={sel}>{slots.map((s) => <option key={s} value={s}>{NOMES[s]}</option>)}</select>
+          <select value={periodo} onChange={(e) => setPeriodo(e.target.value)} style={sel}>{slots.map((s) => <option key={s} value={s}>{NOMES[s]}{h?.abre(dia, s) === false ? ' · fechado' : ''}</option>)}</select>
         </label>
       </div>
-      <AbreNoDia horario={horario} v={v} dia={dia} periodo={periodo} nomes={NOMES} slots={slots} escolher={(d, p) => { setDia(d); setPeriodo(p); }} />
-      <button type="button" className="r-btn" onClick={() => void adicionarItem(viagem, placeId, dia, periodo).then((ok) => setMsg(ok ? 'Adicionado. O orçamento e o mapa já consideram este lugar.' : 'Não deu para adicionar. Confira se você pode editar esta viagem.'))}
-        style={{ width: '100%', height: '48px', marginTop: '10px', background: 'var(--amarelo)', font: "600 15px 'Inter'" }}>Adicionar no dia {dia}</button>
+      {alt && alt !== 'nenhum' ? (
+        <>
+          <button type="button" className="r-btn" onClick={() => adicionar(alt.dia, alt.periodo, alt.abre > ({ morning: 540, afternoon: 840, evening: 1080, night: 1260 } as Record<string, number>)[alt.periodo]! ? `${String(Math.floor(alt.abre / 60)).padStart(2, '0')}:${String(alt.abre % 60).padStart(2, '0')}` : null, false)}
+            style={{ width: '100%', height: '48px', marginTop: '10px', background: 'var(--amarelo)', font: "600 15px 'Inter'" }}>
+            Adicionar {alt.dia === dia ? `de ${NOMES[alt.periodo]!.toLowerCase()}` : `no dia ${alt.dia} (${DIA_SEMANA[alt.diaSemana]})`}
+          </button>
+          <button type="button" className="r-btn alvo-toque" onClick={() => adicionar(dia, periodo, null, true)} style={{ display: 'block', margin: '4px auto 0', color: 'var(--texto-sec)', fontWeight: 600 }}>Pôr no dia {dia} mesmo assim</button>
+        </>
+      ) : (
+        <>
+          {alt === 'nenhum' ? <p className="lugar-horario-fora" role="status">Não abre nos dias dessa viagem.</p> : null}
+          <button type="button" className="r-btn" onClick={() => adicionar(dia, periodo, null, conflito)}
+            style={{ width: '100%', height: '48px', marginTop: '10px', background: 'var(--amarelo)', font: "600 15px 'Inter'" }}>{alt === 'nenhum' ? 'Adicionar mesmo assim' : `Adicionar no dia ${dia}`}</button>
+        </>
+      )}
       {msg ? <div role="status" style={{ fontSize: '14px', marginTop: '6px', color: msg.startsWith('Adicionado') ? 'var(--verde)' : 'var(--vermelho)' }}>{msg} {msg.startsWith('Adicionado') ? <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${viagem}`)} style={{ color: 'var(--azul)', fontWeight: 600 }}>Ver a viagem</button> : null}</div> : null}
     </div>
   );
 }
 
-/**
- * 01/01/2027 (auditoria de horários): avisa na hora de escolher se o lugar não abre naquele dia e período e
- * sugere o período que dá. Sem horário confirmado não diz nada aqui (o aviso fica no roteiro, na hora certa).
- */
-function AbreNoDia({ horario, v, dia, periodo, nomes, slots, escolher }: { horario?: string | null; v?: Viagem; dia: number; periodo: string; nomes: Record<string, string>; slots: string[]; escolher: (dia: number, periodo: string) => void }) {
+const DIA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+/** Se o lugar abre em cada dia e período da viagem (D-187). null quando não há horário ou viagem. */
+function horarioNaViagem(horario: string | null | undefined, v: Viagem | undefined) {
   if (!horario || !v) return null;
-  const quando = (n: number) => {
-    const d = new Date(`${v.data_ida}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n - 1);
-    const data = d.toISOString().slice(0, 10);
-    return { dow: d.getUTCDay(), opc: { data, feriado: feriadosDoDestino(v.destino_id)(data) } };
+  const feriado = feriadosDoDestino(v.destino_id);
+  return {
+    abre: (n: number, periodo: string) => {
+      const d = new Date(`${v.data_ida}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n - 1);
+      const data = d.toISOString().slice(0, 10);
+      return abreNoPeriodo(horario, d.getUTCDay(), periodo, { data, feriado: feriado(data) });
+    },
   };
-  const q = quando(dia);
-  if (abreNoPeriodo(horario, q.dow, periodo, q.opc) !== false) return null;
-  // Outro período no mesmo dia; senão, o primeiro dia da viagem em que abre.
-  const dias = [dia, ...Array.from({ length: v.noites + 1 }, (_, i) => i + 1).filter((n) => n !== dia)];
-  let achou: { d: number; p: string } | null = null;
-  for (const n of dias) {
-    const qn = quando(n);
-    const p = [periodo, ...slots].find((s) => (n !== dia || s !== periodo) && abreNoPeriodo(horario, qn.dow, s, qn.opc));
-    if (p) { achou = { d: n, p }; break; }
-  }
-  const NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-  return (
-    <p className="parada-horario" role="status" style={{ margin: '8px 0 0' }}>
-      {achou ? <>{achou.d === dia ? 'Fechado nesse período.' : 'Fechado nesse dia.'} <button type="button" className="r-btn alvo-toque" onClick={() => escolher(achou!.d, achou!.p)} style={{ color: 'var(--azul)', fontWeight: 600 }}>
-        {achou.d === dia ? `Pôr de ${nomes[achou.p]?.toLowerCase()}` : `Pôr no dia ${achou.d} (${NOME[quando(achou.d).dow]})`}</button></> : 'Não abre nos dias dessa viagem.'}
-    </p>
-  );
 }
 
-/** Info com a origem e a data do horário (01/01/2027: requisito da auditoria de horários). */
-function FonteDoHorario({ b }: { b: Parameters<typeof origemDoHorario>[0] }) {
+/** Linha do horário na ficha: o próprio horário abre fonte, data e nota (D-187; antes, "Fonte do horário" à parte). */
+function HorarioDaFicha({ b }: { b: Parameters<typeof origemDoHorario>[0] }) {
+  const [aberto, setAberto] = useState(false);
+  const id = useId();
   const o = origemDoHorario(b);
-  if (!o) return null;
+  if (!b.horario) return null;
+  const texto = `${o?.tipo === 'visitacao' ? 'Visitas: ' : ''}${horarioLegivel(b.horario)}`;
+  if (!o) return <>{texto}</>;
   return (
-    <Info rotulo="Fonte do horário">
-      {o.url ? <a href={o.url} target="_blank" rel="noreferrer" style={{ color: 'var(--azul)' }}>{o.fonte}</a> : o.fonte}{o.em ? `, dado de ${o.em.split('-').reverse().join('/')}` : ''}. Pode mudar em feriados; confirme antes de ir.
-    </Info>
+    <>
+      <button type="button" className="r-btn lugar-horario-botao" aria-expanded={aberto} aria-controls={id} onClick={() => setAberto(!aberto)}>{texto}</button>
+      {aberto ? (
+        <span id={id} className="lugar-horario-detalhe">
+          {o.nota ? <>{o.nota} </> : null}
+          {o.url ? <a href={o.url} target="_blank" rel="noreferrer">{o.fonte}</a> : o.fonte}{o.em ? `, ${o.em.split('-').reverse().join('/')}` : ''}.{o.oficial ? '' : ' Pode ter mudado.'}
+        </span>
+      ) : null}
+    </>
   );
 }
 
@@ -309,7 +326,7 @@ function LugarDaBase() {
         <GastoDeQuemFoi placeId={id} comida={COMIDA.includes(b.categoria)} />
         <ul className="lugar-fatos">
           {preco ? fato(<IconeFicha d="M3 9V6h18v3a3 3 0 000 6v3H3v-3a3 3 0 000-6z" />, <b className={b.gratuito && !b.preco_min_centavos ? 'lugar-gratis' : undefined}>{preco}</b>) : null}
-          {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <>{horarioLegivel(b.horario)} <FonteDoHorario b={b} /></>) : null}
+          {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <><HorarioDaFicha b={b} /></>) : null}
           {b.melhor_horario ? fato(<IconeFicha d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />, `Melhor hora: ${b.melhor_horario}`) : null}
           {onde ? fato(<IconeFicha d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />, onde) : null}
           {b.cozinha ? fato(<IconeFicha d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3" />, b.cozinha) : null}

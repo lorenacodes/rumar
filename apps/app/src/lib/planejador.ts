@@ -44,7 +44,7 @@ export interface Lugar {
   endereco?: string | null;
   horario?: string | null;
   /** De onde veio o horário (01/01/2027). */
-  horarioOrigem?: { fonte: string; url: string | null; em: string | null } | null;
+  horarioOrigem?: import('./lugares').OrigemHorario | null;
   site?: string | null;
   osm?: string;
   /** Destino (id da tabela destinos). */

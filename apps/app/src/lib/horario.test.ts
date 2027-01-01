@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abertoEm, abreNoPeriodo, deTextoEmPortugues, faixasDoDia, fechadoDeVez, proximaAbertura, situacaoNaVisita } from './horario';
+import { abertoEm, abreNoPeriodo, deTextoEmPortugues, faixasDoDia, encaixeNaViagem, fechadoDeVez, proximaAbertura, situacaoNaVisita } from './horario';
 import { feriadoNacionalBR, feriadosDoDestino, pascoa } from './feriados';
 
 describe('abertoEm', () => {
@@ -144,4 +144,29 @@ describe('próxima abertura', () => {
     expect(proximaAbertura('Mo-Su 18:00-23:00', 2, 10 * 60)).toEqual({ dias: 0, abre: 18 * 60 });
   });
   it('sem horário: null', () => { expect(proximaAbertura(null, 2)).toBeNull(); });
+});
+
+describe('encaixe na viagem (D-187)', () => {
+  const nada = () => false;
+  // Viagem a Recife: sexta 18/06/2027, 4 noites (sex, sáb, dom, seg, ter).
+  it('teatro só de domingo: vai para o dia 3 à tarde, às 14h', () => {
+    expect(encaixeNaViagem('Su 14:00-17:00', '2027-06-18', 4, nada, { dia: 1, periodo: 'afternoon' })).toMatchObject({ dia: 3, periodo: 'afternoon', abre: 14 * 60 });
+  });
+  it('abre no dia preferido: fica nele', () => {
+    expect(encaixeNaViagem('Mo-Su 09:00-18:00', '2027-06-18', 4, nada, { dia: 2, periodo: 'afternoon' })).toMatchObject({ dia: 2, periodo: 'afternoon', abre: 14 * 60 });
+  });
+  it('bar que abre às 19h: vai para o fim de tarde, às 19h', () => {
+    expect(encaixeNaViagem('Mo-Su 19:00-02:00', '2027-06-18', 4, nada, { dia: 1, periodo: 'afternoon' })).toMatchObject({ dia: 1, periodo: 'evening', abre: 19 * 60 });
+  });
+  it('não abre em nenhum dia da viagem: nenhum', () => {
+    expect(encaixeNaViagem('We 10:00-16:00', '2027-06-18', 4, nada)).toBe('nenhum'); // sex a ter, sem quarta
+  });
+  it('sem horário ou ilegível: null (nunca vira fechado)', () => {
+    expect(encaixeNaViagem(null, '2027-06-18', 4, nada)).toBeNull();
+    expect(encaixeNaViagem('sunrise-sunset', '2027-06-18', 4, nada)).toBeNull();
+  });
+  it('feriado com "PH off" conta', () => {
+    // 15/11/2027 (segunda) é feriado; viagem só nesse dia.
+    expect(encaixeNaViagem('Mo-Su 09:00-18:00; PH off', '2027-11-15', 0, (d) => d === '2027-11-15')).toBe('nenhum');
+  });
 });

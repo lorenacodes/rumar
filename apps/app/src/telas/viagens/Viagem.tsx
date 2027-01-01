@@ -2,7 +2,7 @@ import { SalvosForaDoRoteiro } from './SalvosNaCidade';
 import { fotoNaMedida } from '../../lib/fotoCommons';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hojeLocal } from '../../lib/datas';
 import { OndeVouFicar } from './OndeVouFicar';
 import { hospedagensDeQuemFoi, type HospedagemRecomendada } from '../../lib/quemFoi';
@@ -25,14 +25,14 @@ import { calcular, faltaNoCusto, sugerirAjustes, textoFalta, type Precos } from 
 import { corDoDia, MapaPorDia } from '../../ui/MapaPorDia';
 import { agendaDoDia, porDoSol, textoHora, type ParadaAgenda } from '../../lib/agenda';
 import { feriadosDoDestino } from '../../lib/feriados';
-import { abertoEm, faixasDoDia, proximaAbertura } from '../../lib/horario';
+import { abertoEm, abreNoPeriodo, encaixeNaViagem, faixasDoDia } from '../../lib/horario';
 import { comprimento, melhorOrdem } from '../../lib/ordem';
 import { linkGoogleMaps, melhorAPe, modoDaRota, temposDosTrechos, textoMinutos, trechoEstimado, type Rota, type Trecho } from '../../lib/rotas';
 import { afinidade, distanciaKm, NOME_CATEGORIA, rotaMapa, textoDistancia, type Gosto, type Lugar, type Periodo } from '../../lib/planejador';
 import { minhasAmizades, type Amizade } from '../../lib/social';
 import {
   acompanhar, adicionarGasto, adicionarItem, informarHospedagem, marcarCafeIncluso, salvarHospedagem, hoteisLigados, atualizarViagem, buscarHoteis, carregarViagem, confirmarSugestao, convidar, escolherHotel,
-  marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, moverParaDia, mudarHora, reordenarDia, removerGasto, removerItem, trocarItem, outraOpcao, type Busca, type Item, type ViagemCompleta,
+  marcarFeito, montarRoteiro, nivelDaViagem, remontarSeRegrasMudaram, moverItem, moverParaDia, moverParaOHorario, manterApesarDoHorario, mudarHora, reordenarDia, removerGasto, removerItem, trocarItem, outraOpcao, type Busca, type Item, type ViagemCompleta,
   textoMotivo,
   apagarViagem,
   copiaRapida,
@@ -581,6 +581,13 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
     }, () => undefined);
     return () => { vivo = false; };
   }, [semFotoDaBase]);
+  // D-187: se o lugar abre no dia e hora da parada (false só quando o horário diz que está fechado).
+  const abreNaParada = (o: Lugar, dia: number, inicio: number) => {
+    const d = new Date(`${v.viagem.data_ida}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + dia - 1);
+    const data = d.toISOString().slice(0, 10);
+    const hd = ((inicio % 1440) + 1440) % 1440;
+    return abertoEm(o.horario, d.getUTCDay(), `${String(Math.floor(hd / 60)).padStart(2, '0')}:${String(hd % 60).padStart(2, '0')}`, 60, { data, feriado: feriadoDaViagem(data) }) !== false;
+  };
   const pedirOutra = async (it: Item, l: Lugar) => {
     setBuscandoOutra(it.id); setSemOutra(null);
     const aqui = await ondeEstou();
@@ -588,7 +595,8 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
     const ref = aqui && temCoord(l) && distanciaKm(aqui, l as { lat: number; lon: number }) <= 30 ? aqui : temCoord(l) ? (l as { lat: number; lon: number }) : null;
     const recusados = new Set(v.viagem.roteiro_tirados ?? []);
     const todos = lugaresDoDestino(destinoDe(v)).filter((o) => o.id !== l.id && !usados.has(o.id) && !recusados.has(o.id) && o.categoria === l.categoria);
-    const mesmoHorario = todos.filter((o) => o.slots.includes(it.periodo as Periodo));
+    const inicio = agendaDoItem.get(it.id);
+    const mesmoHorario = todos.filter((o) => o.slots.includes(it.periodo as Periodo) && (inicio === undefined || abreNaParada(o, it.dia, inicio)));
     const opcoes = (mesmoHorario.length ? mesmoHorario : todos)
       .map((o) => ({ o, km: ref && temCoord(o) ? distanciaKm(ref, o as { lat: number; lon: number }) : 99 }))
       // Perto primeiro (faixas de 1,5 km); dentro da faixa, o mais conhecido.
@@ -622,10 +630,10 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   const agenda = agendaDoDia(doDia.map(({ it, l }) => ({ l, periodo: it.periodo, hora: it.hora?.slice(0, 5) ?? null, minutos: tempoReal.get(l.id) ?? null })),
     doDia.slice(0, -1).map(({ l }, i) => { const t = trechos.get(`${l.id}>${doDia[i + 1]!.l.id}`); return t ? (melhorAPe(t) ? t.aPe : t.carro) : null; }), dowDia,
     { data: dataDia, ehFeriado: feriadosDoDestino(v.viagem.destino_id) });
-  // 01/01/2027 (auditoria de horários): quem viu o aviso e quis manter a parada assim não vê de novo (neste aparelho),
-  // a não ser que o horário da parada mude.
-  const [cientes, setCientes] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem('voalar.horario-ciente') ?? '{}') as Record<string, number>; } catch { return {}; } });
-  const manter = (id: string, inicio: number) => { const n = { ...cientes, [id]: inicio }; setCientes(n); try { localStorage.setItem('voalar.horario-ciente', JSON.stringify(n)); } catch { /* sem espaço */ } };
+  const agendaDoItem = new Map(doDia.map(({ it }, k) => [it.id, agenda[k]!.inicio]));
+  // D-187: "Manter apesar do horário" fica gravado na parada (vale para todos da viagem); aqui só a resposta imediata.
+  const [mantidos, setMantidos] = useState<Set<string>>(new Set());
+  const feriadoDaViagem = feriadosDoDestino(v.viagem.destino_id);
   const refSol = doDia.find(({ l }) => temCoord(l))?.l;
   const sol = refSol && clima?.fuso !== undefined ? porDoSol(refSol.lat as number, refSol.lon as number, dataDia, clima.fuso) : null;
   // O lugar ao ar livre onde a pessoa estará no pôr do sol ganha o destaque.
@@ -679,17 +687,23 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
           const precoReal = !/não confirmado|não informado/i.test(preco.texto);
           const motivos = grupo ? afinidade(l, grupo).motivos : [];
           const quem = paraQuem(v.pessoas, (Object.keys(GOSTO_TAG) as Gosto[]).filter((g) => GOSTO_TAG[g].some((t) => l.tags.includes(t))));
-          const alternativas = lugaresDoDestino(destinoDe(v)).filter((o) => !usados.has(o.id) && o.categoria === l.categoria && o.slots.includes(it.periodo as Periodo))
-            .map((o) => ({ o, km: temCoord(o) && temCoord(l) ? distanciaKm(o, l) : 9 })).sort((a, b) => a.km - b.km).slice(0, 4);
           const ag = agenda[i]!;
+          // D-187: trocar só por lugar que não esteja sabidamente fechado nesse dia e hora (sem horário conta como aberto).
+          const alternativas = lugaresDoDestino(destinoDe(v)).filter((o) => !usados.has(o.id) && o.categoria === l.categoria && o.slots.includes(it.periodo as Periodo) && abreNaParada(o, it.dia, ag.inicio))
+            .map((o) => ({ o, km: temCoord(o) && temCoord(l) ? distanciaKm(o, l) : 9 })).sort((a, b) => a.km - b.km).slice(0, 4);
           const hora = textoHora(ag.inicio);
+          const ciente = Boolean(it.horario_ciente) || mantidos.has(it.id);
+          // Com o bloco de conflito no cartão, a coluna só fica vermelha (o motivo não se repete).
+          const conflito = ag.horario.estado === 'fechado' && !ciente && !it.feito;
+          const marca = it.feito || conflito ? null : marcaDoHorario(ag, l, ciente);
           const ultimo = i === doDia.length - 1;
           return (
             <li key={it.id} style={{ display: 'grid', gridTemplateColumns: '56px 1fr', columnGap: '10px' }}>
               {/* Horário e linha do tempo */}
               <div style={{ position: 'relative' }}>
-                <div style={{ font: "700 14px/20px 'Inter'" }}>{hora}</div>
-                <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{l.categoria === 'gastronomia' || l.categoria === 'cafes' ? rotuloDoHorario(it, l) : `até ${textoHora(ag.fim)}`}</div>
+                <div style={{ font: "700 14px/20px 'Inter'", color: conflito ? '#B3261E' : undefined }}>{hora}</div>
+                {marca ? <div className={`parada-marca parada-marca--${marca.cor}`}>{marca.texto}</div>
+                  : <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{l.categoria === 'gastronomia' || l.categoria === 'cafes' ? rotuloDoHorario(it, l) : `até ${textoHora(ag.fim)}`}</div>}
                 <span aria-hidden="true" style={{ position: 'absolute', right: '-6px', top: '6px', width: '10px', height: '10px', borderRadius: '50%', background: it.feito ? 'var(--verde)' : 'var(--amarelo)', boxShadow: '0 0 0 3px var(--fundo)' }} />
                 {!ultimo ? <span aria-hidden="true" style={{ position: 'absolute', right: '-2px', top: '20px', bottom: '-6px', width: '2px', background: 'var(--linha)' }} /> : null}
               </div>
@@ -727,10 +741,19 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                   {/* 26/12 (fundadora): praia no roteiro lembra de ir pronto para o mar. */}
                   {i === iSol && sol !== null ? <div className="parada-sol"><IconeSol />{ag.fim < sol ? `Fique até ${textoHora(sol)}: pôr do sol daqui` : `Pôr do sol às ${textoHora(sol)} daqui`}</div> : null}
                   {ag.esperaAbrir && !ag.fechaAntes ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '6px' }}>Abre às {textoHora(ag.inicio)}.</div> : null}
-                  {cientes[it.id] !== ag.inicio && !it.feito ? (
-                    <AvisoHorario ag={ag} l={l} pode={pode} diaSemana={dowDia} data={dataDia}
-                      mudar={() => setEditando(it.id)} trocar={() => setTrocando(it.id)} manter={() => manter(it.id, ag.inicio)} />
-                  ) : null}
+                  {conflito ? (() => {
+                    // A saída em um toque: o dia e a hora em que o lugar abre, dentro da viagem (D-187).
+                    const enc = encaixeNaViagem(l.horario, v.viagem.data_ida, v.viagem.noites, feriadoDaViagem, { dia: it.dia, periodo: it.periodo });
+                    const alt = enc && enc !== 'nenhum' ? enc : null;
+                    const hhmm = alt ? `${String(Math.floor(alt.abre / 60)).padStart(2, '0')}:${String(alt.abre % 60).padStart(2, '0')}` : null;
+                    const rotulo = alt ? (alt.dia === it.dia ? `Ir às ${horaCurta(alt.abre)}` : `Ir ${artigo(DIA_CURTO[alt.diaSemana]!)} ${DIA_CURTO[alt.diaSemana]}, ${horaCurta(alt.abre)}`) : '';
+                    return (
+                      <AvisoHorario l={l} ag={ag} diaSemana={dowDia} data={dataDia} pode={pode} alternativa={alt ? { rotulo } : null}
+                        mover={() => alt && void executar(moverParaOHorario(it, alt.dia, alt.periodo, hhmm))}
+                        mudar={() => setEditando(it.id)}
+                        manter={() => { setMantidos((m) => new Set(m).add(it.id)); void manterApesarDoHorario(it); }} />
+                    );
+                  })() : null}
                   {l.tags.includes('beach') ? <div style={{ fontSize: '13px', lineHeight: '18px', fontWeight: 600, marginTop: '6px' }}>Vá de roupa de banho e leve toalha.</div> : null}
                   {/* 28/12 (organização): uma ação à mostra; o resto fica em "Mais". */}
                   <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
@@ -751,7 +774,13 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
                       <label style={{ ...acao, display: 'inline-flex', alignItems: 'center' }}>
                         <span className="visualmente-oculto">Mudar de dia</span>
                         <select value={dia} onChange={(e) => { try { localStorage.setItem(`dia-manual:${it.id}`, '1'); } catch { /* sem armazenamento */ } void executar(moverParaDia(it, Number(e.target.value))); }} style={{ border: 0, background: 'transparent', font: "600 13px 'Inter'", color: 'var(--texto)' }}>
-                          {Array.from({ length: v.viagem.noites + 1 }, (_, n) => <option key={n} value={n + 1}>Dia {n + 1}</option>)}
+                          {Array.from({ length: v.viagem.noites + 1 }, (_, n) => {
+                            // D-187: o mesmo "fechado" da ficha do lugar, para não levar a parada a um dia em que não abre.
+                            const d = new Date(`${v.viagem.data_ida}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n);
+                            const data = d.toISOString().slice(0, 10);
+                            const fecha = n + 1 !== dia && abreNoPeriodo(l.horario, d.getUTCDay(), it.periodo, { data, feriado: feriadoDaViagem(data) }) === false;
+                            return <option key={n} value={n + 1}>Dia {n + 1}{fecha ? ' · fechado' : ''}</option>;
+                          })}
                         </select>
                       </label>
                       <button type="button" className="r-btn" onClick={() => setTrocando(trocando === it.id ? null : it.id)} style={acao}>Trocar</button>
@@ -780,7 +809,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
           <BotaoContorno onClick={() => navegar(`/descobrir?d=${destinoDe(v) ?? ""}&viagem=${v.viagem.id}&dia=${dia}`)}>+ Adicionar lugar no dia {dia}</BotaoContorno>
         </div>
       ) : null}
-      {pode ? <SalvosForaDoRoteiro tripId={v.viagem.id} destinoId={v.viagem.destino_id ?? null} cidade={v.viagem.destino} noites={v.viagem.noites}
+      {pode ? <SalvosForaDoRoteiro tripId={v.viagem.id} destinoId={v.viagem.destino_id ?? null} cidade={v.viagem.destino} noites={v.viagem.noites} dataIda={v.viagem.data_ida}
         noRoteiro={v.itens.map((x) => x.place_id)} tirados={v.viagem.roteiro_tirados ?? []} recarregar={recarregar} /> : null}
       <div style={{ marginTop: '22px' }}>
       {v.viagem.destino_id ? <Experiencias destino={{ id: v.viagem.destino_id }} cidade={v.viagem.destino} preferencias={grupo ?? preferencias ?? null} titulo="Experiências para esta viagem" max={3} naViagem={pode ? { id: v.viagem.id, dia } : undefined} /> : null}
@@ -1558,52 +1587,66 @@ function Preparar({ j, temHospedagem, irPara }: { j: NonNullable<ReturnType<type
 }
 
 /**
- * 01/01/2027 (auditoria de horários, fundadora: "não adianta recomendar lugares se a pessoa chegar e encontrar fechado").
- * Um aviso por parada, o mais grave: fechado > fecha no meio da visita > feriado > horário não confirmado (só quando a
- * hora foge do comum: antes das 7h ou depois das 22h, fora de bares e casas noturnas). Nada sai do roteiro sozinho:
- * a pessoa muda o horário, troca o lugar ou mantém assim.
+ * Horário no roteiro (D-186, redesenhado em D-187 a pedido da fundadora: "não quero textos soltos").
+ * - O estado fica no próprio horário da parada (coluna da esquerda): "fechado", "fecha 17h", "feriado".
+ * - Só "fechado" ganha um bloco no cartão: o motivo curto (toque abre horário, fonte e nota) e a saída em um toque
+ *   ("Ir no domingo, 14h": dia e hora em que abre, dentro da viagem). "Manter" é escolha consciente, gravada para
+ *   todos da viagem; o aviso só volta se a parada mudar de dia ou de hora. Trocar já é o ícone do cartão.
+ * - Três graus: fechado confirmado (fonte oficial), provavelmente fechado (OpenStreetMap) e não confirmado (sem dado:
+ *   nunca vira fechado).
  */
-const NOME_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const DIA_CURTO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const artigo = (d: string) => (d === 'sábado' || d === 'domingo' ? 'no' : 'na');
+const horaCurta = (m: number) => (m % 60 ? `${Math.floor(m / 60) % 24}h${String(m % 60).padStart(2, '0')}` : `${Math.floor(m / 60) % 24}h`);
 
-/** "Fechado nesse horário. Abre às 18h." / "Não abre na sexta. Abre no domingo, 14h." (próxima abertura pela fonte). */
-function textoFechado(l: Lugar, diaSemana: number, data: string, inicio: number): string {
-  const depois = Math.min(inicio, 1439);
-  const p = proximaAbertura(l.horario, (diaSemana + Math.floor(inicio / 1440)) % 7, inicio >= 1440 ? inicio - 1440 : depois, { data });
-  if (!p) return 'Provavelmente fechado nesse horário.';
-  if (p.dias === 0) return `Fechado nesse horário. Abre às ${textoHora(p.abre)}.`;
-  const hoje = NOME_DIA[diaSemana]!;
-  const abreDia = NOME_DIA[(diaSemana + p.dias) % 7]!;
-  const artigo = (d: string) => (d === 'sábado' || d === 'domingo' ? 'no' : 'na');
-  const fechaHoje = (faixasDoDia(l.horario, diaSemana, { data }) ?? []).length === 0;
-  return `${fechaHoje ? `Não abre ${artigo(hoje)} ${hoje}` : 'Fechado nesse horário'}. Abre ${p.dias === 1 ? 'amanhã' : `${artigo(abreDia)} ${abreDia}`}, ${textoHora(p.abre)}.`;
+/** Rótulo curto sob a hora da parada (o indicador). null = nada a dizer. */
+export function marcaDoHorario(ag: ParadaAgenda, l: Lugar, ciente: boolean): { texto: string; cor: 'vermelho' | 'ambar' | 'cinza' } | null {
+  const h = ag.horario;
+  if (h.estado === 'fechado') return ciente ? { texto: 'fora do horário', cor: 'cinza' } : { texto: l.horarioOrigem?.tipo === 'visitacao' ? 'sem visita' : 'fechado', cor: 'vermelho' };
+  if (h.estado === 'fecha_antes' && h.fecha !== undefined) return { texto: `fecha ${horaCurta(h.fecha)}`, cor: 'ambar' };
+  if (h.feriadoSemRegra) return { texto: 'feriado', cor: 'ambar' };
+  const hd = ag.inicio % 1440;
+  if (h.estado === 'sem_dado' && (hd < 7 * 60 || hd >= 22 * 60) && l.categoria !== 'bares' && l.categoria !== 'entretenimento') return { texto: 'a confirmar', cor: 'cinza' };
+  return null;
 }
 
-function AvisoHorario({ ag, l, pode, diaSemana, data, mudar, trocar, manter }: { ag: ParadaAgenda; l: Lugar; pode: boolean; diaSemana: number; data: string; mudar: () => void; trocar: () => void; manter: () => void }) {
-  const h = ag.horario;
-  const horaDoDia = ag.inicio % 1440;
-  const foraDoComum = horaDoDia < 7 * 60 || horaDoDia >= 22 * 60;
-  const noturno = l.categoria === 'bares' || l.categoria === 'entretenimento';
-  const texto = h.estado === 'fechado' ? textoFechado(l, diaSemana, data, ag.inicio)
-    : h.estado === 'fecha_antes' && h.fecha !== undefined ? `Fecha às ${textoHora(h.fecha)}: dá ${Math.max(0, h.fecha - ag.inicio)} min de visita.`
-    : h.feriadoSemRegra ? 'Feriado: confirme o horário antes de ir.'
-    : h.estado === 'sem_dado' && foraDoComum && !noturno ? 'Horário não confirmado para essa hora.'
-    : null;
-  if (!texto) return null;
-  const grave = h.estado === 'fechado' || h.estado === 'fecha_antes';
+/** Motivo curto do conflito, com o grau de certeza. */
+function motivoFechado(l: Lugar, diaSemana: number, data: string, inicio: number): string {
   const o = l.horarioOrigem;
-  const origem = l.horario
-    ? <>{horarioLegivel(l.horario)}. Fonte: {o?.url ? <a href={o.url} target="_blank" rel="noreferrer" style={{ color: 'var(--azul)' }}>{o.fonte}</a> : o?.fonte ?? 'OpenStreetMap'}{o?.em ? `, dado de ${o.em.split('-').reverse().join('/')}` : ''}.</>
-    : <>Não temos o horário oficial deste lugar.{l.site ? <> Confira no <a href={l.site} target="_blank" rel="noreferrer" style={{ color: 'var(--azul)' }}>site dele</a>.</> : ' Confira no site ou telefone dele.'}</>;
+  const nada = (faixasDoDia(l.horario, diaSemana, { data }) ?? []).length === 0;
+  const dia = DIA_CURTO[diaSemana]!;
+  const quando = nada ? `${artigo(dia)} ${dia}` : `às ${horaCurta(inicio)}`;
+  if (o?.tipo === 'visitacao') return `Sem visita ${quando}`;
+  return o?.oficial ? `Fechado ${quando}` : `Provavelmente fechado ${quando}`;
+}
+
+function AvisoHorario({ l, ag, diaSemana, data, alternativa, pode, mover, mudar, manter }: {
+  l: Lugar; ag: ParadaAgenda; diaSemana: number; data: string; alternativa: { rotulo: string } | null; pode: boolean;
+  mover: () => void; mudar: () => void; manter: () => void;
+}) {
+  const [detalhe, setDetalhe] = useState(false);
+  const id = useId();
+  const o = l.horarioOrigem;
   return (
-    <div className={grave ? 'parada-fechada' : 'parada-horario'} role="note">
-      <span>{texto}<Info rotulo="Horário">{origem}</Info></span>
+    <div className="horario-conflito" role="group" aria-label="Horário">
+      <button type="button" className="r-btn horario-conflito-motivo" aria-expanded={detalhe} aria-controls={id} onClick={() => setDetalhe(!detalhe)}>
+        <IconeRelogio />{motivoFechado(l, diaSemana, data, ag.inicio)}
+      </button>
+      {detalhe ? (
+        <div id={id} className="horario-conflito-detalhe">
+          {l.horario ? <>{horarioLegivel(l.horario)}.</> : null}{o?.nota ? <> {o.nota}</> : null}
+          <span className="horario-conflito-fonte">{o?.url ? <a href={o.url} target="_blank" rel="noreferrer">{o.fonte}</a> : o?.fonte}{o?.em ? `, ${o.em.split('-').reverse().join('/')}` : ''}</span>
+        </div>
+      ) : null}
       {pode ? (
-        <span className="parada-horario-acoes">
-          <button type="button" className="r-btn" onClick={mudar}>Mudar horário</button>
-          {grave ? <button type="button" className="r-btn" onClick={trocar}>Trocar</button> : null}
-          <button type="button" className="r-btn" onClick={manter}>Manter</button>
-        </span>
+        <div className="horario-conflito-acoes">
+          {alternativa ? <button type="button" className="r-btn horario-conflito-ir" onClick={mover}>{alternativa.rotulo}</button>
+            : <button type="button" className="r-btn horario-conflito-ir" onClick={mudar}>Mudar horário</button>}
+          <button type="button" className="r-btn horario-conflito-manter" onClick={manter}>Manter</button>
+        </div>
       ) : null}
     </div>
   );
 }
+
+const IconeRelogio = () => <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;

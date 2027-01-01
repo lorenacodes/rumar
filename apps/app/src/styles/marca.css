@@ -813,3 +813,22 @@ html:not(.modo-design) .tela button.r-btn.vg-aba { white-space: nowrap; flex: no
 .parada-horario { display: flex; margin-top: 6px; font: 600 13px/18px 'Inter'; color: var(--ambar); }
 .parada-horario-acoes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 html:not(.modo-design) .parada-horario-acoes button.r-btn { min-height: 36px; padding: 0 !important; font: 700 13px 'Inter'; color: var(--azul); background: none; }
+
+/* Horário no roteiro (D-187): indicador sob a hora da parada e bloco de conflito com a saída em um toque. */
+.parada-marca { font: 600 12px/16px 'Inter', sans-serif; }
+.parada-marca--vermelho { color: #B3261E; }
+.parada-marca--ambar { color: var(--ambar); }
+.parada-marca--cinza { color: var(--texto-sec); }
+.horario-conflito { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #FBEDEA; }
+.horario-conflito-motivo { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; font: 700 14px/18px 'Inter', sans-serif; color: #8F1F17; text-align: left; }
+.horario-conflito-detalhe { margin: 2px 0 4px; font: 400 13px/18px 'Inter', sans-serif; color: var(--texto); }
+.horario-conflito-fonte { display: block; margin-top: 2px; font-size: 12px; color: var(--texto-sec); }
+.horario-conflito-fonte a { color: inherit; }
+.horario-conflito-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+.horario-conflito-ir { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--azul); color: #fff; font: 700 14px 'Inter', sans-serif; }
+.horario-conflito-manter { min-height: 40px; padding: 0 4px; color: var(--texto-sec); font: 600 14px 'Inter', sans-serif; }
+/* Ficha do lugar (D-187): o horário abre a fonte; fora dos dias da viagem, uma linha. */
+.lugar-horario-botao { padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+.lugar-horario-detalhe { display: block; margin-top: 4px; font: 400 13px/18px 'Inter', sans-serif; color: var(--texto-sec); }
+.lugar-horario-detalhe a { color: var(--azul); }
+.lugar-horario-fora { margin: 8px 0 0; font: 600 14px/19px 'Inter', sans-serif; color: var(--ambar); }

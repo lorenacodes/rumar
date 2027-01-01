@@ -240,3 +240,35 @@ export function proximaAbertura(horario: string | null | undefined, diaSemana: n
   }
   return null;
 }
+
+export type Encaixe = { dia: number; periodo: string; abre: number; data: string; diaSemana: number };
+/**
+ * Onde o lugar cabe na viagem (D-187): o dia e o período mais próximos do preferido em que ele abre (ao menos 60 min
+ * seguidos). 'nenhum' = o horário que temos diz que não abre em nenhum dia/período da viagem; null = não sabemos
+ * (horário ausente ou ilegível: nunca vira "fechado"). `abre`: minuto em que dá para começar (início do período ou a
+ * abertura, o que vier depois). Usado ao montar o roteiro, ao pôr salvos, na página do lugar e no aviso do roteiro.
+ */
+export function encaixeNaViagem(horario: string | null | undefined, dataIda: string, noites: number, ehFeriado: (data: string) => boolean,
+  prefere: { dia?: number; periodo?: string } = {}, periodos: string[] = ['afternoon', 'morning', 'evening', 'night']): Encaixe | 'nenhum' | null {
+  if (!horario) return null;
+  const total = Math.max(1, noites + 1);
+  const d0 = prefere.dia && prefere.dia >= 1 && prefere.dia <= total ? prefere.dia : 1;
+  const dias = Array.from({ length: total }, (_, i) => i + 1).sort((a, b) => Math.abs(a - d0) - Math.abs(b - d0) || a - b);
+  const ordem = [...new Set([...(prefere.periodo ? [prefere.periodo] : []), ...periodos])];
+  let soubeAlgo = false;
+  for (const dia of dias) {
+    const dt = new Date(`${dataIda}T12:00:00Z`); dt.setUTCDate(dt.getUTCDate() + dia - 1);
+    const data = dt.toISOString().slice(0, 10); const dow = dt.getUTCDay();
+    const opc = { data, feriado: ehFeriado(data) };
+    for (const periodo of ordem) {
+      const r = abreNoPeriodo(horario, dow, periodo, opc);
+      if (r === null) continue;
+      soubeAlgo = true;
+      if (!r) continue;
+      const [ini, fim] = JANELA[periodo]!;
+      const faixa = (faixasDoDia(horario, dow, opc) ?? []).find(([a, b]) => b - Math.max(a, ini) >= 60 && Math.max(a, ini) < fim);
+      return { dia, periodo, abre: faixa ? Math.max(faixa[0], ini) : ini, data, diaSemana: dow };
+    }
+  }
+  return soubeAlgo ? 'nenhum' : null;
+}
