@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSessao } from '../../conta/servico';
 import { nomeLugar } from '../../lib/nomeLugar';
 
+import { CoracaoDestino } from '../../ui/coracaoDestino';
 import { rotaCidadeComVoo, type DestinoVoo } from '../../lib/paraOndeDa';
 import { supabase } from '../../lib/supabase';
 import { fotoDoDestino } from '../../lib/storyViagem';
@@ -215,12 +216,15 @@ export function CabeEmQuanto({ lista, fotos, saida, inicial, fora }: { lista: De
       {cabe.length ? (
         <div role="list" className="fileira perto-fileira">
           {cabe.slice(0, 12).map((c) => (
-            <button key={c.destino.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(rotaCidadeComVoo(c.destino.id, c.voo))} aria-label={`${c.destino.nome}, ida e volta ${reais(c.voo.preco)}`}>
-              <FotoMini url={fotos.get(c.destino.id)?.url ?? null} className="perto-foto" />
-              <b>{c.destino.nome}</b>
-              <small className="cabe-preco">Ida e volta {reais(c.voo.preco)}</small>
-              <small>Em {new Date(`${c.voo.ida}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small>
-            </button>
+            <div key={c.destino.id} role="listitem" className="cartao-com-coracao">
+              <button type="button" className="r-btn perto-cartao" onClick={() => navegar(rotaCidadeComVoo(c.destino.id, c.voo))} aria-label={`${c.destino.nome}, ida e volta ${reais(c.voo.preco)}`}>
+                <FotoMini url={fotos.get(c.destino.id)?.url ?? null} className="perto-foto" />
+                <b>{c.destino.nome}</b>
+                <small className="cabe-preco">Ida e volta {reais(c.voo.preco)}</small>
+                <small>Em {new Date(`${c.voo.ida}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small>
+              </button>
+              <CoracaoDestino destino={c.destino} sobreFoto className="coracao-no-cartao" />
+            </div>
           ))}
         </div>
       ) : null}

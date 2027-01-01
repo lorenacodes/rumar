@@ -15,10 +15,13 @@ import { destinoPorId, destinoPorNome } from '../../lib/lugares';
 import { climaDaViagem, textoDoDia } from '../../lib/clima';
 import { cancelarExclusao, estadoExclusao, estadoNovidades, responderNovidades } from '../../lib/privacidade';
 import { favoritar, meusFavoritos, minhasAmizades, type Favorito } from '../../lib/social';
+import { recarregarQueroConhecer } from '../../lib/queroConhecer';
 import { meuUsuario } from '../../lib/usuario';
 import { lugarPorId } from '../../lib/catalogo';
 import { useViajante } from '../../state/viajante';
 import { hojeISO } from '../viagens/jornada';
+import { hojeLocal } from '../../lib/datas';
+import { minhasCidadesVisitadas } from '../../lib/cidadesVisitadas';
 import { carregarViagem, listarViagens, textoMotivo, type Viagem } from '../../lib/viagens';
 import { Abas } from '../../ui/abas';
 import { curiosidades } from '../../lib/curiosidades';
@@ -325,8 +328,29 @@ export function BotaoFavoritos({ quantos, sessao }: { quantos: number; sessao: b
 function PainelFavoritos({ sessao, aoFechar }: { sessao: boolean; aoFechar: () => void }) {
   const navegar = useNavigate();
   const [favs, setFavs] = useState<Favorito[] | null>(null);
-  useEffect(() => { if (sessao) void meusFavoritos().then(setFavs); else setFavs([]); }, [sessao]);
-  const abrir = (f: Favorito) => { aoFechar(); navegar(f.destino_id ? `/cidade/${f.destino_id}` : `/descobrir?q=${encodeURIComponent(f.nome)}`); };
+  // 01/01/2027 (integração): destino que já virou viagem abre a viagem ("Viagem em 22/04"); cidade onde a pessoa já
+  // esteve diz "Você já foi". Continua na lista (foi ela que marcou); só deixa de parecer uma vontade sem próximo passo.
+  const [viagemDe, setViagemDe] = useState<Map<string, { id: string; ida: string }>>(new Map());
+  const [foi, setFoi] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!sessao) { setFavs([]); return; }
+    void meusFavoritos().then(setFavs);
+    const hoje = hojeLocal();
+    void listarViagens().then((v) => setViagemDe(new Map(v.minhas.filter((x) => x.destino_id && x.data_ida >= hoje)
+      .sort((a, b) => a.data_ida.localeCompare(b.data_ida)).reverse().map((x) => [x.destino_id!, { id: x.id, ida: x.data_ida }]))));
+    void minhasCidadesVisitadas().then((c) => setFoi(new Set(c.map((x) => x.id)))).catch(() => undefined);
+  }, [sessao]);
+  const abrir = (f: Favorito) => {
+    aoFechar();
+    const v = f.destino_id ? viagemDe.get(f.destino_id) : undefined;
+    navegar(v ? `/viagem/${v.id}` : f.destino_id ? `/cidade/${f.destino_id}` : `/descobrir?q=${encodeURIComponent(f.nome)}`);
+  };
+  const linha = (f: Favorito) => {
+    const v = f.destino_id ? viagemDe.get(f.destino_id) : undefined;
+    if (v) return `Viagem em ${v.ida.slice(8, 10)}/${v.ida.slice(5, 7)}`;
+    if (f.destino_id && foi.has(f.destino_id)) return 'Você já foi';
+    return f.regiao ?? f.pais;
+  };
   return (
     <div className="fav-fundo" onClick={aoFechar}>
       <div role="dialog" aria-label="Meus favoritos" className="fav-painel" onClick={(e) => e.stopPropagation()}>
@@ -337,7 +361,7 @@ function PainelFavoritos({ sessao, aoFechar }: { sessao: boolean; aoFechar: () =
               <li key={f.chave}>
                 <button type="button" className="r-btn fav-cartao" onClick={() => abrir(f)} aria-label={`Abrir ${f.nome}`}>
                   <span className="fav-foto">{f.destino_id ? <FotosQuePassam destinoId={f.destino_id} nome={f.nome} /> : <FotoDestino nome={f.nome} credito={false} />}</span>
-                  <span className="fav-nome"><b>{f.nome}</b><small>{f.regiao ?? f.pais}</small></span>
+                  <span className="fav-nome"><b>{f.nome}</b><small>{linha(f)}</small></span>
                 </button>
               </li>
             ))}
@@ -450,7 +474,7 @@ export function Inicio() {
     if (!l.length) return;
     localStorage.removeItem(CHAVE_QUERO);
     const pais = (c: string | null) => ({ BR: 'Brasil', PT: 'Portugal', FR: 'França', IT: 'Itália', ES: 'Espanha', AR: 'Argentina', CL: 'Chile', UY: 'Uruguai', GB: 'Reino Unido', US: 'Estados Unidos' } as Record<string, string>)[(c ?? '').toUpperCase()] ?? c ?? '';
-    void Promise.all(l.map((d) => favoritar({ chave: `${d.nome}|${pais(d.pais)}`, nome: d.nome, regiao: d.regiao, pais: pais(d.pais), destino_id: d.id }, true))).then(() => meusFavoritos().then(setFavs));
+    void Promise.all(l.map((d) => favoritar({ chave: `${d.nome}|${pais(d.pais)}`, nome: d.nome, regiao: d.regiao, pais: pais(d.pais), destino_id: d.id }, true))).then(() => { recarregarQueroConhecer(); return meusFavoritos().then(setFavs); });
   }, [sessao]);
   if (vaiParaViagens) return <Navigate to="/pessoa/eu" replace />;
   // Sessão ainda carregando, mas há conta guardada: espera em vez de desenhar (e baixar fotos) o Início sem conta.

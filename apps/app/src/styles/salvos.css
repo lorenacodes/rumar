@@ -1,0 +1,15 @@
+/* "Salvos nesta cidade" (telas/viagens/SalvosNaCidade.tsx), 01/01/2027. */
+.salvos-cidade { margin: 14px 0 0; padding: 14px 16px 16px; border-radius: 20px; background: var(--superficie, #F4ECE4); }
+.salvos-cidade h3 { margin: 0 0 10px; font: 700 16px/21px 'Inter', sans-serif; color: var(--texto); }
+.salvos-cidade-lista { display: flex; flex-direction: column; gap: 8px; }
+.salvos-cidade-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 10px 6px 6px; border-radius: 14px; background: #fff; text-align: left; color: var(--texto); border: 1.5px solid transparent; }
+.salvos-cidade-item.sim { border-color: #C8553D; }
+.salvos-cidade-foto { flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #F3E3D6, #EAD2C1); }
+.salvos-cidade-foto img { width: 100%; height: 100%; object-fit: cover; }
+.salvos-cidade-nome { flex: 1; min-width: 0; font: 600 15px/19px 'Inter', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.salvos-cidade-marca { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #CDBFB2; font-size: 20px; }
+.salvos-cidade-item.sim .salvos-cidade-marca { background: #C8553D; border-color: #C8553D; }
+.salvos-cidade-acao { margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 16px 'Inter', sans-serif; }
+.salvos-cidade-acao:disabled { opacity: .5; }
+.salvos-cidade h3 + .salvos-cidade-sub { margin: -6px 0 10px; font: 400 14px/18px 'Inter', sans-serif; color: #6E5F52; }
+.salvos-cidade-feito { margin: 14px 0 0; font: 600 15px/20px 'Inter', sans-serif; color: var(--verde, #2E7D4F); }

@@ -1966,3 +1966,18 @@ ver uma cidade com passagem -> viagem criada (o caminho central do produto).
 - Preço não vai na data repassada: é "o menor visto"; o preço da data é buscado de novo no planejamento.
 Medido (e2e.ana, Descobrir -> cartão de passagem, versão anterior x nova): 6 toques e 4 telas até "Criar viagem"
 (7 escolhendo o orçamento) -> 3 toques e 1 tela, com orçamento e data já preenchidos.
+
+## Salvos que viram roteiro e coração nos cartões de passagem (01/01/2027)
+- **Lugares salvos entram com controle.** Antes, ao criar a viagem, todos os "Quero ir" da cidade (e o "+" da cidade)
+  entravam no roteiro sem a pessoa ver. Agora o resumo mostra "Seus salvos em <cidade>", todos marcados; um toque tira.
+  Só os marcados entram.
+- **Aba Roteiro:** os salvos da cidade que ainda não estão no roteiro aparecem com "Pôr N no roteiro". Some quando todos
+  já estão. Não mostra o que a pessoa tirou do roteiro (ela já decidiu). Nada repete (colocarNaViagem confere).
+- **Coração nos cartões de passagem** (Descobrir e Hoje): mesma lista de destinos favoritos (favorite_destinations),
+  sem segundo sistema. Cidade, cartões, Início/perfil e "Quando dá para ir" usam a mesma tabela. Sem conta: não grava
+  e mostra "Crie uma conta para guardar destinos." com Criar conta e Entrar.
+- **Destino desejado que virou viagem:** em "Destinos que curti" mostra "Viagem em DD/MM" e abre a viagem. Cidade onde
+  a pessoa já esteve mostra "Você já foi". Continuam na lista: foi ela que marcou; tirar sozinho seria perder dado dela.
+- Passos: guardar um destino visto numa passagem: abrir a cidade + coração + voltar (3) -> 1 toque no cartão.
+  Pôr no roteiro um salvo que ficou de fora: "+ Adicionar lugar", procurar no Descobrir, adicionar (3 ou mais, e
+  lembrar o nome) -> 1 toque.

@@ -12,9 +12,7 @@ import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { Voltar } from '../../ui/pecas';
 import { Info } from '../../ui/info';
 import { Check } from '../../ui/check';
-import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
-import { useSessao } from '../../conta/servico';
-import { favoritar, meusFavoritos } from '../../lib/social';
+import { CoracaoDestino } from '../../ui/coracaoDestino';
 import '../../styles/mapinha.css';
 import '../../styles/cidade.css';
 
@@ -44,23 +42,8 @@ export function Cidade() {
   const [viagem, setViagem] = useState<Viagem | null>(null);
   const [noRoteiro, setNoRoteiro] = useState<Set<string>>(new Set());
   const [filtro, setFiltro] = useState<TipoMapinha | 'todos'>('todos');
-  // 01/01/2027 (integração): "Quero conhecer" direto na cidade. A marca alimenta o Início, o Descobrir, o "Quando dá
-  // para ir" e a ideia do "Planejar nova viagem" (mesma lista de destinos favoritos).
-  const sessao = useSessao();
-  const [quero, setQuero] = useState(false);
-  useEffect(() => {
-    if (!sessao) return;
-    let vivo = true;
-    void meusFavoritos().then((fs) => { if (vivo) setQuero(fs.some((f) => f.destino_id === id)); }).catch(() => undefined);
-    return () => { vivo = false; };
-  }, [id, sessao]);
-  const alternarQuero = () => {
-    if (!destino) return;
-    const sim = !quero;
-    setQuero(sim);
-    const pais = NOME_PAIS[destino.pais] ?? destino.pais;
-    void favoritar({ chave: `${destino.nome}|${pais}`, nome: destino.nome, regiao: destino.regiao, pais, destino_id: destino.id }, sim).catch(() => setQuero(!sim));
-  };
+  // 01/01/2027 (integração): "Quero conhecer" direto na cidade. Mesma lista de destinos favoritos do Início, do
+  // Descobrir (cartões de passagem), do "Quando dá para ir" e da ideia do "Planejar nova viagem" (lib/queroConhecer).
   const [todos, setTodos] = useState(false);
 
   useEffect(() => {
@@ -210,9 +193,9 @@ export function Cidade() {
       <div className="cidade-rodape">
         {!viagem && comPassagem ? <small className="cidade-rodape-data">Com a passagem vista: ida {idaVista!.split('-').reverse().slice(0, 2).join('/')}, {noitesVistas} {noitesVistas === 1 ? 'noite' : 'noites'}</small> : null}
         <div className="cidade-rodape-acoes">
-        {sessao && destino && !viagem ? <CoracaoQueroIr marcado={quero} aoTocar={alternarQuero} nome={destino.nome} tamanho={52} /> : null}
+        {destino && !viagem ? <CoracaoDestino destino={destino} tamanho={52} className="cidade-coracao" /> : null}
         <button type="button" className="r-btn mapinha-acao" onClick={planejar}>
-          {viagem ? 'Abrir minha viagem' : escolhidos.length ? 'Montar minha viagem' : sessao && destino ? 'Planejar viagem' : `Planejar viagem para ${nome || 'cá'}`}
+          {viagem ? 'Abrir minha viagem' : escolhidos.length ? 'Montar minha viagem' : destino ? 'Planejar viagem' : `Planejar viagem para ${nome || 'cá'}`}
           {escolhidos.length ? <span key={escolhidos.length} className="mapinha-cont">{escolhidos.length}</span> : null}
         </button>
         </div>

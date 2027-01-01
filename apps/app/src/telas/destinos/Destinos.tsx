@@ -6,6 +6,7 @@ import DESTINOS from '../../dados/destinos.json';
 import { NOME_PAIS, rotuloDestino } from '../../lib/lugares';
 import { EscolherDestino } from '../../ui/escolherDestino';
 import { favoritar, meusFavoritos, type Favorito } from '../../lib/social';
+import { recarregarQueroConhecer } from '../../lib/queroConhecer';
 import { BotaoPrincipal, Rodape, Voltar } from '../../ui/pecas';
 import { Rotulo } from '../viagens/comum';
 import { DESTINOS_COM_FOTO, FotoDestino } from '../../ui/foto';
@@ -27,6 +28,7 @@ export function Destinos({ primeiraVez = false }: { primeiraVez?: boolean }) {
     const sim = !tem(f.chave);
     setFavs((x) => (sim ? [...x, f] : x.filter((y) => y.chave !== f.chave)));
     await favoritar(f, sim);
+    recarregarQueroConhecer();
   };
   // 26/12: a fundadora pediu fotos, não uma lista de nomes. Só entram os destinos com foto boa.
   const populares = (DESTINOS as { destinos: { nome: string; pais: string; foto?: string | null }[] }).destinos

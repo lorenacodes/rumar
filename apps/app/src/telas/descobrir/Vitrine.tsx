@@ -11,6 +11,7 @@ import type { CategoriaLugar } from '../../lib/lugares';
 import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
+import { CoracaoDestino } from '../../ui/coracaoDestino';
 import { Info } from '../../ui/info';
 import { adicionarItem, listarViagens } from '../../lib/viagens';
 import { hojeLocal } from '../../lib/datas';
@@ -308,7 +309,8 @@ function FileiraCartoes({ f }: { f: Fileira }) {
       <p>{f.sub}{f.info ? <Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{f.info}</Info> : null}</p>
       <div role="list" className="fileira perto-fileira">
         {f.itens.filter((c) => !falhou.has(c.id)).map((c) => (
-          <button key={c.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(c.rota ?? `/lugar/${c.id}`)}
+          <div key={c.id} role="listitem" className="cartao-com-coracao">
+          <button type="button" className="r-btn perto-cartao" onClick={() => navegar(c.rota ?? `/lugar/${c.id}`)}
             aria-label={[c.nome, c.selo, c.linha].filter(Boolean).join(', ')}>
             {c.foto ? <FotoMini url={c.foto} className="perto-foto" aoFalhar={() => setFalhou((x) => new Set(x).add(c.id))} /> : (
               // Premiado sem foto ainda: vira medalha com o prêmio (nada de foto inventada).
@@ -321,6 +323,9 @@ function FileiraCartoes({ f }: { f: Fileira }) {
             {c.foto && c.selo ? <small className="selo-linha">{c.selo}</small> : null}
             {c.linha ? <small className="vit-linha">{c.linha}</small> : c.categoria ? <small>{CATEGORIAS_LUGAR[c.categoria].nome}</small> : null}
           </button>
+          {/* 01/01/2027: nos cartões de passagem (o id é de cidade), o coração guarda o destino sem abrir a cidade. */}
+          {f.chave === 'passagens' ? <CoracaoDestino destino={{ id: c.id, nome: c.nome }} sobreFoto className="coracao-no-cartao" /> : null}
+          </div>
         ))}
       </div>
     </section>

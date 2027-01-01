@@ -120,3 +120,16 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   escolhe (`faixaDaPessoa`). Se ela digita um valor total, o nível volta a seguir o valor (`faixaEf`, D-030);
   o rascunho guarda só a faixa escolhida por ela.
 - Coração da cidade: `favorite_destinations` (mesma lista do Início/Descobrir), só com sessão e sem viagem.
+
+## Destinos desejados e salvos no roteiro (01/01/2027)
+- `lib/queroConhecer.ts`: cópia única em memória de `favorite_destinations` (via `meusFavoritos`/`favoritar`), com
+  `useSyncExternalStore`. `useQueroConhecer(destino)` diz se está marcado; `alternarQueroConhecer` muda na hora e grava
+  o último estado, um pedido por vez por destino (toques seguidos não duplicam; falha volta o coração). Acha o destino
+  por `destino_id` ou pela chave `nome|país` das favoritas antigas. Logout limpa. Outras telas que gravam favoritos
+  (Destinos, Início) chamam `recarregarQueroConhecer()`. `favoritar` agora devolve se gravou.
+- `ui/coracaoDestino.tsx`: o coração (ui/CoracaoQueroIr) + barra "Crie uma conta" para quem não tem conta. Nos cartões,
+  o coração é irmão do botão do cartão (`.cartao-com-coracao`), nunca botão dentro de botão.
+- `lib/mapinha.ts`: `queroIrNaCidade` junta salvos do banco e do aparelho (vale sem conta) e traz a foto;
+  `verPendentes` lê o "+" da cidade sem apagar.
+- `telas/viagens/SalvosNaCidade.tsx`: lista com seleção (`role=checkbox`), usada no resumo da nova viagem e, como
+  `SalvosForaDoRoteiro`, na aba Roteiro. Teste: `tools/e2e/salvos-no-roteiro.mjs` (limpa o que cria na conta e2e.ana).
