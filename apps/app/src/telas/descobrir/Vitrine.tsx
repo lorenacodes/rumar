@@ -503,7 +503,7 @@ export function Vitrine() {
           <p>Sem conexão agora.</p>
           <button type="button" className="r-btn" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</button>
         </div>
-      ) : <div className="mural-esqueleto" aria-label="Carregando" />}
+      ) : <div className="mural-esqueleto" role="status" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
     </div>
   );

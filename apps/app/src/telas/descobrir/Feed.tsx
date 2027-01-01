@@ -308,7 +308,7 @@ export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = nul
       </div>
       ) : null}
       <Mosaico itens={posts} chave={(p) => p.id} render={(p) => <Postal p={p} cidade={destino.nome} aoAbrir={() => aoAbrir(p.id)} viagemDoDestino={viagemDoDestino} />} />
-      {carregando ? <div className="mural-esqueleto" aria-label="Carregando mais lugares" /> : null}
+      {carregando ? <div className="mural-esqueleto" role="status" aria-label="Carregando mais lugares" /> : null}
       <div ref={fundo} style={{ height: '1px' }} />
       {fim && !carregando ? (
         <p style={{ fontSize: '13px', lineHeight: '18px', color: 'var(--texto-sec)', textAlign: 'center', margin: '16px 0 0' }}>

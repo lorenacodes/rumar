@@ -284,7 +284,7 @@ export function Descobrir() {
                 {/* 29/12 (fundadora): as cartas de arrastar abrem só pelo botão ao lado da busca. */}
                 <div className="cartas-cheia">
                   <span className="cartas-cheia-voltar"><Voltar rotulo="Descobrir" sobreFoto aoTocar={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('arrastar'); return n; }, { replace: false })} /></span>
-                  {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}</div>
+                  {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" role="status" aria-label="Carregando lugares" />}</div>
               </>
             ) : (
               <>
