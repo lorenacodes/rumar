@@ -1913,3 +1913,12 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - Pedido da fundadora: com Bolso "Pouco", o "Hoje" mostrava passagem de R$ 10.814. Agora só cidades com ida e
   volta dentro do bolso: Pouco até R$ 1.500, No meio até R$ 4.000, Sem limite sem teto (por pessoa). Se nada
   couber, as 3 mais baratas. História e passeio grátis do "Hoje" também vêm só dessas cidades.
+
+## 01/01/2027 — "Hoje no voalar": uma foto por vez, com o motivo de ir
+- Pedido da fundadora: uma foto grande passando de cada vez, com o preço da passagem e "por que eu viajaria para
+  conhecer esse lugar". Sem a caixa escura: título como as outras seções, foto 4:5, pontinhos, passa sozinha a cada
+  5 s (para quando a pessoa mexe; sem movimento com "reduzir movimento"). Até 5 lugares, um por cidade.
+- Motivo = trecho da Wikipédia já gravado (`lugares.porque`), mostrado como está, com a fonte no (i). Só entra o que
+  responde à pergunta (`lib/motivoDeViagem.ts`): alcance amplo (mundo, Brasil, América Latina, UNESCO,
+  cartão-postal); fora texto local ("do bairro"), cortado, com negação, e tipos que ninguém viaja para ver (ponte,
+  prédio, estádio, estação, rua...). Com menos de 3 cidades com motivo, volta o trio antigo.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSessao } from '../../conta/servico';
 import { nomeLugar } from '../../lib/nomeLugar';
@@ -9,6 +9,7 @@ import { fotoDoDestino } from '../../lib/storyViagem';
 import { linkOnibus } from '../../lib/voos';
 import { useViajante } from '../../state/viajante';
 import { FotoMini } from '../../ui/fotoMini';
+import { enderecosDaFoto } from '../../lib/fotoCommons';
 import { Info } from '../../ui/info';
 
 /**
@@ -23,7 +24,8 @@ const FONTE = 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a to
 const dia = Math.floor(Date.now() / 864e5);
 
 type Foto = { url: string } | null;
-export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string; cidade?: string | null; destino?: string | null };
+export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string; cidade?: string | null; destino?: string | null;
+  /** Por que vale (trecho da Wikipédia gravado na base, com link); nunca inventado. */ motivo?: string | null; motivoUrl?: string | null; gratis?: boolean; preco?: number | null };
 
 /**
  * Passagens que combinam com o bolso (01/01/2027, fundadora: "bolso Pouco e oferece um destino de R$ 10 mil").
@@ -45,7 +47,7 @@ export function voosNoBolso<T extends { voo: { preco: number } }>(lista: T[] | n
  * só volta a mostrar um item depois que todos daquele tipo já passaram. Dois do mesmo lugar no mesmo dia, nunca.
  */
 type Memoria = { dia: number; hoje: string[]; vistos: string[] };
-export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>, historias: ItemHoje[], gratis: ItemHoje[]): ItemHoje[] {
+export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>, historias: ItemHoje[], gratis: ItemHoje[], motivos: ItemHoje[] = []): ItemHoje[] {
   let m: Memoria = { dia, hoje: [], vistos: [] };
   try { m = { ...m, ...(JSON.parse(localStorage.getItem('voalar.hoje') ?? '{}') as Partial<Memoria>) }; } catch { /* começa do zero */ }
   if (m.dia !== dia) m = { dia, hoje: [], vistos: [...m.vistos, ...m.hoje].slice(-400) };
@@ -70,6 +72,20 @@ export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>
     m.hoje.push(i.id);
     return i;
   };
+  // 01/01/2027 (fundadora: "uma foto por vez, com o valor da passagem e o motivo de ser interessante"): até 5 lugares
+  // com motivo real, cada um numa cidade diferente com passagem no bolso. Sem 3 assim, fica o trio de antes.
+  const comMotivo = comPreco(motivos).filter((i) => i.motivo);
+  if (new Set(comMotivo.map((i) => i.destino)).size >= 3) {
+    const r: ItemHoje[] = [];
+    for (let k = 0; k < 5; k++) {
+      const i = pegar(comMotivo.filter((x) => !(x.cidade && usadas.has(x.cidade)) && !r.includes(x)));
+      if (!i) break;
+      if (i.cidade) usadas.add(i.cidade);
+      r.push(i);
+    }
+    localStorage.setItem('voalar.hoje', JSON.stringify(m));
+    return r.map((i) => ({ ...i, preco: preco.get(i.destino!) ?? null, linha: `Ida e volta ${reais(preco.get(i.destino!)!)}` }));
+  }
   const r = [voosItens, historias, gratis].map((l) => { const i = pegar(l); if (i?.cidade) usadas.add(i.cidade); return i; }).filter((x): x is ItemHoje => Boolean(x));
   if (r.length) localStorage.setItem('voalar.hoje', JSON.stringify(m));
   const todosComPreco = r.length > 0 && r.every((i) => i.destino && preco.has(i.destino));
@@ -79,21 +95,76 @@ export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>
 export function HojeNoVoalar({ itens, temPreco }: { itens: ItemHoje[]; temPreco: boolean }) {
   const navegar = useNavigate();
   const hoje = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+  const trilho = useRef<HTMLDivElement>(null);
+  const [atual, setAtual] = useState(0);
+  const mexeu = useRef(false);
+  // Passa sozinha a cada 5 s até a pessoa mexer; quem pede menos movimento passa com o dedo.
+  useEffect(() => {
+    if (itens.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => {
+      const el = trilho.current;
+      if (!el || mexeu.current || document.hidden) return;
+      const passo = el.scrollWidth / itens.length;
+      const prox = (Math.round(el.scrollLeft / passo) + 1) % itens.length;
+      el.scrollTo({ left: prox * passo, behavior: 'smooth' });
+    }, 5000);
+    return () => window.clearInterval(t);
+  }, [itens.length]);
   if (itens.length < 2) return null;
+  const umPorVez = itens.some((i) => i.motivo);
+  if (!umPorVez) {
+    return (
+      <section className="hoje" aria-label="Hoje no voalar">
+        <h2>Hoje no voalar<span>{hoje}</span></h2>
+        <div className="hoje-tiles">
+          {itens.map((t) => (
+            <button key={t.id} type="button" className="r-btn hoje-tile" onClick={() => navegar(t.rota)} aria-label={`${t.nome}. ${t.linha}`}>
+              <FotoMini url={t.foto} className="hoje-foto" />
+              <span className="hoje-texto"><b>{t.nome}</b><small>{t.linha}</small></span>
+            </button>
+          ))}
+        </div>
+        {temPreco ? <Info rotulo="Fonte do preço">{FONTE}</Info> : null}
+      </section>
+    );
+  }
+  const ir = (k: number) => { mexeu.current = true; const el = trilho.current; el?.scrollTo({ left: (k * el.scrollWidth) / itens.length, behavior: 'smooth' }); };
+  const daVez = itens[atual] ?? itens[0]!;
   return (
-    <section className="hoje" aria-label="Hoje no voalar">
+    <section className="hoje hoje-um" aria-label="Hoje no voalar" aria-roledescription="carrossel">
       <h2>Hoje no voalar<span>{hoje}</span></h2>
-      <div className="hoje-tiles">
-        {itens.map((t) => (
-          <button key={t.id} type="button" className="r-btn hoje-tile" onClick={() => navegar(t.rota)} aria-label={`${t.nome}. ${t.linha}`}>
-            <FotoMini url={t.foto} className="hoje-foto" />
-            <span className="hoje-texto"><b>{t.nome}</b><small>{t.linha}</small></span>
+      <div className="hoje-trilho" ref={trilho} onPointerDown={() => { mexeu.current = true; }}
+        onScroll={(e) => { const el = e.currentTarget; setAtual(Math.round(el.scrollLeft / (el.scrollWidth / itens.length))); }}>
+        {itens.map((t, k) => (
+          <button key={t.id} type="button" className="r-btn hoje-slide" onClick={() => navegar(t.rota)}
+            aria-label={`${k + 1} de ${itens.length}: ${t.nome}, ${t.cidade ?? ''}. ${t.motivo ?? ''} ${t.linha}`}>
+            <FotoGrande url={t.foto} primeira={k === 0} />
+            <span className="hoje-slide-texto">
+              <small className="hoje-slide-onde">{t.cidade}{t.gratis ? ' · entrada grátis' : ''}</small>
+              <b>{t.nome}</b>
+              {t.motivo ? <span className="hoje-slide-motivo">{t.motivo}</span> : null}
+              <span className="hoje-slide-preco">{t.linha}</span>
+            </span>
           </button>
         ))}
       </div>
-      {temPreco ? <Info rotulo="Fonte do preço">{FONTE}</Info> : null}
+      <div className="hoje-pontos" role="tablist" aria-label="Escolher lugar">
+        {itens.map((t, k) => <button key={t.id} type="button" role="tab" aria-selected={k === atual} aria-label={t.nome} className="r-btn" onClick={() => ir(k)}><i /></button>)}
+      </div>
+      <Info rotulo="Fonte">
+        {FONTE} Por que vale: trecho da Wikipédia{daVez.motivoUrl ? <> (<a href={daVez.motivoUrl} target="_blank" rel="noreferrer">ver</a>)</> : null}, licença CC BY-SA.
+      </Info>
     </section>
   );
+}
+
+/** Foto do "Hoje" em 960 px (a de 500 px fica borrada na largura toda); se um endereço falhar, tenta o próximo. */
+function FotoGrande({ url, primeira }: { url: string | null; primeira: boolean }) {
+  const lista = url ? [...enderecosDaFoto(url).filter((u) => /\/(960|500)px-/.test(u)), url] : [];
+  const [i, setI] = useState(0);
+  const atual = lista[i];
+  if (!atual) return <span className="hoje-slide-foto" aria-hidden="true" />;
+  return <img className="hoje-slide-foto" src={atual} alt="" loading={primeira ? 'eager' : 'lazy'} decoding="async" onError={() => setI((n) => n + 1)} />;
 }
 
 /** Passagem até R$ X: só o preço que temos de verdade (ida e volta), sem chutar hotel ou comida. */

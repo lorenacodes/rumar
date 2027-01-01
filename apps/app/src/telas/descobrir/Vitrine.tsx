@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { CATEGORIAS_LUGAR, nomesDestinos } from '../../lib/lugares';
 import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
+import { motivoDeViagem } from '../../lib/motivoDeViagem';
 import { nomeLugar } from '../../lib/nomeLugar';
 import type { CategoriaLugar } from '../../lib/lugares';
 import { Avatar } from '../../ui/avatar';
@@ -373,7 +374,7 @@ export function Vitrine() {
   };
   useEffect(() => { if (saida) void voosPromessa(saida).then(setVoos); }, [saida]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Hoje no voalar" com preço nos três (29/12, fundadora): história e passeio grátis vêm das cidades com passagem.
-  const [extrasHoje, setExtrasHoje] = useState<{ historias: ItemHoje[]; gratis: ItemHoje[] }>({ historias: [], gratis: [] });
+  const [extrasHoje, setExtrasHoje] = useState<{ historias: ItemHoje[]; gratis: ItemHoje[]; motivos: ItemHoje[] }>({ historias: [], gratis: [], motivos: [] });
   // 01/01/2027: o "Hoje" só mostra cidades com passagem dentro do bolso escolhido.
   const listaNoBolso = voosNoBolso(voos?.lista ?? null, bolso);
   useEffect(() => {
@@ -386,7 +387,14 @@ export function Vitrine() {
         .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura']).order('fama', { ascending: false, nullsFirst: false }).limit(80),
       supabase.from('lugares').select('id, nome, foto, destino_id').eq('ativo', true).in('destino_id', ids).not('foto', 'is', null).not('fama', 'is', null)
         .in('categoria', ['historico', 'museus']).order('fama', { ascending: false }).limit(80),
-    ]).then(([c, g, h]) => setExtrasHoje({
+      // 01/01/2027: lugares com "por que vale" (trecho da Wikipédia) nas cidades com passagem: o "Hoje" um por vez.
+      supabase.from('lugares').select('id, nome, foto, destino_id, porque, porque_url, gratuito').eq('ativo', true).in('destino_id', ids)
+        .not('foto', 'is', null).not('porque', 'is', null).not('categoria', 'in', '(hospedagem,transporte,trabalho)').order('fama', { ascending: false, nullsFirst: false }).limit(300),
+    ]).then(([c, g, h, mo]) => setExtrasHoje({
+      // Pela fama (os mais conhecidos têm fotos melhores); a memória do dia faz a fila andar.
+      motivos: (((mo.data ?? []) as { id: string; nome: string; foto: string; destino_id: string; porque: string; porque_url: string | null; gratuito: boolean | null }[]).filter((x) => motivoDeViagem(x.porque, x.nome)).map((x) => ({
+        id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null,
+        motivo: x.porque, motivoUrl: x.porque_url, gratis: x.gratuito === true }))),
       historias: [
         ...embaralhar(((c.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
           id: x.id, nome: x.nome, foto: x.foto, linha: '', rota: `/curiosos?c=${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
@@ -449,7 +457,7 @@ export function Vitrine() {
 
   // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
   // "Hoje no voalar" tira um item de cada fileira; ele não se repete logo abaixo.
-  const itensHoje = escolherHoje(listaNoBolso, voos?.fotos ?? new Map(), extrasHoje.historias, extrasHoje.gratis);
+  const itensHoje = escolherHoje(listaNoBolso, voos?.fotos ?? new Map(), extrasHoje.historias, extrasHoje.gratis, extrasHoje.motivos);
   const usadosHoje = new Set(itensHoje.map((i) => i.id));
   const blocos: React.ReactNode[] = [];
   const fs = (fileiras ?? []).map((f) => ({ ...f, itens: f.itens.filter((c) => !usadosHoje.has(c.id)) })).filter((f) => f.itens.length >= 3);

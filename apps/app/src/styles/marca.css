@@ -754,3 +754,25 @@ html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { margin-top: 0; }
 html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-height: 48px; padding: 0 !important; text-align: left; font: 400 14px/19px 'Inter'; color: var(--texto-sec); }
 .vg-planejar-voo > button b { color: var(--texto); font-weight: 700; }
 .vg-planejar-voo > span { flex: none; }
+
+/* "Hoje no voalar" um por vez (01/01/2027, fundadora): foto grande que passa, com motivo real e preço. Sem caixa
+   escura em volta: título como as outras seções e a foto direto na página. */
+.hoje.hoje-um { margin-top: 28px; padding: 0; border-radius: 0; background: none; color: var(--texto); }
+.hoje-um h2 { color: var(--texto); font: 600 20px/26px 'Inter', sans-serif; letter-spacing: -0.01em; }
+.hoje-um h2 span { color: var(--texto-sec); font: 500 13px/1 'Inter', sans-serif; }
+.hoje-trilho { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 12px; }
+.hoje-trilho::-webkit-scrollbar { display: none; }
+.hoje-slide { flex: 0 0 100%; scroll-snap-align: start; position: relative; padding: 0 !important; background: none; color: #FFF; text-align: left; display: block; border-radius: 16px; overflow: hidden; }
+.hoje-slide .hoje-slide-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: #E9DFD2; }
+.hoje-slide-texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 64px 18px 18px;
+  background: linear-gradient(to top, rgba(20, 14, 10, .9) 0%, rgba(20, 14, 10, .62) 55%, rgba(20, 14, 10, 0) 100%); display: flex; flex-direction: column; gap: 4px; }
+.hoje-slide-onde { font: 600 13px/17px 'Inter', sans-serif; color: rgba(255, 246, 236, .88); }
+.hoje-slide-texto b { font: 700 24px/29px 'Inter', sans-serif; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hoje-slide-motivo { font: 400 15px/20px 'Inter', sans-serif; color: rgba(255, 255, 255, .94); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hoje-slide-preco { align-self: flex-start; margin-top: 8px; padding: 7px 14px; border-radius: 999px; background: #C8553D; color: #FFF; font: 700 15px/19px 'Inter', sans-serif; }
+.hoje-pontos { display: flex; justify-content: center; gap: 2px; margin-top: 8px; }
+.hoje-pontos button { min-width: 24px; min-height: 24px; padding: 0 !important; background: none; display: grid; place-items: center; }
+.hoje-pontos i { width: 7px; height: 7px; border-radius: 50%; background: #D9CBBB; transition: width .2s, background .2s; }
+.hoje-pontos button[aria-selected="true"] i { width: 18px; border-radius: 4px; background: #C8553D; }
+.hoje.hoje-um .r-btn[aria-controls], .hoje.hoje-um > span button, .hoje.hoje-um > span > span { color: var(--texto-sec) !important; }
+.hoje-um a { color: inherit; }

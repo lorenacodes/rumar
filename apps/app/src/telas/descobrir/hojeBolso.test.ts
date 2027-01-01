@@ -17,3 +17,24 @@ describe('voosNoBolso (01/01/2027)', () => {
     expect(voosNoBolso(null, 'economico')).toBeNull();
   });
 });
+
+import { escolherHoje } from './Hoje';
+const mem = new Map<string, string>();
+globalThis.localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), clear: () => mem.clear() } as unknown as Storage;
+describe('Hoje um por vez (01/01/2027)', () => {
+  const voo = (id: string, preco: number) => ({ destino: { id, nome: id, lat: 0, lon: 0 }, voo: { preco, ida: '2027-03-01', volta: '2027-03-05' } }) as never;
+  const lugar = (id: string, cidade: string, motivo: string | null) => ({ id, nome: id, foto: 'f', linha: '', rota: `/lugar/${id}`, destino: cidade, cidade, motivo });
+  it('com 3 cidades com motivo: até 5 lugares, um por cidade, cada um com motivo e preço da cidade', () => {
+    localStorage.clear();
+    const r = escolherHoje([voo('a', 30000), voo('b', 40000), voo('c', 50000)], new Map(), [], [],
+      [lugar('a1', 'a', 'Maior parque.'), lugar('a2', 'a', 'Outro.'), lugar('b1', 'b', 'Mais antigo.'), lugar('c1', 'c', 'Único.'), lugar('x1', 'x', 'Sem passagem.'), lugar('c2', 'c', null)]);
+    expect(r.map((i) => i.id)).toEqual(['a1', 'b1', 'c1']);
+    expect(r[0]!.linha).toBe('Ida e volta R$\u00a0300');
+    expect(r.every((i) => i.motivo)).toBe(true);
+  });
+  it('menos de 3 cidades com motivo: volta ao trio sem motivo', () => {
+    localStorage.clear();
+    const r = escolherHoje([voo('a', 30000), voo('b', 40000)], new Map(), [], [], [lugar('a1', 'a', 'x'), lugar('b1', 'b', 'y')]);
+    expect(r.some((i) => i.motivo)).toBe(false);
+  });
+});
