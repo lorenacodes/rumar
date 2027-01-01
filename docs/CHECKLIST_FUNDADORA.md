@@ -19,7 +19,6 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 |---|---|---|---|---|
 | U.2 | Ligar a proteção contra senhas vazadas no Supabase (2 min) | Só você entra no painel do Supabase | Urgente | U.2 abaixo |
 | V.1 | Autorizar apagar 16 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` porque o U.2 está desligado) | Apagar dados é irreversível | Pode esperar (depois do U.2, senão voltam) | abaixo |
-| 0.H | Teatro Santa Isabel na sua viagem a Recife: a sua conta o trocou hoje; confirmar para fechar | Só você confirma | Pode esperar | 0.H abaixo |
 | U.5 | Duas limpezas no banco (27 arquivos soltos; regra da foto trocada) | Apagar dados / regra no banco | Importante | U.5 abaixo |
 | D.1 | Início sem conta com caminho para o Descobrir (hoje quem não tem conta só vê o baralho) | Muda o fluxo do produto | Importante | recomendação no relatório de 01/01/2027 |
 | T.1 | Teste de usabilidade com pessoas reais (5 a 8 pessoas, 20 min cada) | Precisa de pessoas e do seu contato | Importante | 0.8 e `docs/TESTADORES.md` |
@@ -50,13 +49,6 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
-
-- [ ] **0.H Sua viagem a Recife: o Teatro Santa Isabel está às 23h40 da sexta (01/01, decisão, grátis).**
-      O erro que o pôs lá foi corrigido, mas não mexi na sua viagem. O teatro só recebe visita aos domingos, das 14h
-      às 17h (Prefeitura do Recife). Posso movê-lo para o dia 3 (domingo, 20/06) à tarde, ou você mesma faz pelo aviso
-      no roteiro: um toque em "Ir no domingo, 14h" ou "Manter" (D-187).
-      Atualização 01/01/2027 (15h51, Brasília): o histórico da viagem mostra que a sua conta trocou o Teatro pelo
-      Palácio do Campo das Princesas. Se foi você, basta confirmar e eu fecho este item.
 
 - [ ] **A.1 Contraste da cor da marca (01/01/2027, grátis, decisão).** O teste automático (axe) aponta texto branco
       sobre o terracota #D9654B (3,55) e #C8553D (4,35), e o rosa-claro dos chips (#B04A33 sobre #FBE3D8, 4,4). Pessoas
@@ -322,6 +314,9 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 - **Senha das contas de teste:** fica fora do repositório. Numa conversa nova, eu gero outra se precisar rodar os testes.
 
 ## Já feito
+- [x] **0.H (01/01/2027)** Teatro Santa Isabel às 23h40 na viagem a Recife: ela mesma trocou o teatro pelo Palácio do
+      Campo das Princesas (confirmado por ela em 01/01/2027). A causa (salvo entrando no fim do dia) já estava corrigida.
+
 - [x] **U.4 (01/01/2027)** Aprovou as 12 telas como referência do teste de aparência. Gravadas; as 4 que só falham no CI
       (7.3, 28.7, 5.9, 5.10): causa achada (letras desenhadas diferente no CI) e corrigida no teste; passam contra o design. CI verde.
 
