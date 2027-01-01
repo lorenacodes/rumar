@@ -1939,3 +1939,7 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   emojis (D-037). Limite continua 2%. Tela mudada por decisão da fundadora só vira "referência aprovada"
   (`tools/visual/aprovadas.json`) com o "pode" dela (U.4). O teste visual não segura mais o APK de teste.
 - Capacidade: roteiro pronto (`tools/capacidade/`), só depois da coleta; nenhum teste de carga com a coleta rodando.
+- 01/01/2027, U.4 (fundadora: "pode gravar"): 1.1, 1.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.13, 5.14, 5.15 e 5.16 passam a ser
+  comparadas com a tela atual (`tools/visual/aprovadas/<id>.png`, lista em `aprovadas.json`). Limite 2% igual. As
+  demais 147 seguem comparadas com o design. As 4 que falham só no CI (7.3, 28.7, 5.9, 5.10) não foram aprovadas:
+  seguem em investigação. Para mudar uma tela aprovada de propósito: nova decisão dela e `--gravar-aprovadas`.

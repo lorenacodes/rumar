@@ -13,16 +13,6 @@
 - [ ] **U.3 Testar num Android de verdade (31/12, 1 a 2 h, grátis).** Nenhum teste foi feito em aparelho real ainda.
       A lista pronta, em ordem, está em `docs/TESTES_ANDROID.md` (abrir, baralho, sem internet, foto grande, voltar).
       Melhor num celular simples (2 a 3 GB). Me mande o modelo e o que falhou que eu corrijo.
-- [ ] **U.4 Aprovar 12 telas como referência do teste de aparência (atualizado 01/01/2027, decisão, grátis).**
-      Já resolvido sem você: o APK de teste voltou a ser gerado (01/01, 03:19); a fonte Inter (D-173) e o nome
-      voalar (D-172) entram na comparação; e um erro de fonte das telas de teste foi corrigido. O teste voltou de
-      5 para 147 de 159 telas dentro dos 2% aqui e 143 no CI, sem afrouxar o limite (4 telas, 7.3, 28.7, 5.9 e
-      5.10, ficam entre 2,0% e 2,9% só na máquina do CI; a causa ainda não foi achada, eu sigo nisso).
-      Falta você: 12 telas (1.1, 1.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.13, 5.14, 5.15, 5.16) mudaram por decisão sua
-      depois do design (a linha pequena acima do título saiu pelo "pouco texto"; 5.14 "Editar perfil" foi refeita).
-      Escolha: (a) "pode": a tela de hoje vira a referência dessas 12 (eu gravo e o CI fica verde; mudança nelas
-      passa a ser pega contra a tela de hoje); ou (b) manter o design antigo como referência (o teste visual segue
-      vermelho nessas 12, mas não segura mais o APK).
 - [ ] **U.5 Autorizar duas limpezas no banco (31/12, decisão, grátis).**
       (a) Apagar 27 arquivos de álbum soltos (fotos sem registro, ninguém vê; 26 de contas de teste e 1 de uma conta
       real). É irreversível, por isso espero o seu "pode".
@@ -282,6 +272,8 @@
 - **Senha das contas de teste:** fica fora do repositório. Numa conversa nova, eu gero outra se precisar rodar os testes.
 
 ## Já feito
+- [x] **U.4 (01/01/2027)** Aprovou as 12 telas como referência do teste de aparência. Gravadas; as 4 que só falham no CI
+      (7.3, 28.7, 5.9, 5.10) seguem comigo, sem aprovação automática.
 
 - [x] 0.2 Autorizado redefinir a senha das contas de teste sempre que sumir na troca de ambiente (10/12). Só o hash vai ao banco; só as 5 contas e2e.*.
 - [x] 0.1 Autorizada a nova senha das contas de teste (09/12). Feita só para as 5 contas e2e.*; login conferido.

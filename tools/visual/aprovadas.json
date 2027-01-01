@@ -1,4 +1,65 @@
 {
   "_sobre": "Telas comparadas com a referência aprovada (não com o design). Cada uma só entra com o pode da fundadora (U.4).",
-  "telas": []
+  "telas": [
+    {
+      "id": "1.1",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "1.5",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.1",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.2",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.3",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.4",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.5",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.7",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.13",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.14",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.15",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    },
+    {
+      "id": "5.16",
+      "decisao": "U.4: tela atual do voalar vira a referência (pouco texto tirou a linha acima do título; 5.14 refeita)",
+      "aprovada_em": "2027-01-01"
+    }
+  ]
 }

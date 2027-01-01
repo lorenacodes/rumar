@@ -86,6 +86,14 @@ function diffRatio(a, b, diffPath) {
   const diff = new PNG({ width: W, height: H });
   const n = pixelmatch(imgA.data, imgB.data, diff.data, W, H, { threshold: 0.1 });
   writeFileSync(diffPath, PNG.sync.write(diff));
+  // Onde estão as diferenças (faixas de 40 px com pixels diferentes): ajuda a achar a causa pelo log do CI.
+  const faixas = [];
+  for (let y0 = 0; y0 < H; y0 += 40) {
+    let c = 0;
+    for (let y = y0; y < Math.min(H, y0 + 40); y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (diff.data[i] === 255 && diff.data[i + 1] === 0 && diff.data[i + 2] === 0) c++; }
+    if (c > 50) faixas.push(`${y0}-${y0 + 40}:${c}`);
+  }
+  diffRatio.faixas = faixas.join(' ');
   return n / (W * H);
 }
 
@@ -202,7 +210,7 @@ for (const id of ids) {
   writeFileSync(join(OUT, `${id}-app.png`), pngApp);
   const ratio = diffRatio(pngDesign, pngApp, join(OUT, `${id}-diff.png`));
   const ok = ratio <= LIMITE;
-  if (!ok) falhas++;
+  if (!ok) { falhas++; console.error(`${id} diferenças por faixa (y: pixels): ${diffRatio.faixas}`); }
   linhas.push(`| ${id} | ${(ratio * 100).toFixed(2)}% | ${ok ? 'ok' : 'acima do limite'}${aprovada ? ' (referência aprovada)' : ''} |`);
 }
 
