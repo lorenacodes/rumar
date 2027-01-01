@@ -273,7 +273,7 @@
 
 ## Já feito
 - [x] **U.4 (01/01/2027)** Aprovou as 12 telas como referência do teste de aparência. Gravadas; as 4 que só falham no CI
-      (7.3, 28.7, 5.9, 5.10) seguem comigo, sem aprovação automática.
+      (7.3, 28.7, 5.9, 5.10): causa achada (letras desenhadas diferente no CI) e corrigida no teste; passam contra o design. CI verde.
 
 - [x] 0.2 Autorizado redefinir a senha das contas de teste sempre que sumir na troca de ambiente (10/12). Só o hash vai ao banco; só as 5 contas e2e.*.
 - [x] 0.1 Autorizada a nova senha das contas de teste (09/12). Feita só para as 5 contas e2e.*; login conferido.

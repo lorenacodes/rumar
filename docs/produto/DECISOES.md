@@ -1943,3 +1943,6 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   comparadas com a tela atual (`tools/visual/aprovadas/<id>.png`, lista em `aprovadas.json`). Limite 2% igual. As
   demais 147 seguem comparadas com o design. As 4 que falham só no CI (7.3, 28.7, 5.9, 5.10) não foram aprovadas:
   seguem em investigação. Para mudar uma tela aprovada de propósito: nova decisão dela e `--gravar-aprovadas`.
+- 01/01/2027, causa das 4 telas que falhavam só no CI: a máquina do CI desenhava as letras um pouco diferente deste
+  ambiente (suavização). Corrigido no teste (`--font-render-hinting=none` e afins no navegador do compare.mjs), sem
+  aprovar nada: 7.3, 28.7, 5.9 e 5.10 passam contra o design. CI verde: 159 de 159, limite 2%.
