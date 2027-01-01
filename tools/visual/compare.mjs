@@ -101,7 +101,9 @@ const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch();
+// Letras desenhadas do mesmo jeito em qualquer máquina (sem "hinting"): antes, o CI desenhava o texto um pouco
+// diferente deste ambiente e telas iguais davam 2 a 3% (7.3, 28.7, 5.9, 5.10; e as aprovadas, gravadas fora do CI).
+const browser = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', '--disable-font-subpixel-positioning'] });
 const ctxDesign = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 1968, height: 1200 } });
 const ctxApp = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: W, height: H } });
 
