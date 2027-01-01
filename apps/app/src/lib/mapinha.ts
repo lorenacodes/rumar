@@ -4,7 +4,7 @@ import { assinarComMini } from './miniatura';
  * Vale para qualquer destino: os lugares vêm da RPC `mapinha_da_cidade` (famosos, pouco conhecidos e grátis).
  */
 import { supabase } from './supabase';
-import { eu, listarViagens, registrar, type Viagem } from './viagens';
+import { eu, listarViagens, posicaoPeloPeriodo, registrar, type Viagem } from './viagens';
 import { meusFavoritos } from './social';
 import { destinoPorId, destinoPorNome, type Destino } from './lugares';
 import { hojeLocal } from './datas';
@@ -142,23 +142,31 @@ export function tomarPendentes(destinoId: string): Pendentes['lugares'] {
 /** Põe os escolhidos no roteiro, um por dia (à tarde), sem repetir o que já está lá. Devolve quantos entraram. */
 export async function colocarNaViagem(tripId: string, noites: number, lugares: Pick<LugarMapinha, 'place_id' | 'nome'>[]): Promise<number> {
   // 31/12: tudo num pedido só (antes, 3 pedidos em fila por lugar deixavam "Criar viagem" com ~9 s).
-  const [{ data: ja }, uid] = await Promise.all([supabase.from('trip_items').select('place_id, dia, ordem').eq('trip_id', tripId), eu()]);
-  const itens = (ja ?? []) as { place_id: string; dia: number; ordem: number }[];
+  const [{ data: ja }, uid] = await Promise.all([supabase.from('trip_items').select('id, place_id, dia, ordem, periodo').eq('trip_id', tripId), eu()]);
+  const itens = (ja ?? []) as { id: string; place_id: string; dia: number; ordem: number; periodo: string }[];
   const tem = new Set(itens.map((i) => i.place_id));
-  const ultima = new Map<number, number>();
-  for (const i of itens) ultima.set(i.dia, Math.max(ultima.get(i.dia) ?? -1, i.ordem ?? -1));
+  // Paradas de cada dia, na memória: cada salvo entra na posição da tarde (antes do jantar e da noite), não no fim.
+  // 01/01/2027: antes entrava no fim e virava "23h40" depois do bar (Teatro Santa Isabel, Recife).
+  const porDia = new Map<number, { id?: string; ordem: number; periodo: string }[]>();
+  for (const i of itens) porDia.set(i.dia, [...(porDia.get(i.dia) ?? []), { id: i.id, ordem: i.ordem ?? 0, periodo: i.periodo }]);
+  const descer = new Map<string, number>();
   const dias = Math.max(1, noites + 1);
   let jaEstavam = 0;
-  const novos = lugares.flatMap((l, k) => {
+  type Novo = { trip_id: string; dia: number; periodo: string; ordem: number; place_id: string; nome_livre: string | null; adicionado_por: string | null; situacao: string };
+  const novos = lugares.flatMap((l, k): Novo[] => {
     const dia = (k % dias) + 1;
     if (l.place_id && tem.has(l.place_id)) { jaEstavam++; return []; }
-    const ordem = (ultima.get(dia) ?? -1) + 1; ultima.set(dia, ordem);
     // Passeio sem lugar na base (ex.: tour da prefeitura) entra com o nome.
-    return [l.place_id
-      ? { trip_id: tripId, dia, periodo: 'afternoon', ordem, place_id: l.place_id, nome_livre: null, adicionado_por: uid, situacao: 'confirmado' }
-      : { trip_id: tripId, dia, periodo: 'afternoon', ordem: 900 + k, place_id: `livre-${crypto.randomUUID()}`, nome_livre: l.nome.slice(0, 80), adicionado_por: uid, situacao: 'confirmado' }];
+    if (!l.place_id) return [{ trip_id: tripId, dia, periodo: 'afternoon', ordem: 900 + k, place_id: `livre-${crypto.randomUUID()}`, nome_livre: l.nome.slice(0, 80), adicionado_por: uid, situacao: 'confirmado' }];
+    const doDia = porDia.get(dia) ?? [];
+    const p = posicaoPeloPeriodo(doDia, 'afternoon');
+    for (const x of doDia) if (x.ordem >= p.ordem) { x.ordem += 1; if (x.id) descer.set(x.id, x.ordem); }
+    doDia.push({ ordem: p.ordem, periodo: 'afternoon' }); porDia.set(dia, doDia);
+    return [{ trip_id: tripId, dia, periodo: 'afternoon', ordem: p.ordem, place_id: l.place_id, nome_livre: null, adicionado_por: uid, situacao: 'confirmado' }];
   });
   if (!novos.length) return jaEstavam;
+  // Abre espaço (da maior ordem para a menor) e depois insere tudo num pedido só.
+  for (const [id, ordem] of [...descer].sort((a, b) => b[1] - a[1])) await supabase.from('trip_items').update({ ordem }).eq('id', id);
   const { error } = await supabase.from('trip_items').insert(novos);
   if (error) return jaEstavam;
   const nomes = lugares.filter((l) => !l.place_id || !tem.has(l.place_id)).map((l) => l.nome).filter(Boolean);

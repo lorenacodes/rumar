@@ -362,19 +362,42 @@ export async function removerItem(it: Item) {
   }
   await registrar(it.trip_id, `Tirou ${it.nome_livre ?? nome(it.place_id)} do dia ${it.dia}.`);
 }
+/** Ordem dos períodos no dia. */
+export const ORDEM_PERIODO: Record<string, number> = { morning: 0, afternoon: 1, evening: 2, night: 3 };
+
+/**
+ * 01/01/2027 (auditoria de horários): posição de um lugar novo no dia pelo período. Antes, tudo entrava no fim do dia:
+ * um passeio da tarde adicionado depois do bar da noite virava "23h40 até 0h40" (Teatro Santa Isabel, Recife).
+ * Entra antes da primeira parada de período mais tarde; as paradas seguintes descem uma posição.
+ * `itens` = paradas do dia (id, ordem, periodo). Devolve a ordem do novo e as paradas que precisam descer.
+ */
+export function posicaoPeloPeriodo(itens: { id?: string; ordem: number; periodo: string }[], periodo: string): { ordem: number; descer: { id: string; ordem: number }[] } {
+  const r = ORDEM_PERIODO[periodo] ?? 1;
+  const lista = [...itens].sort((a, b) => a.ordem - b.ordem);
+  const depois = lista.find((x) => (ORDEM_PERIODO[x.periodo] ?? 1) > r);
+  if (!depois) return { ordem: (lista[lista.length - 1]?.ordem ?? -1) + 1, descer: [] };
+  return { ordem: depois.ordem, descer: lista.filter((x) => x.ordem >= depois.ordem && x.id).map((x) => ({ id: x.id!, ordem: x.ordem + 1 })) };
+}
+
+async function ordemNoDia(tripId: string, dia: number, periodo: string): Promise<number> {
+  const { data } = await supabase.from('trip_items').select('id, ordem, periodo').eq('trip_id', tripId).eq('dia', dia);
+  const p = posicaoPeloPeriodo((data ?? []) as { id: string; ordem: number; periodo: string }[], periodo);
+  // Da última para a primeira, para não repetir a mesma ordem no meio do caminho.
+  for (const x of [...p.descer].sort((a, b) => b.ordem - a.ordem)) await supabase.from('trip_items').update({ ordem: x.ordem }).eq('id', x.id);
+  return p.ordem;
+}
+
 export async function adicionarItem(tripId: string, placeId: string, dia: number, periodo: string, sugestao = false, hora: string | null = null, primeiro = false) {
   const uid = await eu();
-  const { data: ult } = await supabase.from('trip_items').select('ordem').eq('trip_id', tripId).eq('dia', dia).order('ordem', { ascending: false }).limit(1);
-  const ordem = primeiro ? -1 : ((ult?.[0]?.ordem as number | undefined) ?? -1) + 1;
+  const ordem = primeiro ? -1 : await ordemNoDia(tripId, dia, periodo);
   const { error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo, ordem, hora, place_id: placeId, adicionado_por: uid, situacao: sugestao ? 'sugerido' : 'confirmado' });
   if (!error) await registrar(tripId, `${sugestao ? 'Sugeriu' : 'Adicionou'} ${nome(placeId)} no dia ${dia}.`);
   return !error;
 }
-/** Escolher arrastando (28/12): põe o lugar no fim do dia e devolve o id da parada, para poder desfazer. */
+/** Escolher arrastando (28/12): põe o lugar no dia (na posição do período) e devolve o id da parada, para poder desfazer. */
 export async function adicionarDoBaralho(tripId: string, placeId: string, dia: number, periodo: string): Promise<string | null> {
   const uid = await eu();
-  const { data: ult } = await supabase.from('trip_items').select('ordem').eq('trip_id', tripId).eq('dia', dia).order('ordem', { ascending: false }).limit(1);
-  const ordem = ((ult?.[0]?.ordem as number | undefined) ?? -1) + 1;
+  const ordem = await ordemNoDia(tripId, dia, periodo);
   const { data, error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo, ordem, place_id: placeId, adicionado_por: uid, situacao: 'confirmado' }).select('id').single();
   if (error || !data) return null;
   await registrar(tripId, `Escolheu ${nome(placeId)} para o dia ${dia}.`);
@@ -388,6 +411,12 @@ export async function desfazerDoBaralho(itemId: string): Promise<boolean> {
 /** O hotel serve café da manhã? (D-054) Some com a sugestão de café quando "sim". */
 export async function marcarCafeIncluso(tripId: string, sim: boolean | null) {
   await supabase.from('trip_lodging').update({ cafe_incluso: sim }).eq('trip_id', tripId);
+}
+/** Muda a parada de dia e a põe na posição do período dela (01/01/2027: antes ia para o fim e virava "23h45"). */
+export async function moverParaDia(it: Item, dia: number) {
+  if (dia === it.dia) return;
+  const ordem = await ordemNoDia(it.trip_id, dia, it.periodo);
+  await moverItem(it, dia, ordem);
 }
 export async function moverItem(it: Item, dia: number, ordem: number) {
   await supabase.from('trip_items').update({ dia, ordem, automatico: false }).eq('id', it.id);

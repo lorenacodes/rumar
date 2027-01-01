@@ -15,7 +15,7 @@ import type { Precos } from '../../lib/orcamento';
 import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
-import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, SELO_POPULARIDADE } from '../../lib/lugares';
+import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE } from '../../lib/lugares';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
 import { linkWhatsApp } from '../../lib/whatsapp';
@@ -25,6 +25,8 @@ import { useViajante } from '../../state/viajante';
 import { FotoLugar, useFotosEnviadas } from '../../ui/foto';
 import { Voltar } from '../../ui/pecas';
 import { Info } from '../../ui/info';
+import { abreNoPeriodo } from '../../lib/horario';
+import { feriadosDoDestino } from '../../lib/feriados';
 import { gastosDosLugares, type GastoLugar } from '../../lib/avaliacoes';
 import { Avaliacoes } from './Avaliacoes';
 import { experienciaDoLugar, type Experiencia } from '../../lib/experiencias';
@@ -32,7 +34,7 @@ import { CapaAlternativa, FotosDeQuemFoi } from './FotosDoLugar';
 import { useSessao } from '../../conta/servico';
 
 /** Detalhe do lugar: foto, categoria, endereço, horário com fonte, mapa e salvar. */
-function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { placeId: string; slots: string[]; destinoId: string | null; cidade: string | null }) {
+function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada, horario }: { placeId: string; slots: string[]; destinoId: string | null; cidade: string | null; horario?: string | null }) {
   const navegar = useNavigate();
   const [cidade, setCidade] = useState(cidadeDada);
   useEffect(() => { let vivo = true; if (!cidadeDada && destinoId) void destinoPorId(destinoId).then((d) => { if (vivo && d) setCidade(d.nome); }); return () => { vivo = false; }; }, [cidadeDada, destinoId]);
@@ -99,10 +101,52 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada }: { p
           <select value={periodo} onChange={(e) => setPeriodo(e.target.value)} style={sel}>{slots.map((s) => <option key={s} value={s}>{NOMES[s]}</option>)}</select>
         </label>
       </div>
+      <AbreNoDia horario={horario} v={v} dia={dia} periodo={periodo} nomes={NOMES} slots={slots} escolher={(d, p) => { setDia(d); setPeriodo(p); }} />
       <button type="button" className="r-btn" onClick={() => void adicionarItem(viagem, placeId, dia, periodo).then((ok) => setMsg(ok ? 'Adicionado. O orçamento e o mapa já consideram este lugar.' : 'Não deu para adicionar. Confira se você pode editar esta viagem.'))}
         style={{ width: '100%', height: '48px', marginTop: '10px', background: 'var(--amarelo)', font: "600 15px 'Inter'" }}>Adicionar no dia {dia}</button>
       {msg ? <div role="status" style={{ fontSize: '14px', marginTop: '6px', color: msg.startsWith('Adicionado') ? 'var(--verde)' : 'var(--vermelho)' }}>{msg} {msg.startsWith('Adicionado') ? <button type="button" className="r-btn" onClick={() => navegar(`/viagem/${viagem}`)} style={{ color: 'var(--azul)', fontWeight: 600 }}>Ver a viagem</button> : null}</div> : null}
     </div>
+  );
+}
+
+/**
+ * 01/01/2027 (auditoria de horários): avisa na hora de escolher se o lugar não abre naquele dia e período e
+ * sugere o período que dá. Sem horário confirmado não diz nada aqui (o aviso fica no roteiro, na hora certa).
+ */
+function AbreNoDia({ horario, v, dia, periodo, nomes, slots, escolher }: { horario?: string | null; v?: Viagem; dia: number; periodo: string; nomes: Record<string, string>; slots: string[]; escolher: (dia: number, periodo: string) => void }) {
+  if (!horario || !v) return null;
+  const quando = (n: number) => {
+    const d = new Date(`${v.data_ida}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n - 1);
+    const data = d.toISOString().slice(0, 10);
+    return { dow: d.getUTCDay(), opc: { data, feriado: feriadosDoDestino(v.destino_id)(data) } };
+  };
+  const q = quando(dia);
+  if (abreNoPeriodo(horario, q.dow, periodo, q.opc) !== false) return null;
+  // Outro período no mesmo dia; senão, o primeiro dia da viagem em que abre.
+  const dias = [dia, ...Array.from({ length: v.noites + 1 }, (_, i) => i + 1).filter((n) => n !== dia)];
+  let achou: { d: number; p: string } | null = null;
+  for (const n of dias) {
+    const qn = quando(n);
+    const p = [periodo, ...slots].find((s) => (n !== dia || s !== periodo) && abreNoPeriodo(horario, qn.dow, s, qn.opc));
+    if (p) { achou = { d: n, p }; break; }
+  }
+  const NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  return (
+    <p className="parada-horario" role="status" style={{ margin: '8px 0 0' }}>
+      {achou ? <>{achou.d === dia ? 'Fechado nesse período.' : 'Fechado nesse dia.'} <button type="button" className="r-btn alvo-toque" onClick={() => escolher(achou!.d, achou!.p)} style={{ color: 'var(--azul)', fontWeight: 600 }}>
+        {achou.d === dia ? `Pôr de ${nomes[achou.p]?.toLowerCase()}` : `Pôr no dia ${achou.d} (${NOME[quando(achou.d).dow]})`}</button></> : 'Não abre nos dias dessa viagem.'}
+    </p>
+  );
+}
+
+/** Info com a origem e a data do horário (01/01/2027: requisito da auditoria de horários). */
+function FonteDoHorario({ b }: { b: Parameters<typeof origemDoHorario>[0] }) {
+  const o = origemDoHorario(b);
+  if (!o) return null;
+  return (
+    <Info rotulo="Fonte do horário">
+      {o.url ? <a href={o.url} target="_blank" rel="noreferrer" style={{ color: 'var(--azul)' }}>{o.fonte}</a> : o.fonte}{o.em ? `, dado de ${o.em.split('-').reverse().join('/')}` : ''}. Pode mudar em feriados; confirme antes de ir.
+    </Info>
   );
 }
 
@@ -265,7 +309,7 @@ function LugarDaBase() {
         <GastoDeQuemFoi placeId={id} comida={COMIDA.includes(b.categoria)} />
         <ul className="lugar-fatos">
           {preco ? fato(<IconeFicha d="M3 9V6h18v3a3 3 0 000 6v3H3v-3a3 3 0 000-6z" />, <b className={b.gratuito && !b.preco_min_centavos ? 'lugar-gratis' : undefined}>{preco}</b>) : null}
-          {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, horarioLegivel(b.horario)) : null}
+          {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <>{horarioLegivel(b.horario)} <FonteDoHorario b={b} /></>) : null}
           {b.melhor_horario ? fato(<IconeFicha d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />, `Melhor hora: ${b.melhor_horario}`) : null}
           {onde ? fato(<IconeFicha d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />, onde) : null}
           {b.cozinha ? fato(<IconeFicha d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3" />, b.cozinha) : null}
@@ -281,7 +325,7 @@ function LugarDaBase() {
         {/* 28/12 (fundadora): quem chega para postar ou avaliar não vê planejar nem Quero ir. */}
         {paraAvaliar ? null : <>
           <PassagemAte destinoId={b.destino_id} />
-          {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
+          {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} horario={b.horario} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
         </>}
         {/* 27/12: mapa do Google dentro do app; "Como chegar" abre o Google Maps já navegando. */}
         {b.local_preciso !== false

@@ -92,6 +92,17 @@ os testes criam contas em domínios falsos `...-bovair.com.br` que inflavam a co
 
 ## 4. Diário
 
+### 01/01/2027 (rotina diária, junto com a auditoria de horários)
+- erros_app 24 h: só tempo esgotado no banco (57014) entre 01:00 e 05:24 UTC, do episódio de banco lento já
+  registrado; nada novo nem reproduzível. Sem ação.
+- Tarefa do dia: auditoria de horários (pedido dela, Teatro Santa Isabel às 23h40). Causa achada e corrigida (lugar
+  salvo entrava no fim do dia); aviso de três estados no roteiro e na página do lugar; leitura de feriados, regras por
+  data e horários em português; fonte e data do horário gravadas. Números e limites em D-186 e no relatório.
+- Base: 21.014 lugares ativos com horário (14%). Lidos: 20.266 (antes 18.998); 39 fechados de vez; 709 ainda ilegíveis.
+- Roteiros reais: 269 paradas em 14 viagens; 75 têm horário. Simuladas: 50 compatíveis, 21 em conflito (8 fechado,
+  13 fecha antes) em 7 viagens, 4 sem leitura. Simulação pela hora gravada de cada parada (a agenda do app pode variar).
+- Testes: vitest, tsc, e2e `horarios.mjs` com e sem conta, prints a 390 px.
+
 ### 31/12/2026 (rotina diária, junto com a auditoria de estabilidade)
 - Supabase certo; erros_app 24 h: 1 ("Failed to fetch dynamically imported module", #/viagens/nova, 01:22, logo após
   uma publicação; o app já recarrega sozinho nesse caso). Sem ação.

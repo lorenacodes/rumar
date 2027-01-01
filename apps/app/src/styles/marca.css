@@ -807,3 +807,9 @@ html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-heig
 html:not(.modo-design) .tela button.r-btn.vg-aba { white-space: nowrap; flex: none; padding: 0 11px !important; gap: 5px; }
 .vg-aba span { min-width: 18px; padding: 0 5px; }
 @media (max-width: 374px) { html:not(.modo-design) .tela button.r-btn.vg-aba { padding: 0 9px !important; gap: 4px; font-size: 13px; } }
+/* 01/01/2027 (auditoria de horários): aviso de horário no roteiro (Viagem.tsx, AvisoHorario). Um por parada. */
+.parada-fechada, .parada-horario { flex-direction: column; align-items: flex-start; gap: 2px; }
+.parada-fechada > span:first-child, .parada-horario > span:first-child { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.parada-horario { display: flex; margin-top: 6px; font: 600 13px/18px 'Inter'; color: var(--ambar); }
+.parada-horario-acoes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+html:not(.modo-design) .parada-horario-acoes button.r-btn { min-height: 36px; padding: 0 !important; font: 700 13px 'Inter'; color: var(--azul); background: none; }

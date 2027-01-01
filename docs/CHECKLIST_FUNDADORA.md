@@ -29,6 +29,11 @@
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
+- [ ] **0.H Sua viagem a Recife: o Teatro Santa Isabel está às 23h40 da sexta (01/01, decisão, grátis).**
+      O erro que o pôs lá foi corrigido, mas não mexi na sua viagem. O teatro só recebe visita aos domingos, das 14h
+      às 17h (Prefeitura do Recife). Posso movê-lo para o dia 3 (domingo, 20/06) à tarde, ou você mesma faz pelo aviso
+      no roteiro ("Mudar horário" ou "Manter").
+
 - [ ] **0.10 Seções do Início antigo que sumiram (29/12).** "Onde seus amigos estiveram", "Viagens da galera" e "Curiosos"
       continuam no código, mas ninguém vê: o Início agora leva ao perfil. Decidir: (a) levar para o Descobrir (recomendado:
       conteúdo real que dá vontade de ir); (b) apagar. Junto: quem tem perfil privado não aparece em nenhum feed, nem para amigos.
