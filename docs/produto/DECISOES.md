@@ -1893,3 +1893,18 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   Miniaturas de lista ficam paradas (muitas girando cansam e gastam internet).
 - Cada foto de quem foi mostra o @ de quem postou; tocar abre o perfil (sem conta, leva para criar conta,
   como qualquer perfil).
+
+## 01/01/2027 — "Quando dá para ir" no Início
+- O cartão "Planejar nova viagem" deixou de sugerir cidade genérica: usa as favoritas ("quero conhecer") sem viagem
+  e onde a pessoa ainda não foi, e mostra a passagem ida e volta mais barata vista dos próximos 6 meses, saindo da
+  cidade dela (das 3 primeiras favoritas, a mais barata). Fonte no (i): Aviasales, por pessoa, pode mudar.
+- Tocar abre a viagem nova já com a cidade, a data e as noites desse voo (antes abria em branco).
+- Sem preço visto, só a sugestão (nunca inventamos). Guardado no aparelho por 12 h.
+- Por quê: o risco nº 1 do produto é a pessoa não voltar entre uma viagem e outra. "Quero conhecer" vira
+  "dá para ir, e quando", com dado real, e o preço muda: motivo para abrir o app de novo.
+
+## 01/01/2027 — Faixa "Sem conexão" só quando o servidor está mesmo fora
+- Erro 500/501 (o servidor respondeu, mas uma consulta falhou, ex.: tempo esgotado) não acende mais a faixa.
+  Fora = 502 a 599 (inclui 540, projeto pausado) ou a rede não chegar.
+- "Conexão de volta" some sozinha depois de 10 s. Antes, um único 500 deixava a faixa verde na tela até tocar
+  em Atualizar, empurrando a tela 44 px para baixo.

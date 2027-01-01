@@ -748,3 +748,9 @@ html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { margin-top: 0; }
 .foto-autor:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* Na capa do lugar o pé da foto é do nome; o "@" fica logo abaixo do coração. */
 .lugar-capa .foto-autor { z-index: 3; top: calc(62px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 14px; }
+
+/* "Quando dá para ir" (01/01/2027): a passagem real embaixo da sugestão, com a fonte no (i). */
+.vg-planejar-voo { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #F1E6D7; padding: 0 16px 0 14px; }
+html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-height: 48px; padding: 0 !important; text-align: left; font: 400 14px/19px 'Inter'; color: var(--texto-sec); }
+.vg-planejar-voo > button b { color: var(--texto); font-weight: 700; }
+.vg-planejar-voo > span { flex: none; }

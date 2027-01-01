@@ -11,8 +11,13 @@ export const estadoServidor = () => estado;
 export function ouvirServidor(f: (e: EstadoServidor) => void): () => void { ouvintes.add(f); return () => ouvintes.delete(f); }
 function mudar(e: EstadoServidor) { if (e === estado) return; estado = e; for (const f of ouvintes) f(e); }
 
-/** Resposta chegou: 5xx (inclui 540 de projeto pausado) conta como fora; o resto, no ar. */
-export function respostaDoServidor(status: number) { mudar(status >= 500 ? 'fora' : 'ok'); }
+/**
+ * Resposta chegou. Fora: 502/503/504 (porta de entrada sem o banco) e 52x/540 (projeto pausado ou inacessível).
+ * 01/01/2027: 500 e 501 NÃO contam. São o servidor respondendo com erro de uma consulta (ex.: tempo esgotado numa
+ * consulta lenta); contar como fora punha "Sem conexão agora" e depois uma faixa "Conexão de volta" que não saía.
+ */
+export const statusFora = (status: number) => status >= 502 && status <= 599;
+export function respostaDoServidor(status: number) { mudar(statusFora(status) ? 'fora' : 'ok'); }
 /** O pedido nem chegou (rede caiu, servidor não atende). Cancelamento de propósito não conta. */
 export function falhaDoServidor(erro: unknown) {
   if (erro instanceof DOMException && (erro.name === 'AbortError' || erro.name === 'TimeoutError')) return;

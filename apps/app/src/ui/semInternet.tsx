@@ -31,6 +31,12 @@ export function SemInternet() {
   const [servidor, setServidor] = useState(estadoServidor);
   const [servidorVoltou, setServidorVoltou] = useState(false);
   useEffect(() => ouvirServidor((e) => { setServidor(e); if (e === 'ok') { setServidorVoltou(true); void enviarPendentes().then((n) => setEnviadas(n)); } }), []);
+  // 01/01/2027: "Conexão de volta" some sozinha depois de 10 s (como "Internet de volta"); antes ficava até tocar em Atualizar.
+  useEffect(() => {
+    if (!servidorVoltou || servidor !== 'ok') return;
+    const t = window.setTimeout(() => setServidorVoltou(false), 10000);
+    return () => window.clearTimeout(t);
+  }, [servidorVoltou, servidor]);
   const testar = () => void supabase.from('destinos').select('id').limit(1).then(() => {}, () => {});
   useEffect(() => {
     if (servidor !== 'fora' || !online) return;

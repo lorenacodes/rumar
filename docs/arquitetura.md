@@ -44,3 +44,8 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
   (`RodaDeFotos`: só baixa a da vez e a próxima; parada com "menos animação"). `QuemPublicou` = "@" com link.
   O card do roteiro é um `div` clicável (o nome abaixo é o botão acessível) para o "@" poder ser link.
 - `lib/erros.ts`: erro que não é `Error` é gravado com tipo, mensagem e código (antes "[object Object]").
+
+## "Quando dá para ir" (01/01/2027)
+- `lib/quandoDaParaIr.ts`: escolhe a cidade (`candidatas`: favoritas sem viagem e não visitadas) e o
+  voo (`ideiaComPassagem`: função `voos`, modo meses, 6 meses, 4 noites; até 3 cidades em paralelo; cache
+  `guardado` 12 h por origem/cidade/mês). Usado em `telas/viagens/Planejar.tsx`. Teste: `quando-da.mjs`.
