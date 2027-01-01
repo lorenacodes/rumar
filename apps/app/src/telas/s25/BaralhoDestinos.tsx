@@ -79,6 +79,9 @@ export function BaralhoDestinos() {
   const [dx, setDx] = useState(0);
   const [saindo, setSaindo] = useState<0 | 1 | -1>(0);
   const [mexeu, setMexeu] = useState(false);
+  // 01/01/2027 (auditoria): "Não amei" e "Amei" pareciam botões mas não respondiam ao toque (o toque caía na foto,
+  // a dica sumia e a cidade não andava). Agora respondem; quem escolhe tocando continua vendo os dois.
+  const [porToque, setPorToque] = useState(false);
   const [estouro, setEstouro] = useState<{ dir: 1 | -1; n: number } | null>(null);
   const ini = useRef<{ x: number } | null>(null);
 
@@ -202,10 +205,10 @@ export function BaralhoDestinos() {
           <span className="bd-barras">{Array.from({ length: RODADA }, (_, k) => <i key={k} className={k < vistas ? 'cheio' : k === vistas ? 'agora' : ''} />)}</span>
           <span className="bd-frase">Qual te dá vontade de ir?</span>
         </div>}
-        {!mexeu && atual ? (
+        {(!mexeu || porToque) && atual ? (
           <div className="bd-ensina" aria-hidden="true">
-            <span className="bd-ensina-nao"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></i>Não amei</span>
-            <span className="bd-ensina-sim">Amei<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg></i></span>
+            <button type="button" tabIndex={-1} className="r-btn raio-proprio bd-ensina-nao" onClick={() => { setPorToque(true); soltar(-1); }}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></i>Não amei</button>
+            <button type="button" tabIndex={-1} className="r-btn raio-proprio bd-ensina-sim" onClick={() => { setPorToque(true); soltar(1); }}>Amei<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg></i></button>
           </div>
         ) : null}
         <button type="button" className="r-btn bd-oculto" onClick={() => soltar(-1)} disabled={!atual}>{atual ? `Não amei ${atual.nome}` : 'Não amei'}</button>

@@ -49,6 +49,24 @@ for (const largura of [390, 320]) {
   await p.locator('#nascimento').fill('01012015'); await p.getByRole('button', { name: /^Criar conta$/ }).click(); await p.waitForTimeout(1200);
   confere('menor de 18 não cria conta', /#\/menor-de-18/.test(p.url()));
 }
+// 01/01/2027 (auditoria): no baralho, "Amei" e "Não amei" pareciam botões mas não respondiam ao toque (só arrastar).
+// Agora respondem; arrastar continua valendo; as pílulas ficam para quem toca.
+{
+  const bv = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
+  const p = await (await bv.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
+  await p.goto(URL + '#/inicio'); await p.locator('.bd-ensina-sim').waitFor({ timeout: 30000 });
+  const nome = async () => (await p.locator('.bd-cartao:not(.bd-cartao--atras) .bd-info').first().innerText().catch(() => '')).trim();
+  const toca = async (sel) => { const bx = await p.locator(sel).boundingBox(); await p.touchscreen.tap(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.waitForTimeout(1200); };
+  let antes = await nome(); await toca('.bd-ensina-sim');
+  confere('baralho: tocar em "Amei" passa o cartão e guarda no aparelho', antes !== await nome() && JSON.parse(await p.evaluate(() => localStorage.getItem('voalar.quero-ir') ?? '[]')).length === 1);
+  antes = await nome(); await toca('.bd-ensina-nao');
+  confere('baralho: tocar em "Não amei" passa o cartão sem guardar', antes !== await nome() && JSON.parse(await p.evaluate(() => localStorage.getItem('voalar.quero-ir') ?? '[]')).length === 1);
+  confere('baralho: as pílulas continuam para quem toca', (await p.locator('.bd-ensina-sim').count()) === 1);
+  const c = await p.locator('.bd-cartao:not(.bd-cartao--atras)').first().boundingBox(); antes = await nome();
+  await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await p.mouse.down(); await p.mouse.move(c.x + c.width / 2 + 260, c.y + c.height / 2, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(1200);
+  confere('baralho: arrastar para o lado ainda passa o cartão', antes !== await nome());
+  await bv.close();
+}
 // Senha que já vazou na internet: o app diz o motivo em português. 01/01/2027: a resposta do Supabase é simulada
 // (lib/semEmail.mjs). O cadastro de verdade criava uma conta falsa e mandava e-mail a cada rodada, porque a proteção
 // contra senhas vazadas estava desligada no painel. Se ela está ligada, quem diz é o Supabase (Security Advisor).

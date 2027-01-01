@@ -226,7 +226,7 @@ export function Pessoa() {
   if (p === undefined && falhou) return (
     <main className="tela" data-tela="pessoa">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}>
-        {param !== 'eu' ? <Voltar para="/perfil/amigos" /> : null}
+        {param !== 'eu' ? <Voltar reserva="/perfil/amigos" /> : null}
         <div role="alert" className="vit-sem-rede">
         <p>{estadoServidor() === 'fora' ? 'O perfil aparece quando a conexão voltar.' : 'Não deu para abrir o perfil agora.'}</p>
         <button type="button" className="r-btn" onClick={() => { setFalhou(false); carregar(); }}>Tentar de novo</button>
@@ -238,7 +238,7 @@ export function Pessoa() {
   if (p === undefined) return <main className="tela" aria-busy="true" />;
   if (p === null) return (
     <main className="tela" data-tela="pessoa">
-      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}><Voltar para="/perfil/amigos" /><p style={{ fontSize: '15px' }}>{estadoServidor() === 'fora' ? 'O perfil aparece quando a conexão voltar.' : 'Perfil não encontrado.'}</p></div>
+      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}><Voltar reserva="/perfil/amigos" /><p style={{ fontSize: '15px' }}>{estadoServidor() === 'fora' ? 'O perfil aparece quando a conexão voltar.' : 'Perfil não encontrado.'}</p></div>
     </main>
   );
 
@@ -310,7 +310,7 @@ export function Pessoa() {
           <span><b>Assim as pessoas veem seu perfil</b><small>{priv?.privado ? 'Perfil privado: só amigos veem viagens e fotos.' : 'Perfil público: quem tem conta vê tudo.'}</small></span>
         </div>
       ) : (
-        <div className="perfil-barra"><Voltar para="/perfil/amigos" /><span /><span /></div>
+        <div className="perfil-barra"><Voltar reserva="/perfil/amigos" /><span /><span /></div>
       )}
       <div style={{ padding: '0 16px 28px' }}>
         {p.eu ? <AvisoExclusao /> : null}

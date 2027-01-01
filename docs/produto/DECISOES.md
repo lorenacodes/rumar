@@ -1981,3 +1981,26 @@ Medido (e2e.ana, Descobrir -> cartão de passagem, versão anterior x nova): 6 t
 - Passos: guardar um destino visto numa passagem: abrir a cidade + coração + voltar (3) -> 1 toque no cartão.
   Pôr no roteiro um salvo que ficou de fora: "+ Adicionar lugar", procurar no Descobrir, adicionar (3 ou mais, e
   lembrar o nome) -> 1 toque.
+
+## Auditoria de uso, primeira vez (01/01/2027)
+Revisão dos caminhos com e sem conta (porta, baralho, Descobrir, cidade, passagens, planejamento, salvos, viagem,
+social). Só correções claras; nada de redesenho.
+- **Baralho sem conta:** "Amei" e "Não amei" pareciam botões mas não respondiam ao toque (só arrastar). Um toque
+  batia na foto, a dica sumia e nada acontecia. Agora os dois respondem ao toque e ficam à vista para quem toca;
+  arrastar continua igual (D-185 preservada). Também atende à regra de acessibilidade "arrastar precisa de
+  alternativa" (WCAG 2.5.7).
+- **Cidade de saída sem conta:** o Descobrir sem conta não mostrava passagens e não dizia por quê. Quando a saída não é
+  conhecida, aparece "De onde você sai?" com o mesmo campo e a mesma gravação do "Para onde dá"
+  (salvarCidadeDeSaida). Sem conta fica só no aparelho; ao criar a conta vai para o perfil, então o cadastro já vem
+  com a cidade (não pergunta duas vezes). Some depois de escolher; troca-se no perfil ou no "Para onde dá".
+  Não é sistema novo: reusa plano.origem. Pergunta a cidade, não a localização (nenhum pedido de GPS).
+- **Voltar do perfil de outra pessoa** volta para onde a pessoa estava (Descobrir, post, amigos). Antes levava sempre
+  para Amigos. Sem tela anterior (link aberto direto), continua indo para Amigos.
+- **Experiências da viagem:** "Ver o lugar" abre o lugar já com a viagem e o dia que a pessoa via; "pôr no dia" fica a
+  um toque, sem escolher de novo.
+- **Filtros de Minhas viagens:** "Já feitas" quebrava em duas linhas a 390 px; agora fica numa linha (em telas mais
+  estreitas o terceiro desce).
+- **Pedidos à toa sem conta:** o Descobrir pedia eventos e favoritos ao banco sem sessão e recebia 401 toda vez. Sem
+  conta esses pedidos não saem mais.
+Não feito, de propósito: menu diferente com e sem conta (D-185 e 28/12); cadastro longo (@, cidade e "Seu jeito de
+viajar"), que é decisão registrada e pulável; espaço vazio no topo do cadastro (D-183).

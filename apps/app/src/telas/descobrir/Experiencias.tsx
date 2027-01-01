@@ -10,7 +10,7 @@ import { Info } from '../../ui/info';
 const NOME_TIPO: Record<string, string> = { passeio: 'Passeio', museu: 'Museu', natureza: 'Natureza', cultura: 'Cultura', gastronomia: 'Comida', noite: 'Noite' };
 
 /** "Experiências" (D-080): pesquisadas pelo Voalar, em ordem do jeito de viajar e do orçamento. */
-export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiências', max = 4 }: { destino: { id: string; lat?: number | null; lon?: number | null }; cidade: string; preferencias: Preferencias | null; titulo?: string; max?: number }) {
+export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiências', max = 4, naViagem }: { destino: { id: string; lat?: number | null; lon?: number | null }; cidade: string; preferencias: Preferencias | null; titulo?: string; max?: number; naViagem?: { id: string; dia: number } }) {
   const navegar = useNavigate();
   const [lista, setLista] = useState<Experiencia[] | null>(null);
   const [todas, setTodas] = useState(false);
@@ -66,7 +66,7 @@ export function Experiencias({ destino, cidade, preferencias, titulo = 'Experiê
               </Info>
             ) : null}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
-              {e.place_id ? <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${e.place_id}`)} style={{ minHeight: '40px', padding: 0, color: '#B04A33', font: "700 15px 'Inter'" }}>Ver o lugar ›</button> : null}
+              {e.place_id ? <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${e.place_id}${naViagem ? `?viagem=${naViagem.id}&dia=${naViagem.dia}` : ''}`)} style={{ minHeight: '40px', padding: 0, color: '#B04A33', font: "700 15px 'Inter'" }}>Ver o lugar ›</button> : null}
               {e.site_oficial ? <a href={e.site_oficial} target="_blank" rel="noopener noreferrer" style={{ ...botao(!e.place_id), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Site oficial</a> : null}
             </div>
           </article>

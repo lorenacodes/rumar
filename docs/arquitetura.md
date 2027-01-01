@@ -133,3 +133,14 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   `verPendentes` lê o "+" da cidade sem apagar.
 - `telas/viagens/SalvosNaCidade.tsx`: lista com seleção (`role=checkbox`), usada no resumo da nova viagem e, como
   `SalvosForaDoRoteiro`, na aba Roteiro. Teste: `tools/e2e/salvos-no-roteiro.mjs` (limpa o que cria na conta e2e.ana).
+
+## Cidade de saída sem conta (01/01/2027)
+- `Vitrine.tsx` → `DeOndeSai`: aparece quando `saida === null` (nem `usePlano().origem` nem o perfil têm cidade).
+  Usa `useCampoCidade` + `SugestoesCidade` e grava com `salvarCidadeDeSaida` (plano no aparelho; perfil se houver
+  conta). Ao criar a conta, `finalizarCadastroUmaVez` leva `plano.origem` para `profiles.origin`.
+- Pedidos que exigem conta ficam atrás de `supabase.auth.getSession()` no Descobrir: `eventos_destino` (grant só para
+  `authenticated`) e `favorite_destinations` no "ficou mais barato".
+- `Voltar` ganhou `reserva`: com histórico volta à tela anterior; sem histórico usa `reserva` (perfil de pessoa →
+  `/perfil/amigos`).
+- Teste: `criar-conta.mjs` (toque e arrasto no baralho) e `salvos-no-roteiro.mjs` (campo de saída sem conta e o coração
+  nos cartões de passagem sem conta).

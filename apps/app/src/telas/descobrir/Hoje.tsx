@@ -293,7 +293,8 @@ export function FicouMaisBarato({ lista }: { lista: DestinoVoo[] | null }) {
     void (async () => {
       const ids = salvos.slice(0, 300);
       const { data } = ids.length ? await supabase.from('lugares').select('destino_id').in('id', ids) : { data: [] };
-      const { data: fav } = await supabase.from('favorite_destinations').select('destino_id');
+      // Sem conta não há favoritos no banco (o pedido só voltava 401).
+      const { data: fav } = (await supabase.auth.getSession()).data.session ? await supabase.from('favorite_destinations').select('destino_id') : { data: [] };
       const meus = new Set([...((data ?? []) as { destino_id: string }[]).map((l) => l.destino_id), ...((fav ?? []) as { destino_id: string | null }[]).map((f) => f.destino_id ?? '')].filter(Boolean));
       let vistos: Record<string, number> = {};
       try { vistos = JSON.parse(localStorage.getItem('voalar.precos-vistos') ?? '{}') as Record<string, number>; } catch { /* começa do zero */ }
@@ -402,6 +403,8 @@ export function EspecialDaEpoca() {
   useEffect(() => {
     let vivo = true;
     void (async () => {
+      // eventos_destino só é legível com conta (grant só para authenticated): sem conta não pede (era 401 em toda abertura).
+      if (!(await supabase.auth.getSession()).data.session) return;
       const hoje = new Date();
       const ate = new Date(hoje.getTime() + 75 * 864e5).toISOString().slice(0, 10);
       const { data } = await supabase.from('eventos_destino').select('destino_id, nome, inicio, fim, resumo, fonte_url, publico, publico_ano, publico_fonte, foto, foto_credito').gte('inicio', hoje.toISOString().slice(0, 10)).lte('inicio', ate).limit(200);
