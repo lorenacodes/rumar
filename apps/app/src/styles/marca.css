@@ -821,14 +821,36 @@ html:not(.modo-design) .parada-horario-acoes button.r-btn { min-height: 36px; pa
 .parada-marca--cinza { color: var(--texto-sec); }
 .horario-conflito { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #FBEDEA; }
 .horario-conflito-motivo { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; font: 700 14px/18px 'Inter', sans-serif; color: #8F1F17; text-align: left; }
-.horario-conflito-detalhe { margin: 2px 0 4px; font: 400 13px/18px 'Inter', sans-serif; color: var(--texto); }
-.horario-conflito-fonte { display: block; margin-top: 2px; font-size: 12px; color: var(--texto-sec); }
+.horario-conflito-detalhe { margin: 2px 0 4px; font: 400 13px/18px 'Inter', sans-serif; color: #2A211B; }
+.horario-conflito-fonte { display: block; margin-top: 2px; font-size: 12px; color: #5E4F43; }
 .horario-conflito-fonte a { color: inherit; }
 .horario-conflito-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
 .horario-conflito-ir { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--azul); color: #fff; font: 700 14px 'Inter', sans-serif; }
-.horario-conflito-manter { min-height: 40px; padding: 0 4px; color: var(--texto-sec); font: 600 14px 'Inter', sans-serif; }
+.horario-conflito-manter { min-height: 40px; padding: 0 4px; color: #5E4F43; font: 600 14px 'Inter', sans-serif; }
+/* Tema escuro (D-117): o bloco fica escuro, com texto claro. */
+html[data-tema='escuro'] .horario-conflito { background: #3A1F1B; }
+html[data-tema='escuro'] .horario-conflito-motivo { color: #FFB4A9; }
+html[data-tema='escuro'] .horario-conflito-detalhe { color: #F3E7DD; }
+html[data-tema='escuro'] .horario-conflito-fonte, html[data-tema='escuro'] .horario-conflito-manter { color: #D8C6B8; }
+html[data-tema='escuro'] .parada-marca--vermelho { color: #FFB4A9; }
+html[data-tema='escuro'] { --horario-fechado: #FFB4A9; }
 /* Ficha do lugar (D-187): o horário abre a fonte; fora dos dias da viagem, uma linha. */
 .lugar-horario-botao { padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
 .lugar-horario-detalhe { display: block; margin-top: 4px; font: 400 13px/18px 'Inter', sans-serif; color: var(--texto-sec); }
 .lugar-horario-detalhe a { color: var(--azul); }
 .lugar-horario-fora { margin: 8px 0 0; font: 600 14px/19px 'Inter', sans-serif; color: var(--ambar); }
+
+/* Tema escuro (01/01/2027, auditoria de acessibilidade): fundos brancos fixos no código (style="background: #fff")
+   ficavam brancos com o texto claro do tema (nome da parada e busca quase invisíveis). No escuro viram cartão do tema.
+   Ficam de fora os que fixam texto escuro (#14171f) e o que é sempre claro (data-tema="claro", cartão de embarque). */
+html[data-tema='escuro']:not(.modo-design) .tela [style*="background: rgb(255, 255, 255)"]:not([style*="color: rgb(20, 23, 31)"]):not([data-tema='claro'] *) { background: var(--cartao-1) !important; }
+html[data-tema='escuro'] .salvos-cidade { background: var(--cartao-2); }
+html[data-tema='escuro'] .salvos-cidade-item { background: var(--cartao-1); }
+html[data-tema='escuro'] .salvos-cidade-sub, html[data-tema='escuro'] .salvos-cidade h3 + .salvos-cidade-sub { color: var(--texto-sec); }
+html[data-tema='escuro'] .salvos-cidade-aviso { color: #F2C46B; }
+html[data-tema='escuro'] .trecho-modo.melhor { color: var(--texto); }
+/* Tema escuro: cartões e chips com fundo branco fixo em CSS (axe: contraste 1,14 com o texto claro do tema). */
+html[data-tema='escuro']:not(.modo-design) .tela :is(.ajustes-grupo, button.r-btn.nv-chip:not([aria-checked='true']), button.r-btn.vg-aba:not([aria-selected='true']), button.r-btn.vg-linha-viagem) { background: var(--cartao-1) !important; }
+html[data-tema='escuro'] .ajustes-grupo > * + * { border-top-color: var(--linha); }
+html[data-tema='escuro']:not(.modo-design) .tela .viagem-preparar { background: var(--cartao-1) !important; }
+html[data-tema='escuro'] .viagem-preparar > * + * { border-color: var(--linha) !important; }

@@ -63,7 +63,9 @@ await pb.locator('section[aria-label="Viagens feitas"]').getByRole('button', { n
 confere('meu perfil: viagem na grade, com "quem vê" ao abrir', /Amigos veem|Só quem vai|Todos veem/.test(await pb.getByRole('dialog').innerText()));
 await pb.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click(); await pb.waitForTimeout(400);
 // 28/12: sem aba Fotos; a foto da viagem aparece no carimbo.
-confere('carimbo mostra a foto da viagem', (await pb.locator('section[aria-label="Viagens feitas"] li', { hasText: 'Porto de Galinhas' }).locator('img').count()) >= 1);
+// 01/01/2027: a foto da viagem chega por link assinado, depois da foto da cidade (busca externa). Espera a foto
+// enviada (caminho fotos-viagem), não qualquer imagem: mais exigente e sem depender da busca externa.
+confere('carimbo mostra a foto da viagem', await pb.locator('section[aria-label="Viagens feitas"] li', { hasText: 'Porto de Galinhas' }).locator('img[src*="fotos-viagem"]').first().waitFor({ timeout: 15000 }).then(() => true, () => false));
 await pb.goto(URL + '#/pessoa/eu?bio=1'); await pb.reload(); await pb.waitForTimeout(4000);
 confere('bio continua depois de recarregar', (await pb.locator('#bio').inputValue()).includes('Viajo pela comida'));
 

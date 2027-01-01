@@ -14,4 +14,4 @@
 .salvos-cidade h3 + .salvos-cidade-sub { margin: -6px 0 10px; font: 400 14px/18px 'Inter', sans-serif; color: #6E5F52; }
 .salvos-cidade-feito { margin: 14px 0 0; font: 600 15px/20px 'Inter', sans-serif; color: var(--verde, #2E7D4F); }
 .salvos-cidade-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.salvos-cidade-aviso { font: 600 12px/15px 'Inter', sans-serif; color: #8A5A00; }
+.salvos-cidade-aviso { font: 600 12px/15px 'Inter', sans-serif; color: #7A4F00; }

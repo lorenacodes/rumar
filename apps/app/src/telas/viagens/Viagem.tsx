@@ -701,7 +701,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
             <li key={it.id} style={{ display: 'grid', gridTemplateColumns: '56px 1fr', columnGap: '10px' }}>
               {/* Horário e linha do tempo */}
               <div style={{ position: 'relative' }}>
-                <div style={{ font: "700 14px/20px 'Inter'", color: conflito ? '#B3261E' : undefined }}>{hora}</div>
+                <div style={{ font: "700 14px/20px 'Inter'", color: conflito ? 'var(--horario-fechado, #B3261E)' : undefined }}>{hora}</div>
                 {marca ? <div className={`parada-marca parada-marca--${marca.cor}`}>{marca.texto}</div>
                   : <div style={{ fontSize: '13px', color: 'var(--texto-sec)' }}>{l.categoria === 'gastronomia' || l.categoria === 'cafes' ? rotuloDoHorario(it, l) : `até ${textoHora(ag.fim)}`}</div>}
                 <span aria-hidden="true" style={{ position: 'absolute', right: '-6px', top: '6px', width: '10px', height: '10px', borderRadius: '50%', background: it.feito ? 'var(--verde)' : 'var(--amarelo)', boxShadow: '0 0 0 3px var(--fundo)' }} />
