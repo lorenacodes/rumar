@@ -1946,3 +1946,7 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
 - 01/01/2027, causa das 4 telas que falhavam só no CI: a máquina do CI desenhava as letras um pouco diferente deste
   ambiente (suavização). Corrigido no teste (`--font-render-hinting=none` e afins no navegador do compare.mjs), sem
   aprovar nada: 7.3, 28.7, 5.9 e 5.10 passam contra o design. CI verde: 159 de 159, limite 2%.
+- 01/01/2027, publicação de funções: só pelo roteiro do GitHub (`funcoes.yml`), a partir do `main`, com aprovação da
+  fundadora no ambiente `supabase-producao` e a chave guardada só nesse ambiente. Nada de colar código no painel.
+  O importador v27 no ar já tem a correção (igual ao repositório, menos uma anotação de tipo): não será republicado
+  enquanto a coleta roda; a próxima publicação dele vai pelo roteiro.

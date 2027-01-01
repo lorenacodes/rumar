@@ -204,12 +204,21 @@
       Settings → Access Tokens → New token (tipo **Read**) → GitHub do repositório → Settings → Secrets and
       variables → Actions → New secret `HF_TOKEN`. Me avise; eu rodo a importação do Recife.
 
-- [ ] **5.5 Publicar funções pelo GitHub (grátis, 5 min, quando puder)** — 01/01/2027: o roteiro "Publicar função do
-      Supabase" (Actions → Run workflow) publica a função exatamente como está no repositório, confere os tipos antes e
-      testa depois. Hoje ela é publicada à mão por mim (copiando o código). Para ligar: supabase.com → sua conta →
-      Access Tokens → Generate new token → GitHub do repositório → Settings → Secrets and variables → Actions →
-      New secret `SUPABASE_ACCESS_TOKEN`. Cuidado: esse token abre a conta inteira do Supabase; fica só como segredo
-      do GitHub (ninguém vê o valor, nem eu). Não cole no chat.
+- [ ] **5.5 Ligar a publicação de funções pelo GitHub (grátis, ~10 min, quando puder)** — atualizado 01/01/2027.
+      Para que serve: publicar funções do servidor direto do repositório, sem ninguém colar código no painel. O
+      roteiro confere os tipos antes, pede a sua aprovação e testa depois. Não é urgente: a correção do importador
+      já está no ar e a coleta funciona; isto vale para as próximas mudanças.
+      Passo 1 (GitHub → repositório rumar → Settings → Environments → New environment): nome `supabase-producao`.
+        - "Required reviewers": marque você. Sem o seu clique, a chave não é usada.
+        - "Deployment branches and tags": "Selected branches" → `main`.
+      Passo 2 (supabase.com → avatar → Account preferences → Access Tokens → Generate new token): nome
+        `github-publicar-funcoes`; se o painel oferecer validade, escolha a menor que servir (ex.: 90 dias).
+        Copie o valor uma vez só.
+      Passo 3 (no mesmo ambiente `supabase-producao` → Environment secrets → Add secret): nome
+        `SUPABASE_ACCESS_TOKEN`, valor = o token. Não salve em "Repository secrets", só no ambiente.
+      Cuidado: esse token dá acesso à conta inteira do Supabase (o Supabase não tem token só de um projeto).
+        Nunca cole no chat nem em arquivo. Se vazar: Access Tokens → Revoke, e gere outro.
+      Depois, me avise: eu rodo uma publicação de teste de uma função que não mexe em dados e confiro.
 
 ## 6. Limpeza no painel do Supabase (5 min)
 

@@ -3,7 +3,10 @@ name: Publicar função do Supabase
 # 01/01/2027 (fundadora: "uma maneira mais segura e reproduzível"): publica uma função exatamente como está no
 # repositório, sem colar código à mão. Só roda quando alguém aperta "Run workflow" no GitHub (nunca sozinha).
 # Antes de publicar, confere os tipos (deno check); depois, confere que a função responde.
-# Precisa do segredo SUPABASE_ACCESS_TOKEN no GitHub (docs/CHECKLIST_FUNDADORA.md). Sem ele, para e avisa.
+# Precisa do segredo SUPABASE_ACCESS_TOKEN no ambiente "supabase-producao" do GitHub (docs/CHECKLIST_FUNDADORA.md 5.5).
+# Sem ele, para e avisa.
+# Segurança (01/01/2027): só a partir do main; o ambiente pede a aprovação da fundadora antes de entregar a chave;
+# a chave só entra no passo de publicar (nunca nas ações de terceiros nem no passo que compila); versões fixas.
 on:
   workflow_dispatch:
     inputs:
@@ -21,7 +24,9 @@ concurrency:
 
 jobs:
   publicar:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: supabase-producao
     env:
       F: ${{ inputs.funcao }}
       PROJETO: iunrivtuhwaytmwclmui
@@ -39,7 +44,7 @@ jobs:
         run: deno check --node-modules-dir=none "supabase/functions/$F/index.ts"
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0
       - name: Publicar
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

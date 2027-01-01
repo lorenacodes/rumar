@@ -74,8 +74,14 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
 - **Passagens do dia** (`buscarParaOndeDa`): a resposta fica no aparelho (chave com a data do dia); a próxima abertura
   mostra na hora e busca a nova por trás. Os preços já são "o menor visto" nos últimos dias, não ao vivo.
 - Índice `lugares_gratis_fama` ("grátis com foto" do Descobrir): 1,6 s -> 1 ms.
-- Publicar função: `.github/workflows/funcoes.yml` (Run workflow; confere tipos e resposta). Precisa do segredo
-  `SUPABASE_ACCESS_TOKEN` (CHECKLIST 5.5). Até lá, publicação pela ferramenta do Supabase, conferindo depois.
+- Publicar função: `.github/workflows/funcoes.yml` (Actions -> Run workflow, a partir do `main`). Confere os tipos
+  (deno check), pede aprovação no ambiente `supabase-producao` do GitHub, publica com a ferramenta do Supabase em
+  versão fixa (3.8.0) e confere que a função responde. A chave (`SUPABASE_ACCESS_TOKEN`, segredo do ambiente, nunca
+  do repositório) só entra no passo de publicar. Configuração: CHECKLIST 5.5. Sem a chave, o roteiro para e avisa.
+  Nada de colar código no painel. Para conferir o que está no ar: ferramenta `get_edge_function` (só leitura) e
+  comparar com `git show <commit>:supabase/functions/<nome>/index.ts`.
+  Estado em 01/01/2027: `importar-lugares` v27 = repositório em 617af5f (a diferença para o atual é só uma anotação
+  de tipo, sem efeito ao rodar). Não precisa publicar de novo.
 - Números que ainda não chegaram (amigos, "Complete seu perfil", ideia de viagem) aparecem como um bloco que pisca,
   nunca como "0" ou texto provisório. Teste: `tools/e2e/banco-lento.mjs` (simula 500/57014 e atraso de 4 s).
 - **Perfil sem cópia no aparelho** (`Pessoa.tsx`, `.perfil-esqueleto`): barra de cima, cartão e menu aparecem na hora,
