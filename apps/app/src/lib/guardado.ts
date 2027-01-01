@@ -16,7 +16,8 @@ function gravar<T>(chave: string, valor: T) {
 }
 const vazio = (v: unknown) => v == null || (Array.isArray(v) && v.length === 0);
 
-export async function guardado<T>(chave: string, validadeMs: number, buscar: () => Promise<T>): Promise<T> {
+/** `validadeMs` pode depender do valor (ex.: "sem foto" confirmado vale menos tempo que uma foto). */
+export async function guardado<T>(chave: string, validadeMs: number | ((v: T) => number), buscar: () => Promise<T>): Promise<T> {
   const atualizar = () => {
     let p = buscando.get(chave) as Promise<T> | undefined;
     if (!p) {
@@ -27,7 +28,7 @@ export async function guardado<T>(chave: string, validadeMs: number, buscar: () 
   };
   const c = ler<T>(chave);
   if (c && !vazio(c.valor)) {
-    if (Date.now() - c.em > validadeMs) void atualizar().catch(() => undefined);
+    if (Date.now() - c.em > (typeof validadeMs === 'function' ? validadeMs(c.valor) : validadeMs)) void atualizar().catch(() => undefined);
     return c.valor;
   }
   return atualizar();

@@ -181,6 +181,48 @@ export function Pessoa() {
   useEffect(() => { if (id && id !== 'eu' && !como) void podeMandarMensagem(id).then(setPodeMsg); else setPodeMsg(false); }, [id, como]);
   useEffect(() => { if (p && viagens && !viagens.length && p.fotos) setAba('fotos'); }, [p, viagens]);
 
+  // 28/12 (fundadora): o perfil é o Início. Topo com avisos, favoritos e ajustes (não depende do banco).
+  const barraEu = (
+    <div className="inicio-barra">
+      <Logo altura={26} className="vg-logo" />
+      <span className="vg-pilula">
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Notificações (${naoLidos} não lidas)` : 'Notificações'} style={{ borderRadius: '50%', position: 'relative' }}>
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
+        </button>
+        {/* 29/12 (fundadora): mensagens diretas, com a contagem de não lidas. */}
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/mensagens')} aria-label={naoLidasMsg ? `Mensagens (${naoLidasMsg} não lidas)` : 'Mensagens'} style={{ borderRadius: '50%', position: 'relative' }}>
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
+          {naoLidasMsg ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidasMsg > 9 ? '9+' : naoLidasMsg}</span> : null}
+        </button>
+        <BotaoFavoritos quantos={nFavs} sessao />
+        {/* 28/12 (fundadora): editar perfil é um lápis, como a engrenagem. */}
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil/nome')} aria-label="Editar perfil" style={{ borderRadius: '50%' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z" /><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M13.5 6.5l4 4" /></svg>
+        </button>
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil')} aria-label="Configurações da conta" style={{ borderRadius: '50%' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
+        </button>
+      </span>
+    </div>
+  );
+  // 01/01/2027: primeira abertura sem cópia no aparelho: a estrutura aparece na hora (barra, cartão e menu), com
+  // blocos que piscam no lugar de foto, nome e números. Nada de nome, número ou texto que ainda não chegou.
+  if (p === undefined && !falhou && param === 'eu' && !como) return (
+    <main className="tela perfil-ig" data-tela="pessoa" aria-busy="true">
+      {barraEu}
+      <div style={{ padding: '0 16px 28px' }}>
+        <div className="perfil-cartao perfil-esqueleto" aria-label="Carregando o perfil">
+          <header className="perfil-ig-topo">
+            <span className="esq esq-foto" />
+            <div className="perfil-ig-quem"><span className="esq esq-nome" /><span className="esq esq-cidade" /></div>
+          </header>
+          <div className="perfil-ig-numeros esq-numeros"><span className="esq" /><span className="esq" /></div>
+        </div>
+      </div>
+      <Abas ativa="passaporte" />
+    </main>
+  );
   if (p === undefined && falhou) return (
     <main className="tela" data-tela="pessoa">
       <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}>
@@ -259,28 +301,7 @@ export function Pessoa() {
       {/* D-119: perfil no jeito de rede social. Topo curto, números numa linha e a grade de fotos das viagens. */}
       {p.eu ? (
         // 28/12 (fundadora): o perfil é o Início. Topo com avisos, favoritos e ajustes; o @ vai para o cartão.
-        <div className="inicio-barra">
-          <Logo altura={26} className="vg-logo" />
-          <span className="vg-pilula">
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Notificações (${naoLidos} não lidas)` : 'Notificações'} style={{ borderRadius: '50%', position: 'relative' }}>
-              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-              {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
-            </button>
-            {/* 29/12 (fundadora): mensagens diretas, com a contagem de não lidas. */}
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/mensagens')} aria-label={naoLidasMsg ? `Mensagens (${naoLidasMsg} não lidas)` : 'Mensagens'} style={{ borderRadius: '50%', position: 'relative' }}>
-              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
-              {naoLidasMsg ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidasMsg > 9 ? '9+' : naoLidasMsg}</span> : null}
-            </button>
-            <BotaoFavoritos quantos={nFavs} sessao />
-            {/* 28/12 (fundadora): editar perfil é um lápis, como a engrenagem. */}
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil/nome')} aria-label="Editar perfil" style={{ borderRadius: '50%' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z" /><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M13.5 6.5l4 4" /></svg>
-            </button>
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil')} aria-label="Configurações da conta" style={{ borderRadius: '50%' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
-            </button>
-          </span>
-        </div>
+        barraEu
       ) : como ? (
         <div className="perfil-como">
           <button type="button" className="r-btn perfil-como-sair" onClick={() => navegar('/pessoa/eu')} aria-label="Sair da visualização">

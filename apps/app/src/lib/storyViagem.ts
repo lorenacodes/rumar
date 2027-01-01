@@ -35,7 +35,10 @@ const SEC = '#5f6672';
  */
 export function fotoDoDestino(destinoId: string | null): Promise<DadosStory['foto']> {
   if (!destinoId) return Promise.resolve(null);
-  return guardado(`capa:${destinoId}`, 7 * 86_400_000, () => pedirCapa(destinoId));
+  // 01/01/2027: "sem foto" confirmado pelo banco também fica guardado (false), por 12 h (a coleta ainda traz fotos);
+  // antes a cidade sem foto era pedida de novo a cada abertura e o "Hoje" esperava por ela. Erro não fica guardado.
+  return guardado<Capa | false>(`capa:${destinoId}`, (v) => (v ? 7 * 86_400_000 : 12 * 3_600_000), () => pedirCapa(destinoId).then((c) => c ?? false))
+    .then((c) => c || null);
 }
 
 type Capa = NonNullable<DadosStory['foto']>;

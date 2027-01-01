@@ -29,8 +29,8 @@ console.log('Perfil com o banco falhando (primeira vez no aparelho)');
   if (OUT) await p.screenshot({ path: `${OUT}/banco-lento-perfil.png` });
   await p.unroute('**/rest/v1/rpc/perfil_vitrine');
   await p.getByRole('button', { name: 'Tentar de novo' }).click();
-  await p.locator('.perfil-ig').waitFor({ timeout: 20000 }).catch(() => {});
-  confere('tentar de novo abre o perfil quando o banco volta', (await p.locator('.perfil-ig').count()) === 1);
+  await p.locator('.perfil-ig-nome').waitFor({ timeout: 20000 }).catch(() => {});
+  confere('tentar de novo abre o perfil quando o banco volta', (await p.locator('.perfil-ig-nome').count()) === 1);
 
   console.log('Perfil com o banco lento (segunda abertura, com a cópia do aparelho)');
   await p.route('**/rest/v1/rpc/perfil_vitrine', async (r) => { await new Promise((ok) => setTimeout(ok, 4000)); await r.continue(); });
@@ -38,9 +38,26 @@ console.log('Perfil com o banco falhando (primeira vez no aparelho)');
   await p2.route('**/rest/v1/rpc/perfil_vitrine', async (r) => { await new Promise((ok) => setTimeout(ok, 4000)); await r.continue(); });
   const t0 = Date.now();
   await p2.goto(URL + '#/pessoa/eu');
-  await p2.locator('.perfil-ig').waitFor({ timeout: 10000 }).catch(() => {});
+  await p2.locator('.perfil-ig-nome').waitFor({ timeout: 10000 }).catch(() => {});
   const ms = Date.now() - t0;
   confere(`o perfil aparece antes do banco responder (${ms} ms, banco atrasado 4 s)`, ms < 3000);
+  await ctx.close();
+}
+
+console.log('Perfil na primeira abertura, banco lento e nada no aparelho (01/01/2027)');
+{
+  const { ctx, p } = await contexto();
+  await p.route('**/rest/v1/rpc/perfil_vitrine', async (r) => { await new Promise((ok) => setTimeout(ok, 4000)); await r.continue(); });
+  const t0 = Date.now();
+  await p.goto(URL + '#/pessoa/eu');
+  await p.locator('.perfil-esqueleto').waitFor({ timeout: 3000 }).catch(() => {});
+  const ms = Date.now() - t0;
+  confere(`a estrutura aparece antes do banco responder (${ms} ms)`, (await p.locator('.perfil-esqueleto').count()) === 1 && ms < 3000);
+  const texto = ((await p.locator('.perfil-esqueleto').textContent().catch(() => '')) ?? '').trim();
+  confere('a estrutura não mostra nome, número nem texto provisório', texto === '' && !/\d/.test(texto));
+  confere('o menu de baixo já está lá', (await p.locator('nav.abas, .abas').count()) > 0);
+  await p.locator('.perfil-ig-nome').waitFor({ timeout: 20000 }).catch(() => {});
+  confere('quando o banco responde, o perfil de verdade entra no lugar', (await p.locator('.perfil-ig-nome').count()) === 1 && (await p.locator('.perfil-esqueleto').count()) === 0);
   await ctx.close();
 }
 

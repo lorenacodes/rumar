@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { guardado } from '../../lib/guardado';
 import { supabase } from '../../lib/supabase';
 import { CATEGORIAS_LUGAR, nomesDestinos } from '../../lib/lugares';
 import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
@@ -381,7 +382,10 @@ export function Vitrine() {
     const ids = (listaNoBolso ?? []).map((d) => d.destino.id).slice(0, 60);
     if (!ids.length) return;
     const nomeDe = new Map((voos?.lista ?? []).map((d) => [d.destino.id, d.destino.nome]));
-    void Promise.all([
+    // 01/01/2027: lugares e fotos (sem preço) das cidades com passagem ficam 6 h no aparelho; a próxima abertura mostra
+    // o "Hoje" sem esperar 4 pedidos. Se algum falhar, nada é guardado (não vira "Hoje" vazio na próxima).
+    const chaveExtras = `hoje-extras|${ids.join(',')}`;
+    void guardado(chaveExtras, 6 * 3_600_000, () => Promise.all([
       supabase.from('curiosidades').select('id, nome, foto, pais, destino_id').in('destino_id', ids).not('foto', 'is', null).order('fama', { ascending: false }).limit(60),
       supabase.from('lugares').select('id, nome, foto, destino_id').eq('ativo', true).in('destino_id', ids).eq('gratuito', true).not('foto', 'is', null)
         .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura']).order('fama', { ascending: false, nullsFirst: false }).limit(80),
@@ -390,7 +394,10 @@ export function Vitrine() {
       // 01/01/2027: lugares com "por que vale" (trecho da Wikipédia) nas cidades com passagem: o "Hoje" um por vez.
       supabase.from('lugares').select('id, nome, foto, destino_id, porque, porque_url, gratuito').eq('ativo', true).in('destino_id', ids)
         .not('foto', 'is', null).not('porque', 'is', null).not('categoria', 'in', '(hospedagem,transporte,trabalho)').order('fama', { ascending: false, nullsFirst: false }).limit(300),
-    ]).then(([c, g, h, mo]) => setExtrasHoje({
+    ]).then((rs) => {
+      if (rs.some((r) => r.error)) throw new Error('hoje_extras');
+      return rs.map((r) => ({ data: r.data as unknown[] | null })) as [{ data: unknown[] | null }, { data: unknown[] | null }, { data: unknown[] | null }, { data: unknown[] | null }];
+    })).then(([c, g, h, mo]) => setExtrasHoje({
       // Pela fama (os mais conhecidos têm fotos melhores); a memória do dia faz a fila andar.
       motivos: (((mo.data ?? []) as { id: string; nome: string; foto: string; destino_id: string; porque: string; porque_url: string | null; gratuito: boolean | null }[]).filter((x) => motivoDeViagem(x.porque, x.nome)).map((x) => ({
         id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null,
@@ -403,7 +410,7 @@ export function Vitrine() {
       ],
       gratis: embaralhar(((g.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
         id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
-    }));
+    }), () => undefined);
   }, [voos, bolso]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (saida === undefined) return;
