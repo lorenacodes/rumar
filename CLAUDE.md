@@ -72,6 +72,11 @@ Pedido da fundadora, para não depender do histórico da conversa. Não é só p
   6) arquivos criados/alterados; 7) o que ficou; 8) o que precisa da autorização dela; 9) riscos e limites.
   Sem problemas extras: dizer isso. Sem teste: dizer isso.
 
+- **Pendências que dependem dela (01/01/2027, permanente).** Tudo o que depender de ação, autorização, decisão de
+  produto ou acesso dela entra no "Painel de pendências" do topo de `docs/CHECKLIST_FUNDADORA.md`: o quê, por que
+  depende dela e a urgência (Urgente / Importante / Pode esperar). Não parar o resto do trabalho por isso. Lembrar nos
+  relatórios quando o item ficar necessário. Nunca marcar como resolvido sem a confirmação dela. Não repetir pergunta
+  que ela já adiou.
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito

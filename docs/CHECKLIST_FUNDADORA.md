@@ -8,6 +8,26 @@
 
 ---
 
+## Painel de pendências (atualizado 01/01/2027) — lista central
+
+Regra (fundadora, 01/01/2027): tudo o que depende de você entra aqui, com o motivo e a urgência. Eu sigo com o resto,
+lembro quando chegar a hora e só marco como feito quando você confirmar. Itens adiados por você não são perguntados
+de novo; só lembrados quando ficarem necessários.
+Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (antes dos testadores) · **Pode esperar**.
+
+| # | O que | Por que depende de você | Urgência | Detalhe |
+|---|---|---|---|---|
+| U.2 | Ligar a proteção contra senhas vazadas no Supabase (2 min) | Só você entra no painel do Supabase | Urgente | U.2 abaixo |
+| V.1 | Autorizar apagar 16 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` porque o U.2 está desligado) | Apagar dados é irreversível | Pode esperar (depois do U.2, senão voltam) | abaixo |
+| 0.H | Teatro Santa Isabel às 23h40 na sua viagem a Recife | É a sua viagem; não mexo sem você | Importante | 0.H abaixo |
+| U.5 | Duas limpezas no banco (27 arquivos soltos; regra da foto trocada) | Apagar dados / regra no banco | Importante | U.5 abaixo |
+| D.1 | Início sem conta com caminho para o Descobrir (hoje quem não tem conta só vê o baralho) | Muda o fluxo do produto | Importante | recomendação no relatório de 01/01/2027 |
+| T.1 | Teste de usabilidade com pessoas reais (5 a 8 pessoas, 20 min cada) | Precisa de pessoas e do seu contato | Importante | 0.8 e `docs/TESTADORES.md` |
+| U.3 | Teste num Android de verdade | Só você tem o aparelho | Urgente | `docs/TESTES_ANDROID.md` |
+| 5.5 | Ligar a publicação de funções pelo GitHub (token) | Credencial sua | Pode esperar | 5.5 abaixo |
+| C.1 | Teste de capacidade do banco | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
+
+
 ## URGENTE
 
 - [ ] **U.3 Testar num Android de verdade (31/12, 1 a 2 h, grátis).** Nenhum teste foi feito em aparelho real ainda.
