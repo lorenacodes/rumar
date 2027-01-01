@@ -122,6 +122,11 @@ function listaOffline(): { minhas: (Viagem & { papel: string; status: string })[
 
 /** Viagens em que participo (dono, editor, leitor ou convite pendente) e as compartilhadas por amigos. */
 export function listarViagens(): Promise<{ minhas: (Viagem & { papel: string; status: string })[]; deAmigos: Viagem[] }> {
+  return listarViagensOuErro().catch(() => ({ minhas: [], deAmigos: [] }));
+}
+
+/** Igual a listarViagens, mas avisa (erro) quando o banco falhou, para a tela dizer "não deu" em vez de "nenhuma viagem". */
+export function listarViagensOuErro(): Promise<{ minhas: (Viagem & { papel: string; status: string })[]; deAmigos: Viagem[] }> {
   return emVoo('listarViagens', buscarViagens);
 }
 
@@ -130,12 +135,24 @@ async function buscarViagens(): Promise<{ minhas: (Viagem & { papel: string; sta
   if (!uid) return { minhas: [], deAmigos: [] };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return listaOffline();
   // Uma visão no banco já junta viagem + meu papel (v_minhas_viagens); RLS continua valendo.
-  const [minhas, amizades, visiveis] = await Promise.all([
+  const pedir = () => Promise.all([
     supabase.from('v_minhas_viagens').select('*').order('data_ida'),
     supabase.from('friendships').select('requester, addressee').eq('status', 'aceita'),
     viagensVisiveis(),
   ]);
+  let [minhas, amizades, visiveis] = await pedir();
   if (!minhas.data && semRede(minhas.error)) return listaOffline();
+  // 01/01/2027: banco lento (consulta cancelada) não pode virar "nenhuma viagem". Tenta mais uma vez; se falhar
+  // de novo, usa as cópias do aparelho (D-067) e, sem elas, avisa a tela com um erro (ela oferece tentar de novo).
+  if (minhas.error) {
+    await new Promise((ok) => setTimeout(ok, 800));
+    [minhas, amizades, visiveis] = await pedir();
+    if (minhas.error) {
+      const copia = listaOffline();
+      if (copia.minhas.length) return copia;
+      throw new Error('viagens_indisponiveis');
+    }
+  }
   // Viagem pública de quem não é amigo não entra aqui (aparece só no perfil da pessoa, D-055).
   const amigos = new Set((amizades.data ?? []).map((a) => (a.requester === uid ? a.addressee : a.requester) as string));
   const lista = (minhas.data ?? []) as (Viagem & { papel: string; status: string })[];

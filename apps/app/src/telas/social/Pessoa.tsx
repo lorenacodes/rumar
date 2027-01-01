@@ -19,10 +19,10 @@ import { hojeLocal } from '../../lib/datas';
 import { fotosDePerfil } from '../../lib/amigos';
 import { fotosDasViagens } from '../../lib/fotosPessoa';
 import { amigosDoPerfil, lugaresAmados, type Conexoes, type LugarAmado } from '../../lib/perfilVivido';
-import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
+import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, minhaVitrineGuardada, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
 import { desfazerAmizade, minhasAmizades, pedirAmizade, type Amizade, idPorUsuario } from '../../lib/social';
 import { supabase } from '../../lib/supabase';
-import { eu, listarViagens, textoMotivo, viagensDoPerfil, type Viagem } from '../../lib/viagens';
+import { eu, listarViagens, listarViagensOuErro, textoMotivo, viagensDoPerfil, type Viagem } from '../../lib/viagens';
 import { Abas } from '../../ui/abas';
 import { AvisoExclusao, PlanejarCartao } from '../viagens/Planejar';
 import { BotaoFavoritos } from '../s25/Inicio';
@@ -64,6 +64,8 @@ export function Pessoa() {
   const navegar = useNavigate();
   const [id, setId] = useState(param === 'eu' ? '' : param);
   const [p, setP] = useState<Vitrine | null | undefined>(undefined);
+  const [falhou, setFalhou] = useState(false);
+  const [viagensFalhou, setViagensFalhou] = useState(false);
   // 28/12 (fundadora): tocar na cidade abre só a busca de cidade; nome e foto ficam em "Editar perfil".
   const [trocarCidade, setTrocarCidade] = useState(false);
   const [priv, setPriv] = useState<PrivacidadeDoPerfil | null>(null);
@@ -108,6 +110,9 @@ export function Pessoa() {
   const [pedidos, setPedidos] = useState<Amizade[]>([]);
   // Onde fica cada cidade das viagens (para o mapa de onde já esteve).
   const [semFoto, setSemFoto] = useState(false);
+  // 01/01/2027: "Complete seu perfil" só aparece quando tudo o que ele conta já chegou (antes mostrava "2 de 6" e pulava para "3 de 6").
+  const [fotoOk, setFotoOk] = useState(false);
+  const [porLugarOk, setPorLugarOk] = useState(false);
   // 31/12: "Complete seu perfil" precisa saber se já avaliou algum lugar.
   const [avaliou, setAvaliou] = useState<boolean | null>(null);
   const temJeito = Boolean(useViajante((v) => v.preferencias));
@@ -123,18 +128,27 @@ export function Pessoa() {
 
   const carregar = () => {
     if (!id) return;
-    void perfilVitrine(id).then((v) => setP(v && como ? { ...v, eu: false, amigos: false } : v));
+    // 01/01/2027: o meu perfil desenha na hora com a cópia do aparelho; banco lento ou fora não vira "não encontrado".
+    if (param === 'eu' && !como) { const g = minhaVitrineGuardada(id); if (g) setP((x) => x ?? g); }
+    const vitrine = (tentativa: number) => perfilVitrine(id).then((v) => { setFalhou(false); setP(v && como ? { ...v, eu: false, amigos: false } : v); }, () => {
+      if (tentativa < 1) { setTimeout(() => void vitrine(tentativa + 1), 2000); return; }
+      setFalhou(true);
+    });
+    void vitrine(0);
     void privacidadeDoPerfil(id).then((x) => setPriv(x && como ? { ...x, posso_ver: !x.privado, bloqueei: false, me_bloqueou: false } : x));
-    void fotosDePerfil([id]).then((m) => setSemFoto(!m.get(id)));
+    void fotosDePerfil([id]).then((m) => { setSemFoto(!m.get(id)); setFotoOk(true); });
     void lugaresAmados(id).then(setAmados);
     void amigosDoPerfil(id).then(setConexoes);
-    void cidadesPorLugares(id).then(setPorLugar);
+    void cidadesPorLugares(id).then((l) => { setPorLugar(l); setPorLugarOk(true); });
     void minhasAmizades().then((l) => {
       const a = l.find((x) => x.outro.user_id === id && x.status === 'pendente');
       setPedido(a ? (a.enviadaPorMim ? 'enviado' : 'recebido') : 'nada');
       setPedidos(l.filter((x) => x.status === 'pendente' && !x.enviadaPorMim));
     });
-    void Promise.all([listarViagens(), eu()]).then(async ([v, uid]) => {
+    setViagensFalhou(false);
+    void Promise.all([listarViagensOuErro(), eu()]).catch(() => { setViagensFalhou(true); return null; }).then(async (r) => {
+      if (!r) return;
+      const [v, uid] = r;
       const souEu = uid === id;
       // Eu: todas as viagens em que estou. Outra pessoa: todas em que ela participa e que posso ver (sem dinheiro).
       const lista: ViagemPerfil[] = souEu
@@ -167,6 +181,18 @@ export function Pessoa() {
   useEffect(() => { if (id && id !== 'eu' && !como) void podeMandarMensagem(id).then(setPodeMsg); else setPodeMsg(false); }, [id, como]);
   useEffect(() => { if (p && viagens && !viagens.length && p.fotos) setAba('fotos'); }, [p, viagens]);
 
+  if (p === undefined && falhou) return (
+    <main className="tela" data-tela="pessoa">
+      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}>
+        {param !== 'eu' ? <Voltar para="/perfil/amigos" /> : null}
+        <div role="alert" className="vit-sem-rede">
+        <p>{estadoServidor() === 'fora' ? 'O perfil aparece quando a conexão voltar.' : 'Não deu para abrir o perfil agora.'}</p>
+        <button type="button" className="r-btn" onClick={() => { setFalhou(false); carregar(); }}>Tentar de novo</button>
+        </div>
+      </div>
+      {param === 'eu' ? <Abas ativa="passaporte" /> : null}
+    </main>
+  );
   if (p === undefined) return <main className="tela" aria-busy="true" />;
   if (p === null) return (
     <main className="tela" data-tela="pessoa">
@@ -301,17 +327,17 @@ export function Pessoa() {
             {p.cidades ? <div><button type="button" className="r-btn" onClick={() => { setVista('mapa'); window.setTimeout(() => document.getElementById('perfil-mapa')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }} aria-label={`Ver ${p.cidades === 1 ? 'a cidade' : `as ${p.cidades} cidades`} no mapa`}><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></button></div> : null}
             <div>
               {p.eu ? (
-                <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{nAmigos}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
+                <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{conexoes ? nAmigos : <span className="num-carregando" aria-label="Carregando" />}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
               ) : (
                 // 29/12 (fundadora): os amigos aparecem só quando a pessoa toca no número.
-                <button type="button" className="r-btn" onClick={() => setVerAmigos(true)} aria-label={`Ver amigos de ${primeiro}`}><dd>{nAmigos}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
+                <button type="button" className="r-btn" onClick={() => setVerAmigos(true)} aria-label={`Ver amigos de ${primeiro}`}><dd>{conexoes ? nAmigos : <span className="num-carregando" aria-label="Carregando" />}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
               )}
             </div>
           </dl>
 
 
         {editando ? (
-          <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP); }} />
+          <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP, () => undefined); }} />
         ) : (
           <section aria-label="Sobre">
             {/* 29/12 (fundadora): a bio aparece também para a própria pessoa; gostos e "amigo de" saíram (amigos só no número). */}
@@ -337,7 +363,7 @@ export function Pessoa() {
                 }}>{priv?.bloqueei ? 'Desbloquear' : 'Bloquear'}</button>
               ) : null}
             </div>
-            {p.eu && !como && avaliou !== null && viagens !== null ? (
+            {p.eu && !como && avaliou !== null && viagens !== null && conexoes !== null && fotoOk && porLugarOk ? (
               <CompletarPerfil itens={[
                 { id: 'foto', titulo: 'Foto de perfil', texto: 'Seus amigos te acham mais fácil.', botao: 'Pôr foto', feito: !semFoto, icone: ICONES.foto, ir: () => navegar('/perfil/nome') },
                 { id: 'bio', titulo: 'Sua bio', texto: 'Conte em uma frase como você viaja.', botao: 'Escrever', feito: Boolean(p.bio), icone: ICONES.bio, ir: () => setEditando(true) },
@@ -366,7 +392,7 @@ export function Pessoa() {
           : agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={false} /> : null}
 
         {/* 28/12 (fundadora): sem abas. Três blocos, cada um só quando tem algo: carimbos (viagens feitas), lugares que amei e fotos. */}
-        {viagens === null ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
+        {viagens === null && !viagensFalhou ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
         {grade.length || extras.length ? (
           <section id="perfil-viagens" aria-label="Viagens feitas" className="perfil-bloco">
             {/* 29/12 (fundadora): sem título; os círculos já dizem o que são, como os destaques do Instagram. */}
@@ -410,6 +436,11 @@ export function Pessoa() {
               ))}
             </ul>
           </section>
+        ) : viagensFalhou && !viagens ? (
+          <div role="alert" className="vit-sem-rede">
+            <p>Não deu para carregar as viagens.</p>
+            <button type="button" className="r-btn" onClick={carregar}>Tentar de novo</button>
+          </div>
         ) : viagens && p.eu ? (
           <button type="button" className="r-btn perfil-convite" onClick={() => navegar('/viagens/ja-fiz')}>
             <span className="perfil-convite-selo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>

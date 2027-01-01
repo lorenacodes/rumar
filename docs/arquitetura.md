@@ -55,5 +55,21 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
   coleta "Lugares do interior" (4 buscas em paralelo, até 5 h, a cada 6 h; termina sozinha quando todas as cidades
   do Brasil tiverem coleta) e durante a bateria de testes. Fora disso: zero.
 - Índice `lugares_vitrine_cat_fama` (Vitrine do Descobrir): 268 ms -> 0,3 ms.
-- `importar-lugares` (ação gravar) passou a desativar só os lugares ainda ativos. **Publicar a função** para valer
-  (a versão no ar ainda é a anterior; a mudança é de uma linha).
+- `importar-lugares` (ação gravar) passou a desativar só os lugares ainda ativos (publicada, versão 27).
+
+## Primeira abertura e banco lento (01/01/2027)
+- **Leituras iguais viram uma** (`lib/supabase.ts`, `leituraDividida`): pedidos de leitura idênticos (endereço, corpo,
+  conta) ao mesmo tempo dividem a resposta, que ainda vale 2 s. Usa a mesma invalidação de `lib/emVoo.ts`: qualquer
+  escrita ou troca de conta zera. Não entram: quem usa `abortSignal`, login (`/auth`) e funções (`/functions`).
+  Função nova do banco que só lê: pôr em `SO_LEITURA` (senão conta como escrita e zera tudo, o que é seguro, só mais lento).
+- **Cidades em destaque**: a contagem (todos os lugares com foto) fica em `cidades_destaque_cache`, refeita a cada
+  30 min pelo pg_cron (`cidades-destaque`). Tabela vazia: a função conta na hora. 4,1 s -> 0,2 s.
+- **Capa das cidades**: `fotoDoDestino` junta os pedidos de 20 ms em `fotos_dos_destinos(ids)` (até 60 cidades) e guarda
+  no aparelho por 7 dias. O Descobrir fazia uns 30 pedidos; agora 1 a 3.
+- **Meu perfil** fica no aparelho (`voalar.minhaVitrine`, só o da própria pessoa; sai ao sair da conta): a próxima
+  abertura desenha na hora e troca pelo atual quando chega.
+- **Falha não vira vazio**: `perfilVitrine` lança erro (antes, banco lento = "Perfil não encontrado"); `listarViagensOuErro`
+  tenta de novo em 0,8 s, depois usa a cópia do aparelho e, sem ela, lança erro. Perfil e Viagens mostram "Não deu..." com
+  "Tentar de novo". As outras telas seguem com `listarViagens` (lista vazia em caso de erro, como antes).
+- Números que ainda não chegaram (amigos, "Complete seu perfil", ideia de viagem) aparecem como um bloco que pisca,
+  nunca como "0" ou texto provisório. Teste: `tools/e2e/banco-lento.mjs` (simula 500/57014 e atraso de 4 s).

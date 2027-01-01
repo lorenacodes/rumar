@@ -776,3 +776,9 @@ html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-heig
 .hoje-pontos button[aria-selected="true"] i { width: 18px; border-radius: 4px; background: #C8553D; }
 .hoje.hoje-um .r-btn[aria-controls], .hoje.hoje-um > span button, .hoje.hoje-um > span > span { color: var(--texto-sec) !important; }
 .hoje-um a { color: inherit; }
+
+/* 01/01/2027: "Planejar nova viagem" enquanto procura a ideia e a passagem (no lugar de um texto provisório). */
+.vg-procurando, .num-carregando { display: block; width: 62%; height: 12px; margin-top: 6px; border-radius: 6px; background: linear-gradient(100deg, #f3e9db 30%, #e6d6bf 50%, #f3e9db 70%); background-size: 300% 100%; animation: mural-brilho 1.2s linear infinite; }
+/* Número que ainda não chegou (ex.: amigos): um bloco que pisca, nunca um "0" provisório. */
+.num-carregando { display: inline-block; width: 22px; height: 22px; margin: 0; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) { .vg-procurando, .num-carregando { animation: none; } }

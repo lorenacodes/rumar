@@ -3,6 +3,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
 import { enderecosDaFoto } from './fotoCommons';
+import { guardado } from './guardado';
 import { supabase } from './supabase';
 
 /**
@@ -27,15 +28,44 @@ const AMARELO = '#ffc845';
 const TEXTO = '#14171f';
 const SEC = '#5f6672';
 
-/** Foto bonita do destino para o story (a mesma ordem do cartão: praia, parque, atração...), com o crédito. */
-export async function fotoDoDestino(destinoId: string | null): Promise<DadosStory['foto']> {
-  if (!destinoId) return null;
-  const ordem = ['praias', 'parques', 'atracoes', 'mercados', 'cultura', 'historico', 'museus'];
-  const { data } = await supabase.from('lugares').select('foto, foto_credito, categoria').eq('destino_id', destinoId).eq('ativo', true)
-    .not('foto', 'is', null).in('categoria', ordem).order('fama', { ascending: false, nullsFirst: false }).limit(12);
-  const l = ((data ?? []) as { foto: string; foto_credito: string | null; categoria: string }[])
-    .sort((a, b) => ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria))[0];
-  return l ? { url: l.foto, credito: l.foto_credito } : null;
+/**
+ * Foto bonita do destino para o story e os cartões (a mesma ordem: praia, parque, atração...), com o crédito.
+ * 01/01/2027, desempenho: os pedidos da mesma hora viram um só (fotos_dos_destinos, até 60 cidades; o Descobrir
+ * fazia uns 30) e a resposta fica no aparelho por 7 dias (a capa de uma cidade quase não muda).
+ */
+export function fotoDoDestino(destinoId: string | null): Promise<DadosStory['foto']> {
+  if (!destinoId) return Promise.resolve(null);
+  return guardado(`capa:${destinoId}`, 7 * 86_400_000, () => pedirCapa(destinoId));
+}
+
+type Capa = NonNullable<DadosStory['foto']>;
+let fila: Map<string, { ok: (c: Capa | null) => void; erro: (e: unknown) => void }[]> | null = null;
+
+function pedirCapa(id: string): Promise<Capa | null> {
+  return new Promise((ok, erro) => {
+    if (!fila) {
+      fila = new Map();
+      setTimeout(() => { const lote = fila!; fila = null; void buscarCapas(lote); }, 20); // junta os pedidos do mesmo desenho da tela
+    }
+    fila.set(id, [...(fila.get(id) ?? []), { ok, erro }]);
+  });
+}
+
+async function buscarCapas(lote: Map<string, { ok: (c: Capa | null) => void; erro: (e: unknown) => void }[]>) {
+  const ids = [...lote.keys()];
+  for (let i = 0; i < ids.length; i += 60) {
+    const parte = ids.slice(i, i + 60);
+    const { data, error } = await supabase.rpc('fotos_dos_destinos', { ids: parte });
+    // Falha do banco: quem pediu recebe o erro (não fica guardado "sem foto"); a próxima abertura tenta de novo.
+    const porId = new Map(((data ?? []) as { destino_id: string; foto: string; foto_credito: string | null }[]).map((r) => [r.destino_id, r]));
+    for (const id of parte) {
+      for (const q of lote.get(id) ?? []) {
+        if (error) { q.erro(error); continue; }
+        const r = porId.get(id);
+        q.ok(r ? { url: r.foto, credito: r.foto_credito } : null);
+      }
+    }
+  }
 }
 
 export { enderecosDaFoto } from './fotoCommons';

@@ -28,6 +28,8 @@ const temFotoDe = (nome: string) => Boolean(fotoDe(nome));
 export function PlanejarCartao() {
   const navegar = useNavigate();
   const [ideia, setIdeia] = useState<Ideia | null>(null);
+  // 01/01/2027: enquanto procura, uma linha que pisca no lugar do texto (antes mostrava "Escolha o destino" e trocava depois).
+  const [procurando, setProcurando] = useState(true);
   useEffect(() => {
     let vivo = true;
     void Promise.all([listarViagens(), meusFavoritos(), minhasCidadesVisitadas().catch(() => []), carregarPerfil().catch(() => null)])
@@ -48,7 +50,7 @@ export function PlanejarCartao() {
         const origem = perfil?.origem?.aeroportos?.[0]?.iata ?? null;
         const achou = await ideiaComPassagem(origem, lista, (id) => destinoPorId(id).then((d) => (d ? { lat: d.lat, lon: d.lon } : null)));
         if (vivo) setIdeia(achou);
-      }).catch(() => undefined);
+      }).catch(() => undefined).finally(() => { if (vivo) setProcurando(false); });
     return () => { vivo = false; };
   }, []);
   const abrir = () => {
@@ -61,7 +63,7 @@ export function PlanejarCartao() {
     <div className="vg-planejar">
       <button type="button" className="r-btn vg-planejar-linha" onClick={abrir}>
         <span className="vg-planejar-foto" aria-hidden="true">{foto ? <FotoDestino nome={foto} credito={false} /> : null}</span>
-        <span className="vg-planejar-t"><b>Planejar nova viagem</b>{ideia ? <small>Que tal <b>{ideia.nome}</b>?</small> : <small>Escolha o destino</small>}</span>
+        <span className="vg-planejar-t"><b>Planejar nova viagem</b>{ideia ? <small>Que tal <b>{ideia.nome}</b>?</small> : procurando ? <small className="vg-procurando" aria-label="Procurando uma ideia" /> : <small>Escolha o destino</small>}</span>
         <span className="vg-mais" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></span>
       </button>
       {ideia?.voo ? (

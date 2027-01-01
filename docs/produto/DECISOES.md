@@ -1922,3 +1922,12 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   responde à pergunta (`lib/motivoDeViagem.ts`): alcance amplo (mundo, Brasil, América Latina, UNESCO,
   cartão-postal); fora texto local ("do bairro"), cortado, com negação, e tipos que ninguém viaja para ver (ponte,
   prédio, estádio, estação, rua...). Com menos de 3 cidades com motivo, volta o trio antigo.
+
+## Primeira abertura rápida e banco lento sem tela enganosa (01/01/2027)
+- Pedido da fundadora: abrir rápido, sem esconder conteúdo nem parecer pronto antes da hora; falha do banco não pode
+  sumir com a seção sem explicação.
+- Decidido: o meu perfil abre com a cópia do aparelho (dados reais da última vez) e troca pelo atual; o que ainda não
+  chegou aparece como bloco que pisca, não como "0"; falha do banco no Perfil e em Viagens mostra "Não deu..." com
+  "Tentar de novo" (nunca "Perfil não encontrado" nem "Nenhuma viagem marcada").
+- Sem custo: cache das cidades em destaque no próprio banco (pg_cron, a cada 30 min) e uma função que busca a capa de
+  várias cidades de uma vez.
