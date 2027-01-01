@@ -31,6 +31,6 @@ await p.goto(URL + '#/perfil/amigos'); await p.waitForTimeout(3000);
 await p.getByText('Ana', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(4000);
 confere('perfil da Ana lista viagens', /viage(m|ns)/.test(await p.locator('main').innerText()) && /Olinda/.test(await p.locator('main').innerText()));
 await fetch(`${SB}/rest/v1/trips?id=eq.${tripOlinda}`, { method: 'DELETE', headers: H });
-await fetch(`${SB}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: [caminhoFoto] }) });
+await fetch(`${SB}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: [caminhoFoto, caminhoFoto.replace(/\.jpg$/, '.mini.jpg')] }) });
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');
 await b.close(); process.exit(erros.length ? 1 : 0);

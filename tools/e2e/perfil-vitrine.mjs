@@ -89,6 +89,6 @@ confere('320 px: sem rolagem para o lado', larg <= 320);
 
 // Limpeza (bio fica, é inofensiva; viagem e foto de teste saem).
 await fetch(`${SB}/rest/v1/trips?id=eq.${trip}`, { method: 'DELETE', headers: H(bia) });
-await fetch(`${SB}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: H(bia), body: JSON.stringify({ prefixes: [caminho] }) });
+await fetch(`${SB}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: H(bia), body: JSON.stringify({ prefixes: [caminho, caminho.replace(/\.jpg$/, '.mini.jpg')] }) });
 console.log(erros.length ? `ERROS: ${erros.join(' | ')}` : 'Tudo certo.');
 await b.close(); process.exit(erros.length ? 1 : 0);

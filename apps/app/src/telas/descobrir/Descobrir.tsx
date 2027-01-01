@@ -229,7 +229,9 @@ export function Descobrir() {
       setCarregando(false);
     })().catch(() => { if (vivo) setCarregando(false); }); // sem internet: para de girar e mostra o que já tinha
     return () => { vivo = false; };
-  }, [destino, filtro, termo, fil, pagina, preferencias, salvos]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 01/01/2027: salvos e preferências só entram onde são usados. Antes, com conta, cada vez que eles chegavam ou
+  // mudavam de referência a mesma busca de restaurantes ia de novo ao banco (até 18 vezes) e o resultado atrasava 3 a 6 s.
+  }, [destino, filtro, termo, fil, pagina, filtro === 'para-voce' && !termo.trim() && !nFiltros ? preferencias : null, filtro === 'salvos' ? salvos.join('|') : '']); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setPagina(0), [destino, filtro, termo, fil]);
   const porCat = useMemo(() => new Map((cob ?? []).map((c) => [c.categoria, c])), [cob]);

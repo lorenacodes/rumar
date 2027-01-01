@@ -35,8 +35,19 @@ await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500); await passo('
 await p.locator('#nome').fill('Teste E2E'); await p.locator('#senha').fill((process.env.E2E_SENHA ?? (() => { throw new Error('Defina E2E_SENHA (senha das contas de teste)'); })()));
 // 26/12: o aceite é o próprio toque em Criar conta (sem caixinha).
 await p.locator('#email').fill('e2e.teste@dominio-que-nao-existe-bovair.com.br');
+// 01/01/2027: antes o cadastro ia de verdade ao Supabase, que reenviava a confirmação para esse domínio inexistente a
+// cada rodada (e-mail que volta com erro prejudica o envio do projeto) e a mensagem nem aparecia. Agora a recusa do
+// Supabase é simulada só neste navegador: testa a tela do app sem mandar e-mail, e a mensagem passa a ser conferida.
+let pedidoCadastro = 0;
+await p.route('**/auth/v1/signup**', (rota) => { pedidoCadastro++; return rota.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 400, error_code: 'email_address_invalid', msg: 'Email address is invalid' }) }); });
 await p.getByRole('button', { name: /^Criar conta/ }).click(); await p.waitForTimeout(2500); await passo('email-inexistente');
-console.log('    mensagem:', (await texto(2000)).match(/Esse e-mail[^.]*\./)?.[0]);
+const msgEmail = await p.getByText(/Esse e-mail não existe/).first().innerText().catch(() => undefined); // o formulário fica fora do <main>
+console.log('    mensagem:', msgEmail);
+if (!pedidoCadastro) erros.push('e-mail inexistente: o app não tentou cadastrar');
+if (!msgEmail) erros.push('e-mail inexistente: o app não disse que o e-mail não existe');
+await p.unroute('**/auth/v1/signup**');
+// A recusa simulada aparece como 400 na lista de respostas; tira só ela (é esperada).
+erros.splice(0, erros.length, ...erros.filter((e) => !/^400 POST \/auth\/v1\/signup$/.test(e) && e !== 'Failed to load resource: the server responded with a status of 400 (Bad Request)'));
 console.log('— 5. Código (usuário de teste com código conhecido no banco; nenhum e-mail enviado)');
 await p.evaluate(() => localStorage.setItem('bovair.cadastro', JSON.stringify({ state: { email: 'e2e.teste@bovair.com.br', tipoCodigo: 'signup', enviadoEm: Date.now(), erros: 0 }, version: 1 })));
 await p.goto(URL + '#/conta/codigo'); await p.reload(); await passo('tela-codigo');

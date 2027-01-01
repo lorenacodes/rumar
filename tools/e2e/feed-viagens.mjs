@@ -78,7 +78,7 @@ const limpou = await t.evaluate(async (lugar) => {
   if (!s || !lugar) return false;
   const SB = 'https://iunrivtuhwaytmwclmui.supabase.co'; const H = { apikey: 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG', Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' };
   const fotos = await (await fetch(`${SB}/rest/v1/fotos_enviadas?select=caminho&user_id=eq.${s.user.id}&place_id=eq.${lugar}`, { headers: H })).json();
-  if (fotos.length) await fetch(`${SB}/storage/v1/object/fotos-enviadas`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: fotos.map((f) => f.caminho) }) });
+  if (fotos.length) await fetch(`${SB}/storage/v1/object/fotos-enviadas`, { method: 'DELETE', headers: H, body: JSON.stringify({ prefixes: fotos.flatMap((f) => [f.caminho, f.caminho.replace(/\.jpg$/, '.mini.jpg')]) }) });
   await fetch(`${SB}/rest/v1/fotos_enviadas?user_id=eq.${s.user.id}&place_id=eq.${lugar}`, { method: 'DELETE', headers: H });
   return (await fetch(`${SB}/rest/v1/avaliacoes?user_id=eq.${s.user.id}&place_id=eq.${lugar}`, { method: 'DELETE', headers: H })).ok;
 }, lugarId);

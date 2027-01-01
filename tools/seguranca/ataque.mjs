@@ -110,7 +110,7 @@ ok('sem conta: fotos_da_pessoa vazio', vazio(await anon('/rest/v1/rpc/fotos_da_p
 ok('sem conta: fotos_das_viagens vazio', vazio(await anon('/rest/v1/rpc/fotos_das_viagens', { method: 'POST', body: JSON.stringify({ ids: [trip] }) })));
 const apagaAlbum = await B(`/rest/v1/viagem_fotos?id=eq.${idFotoPrivada}`, { method: 'DELETE' });
 ok('Bia NÃO apaga foto do álbum da Ana', vazio(apagaAlbum) && !vazio(await A(`/rest/v1/viagem_fotos?id=eq.${idFotoPrivada}&select=id`)));
-await fetch(`${URL}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [caminho] }) });
+await fetch(`${URL}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [caminho, caminho.replace(/\.jpg$/, '.mini.jpg')] }) }); // e a miniatura que o app gera ao ver
 const anonFoto = await fetch(`${URL}/storage/v1/object/list/fotos-perfil`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: '' }) });
 ok('Sem conta NÃO lista fotos de perfil', ((await anonFoto.json().catch(() => [])) ?? []).length === 0);
 
