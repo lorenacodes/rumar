@@ -10,6 +10,12 @@
  * - O app é servido a partir de apps/app/dist-dev-telas, na rota #/dev/telas/<id>.
  * - Limite: 2% de pixels diferentes por tela (docs/ESPECIFICACAO.md, seção 1).
  * - Saída: tools/visual/out/<id>-design.png, -app.png, -diff.png e resumo.md.
+ *
+ * 01/01/2027 (U.4), pronto mas só vale com a decisão da fundadora:
+ *   --gravar-aprovadas   grava a tela atual do app como referência aprovada (tools/visual/aprovadas/<id>.png)
+ *   --aprovadas          compara o app com essas referências (mesmo limite de 2%), em vez do design antigo.
+ * O design antigo ficou para trás em decisões dela (fonte Inter D-173, marca voalar, menos texto), então hoje quase
+ * todas as telas passam de 2% e o teste não pega mais nenhuma mudança sem querer.
  */
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -31,6 +37,9 @@ const H = 844;
 
 const args = process.argv.slice(2);
 const argIds = args.includes('--ids') ? args[args.indexOf('--ids') + 1]?.split(',') : null;
+const GRAVAR = args.includes('--gravar-aprovadas');
+const APROVADAS = args.includes('--aprovadas');
+const DIR_APROVADAS = join(ROOT, 'tools/visual/aprovadas');
 
 if (!existsSync(DIST)) {
   console.error(`Build não encontrado em ${DIST}. Rode: npm run build:dev-telas --workspace @rumar/app`);
@@ -157,13 +166,26 @@ for (const id of ids) {
       if (/[\u2713\u2708\u2661\u2715\u2315\u2197]/.test(t)) n.nodeValue = t.replace(/\u2713 ?/g, '').replace(/\u2708/g, '→').replace(/\u2661 ?/g, '').replace(/\u2315/g, '').replace(/\u2715/g, '×').replace(/ ?\u2197/g, '');
     }
   });
-  const pngDesign = await el.screenshot();
+  const pngDesignAntigo = APROVADAS || GRAVAR ? null : await el.screenshot();
 
   await app.goto(`${base}/#/dev/telas/${id}`);
   await app.locator(`[data-dev-tela="${id}"]`).waitFor();
   await app.evaluate(() => document.fonts.ready);
   const pngApp = await app.screenshot({ clip: { x: 0, y: 0, width: W, height: H } });
 
+  if (GRAVAR) {
+    mkdirSync(DIR_APROVADAS, { recursive: true });
+    writeFileSync(join(DIR_APROVADAS, `${id}.png`), pngApp);
+    linhas.push(`| ${id} | — | referência gravada |`);
+    continue;
+  }
+  const arqAprovada = join(DIR_APROVADAS, `${id}.png`);
+  if (APROVADAS && !existsSync(arqAprovada)) {
+    linhas.push(`| ${id} | — | sem referência aprovada |`);
+    falhas++;
+    continue;
+  }
+  const pngDesign = APROVADAS ? readFileSync(arqAprovada) : pngDesignAntigo;
   writeFileSync(join(OUT, `${id}-design.png`), pngDesign);
   writeFileSync(join(OUT, `${id}-app.png`), pngApp);
   const ratio = diffRatio(pngDesign, pngApp, join(OUT, `${id}-diff.png`));
