@@ -1908,3 +1908,8 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   Fora = 502 a 599 (inclui 540, projeto pausado) ou a rede não chegar.
 - "Conexão de volta" some sozinha depois de 10 s. Antes, um único 500 deixava a faixa verde na tela até tocar
   em Atualizar, empurrando a tela 44 px para baixo.
+
+## 01/01/2027 — "Hoje no voalar" respeita o bolso
+- Pedido da fundadora: com Bolso "Pouco", o "Hoje" mostrava passagem de R$ 10.814. Agora só cidades com ida e
+  volta dentro do bolso: Pouco até R$ 1.500, No meio até R$ 4.000, Sem limite sem teto (por pessoa). Se nada
+  couber, as 3 mais baratas. História e passeio grátis do "Hoje" também vêm só dessas cidades.

@@ -13,7 +13,7 @@ import { Info } from '../../ui/info';
 import { adicionarItem, listarViagens } from '../../lib/viagens';
 import { hojeLocal } from '../../lib/datas';
 import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
-import { CabeEmQuanto, escolherHoje, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
+import { CabeEmQuanto, escolherHoje, voosNoBolso, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
 import { carregarPerfil, useSessao } from '../../conta/servico';
 import { NOME_ACESSIVEL, OBJETIVOS, type Acessivel, type Objetivo } from '../../lib/avaliacoes';
@@ -374,8 +374,10 @@ export function Vitrine() {
   useEffect(() => { if (saida) void voosPromessa(saida).then(setVoos); }, [saida]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Hoje no voalar" com preço nos três (29/12, fundadora): história e passeio grátis vêm das cidades com passagem.
   const [extrasHoje, setExtrasHoje] = useState<{ historias: ItemHoje[]; gratis: ItemHoje[] }>({ historias: [], gratis: [] });
+  // 01/01/2027: o "Hoje" só mostra cidades com passagem dentro do bolso escolhido.
+  const listaNoBolso = voosNoBolso(voos?.lista ?? null, bolso);
   useEffect(() => {
-    const ids = (voos?.lista ?? []).map((d) => d.destino.id).slice(0, 60);
+    const ids = (listaNoBolso ?? []).map((d) => d.destino.id).slice(0, 60);
     if (!ids.length) return;
     const nomeDe = new Map((voos?.lista ?? []).map((d) => [d.destino.id, d.destino.nome]));
     void Promise.all([
@@ -394,7 +396,7 @@ export function Vitrine() {
       gratis: embaralhar(((g.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
         id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
     }));
-  }, [voos]);
+  }, [voos, bolso]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (saida === undefined) return;
     setFileiras(null);
@@ -447,7 +449,7 @@ export function Vitrine() {
 
   // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
   // "Hoje no voalar" tira um item de cada fileira; ele não se repete logo abaixo.
-  const itensHoje = escolherHoje(voos?.lista ?? null, voos?.fotos ?? new Map(), extrasHoje.historias, extrasHoje.gratis);
+  const itensHoje = escolherHoje(listaNoBolso, voos?.fotos ?? new Map(), extrasHoje.historias, extrasHoje.gratis);
   const usadosHoje = new Set(itensHoje.map((i) => i.id));
   const blocos: React.ReactNode[] = [];
   const fs = (fileiras ?? []).map((f) => ({ ...f, itens: f.itens.filter((c) => !usadosHoje.has(c.id)) })).filter((f) => f.itens.length >= 3);

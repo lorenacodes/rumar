@@ -26,6 +26,20 @@ type Foto = { url: string } | null;
 export type ItemHoje = { id: string; nome: string; foto: string | null; linha: string; rota: string; cidade?: string | null; destino?: string | null };
 
 /**
+ * Passagens que combinam com o bolso (01/01/2027, fundadora: "bolso Pouco e oferece um destino de R$ 10 mil").
+ * Teto por pessoa, ida e volta: Pouco R$ 1.500, No meio R$ 4.000, Sem limite sem teto. Se nenhuma couber, as 3 mais
+ * baratas (melhor mostrar a mais perto do bolso do que nada).
+ */
+export const TETO_BOLSO: Record<'economico' | 'intermediario' | 'conforto', number | null> = { economico: 150000, intermediario: 400000, conforto: null };
+export function voosNoBolso<T extends { voo: { preco: number } }>(lista: T[] | null, bolso: keyof typeof TETO_BOLSO): T[] | null {
+  if (!lista) return null;
+  const teto = TETO_BOLSO[bolso];
+  if (teto === null) return lista;
+  const cabem = lista.filter((d) => d.voo.preco <= teto);
+  return cabem.length ? cabem : [...lista].sort((a, b) => a.voo.preco - b.voo.preco).slice(0, 3);
+}
+
+/**
  * Escolhe os três do dia: uma passagem, um lugar com história e um passeio de graça.
  * Nunca repete (29/12, fundadora): guarda no aparelho o que a pessoa já viu; o do dia fica fixo até a meia-noite;
  * só volta a mostrar um item depois que todos daquele tipo já passaram. Dois do mesmo lugar no mesmo dia, nunca.
