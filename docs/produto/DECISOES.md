@@ -2070,3 +2070,19 @@ a busca por "Florianópolis" dizia "Nada com esse nome ainda" e o globo vinha va
 Apagar viagem, avaliação ou foto do perfil removia a foto e deixava a miniatura `.mini.jpg` guardada (42 arquivos
 soltos). Agora todos usam `comMini`, como o álbum. Limite: quando a dona apaga a viagem, as fotos dos outros
 participantes ficam (a regra do armazenamento só deixa cada um apagar as próprias); ver U.5 (c) no checklist.
+
+## D-191 — Busca lenta: causa no RLS e na fila do índice, não no "banco frio" (01/01/2027)
+O D-189 tratava o sintoma. A `busca_geral` levava 1,2 s em média e até 5,3 s pela API (108 chamadas), e
+"Gramado" seguia dando erro depois da nova tentativa. Duas causas medidas:
+- **RLS sem índice**: com os papéis `anon` e `authenticated`, o operador de similaridade (`<%`, pg_trgm) não é
+  "leakproof" e não pode ir para o índice antes da regra de acesso. O banco lia as 153 mil linhas de lugares
+  (2,3 s para "gramado"; como dono, 24 ms). Correção: a função roda como dona (`security definer`, search_path
+  fixo). Ela só lê, já filtra `l.ativo` (a mesma condição da regra) e `destinos` é leitura pública: o resultado é o
+  mesmo que o anon podia ver (20 lugares inativos testados: nenhum aparece). O Supabase passa a listar a função entre
+  as `security definer` acessíveis ao anon (mesmo aviso das outras 44, esperado).
+- **Fila do índice GIN**: 5.097 entradas pendentes (283 páginas), acumuladas pelas atualizações da coleta entre duas
+  passadas do autovacuum; toda busca lia a fila inteira (280 ms -> 2,6 ms depois de esvaziar). A fila fica limitada
+  a 512 KB (`gin_pending_list_limit`).
+- **Resultado**: 12 termos pela API entre 0,23 e 0,52 s com a rede (antes, "Gramado" 3,4 s e erro 500). Teste de
+  regressão: `tools/e2e/busca-rapida.mjs`. A nova tentativa do D-189 fica como rede de segurança.
+- Para medir, a extensão `pgstattuple` foi criada e retirada na mesma hora (só leitura).

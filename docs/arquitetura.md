@@ -190,4 +190,8 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
 - `lib/supabase.ts`: o `fetch` do cliente repete uma vez a leitura que volta 500 com código 57014 (tempo do banco
   estourado). Gravação nunca é repetida. Outro erro 500 passa direto (não esconde defeito). Teste:
   `lib/novaTentativa.test.ts`.
+- Busca (`busca_geral`, D-191): roda como dona porque o RLS impede o índice de similaridade (pg_trgm não é
+  leakproof). Toda função nova que filtra por `%`, `<%` ou `similarity` em tabela com RLS tem o mesmo problema:
+  medir como `anon` (`set local role anon; explain analyze ...`). Ela precisa filtrar sozinha o que a regra filtraria.
+  Índices GIN de busca com `gin_pending_list_limit = 512`.
 - Fotos: apagar sempre com `comMini(caminhos)` (`lib/miniatura.ts`), para levar a miniatura junto (D-190).
