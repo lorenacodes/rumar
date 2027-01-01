@@ -105,7 +105,8 @@ Deno.serve(async (req) => {
     }
     if (p.final) {
       // O que não veio nesta coleta saiu da fonte: fica inativo (não apaga, pode estar numa viagem).
-      await db.from('lugares').update({ ativo: false }).eq('destino_id', p.destino_id).eq('categoria', p.categoria).eq('fonte', 'osm').lt('atualizado_em', p.inicio);
+      // 01/01/2027: só os ainda ativos (usa o índice parcial e não regrava os já inativos; era a consulta mais pesada do banco).
+      await db.from('lugares').update({ ativo: false }).eq('destino_id', p.destino_id).eq('categoria', p.categoria).eq('ativo', true).eq('fonte', 'osm').lt('atualizado_em', p.inicio);
       const { count } = await db.from('lugares').select('id', { count: 'exact', head: true }).eq('destino_id', p.destino_id).eq('categoria', p.categoria).eq('ativo', true);
       await db.from('cobertura').upsert({ destino_id: p.destino_id, categoria: p.categoria, quantidade: count ?? 0, limite_atingido: Boolean(p.limite_atingido), raio_km: p.raio_km ?? null, fonte: 'OpenStreetMap', dados_de: p.dados_de ?? null, atualizado_em: new Date().toISOString() });
     }

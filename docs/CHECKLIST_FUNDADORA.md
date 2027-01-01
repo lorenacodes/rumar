@@ -16,6 +16,8 @@
 - [ ] **U.4 Decidir o teste de aparência (31/12).** 154 de 159 telas passam de 2% de diferença porque o app usa a
       fonte Inter (D-173) e o design de referência ainda usa as fontes antigas. Escolha: atualizar o design de
       referência para Inter (eu refaço as imagens de comparação) ou manter como está.
+      01/01/2027: por causa disso o CI fica vermelho em toda publicação e o APK de teste do Android não é gerado
+      desde 28/12 (o passo do APK só roda com o CI verde). Decidir destrava os dois.
 - [ ] **U.5 Autorizar duas limpezas no banco (31/12, decisão, grátis).**
       (a) Apagar 27 arquivos de álbum soltos (fotos sem registro, ninguém vê; 26 de contas de teste e 1 de uma conta
       real). É irreversível, por isso espero o seu "pode".

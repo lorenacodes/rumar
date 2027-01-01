@@ -49,3 +49,11 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
 - `lib/quandoDaParaIr.ts`: escolhe a cidade (`candidatas`: favoritas sem viagem e não visitadas) e o
   voo (`ideiaComPassagem`: função `voos`, modo meses, 6 meses, 4 noites; até 3 cidades em paralelo; cache
   `guardado` 12 h por origem/cidade/mês). Usado em `telas/viagens/Planejar.tsx`. Teste: `quando-da.mjs`.
+
+## Carga do banco (01/01/2027)
+- Consultas canceladas por tempo (anon 3 s, logado 8 s) aparecem quando o banco fica sem CPU: nos horários da
+  coleta "Lugares do interior" (4 buscas em paralelo, até 5 h, a cada 6 h; termina sozinha quando todas as cidades
+  do Brasil tiverem coleta) e durante a bateria de testes. Fora disso: zero.
+- Índice `lugares_vitrine_cat_fama` (Vitrine do Descobrir): 268 ms -> 0,3 ms.
+- `importar-lugares` (ação gravar) passou a desativar só os lugares ainda ativos. **Publicar a função** para valer
+  (a versão no ar ainda é a anterior; a mudança é de uma linha).
