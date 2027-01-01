@@ -209,6 +209,13 @@
       Settings → Access Tokens → New token (tipo **Read**) → GitHub do repositório → Settings → Secrets and
       variables → Actions → New secret `HF_TOKEN`. Me avise; eu rodo a importação do Recife.
 
+- [ ] **5.5 Publicar funções pelo GitHub (grátis, 5 min, quando puder)** — 01/01/2027: o roteiro "Publicar função do
+      Supabase" (Actions → Run workflow) publica a função exatamente como está no repositório, confere os tipos antes e
+      testa depois. Hoje ela é publicada à mão por mim (copiando o código). Para ligar: supabase.com → sua conta →
+      Access Tokens → Generate new token → GitHub do repositório → Settings → Secrets and variables → Actions →
+      New secret `SUPABASE_ACCESS_TOKEN`. Cuidado: esse token abre a conta inteira do Supabase; fica só como segredo
+      do GitHub (ninguém vê o valor, nem eu). Não cole no chat.
+
 ## 6. Limpeza no painel do Supabase (5 min)
 
 - [ ] **6.1 Apagar a função antiga `sonda-lugares`** (Edge Functions; está desligada, só ocupa lugar).

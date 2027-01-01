@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
 
   if (p.acao === 'gravar') {
     if (!CATEGORIAS.has(p.categoria) || typeof p.destino_id !== 'string') return json({ erro: 'parametros' }, 400);
-    let lugares = ((p.lugares ?? []) as Record<string, unknown>[]).map((l) => ({ ...l, destino_id: p.destino_id, categoria: p.categoria, ativo: true, atualizado_em: new Date().toISOString() }));
+    let lugares: Record<string, unknown>[] = ((p.lugares ?? []) as Record<string, unknown>[]).map((l) => ({ ...l, destino_id: p.destino_id, categoria: p.categoria, ativo: true, atualizado_em: new Date().toISOString() }));
     // 29/12: na coleta do interior, o raio de uma cidade pequena pode alcançar a vizinha: o que já é de outra cidade fica com ela.
     if (p.manter_dono === true && lugares.length) {
       const deOutra = new Set<string>();
