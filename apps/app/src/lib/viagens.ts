@@ -67,7 +67,7 @@ export interface Viagem {
 export interface TarefaSalva { id: string; chave: string | null; etapa: string; titulo: string | null; descricao: string | null; prazo: string | null; ordem: number; feita: boolean }
 export interface Aporte { id: string; valor_centavos: number; data: string; nota: string | null }
 export interface GastoReal { id: string; data: string; categoria: string; descricao: string; valor_centavos: number; moeda: string; forma: string; taxa: number | null; taxa_fonte: string | null; valor_ref_centavos: number | null; moeda_ref: string | null; pago_por?: string | null; dividido_entre?: string[] | null; criado_por?: string | null }
-export interface Item { id: string; trip_id: string; dia: number; periodo: string; ordem: number; place_id: string; situacao: string; adicionado_por: string | null; feito?: boolean; hora?: string | null; nome_livre?: string | null; automatico?: boolean }
+export interface Item { id: string; trip_id: string; dia: number; periodo: string; ordem: number; place_id: string; situacao: string; adicionado_por: string | null; feito?: boolean; hora?: string | null; nome_livre?: string | null; automatico?: boolean; horario_ciente?: boolean }
 export interface Membro { user_id: string; papel: 'dono' | 'editor' | 'leitor'; status: 'convidado' | 'ativo'; nome: string }
 export interface Hospedagem { hotel_id: string; nome: string; endereco: string | null; lat: number | null; lon: number | null; foto: string | null; nota: number | null; checkin: string; checkout: string; total_centavos: number; moeda: string; fonte: string; cotado_em: string; cafe_incluso?: boolean | null }
 export interface Gasto { id: string; categoria: string; descricao: string; valor_centavos: number; moeda: string }
@@ -362,20 +362,43 @@ export async function removerItem(it: Item) {
   }
   await registrar(it.trip_id, `Tirou ${it.nome_livre ?? nome(it.place_id)} do dia ${it.dia}.`);
 }
-export async function adicionarItem(tripId: string, placeId: string, dia: number, periodo: string, sugestao = false, hora: string | null = null, primeiro = false) {
+/** Ordem dos períodos no dia. */
+export const ORDEM_PERIODO: Record<string, number> = { morning: 0, afternoon: 1, evening: 2, night: 3 };
+
+/**
+ * 01/01/2027 (auditoria de horários): posição de um lugar novo no dia pelo período. Antes, tudo entrava no fim do dia:
+ * um passeio da tarde adicionado depois do bar da noite virava "23h40 até 0h40" (Teatro Santa Isabel, Recife).
+ * Entra antes da primeira parada de período mais tarde; as paradas seguintes descem uma posição.
+ * `itens` = paradas do dia (id, ordem, periodo). Devolve a ordem do novo e as paradas que precisam descer.
+ */
+export function posicaoPeloPeriodo(itens: { id?: string; ordem: number; periodo: string }[], periodo: string): { ordem: number; descer: { id: string; ordem: number }[] } {
+  const r = ORDEM_PERIODO[periodo] ?? 1;
+  const lista = [...itens].sort((a, b) => a.ordem - b.ordem);
+  const depois = lista.find((x) => (ORDEM_PERIODO[x.periodo] ?? 1) > r);
+  if (!depois) return { ordem: (lista[lista.length - 1]?.ordem ?? -1) + 1, descer: [] };
+  return { ordem: depois.ordem, descer: lista.filter((x) => x.ordem >= depois.ordem && x.id).map((x) => ({ id: x.id!, ordem: x.ordem + 1 })) };
+}
+
+async function ordemNoDia(tripId: string, dia: number, periodo: string): Promise<number> {
+  const { data } = await supabase.from('trip_items').select('id, ordem, periodo').eq('trip_id', tripId).eq('dia', dia);
+  const p = posicaoPeloPeriodo((data ?? []) as { id: string; ordem: number; periodo: string }[], periodo);
+  // Da última para a primeira, para não repetir a mesma ordem no meio do caminho.
+  for (const x of [...p.descer].sort((a, b) => b.ordem - a.ordem)) await supabase.from('trip_items').update({ ordem: x.ordem }).eq('id', x.id);
+  return p.ordem;
+}
+
+export async function adicionarItem(tripId: string, placeId: string, dia: number, periodo: string, sugestao = false, hora: string | null = null, primeiro = false, horarioCiente = false) {
   const uid = await eu();
-  const { data: ult } = await supabase.from('trip_items').select('ordem').eq('trip_id', tripId).eq('dia', dia).order('ordem', { ascending: false }).limit(1);
-  const ordem = primeiro ? -1 : ((ult?.[0]?.ordem as number | undefined) ?? -1) + 1;
-  const { error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo, ordem, hora, place_id: placeId, adicionado_por: uid, situacao: sugestao ? 'sugerido' : 'confirmado' });
+  const ordem = primeiro ? -1 : await ordemNoDia(tripId, dia, periodo);
+  const { error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo, ordem, hora, place_id: placeId, adicionado_por: uid, situacao: sugestao ? 'sugerido' : 'confirmado', ...(horarioCiente ? { horario_ciente: true } : {}) });
   if (!error) await registrar(tripId, `${sugestao ? 'Sugeriu' : 'Adicionou'} ${nome(placeId)} no dia ${dia}.`);
   return !error;
 }
-/** Escolher arrastando (28/12): põe o lugar no fim do dia e devolve o id da parada, para poder desfazer. */
-export async function adicionarDoBaralho(tripId: string, placeId: string, dia: number, periodo: string): Promise<string | null> {
+/** Escolher arrastando (28/12): põe o lugar no dia (na posição do período) e devolve o id da parada, para poder desfazer. */
+export async function adicionarDoBaralho(tripId: string, placeId: string, dia: number, periodo: string, hora: string | null = null): Promise<string | null> {
   const uid = await eu();
-  const { data: ult } = await supabase.from('trip_items').select('ordem').eq('trip_id', tripId).eq('dia', dia).order('ordem', { ascending: false }).limit(1);
-  const ordem = ((ult?.[0]?.ordem as number | undefined) ?? -1) + 1;
-  const { data, error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo, ordem, place_id: placeId, adicionado_por: uid, situacao: 'confirmado' }).select('id').single();
+  const ordem = await ordemNoDia(tripId, dia, periodo);
+  const { data, error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo, ordem, hora, place_id: placeId, adicionado_por: uid, situacao: 'confirmado' }).select('id').single();
   if (error || !data) return null;
   await registrar(tripId, `Escolheu ${nome(placeId)} para o dia ${dia}.`);
   return data.id as string;
@@ -389,8 +412,15 @@ export async function desfazerDoBaralho(itemId: string): Promise<boolean> {
 export async function marcarCafeIncluso(tripId: string, sim: boolean | null) {
   await supabase.from('trip_lodging').update({ cafe_incluso: sim }).eq('trip_id', tripId);
 }
+/** Muda a parada de dia e a põe na posição do período dela (01/01/2027: antes ia para o fim e virava "23h45"). */
+export async function moverParaDia(it: Item, dia: number) {
+  if (dia === it.dia) return;
+  const ordem = await ordemNoDia(it.trip_id, dia, it.periodo);
+  await moverItem(it, dia, ordem);
+}
 export async function moverItem(it: Item, dia: number, ordem: number) {
-  await supabase.from('trip_items').update({ dia, ordem, automatico: false }).eq('id', it.id);
+  // D-187: mudou de dia, a decisão de "manter apesar do horário" não vale mais (o aviso volta se houver conflito).
+  await supabase.from('trip_items').update({ dia, ordem, automatico: false, ...(dia !== it.dia ? { horario_ciente: false } : {}) }).eq('id', it.id);
   if (dia !== it.dia) await registrar(it.trip_id, `Mudou ${nome(it.place_id)} para o dia ${dia}.`);
 }
 export async function trocarItem(it: Item, novoPlaceId: string) {
@@ -549,7 +579,7 @@ export async function marcarFeito(it: Item, feito: boolean) {
   if (feito) await registrar(it.trip_id, `Marcou ${nome(it.place_id)} como feito.`).catch(() => undefined);
 }
 export async function mudarHora(it: Item, hora: string | null) {
-  await supabase.from('trip_items').update({ hora: hora || null, automatico: false }).eq('id', it.id);
+  await supabase.from('trip_items').update({ hora: hora || null, automatico: false, horario_ciente: false }).eq('id', it.id);
   await registrar(it.trip_id, `Mudou o horário de ${nome(it.place_id)}${hora ? ` para ${hora}` : ''}.`);
 }
 
@@ -662,4 +692,16 @@ export async function reordenarDia(doDia: Item[], ordem: number[]) {
     return supabase.from('trip_items').update({ ordem: lugar.ordem, periodo: lugar.periodo, hora: lugar.hora ?? null, automatico: false }).eq('id', it.id);
   }));
   if (doDia[0]) await registrar(doDia[0].trip_id, `Reorganizou o dia ${doDia[0].dia} pelo caminho mais curto.`);
+}
+
+/** D-187: a pessoa viu o aviso de horário e escolheu manter a parada onde está (vale para todos da viagem). */
+export async function manterApesarDoHorario(it: Item) {
+  await supabase.from('trip_items').update({ horario_ciente: true }).eq('id', it.id);
+  await registrar(it.trip_id, `Manteve ${nome(it.place_id)} no horário escolhido.`);
+}
+/** D-187: leva a parada para o dia, período e hora em que o lugar abre (a alternativa do aviso), num toque. */
+export async function moverParaOHorario(it: Item, dia: number, periodo: string, hora: string | null) {
+  const ordem = await ordemNoDia(it.trip_id, dia, periodo);
+  await supabase.from('trip_items').update({ dia, periodo, ordem, hora, automatico: false, horario_ciente: false }).eq('id', it.id);
+  await registrar(it.trip_id, `Mudou ${nome(it.place_id)} para o dia ${dia}${hora ? `, ${hora}` : ''}, quando está aberto.`);
 }

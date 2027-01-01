@@ -18,6 +18,7 @@
  * (link de rota), nunca de um chute.
  */
 
+import { feriadosDoDestino } from './feriados';
 import { abertoEm } from './horario';
 import { melhorOrdem } from './ordem';
 import { costumaTerSemCarne, cozinhaLocal, informaOpcao, NOME_COZINHA, regrasDaDieta, type Cozinha, type Dieta } from './comida';
@@ -42,6 +43,8 @@ export interface Lugar {
   lon?: number;
   endereco?: string | null;
   horario?: string | null;
+  /** De onde veio o horário (01/01/2027). */
+  horarioOrigem?: import('./lugares').OrigemHorario | null;
   site?: string | null;
   osm?: string;
   /** Destino (id da tabela destinos). */
@@ -456,9 +459,13 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
     const noDia = new Map<string, number>();
     // 29/12 (fundadora): chegada e volta também ficam numa região: perto da hospedagem ou, sem ela, na região mais forte.
     const [ai, mi, di] = viagem.dataIda.split('-').map(Number);
-    const dow = new Date(Date.UTC(ai!, mi! - 1, di! + n - 1)).getUTCDay();
+    const diaData = new Date(Date.UTC(ai!, mi! - 1, di! + n - 1));
+    const dow = diaData.getUTCDay();
+    // 01/01/2027: com a data, valem as regras por data ("Dec 24 off") e de feriado nacional ("PH off").
+    const isoDia = diaData.toISOString().slice(0, 10);
+    const opcHorario = { data: isoDia, feriado: feriadosDoDestino(viagem.destino)(isoDia) };
     // 29/12 (fundadora): confere o horário de funcionamento (OpenStreetMap) no dia da semana e na hora da parada.
-    const abre = (l: Lugar, sl: Slot) => abertoEm(l.horario, dow, sl.hora, sl.papel === 'almoco' || sl.papel === 'jantar' ? 75 : 90) !== false;
+    const abre = (l: Lugar, sl: Slot) => abertoEm(l.horario, dow, sl.hora, sl.papel === 'almoco' || sl.papel === 'jantar' ? 75 : 90, opcHorario) !== false;
     const centro = tipo === 'cheio' ? regioes[n - 2] ?? null : viagem.inicio ?? regiaoPrincipal;
 
     for (const slot of slots) {

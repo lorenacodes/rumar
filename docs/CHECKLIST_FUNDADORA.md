@@ -8,6 +8,27 @@
 
 ---
 
+## Painel de pendências (atualizado 01/01/2027) — lista central
+
+Regra (fundadora, 01/01/2027): tudo o que depende de você entra aqui, com o motivo e a urgência. Eu sigo com o resto,
+lembro quando chegar a hora e só marco como feito quando você confirmar. Itens adiados por você não são perguntados
+de novo; só lembrados quando ficarem necessários.
+Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (antes dos testadores) · **Pode esperar**.
+
+| # | O que | Por que depende de você | Urgência | Detalhe |
+|---|---|---|---|---|
+| U.2 | Ligar a proteção contra senhas vazadas no Supabase (2 min) | Só você entra no painel do Supabase | Urgente | U.2 abaixo |
+| V.1 | Autorizar apagar 16 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` porque o U.2 está desligado) | Apagar dados é irreversível | Pode esperar (depois do U.2, senão voltam) | abaixo |
+| U.5 | Duas limpezas no banco (27 arquivos soltos; regra da foto trocada) | Apagar dados / regra no banco | Importante | U.5 abaixo |
+| D.1 | Início sem conta com caminho para o Descobrir (hoje quem não tem conta só vê o baralho) | Muda o fluxo do produto | Importante | recomendação no relatório de 01/01/2027 |
+| T.1 | Teste de usabilidade com pessoas reais (5 a 8 pessoas, 20 min cada) | Precisa de pessoas e do seu contato | Importante | 0.8 e `docs/TESTADORES.md` |
+| U.3 | Teste num Android de verdade | Só você tem o aparelho | Urgente | `docs/TESTES_ANDROID.md` |
+| A.1 | Contraste da cor da marca: texto branco no terracota fica em 3,55 a 4,35 (o mínimo de leitura é 4,5); 33 pontos no tema escuro, parte também no claro | Mexe na identidade visual | Importante | H.1 abaixo (A.1) |
+| H.1 | Horários oficiais das atrações: confirmar por telefone ou site (daqui os sites oficiais não abrem; só 1 de 12 confirmado) ou autorizar um lote de pesquisa | Decidir se vale o tempo; ligações são suas | Pode esperar | H.1 abaixo |
+| 5.5 | Ligar a publicação de funções pelo GitHub (token) | Credencial sua | Pode esperar | 5.5 abaixo |
+| C.1 | Teste de capacidade do banco | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
+
+
 ## URGENTE
 
 - [ ] **U.3 Testar num Android de verdade (31/12, 1 a 2 h, grátis).** Nenhum teste foi feito em aparelho real ainda.
@@ -28,6 +49,18 @@
 
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
+
+- [ ] **A.1 Contraste da cor da marca (01/01/2027, grátis, decisão).** O teste automático (axe) aponta texto branco
+      sobre o terracota #D9654B (3,55) e #C8553D (4,35), e o rosa-claro dos chips (#B04A33 sobre #FBE3D8, 4,4). Pessoas
+      com baixa visão ou com sol na tela leem pior. Opções: (a) escurecer o terracota dos botões um tom (ex.: #B84A33,
+      passa de 4,5) mantendo a marca; (b) deixar como está. Não mudo sem você: é a identidade visual.
+
+- [ ] **H.1 Horários oficiais das atrações em viagens reais (01/01/2027, grátis, pode esperar).**
+      Pesquisei 12 atrações sem fonte oficial (Pateo do Collegio, Casa do Grito, Aquário de SP, Capela Dourada, Forte
+      do Brum, Museu da Gente Sergipana, Mercado Modelo, Elevador Lacerda, Museu Náutico e outras). Só o Aquário de SP
+      teve fonte oficial (corrigido para 9h às 17h). Nos outros, os guias se contradizem e alguns são de 2012: nada foi
+      gravado; o app segue dizendo "provavelmente" para o dado do OpenStreetMap. Os sites oficiais não abrem a partir
+      deste ambiente. Caminho barato: quem usa o app confirma o horário ao avaliar (decisão de produto sua).
 
 - [ ] **0.10 Seções do Início antigo que sumiram (29/12).** "Onde seus amigos estiveram", "Viagens da galera" e "Curiosos"
       continuam no código, mas ninguém vê: o Início agora leva ao perfil. Decidir: (a) levar para o Descobrir (recomendado:
@@ -84,11 +117,6 @@
 - [ ] Instagram @voalar.app: pôr o link do app na bio quando o site tiver o nome novo.
 
 ## 1. Urgente: sem isso, gente de verdade não consegue usar
-
-- [ ] **1.7 Religar a proteção contra senhas vazadas (01/01/2027, antes do lançamento).** O aviso de segurança do
-      Supabase diz que ela está desligada, e o teste de senha vazada conseguiu criar 14 contas com `password123`.
-      Como: Supabase → Authentication → configurações de senha → ligar a opção de recusar senhas vazadas. Só você faz (é
-      segurança da conta). Depois, se quiser, eu apago as 14 contas falsas de teste (`...@exemplo-inexistente-bovair.com.br`).
 
 - [x] **1.1 E-mail próprio para o cadastro (SMTP)** (feito 21/11 com o Gmail da Buovai, só para enviar os códigos; remetente "App de viagens"; trocar pelo e-mail próprio quando o nome for decidido) — o envio grátis do Supabase é para testes (poucos e-mails por
       hora, pode não entregar para pessoas de fora). **Jeito grátis, sem domínio e sem MEI: usar um Gmail.**
@@ -286,6 +314,9 @@
 - **Senha das contas de teste:** fica fora do repositório. Numa conversa nova, eu gero outra se precisar rodar os testes.
 
 ## Já feito
+- [x] **0.H (01/01/2027)** Teatro Santa Isabel às 23h40 na viagem a Recife: ela mesma trocou o teatro pelo Palácio do
+      Campo das Princesas (confirmado por ela em 01/01/2027). A causa (salvo entrando no fim do dia) já estava corrigida.
+
 - [x] **U.4 (01/01/2027)** Aprovou as 12 telas como referência do teste de aparência. Gravadas; as 4 que só falham no CI
       (7.3, 28.7, 5.9, 5.10): causa achada (letras desenhadas diferente no CI) e corrigida no teste; passam contra o design. CI verde.
 

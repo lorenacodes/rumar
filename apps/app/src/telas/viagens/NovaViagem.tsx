@@ -16,7 +16,8 @@ import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
 import type { Cidade } from '../../lib/cidades';
 import { seguirRoteiro } from '../../lib/seguirRoteiro';
 import { colocarNaViagem, queroIrNaCidade, tomarPendentes, verPendentes, type SalvoDaCidade } from '../../lib/mapinha';
-import { SalvosNaCidade } from './SalvosNaCidade';
+import { SalvosNaCidade, semDiaNaViagem } from './SalvosNaCidade';
+import { supabase } from '../../lib/supabase';
 import { comoPeriodo, textoConflito, viagensNoMesmoPeriodo, type Periodo } from '../../lib/conflitoDatas';
 import { nivelDoOrcamento, NOME_NIVEL, type Nivel } from '../../lib/nivel';
 import { mesAno, preverPoupanca } from '../../lib/previsao';
@@ -282,8 +283,9 @@ export function NovaViagem() {
     const pendentes = tomarPendentes(destino.id);
     const vistos = new Set<string>();
     const paraLevar = [...pendentes.filter((l) => !l.place_id), ...(await salvosDaLista)]
-      .filter((l) => (!l.place_id ? true : foraDosSalvos.has(l.place_id) || vistos.has(l.place_id) ? false : (vistos.add(l.place_id), true)));
-    if (paraLevar.length && await colocarNaViagem(id, noites, paraLevar)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
+      .filter((l) => (!l.place_id ? true : !levaSalvo(l.place_id) || vistos.has(l.place_id) ? false : (vistos.add(l.place_id), true)));
+    // D-187: o que não abre em nenhum dia da viagem não entra; fica em "Seus salvos" na aba Roteiro, com o motivo.
+    if (paraLevar.length) { const r = await colocarNaViagem(id, noites, paraLevar, { mesmoAssim }).catch(() => null); if (r && (r.postos || r.semEncaixe.length)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true }); }
     navegar(`/viagem/${id}`, { replace: true });
   };
 
@@ -306,23 +308,33 @@ export function NovaViagem() {
   // não quer e só os marcados entram no roteiro ao criar (antes entravam todos, sem ela ver).
   const [salvosCidade, setSalvosCidade] = useState<SalvoDaCidade[]>([]);
   const [foraDosSalvos, setForaDosSalvos] = useState<Set<string>>(new Set());
+  // D-187: quem não abre nos dias escolhidos começa desmarcado; marcar é escolha consciente (entra mesmo assim).
+  const [mesmoAssim, setMesmoAssim] = useState<Set<string>>(new Set());
+  const semDia = semDiaNaViagem(salvosCidade, dataIda, noites, destino?.id);
+  const levaSalvo = (pid: string) => (semDia.has(pid) ? mesmoAssim.has(pid) : !foraDosSalvos.has(pid));
   const buscaSalvos = useRef<Promise<SalvoDaCidade[]> | null>(null);
   useEffect(() => {
     if (!destino) { setSalvosCidade([]); buscaSalvos.current = null; return; }
     let vivo = true;
     const id = destino.id;
-    const p = queroIrNaCidade(id).catch(() => [] as SalvoDaCidade[]).then((salvos) => {
+    const p = queroIrNaCidade(id).catch(() => [] as SalvoDaCidade[]).then(async (salvos): Promise<SalvoDaCidade[]> => {
       const vistos = new Set<string>();
       const junto: SalvoDaCidade[] = [...verPendentes(id).flatMap((l) => (l.place_id ? [{ place_id: l.place_id, nome: l.nome, foto: null }] : [])), ...salvos]
         .filter((l) => !vistos.has(l.place_id) && (vistos.add(l.place_id), true));
       // Do "+" sem foto: usa a foto do salvo quando é o mesmo lugar.
-      return junto.map((l) => (l.foto ? l : { ...l, foto: salvos.find((x) => x.place_id === l.place_id)?.foto ?? null }));
+      const comFoto = junto.map((l) => (l.foto ? l : { ...l, foto: salvos.find((x) => x.place_id === l.place_id)?.foto ?? null }));
+      // D-187: o horário de todos (os do "+" não vêm com ele), para avisar quem não abre nos dias escolhidos.
+      const faltaHorario = comFoto.filter((l) => l.horario === undefined).map((l) => l.place_id);
+      if (!faltaHorario.length) return comFoto;
+      const { data } = await supabase.from('lugares').select('id, horario').in('id', faltaHorario);
+      const h = new Map(((data ?? []) as { id: string; horario: string | null }[]).map((x) => [x.id, x.horario]));
+      return comFoto.map((l) => (l.horario === undefined ? { ...l, horario: h.get(l.place_id) ?? null } : l));
     });
     buscaSalvos.current = p;
     void p.then((l) => { if (vivo) setSalvosCidade(l); });
     return () => { vivo = false; };
   }, [destino]);
-  const alternarSalvoDaViagem = (pid: string) => setForaDosSalvos((x) => { const n = new Set(x); if (n.has(pid)) n.delete(pid); else n.add(pid); return n; });
+  const alternarSalvoDaViagem = (pid: string) => (semDia.has(pid) ? setMesmoAssim : setForaDosSalvos)((x) => { const n = new Set(x); if (n.has(pid)) n.delete(pid); else n.add(pid); return n; });
   const alterarDoResumo = (n: number) => { doResumo.current = true; setErro(null); setPasso(n); window.scrollTo({ top: 0 }); };
   const continuar = () => {
     if (passo === 1 && !destino) return setErro('Escolha o destino.');
@@ -582,7 +594,7 @@ export function NovaViagem() {
             ) : null}
             {passo === 5 && destino ? (
               <SalvosNaCidade lugares={salvosCidade} titulo={`Seus salvos em ${destino.nome}`} sub="Os marcados entram no roteiro."
-                escolhidos={new Set(salvosCidade.map((l) => l.place_id).filter((x) => !foraDosSalvos.has(x)))} aoAlternar={alternarSalvoDaViagem} />
+                escolhidos={new Set(salvosCidade.map((l) => l.place_id).filter(levaSalvo))} aoAlternar={alternarSalvoDaViagem} semDia={semDia} />
             ) : null}
             {sabeTotal ? (
               <>

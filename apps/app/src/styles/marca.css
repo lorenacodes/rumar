@@ -5,8 +5,8 @@ html:not(.modo-design):not([data-tema='escuro']) {
   --fundo: #FBF4E9;
   --papel: #FFFCF6;
   --superficie: #ffffff;
-  --azul: #C8553D;
-  --acao: #C8553D;
+  --azul: #B34933; /* 01/01/2027 (A.1): terracota de texto e link, 4,6+ em todos os fundos claros (antes 3,8 a 4,35). */
+  --acao: #C45038; /* 01/01/2027 (A.1, aprovado): um tom mais escuro nos botões, texto branco passa de 4,35 para 4,61 de contraste (tom mais próximo do atual que passa com folga). */
   --amarelo: #E9A23B;
   --marinho: #3a2f27;
   --fundo-escuro: #3a2f27;
@@ -26,9 +26,9 @@ html:not(.modo-design):not([data-tema='escuro']) {
 }
 html:not(.modo-design):not([data-tema='escuro']) body { background: #FBF4E9; }
 /* Escolhas marcadas que eram blocos escuros ficam em terracota claro (nada pesado). */
-html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'], [role='tab'])[style*="background: var(--marinho)"] { background: #FBE3D8 !important; color: #B04A33 !important; }
+html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'], [role='tab'])[style*="background: var(--marinho)"] { background: #FBE3D8 !important; color: #A74630 !important; }
 html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'])[aria-pressed='true'][style*="background: var(--fundo-escuro)"],
-html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'])[aria-checked='true'][style*="background: var(--fundo-escuro)"] { background: #FBE3D8 !important; color: #B04A33 !important; }
+html:not(.modo-design):not([data-tema='escuro']) .tela :is(button, [role='radio'])[aria-checked='true'][style*="background: var(--fundo-escuro)"] { background: #FBE3D8 !important; color: #A74630 !important; }
 /* Campos de texto: brancos sobre o creme. */
 html:not(.modo-design):not([data-tema='escuro']) .tela input.r-input:not([type='checkbox']):not([type='radio']),
 html:not(.modo-design):not([data-tema='escuro']) .tela textarea.r-input { background: #fff !important; box-shadow: inset 0 0 0 1px #e6d6bf; }
@@ -36,8 +36,8 @@ html:not(.modo-design):not([data-tema='escuro']) .tela textarea.r-input { backgr
 html:not(.modo-design):not([data-tema='escuro']) [role='dialog'], html:not(.modo-design):not([data-tema='escuro']) [role='alertdialog'] { background: #FFFCF6 !important; border-radius: 20px !important; }
 
 /* Tema escuro: ação em terracota clara, no lugar do azul. */
-html[data-tema='escuro']:not(.modo-design) { --azul: #F0957C; --acao: #D9654B; --carimbo: #F0957C; }
-html[data-tema='escuro']:not(.modo-design) :is(button, a)[style*="background: var(--amarelo)"] { background: #D9654B !important; }
+html[data-tema='escuro']:not(.modo-design) { --azul: #F0957C; --acao: #C45038; --carimbo: #F0957C; }
+html[data-tema='escuro']:not(.modo-design) :is(button, a)[style*="background: var(--amarelo)"] { background: var(--acao) !important; }
 /* Coesão (28/12, fundadora): cartão é branco com sombra leve sobre o creme; nada de caixa bege dentro de caixa bege. */
 html:not(.modo-design):not([data-tema='escuro']) .tela :is(div, section, article, li, aside, figure)[style*="background: var(--cartao-2)"] {
   box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06);
@@ -49,20 +49,20 @@ html:not(.modo-design):not([data-tema='escuro']) .tela :is(div, section, article
 html:not(.modo-design):not([data-tema='escuro']) .tela button.r-btn.atalho-para-onde { background: #fff !important; border-radius: 18px !important; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06); }
 /* Minhas viagens (28/12): título com +, três abas, só cartões. */
 .vg-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-html:not(.modo-design) .tela button.r-btn.vg-nova { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0 !important; background: #C8553D; color: #fff; box-shadow: 0 6px 16px rgba(200,85,61,.3); }
+html:not(.modo-design) .tela button.r-btn.vg-nova { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0 !important; background: var(--acao, #C45038); color: #fff; box-shadow: 0 6px 16px rgba(200,85,61,.3); }
 .vg-abas { display: flex; gap: 6px; margin-top: 16px; }
 html:not(.modo-design) .tela button.r-btn.vg-aba { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; font: 600 14px 'Inter'; color: var(--texto); }
-html:not(.modo-design) .tela button.r-btn.vg-aba.sel { background: #FBE3D8; border-color: #FBE3D8; color: #B04A33; }
+html:not(.modo-design) .tela button.r-btn.vg-aba.sel { background: #FBE3D8; border-color: #FBE3D8; color: #A74630; }
 .vg-aba span { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(0,0,0,.06); font: 700 12px/20px 'Inter'; text-align: center; }
 .vg-lista { margin-top: 10px; }
 .vg-vazio { margin: 14px 0 0; font-size: 15px; color: var(--texto-sec); }
 .vg-vazio-cartao { display: grid; gap: 6px; margin-top: 14px; padding: 22px 18px; background: #fff; border-radius: 22px; text-align: center; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); }
 .vg-vazio-cartao b { font: 600 17px 'Inter'; }
 .vg-vazio-cartao span { font-size: 14px; color: var(--texto-sec); margin-bottom: 8px; }
-html:not(.modo-design) .tela button.r-btn.vg-linha { display: block; width: 100%; min-height: 48px; margin-top: 8px; color: #B04A33; font: 700 15px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.vg-linha { display: block; width: 100%; min-height: 48px; margin-top: 8px; color: #A74630; font: 700 15px 'Inter'; }
 /* 28/12 (fundadora): faixa só, com folga antes do cartão do perfil (antes parecia um cartão grudado no outro). */
 .vg-exclusao { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 20px; padding: 8px 8px 8px 14px; border-radius: 14px; background: #FBE7DF; font-size: 14px; line-height: 18px; }
-html:not(.modo-design) .tela .vg-exclusao button.r-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #fff; color: #B04A33; font-weight: 700; }
+html:not(.modo-design) .tela .vg-exclusao button.r-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #fff; color: #A74630; font-weight: 700; }
 /* Tela inicial com conta (28/12): topo, perfil, planejar, abas e viagens em fotos altas. */
 .vg-topo { display: flex; align-items: center; justify-content: space-between; }
 .vg-logo { font: 600 22px 'Inter'; letter-spacing: -0.04em; color: var(--texto); }
@@ -74,7 +74,7 @@ html:not(.modo-design) .tela button.r-btn.vg-perfil { display: block; width: 100
 .vg-perfil-nome { min-width: 0; }
 .vg-perfil-nome b { display: block; font: 600 21px/26px 'Inter'; letter-spacing: -0.02em; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vg-perfil-nome small { display: block; margin-top: 2px; font: 500 15px 'Inter'; color: var(--texto-sec); }
-.vg-perfil-pe { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 16px; border-top: 2px dashed #EADCC8; font: 700 16px 'Inter'; color: #B04A33; }
+.vg-perfil-pe { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 16px; border-top: 2px dashed #EADCC8; font: 700 16px 'Inter'; color: #A74630; }
 /* Picote de bilhete nas laterais, na linha tracejada. */
 .vg-perfil-pe::before, .vg-perfil-pe::after { content: ''; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: #FBF4E9; }
 .vg-perfil-pe::before { left: -8px; } .vg-perfil-pe::after { right: -8px; }
@@ -87,8 +87,8 @@ html:not(.modo-design) .tela button.r-btn.vg-planejar-dinheiro { min-height: 62p
 .vg-planejar-t { flex: 1; min-width: 0; }
 .vg-planejar-t > b { display: block; font: 600 16px/21px 'Inter'; }
 .vg-planejar-t small { display: block; margin-top: 1px; font: 400 14px/19px 'Inter'; color: var(--texto-sec); }
-.vg-planejar-t small b { color: #B04A33; font-weight: 700; }
-.vg-mais { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #C8553D; color: #fff; box-shadow: 0 6px 14px rgba(200,85,61,.28); }
+.vg-planejar-t small b { color: #A74630; font-weight: 700; }
+.vg-mais { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--acao, #C45038); color: #fff; box-shadow: 0 6px 14px rgba(200,85,61,.28); }
 .vg-seta { flex: none; font-size: 22px; color: var(--texto-sec); padding-right: 6px; }
 .vg-abas { margin-top: 22px; }
 .vg-carrossel { display: flex; gap: 12px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 6px; scroll-snap-type: x mandatory; scroll-padding-left: 20px; scrollbar-width: none; }
@@ -97,7 +97,7 @@ html:not(.modo-design) .tela button.r-btn.vg-planejar-dinheiro { min-height: 62p
 html:not(.modo-design) .tela button.r-btn.vg-alto { position: relative; display: block; width: 100%; padding: 0 !important; border-radius: 26px !important; overflow: hidden; background: #3a2f27; text-align: left; box-shadow: 0 10px 28px rgba(80,50,30,.16); }
 .vg-alto img, .vg-alto > span:first-child { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 /* Selo de correio: borda picotada, a contagem da viagem. */
-.vg-selo { position: absolute; top: 14px; right: 14px; z-index: 2; padding: 7px 12px; background: #FFFCF6; color: #B04A33; font: 700 14px 'Inter'; border-radius: 4px; outline: 2px dashed #E8C9B8; outline-offset: -5px; box-shadow: 0 4px 12px rgba(0,0,0,.18); transform: rotate(2deg); }
+.vg-selo { position: absolute; top: 14px; right: 14px; z-index: 2; padding: 7px 12px; background: #FFFCF6; color: #A74630; font: 700 14px 'Inter'; border-radius: 4px; outline: 2px dashed #E8C9B8; outline-offset: -5px; box-shadow: 0 4px 12px rgba(0,0,0,.18); transform: rotate(2deg); }
 .vg-alto-pe { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 60px 18px 18px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.75)); color: #fff; }
 .vg-alto-pe b { display: block; font: 700 30px/34px 'Inter'; letter-spacing: -0.03em; }
 .vg-alto-pe small { display: block; margin-top: 4px; font: 500 15px 'Inter'; opacity: .92; }
@@ -112,8 +112,8 @@ html:not(.modo-design) .tela button.r-btn.vg-alto { position: relative; display:
 .perfil-cartao .perfil-ig-botoes button { background: #FBF4E9 !important; box-shadow: none !important; }
 .perfil-secao-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
 .perfil-secao-cab .perfil-h2 { margin: 0; }
-.perfil-secao-cab .qtd { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #FBE3D8; color: #B04A33; font: 700 13px/24px 'Inter'; text-align: center; }
-html:not(.modo-design) .tela button.r-btn.perfil-ver { margin-left: auto; min-height: 40px; padding: 0 !important; color: #B04A33; font: 700 15px 'Inter'; }
+.perfil-secao-cab .qtd { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #FBE3D8; color: #A74630; font: 700 13px/24px 'Inter'; text-align: center; }
+html:not(.modo-design) .tela button.r-btn.perfil-ver { margin-left: auto; min-height: 40px; padding: 0 !important; color: #A74630; font: 700 15px 'Inter'; }
 .tela.perfil-ig .vg-planejar { margin-top: 14px; }
 .vg-alto .foto-lugar, .vg-alto > span:first-child { aspect-ratio: 4 / 5; }
 /* 28/12 (fundadora): topo do perfil sem faixa colorida; números numa linha com divisórias. */
@@ -128,7 +128,7 @@ html:not(.modo-design) .tela button.r-btn.perfil-ver { margin-left: auto; min-he
 /* Viagens, Lugares e Fotos: pílulas como no resto do app; grade de cartões arredondados. */
 .tela.perfil-ig .perfil-ig-abas { display: flex; gap: 6px; margin: 24px 0 0; border: 0; }
 html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn { flex: none; min-height: 38px; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid var(--linha) !important; background: #fff; color: var(--texto); font: 600 14px 'Inter'; }
-html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn[aria-selected='true'] { background: #FBE3D8; border-color: #FBE3D8 !important; color: #B04A33; }
+html:not(.modo-design) .tela.perfil-ig .perfil-ig-abas button.r-btn[aria-selected='true'] { background: #FBE3D8; border-color: #FBE3D8 !important; color: #A74630; }
 .tela.perfil-ig .perfil-ig-grade { margin: 12px 0 0; gap: 8px; }
 html:not(.modo-design) .tela.perfil-ig .perfil-ig-grade button.r-btn { border-radius: 16px !important; background: #fff; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 16px rgba(80,50,30,.06); }
 .tela.perfil-ig .perfil-ig-fantasma { display: none; }
@@ -136,14 +136,14 @@ html:not(.modo-design) .tela.perfil-ig .perfil-ig-grade button.r-btn { border-ra
 /* 28/12 (fundadora: "muito genérico"): o perfil é uma página de passaporte. Papel, moldura picotada, foto carimbada e números em selos. */
 .perfil-cartao { background: #FFFAF1; padding: 16px 18px 18px; }
 .perfil-cartao::after { content: ''; position: absolute; inset: 7px; border: 1.5px dashed #E8D3BC; border-radius: 20px; pointer-events: none; }
-.perfil-passaporte { display: block; margin: 2px 0 12px; font: 700 11px/14px 'Inter'; letter-spacing: .18em; text-transform: uppercase; color: #B04A33; }
+.perfil-passaporte { display: block; margin: 2px 0 12px; font: 700 11px/14px 'Inter'; letter-spacing: .18em; text-transform: uppercase; color: #A74630; }
 .perfil-cartao .perfil-ig-topo > :first-child { position: relative; flex: none; border-radius: 50%; outline: 2px dashed #C8553D; outline-offset: 4px; }
 .tela.perfil-ig .perfil-cartao .perfil-ig-numeros { gap: 10px; padding: 0; border: 0; margin: 16px 0 6px; }
 .tela.perfil-ig .perfil-cartao .perfil-ig-numeros > div { flex: 1; border: 0 !important; padding: 8px 4px; background: #fff; border-radius: 4px; outline: 2px dashed #EBCDBB; outline-offset: -5px; box-shadow: 0 3px 10px rgba(80,50,30,.10); }
 .tela.perfil-ig .perfil-cartao .perfil-ig-numeros > div:nth-child(1) { transform: rotate(-2deg); }
 .tela.perfil-ig .perfil-cartao .perfil-ig-numeros > div:nth-child(2) { transform: rotate(1.5deg); }
 .tela.perfil-ig .perfil-cartao .perfil-ig-numeros > div:nth-child(3) { transform: rotate(-1deg); }
-.tela.perfil-ig .perfil-cartao .perfil-ig-numeros dd { color: #B04A33; font: 700 22px/26px 'Inter'; }
+.tela.perfil-ig .perfil-cartao .perfil-ig-numeros dd { color: #A74630; font: 700 22px/26px 'Inter'; }
 .tela.perfil-ig .perfil-cartao .perfil-ig-numeros dt { font: 600 12px 'Inter'; letter-spacing: .04em; color: var(--texto-sec); }
 .perfil-cartao .perfil-ig-botoes button { background: #fff !important; border: 1px solid #EADCC8 !important; }
 /* Abas como títulos: texto grande, traço terracota no escolhido. */
@@ -161,7 +161,7 @@ html:not(.modo-design) .tela .perfil-carimbos button.r-btn { display: flex; alig
 .perfil-carimbo-foto img, .perfil-carimbo-foto > * { width: 100%; height: 100%; object-fit: cover; }
 .perfil-carimbo-t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .perfil-carimbo-t b { font: 600 15px/19px 'Inter'; letter-spacing: -0.02em; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.perfil-carimbo-t small { font: 600 11px 'Inter'; letter-spacing: .08em; text-transform: uppercase; color: #B04A33; }
+.perfil-carimbo-t small { font: 600 11px 'Inter'; letter-spacing: .08em; text-transform: uppercase; color: #A74630; }
 .perfil-carimbo-t i { font: 700 12px 'Inter'; font-style: normal; color: var(--verde); }
 /* Lugares que amei: fileira de fotos com nome e nota. */
 .perfil-amados { list-style: none; margin: 0 -16px; padding: 0 16px 4px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-left: 16px; }
@@ -179,7 +179,7 @@ html:not(.modo-design) .tela button.r-btn.perfil-convite { display: flex; align-
 .perfil-convite b { display: block; font: 600 16px/21px 'Inter'; letter-spacing: -0.02em; color: var(--texto); }
 .perfil-convite small { display: block; margin-top: 3px; font-size: 14px; color: var(--texto-sec); }
 /* 28/12: Início mais leve. */
-html:not(.modo-design) .tela button.r-btn.vg-link-dinheiro { display: block; min-height: 40px; margin: 6px 0 0 4px; padding: 0 !important; color: #B04A33; font: 600 14px 'Inter'; text-align: left; }
+html:not(.modo-design) .tela button.r-btn.vg-link-dinheiro { display: block; min-height: 40px; margin: 6px 0 0 4px; padding: 0 !important; color: #A74630; font: 600 14px 'Inter'; text-align: left; }
 .tela.perfil-ig .vg-carrossel > div { width: 78%; }
 .tela.perfil-ig .vg-alto img, .tela.perfil-ig .vg-alto > span:first-child, .tela.perfil-ig .vg-alto .foto-lugar { aspect-ratio: 4 / 3 !important; }
 .tela.perfil-ig .vg-alto-pe { padding: 40px 16px 14px; }
@@ -189,11 +189,11 @@ html:not(.modo-design) .tela button.r-btn.vg-link-dinheiro { display: block; min
 .tela.perfil-ig .vg-carrossel > div:only-child { width: 100%; }
 html:not(.modo-design) .tela .perfil-cartao .perfil-ig-topo > button.r-btn:first-child { border-radius: 50% !important; padding: 0 !important; }
 html:not(.modo-design) .tela button.r-btn.perfil-cidade { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 2px; padding: 0 12px 0 10px !important; border-radius: 999px !important; background: #fff; color: var(--texto-sec); font: 500 15px 'Inter'; box-shadow: 0 1px 2px rgba(80,50,30,.08); }
-.perfil-cidade svg:last-child { color: #B04A33; }
+.perfil-cidade svg:last-child { color: #A74630; }
 .perfil-cartao { padding-top: 22px; }
 /* 28/12: cartão do Início mais enxuto. */
 .perfil-cartao { position: relative; padding: 20px 18px 18px !important; }
-html:not(.modo-design) .tela button.r-btn.perfil-editar { position: absolute; top: 16px; right: 16px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0 !important; border-radius: 50% !important; background: #fff; color: #B04A33; box-shadow: 0 1px 2px rgba(80,50,30,.08); }
+html:not(.modo-design) .tela button.r-btn.perfil-editar { position: absolute; top: 16px; right: 16px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0 !important; border-radius: 50% !important; background: #fff; color: #A74630; box-shadow: 0 1px 2px rgba(80,50,30,.08); }
 .perfil-cartao .perfil-ig-numeros { margin-top: 16px !important; gap: 10px !important; }
 .perfil-cartao .perfil-ig-numeros > div { padding: 8px 6px !important; }
 .perfil-cartao .perfil-ig-numeros dd { font-size: 20px !important; line-height: 24px !important; }
@@ -210,20 +210,20 @@ html:not(.modo-design) .tela button.r-btn.vg-linha-viagem { display: flex; align
 .vg-linha-t { flex: 1; min-width: 0; }
 .vg-linha-t b { display: block; font: 600 17px/22px 'Inter'; letter-spacing: -0.02em; color: var(--texto); }
 .vg-linha-t small { display: block; margin-top: 2px; font: 400 14px/19px 'Inter'; color: var(--texto-sec); }
-.vg-linha-selo { flex: none; padding: 5px 9px; border-radius: 4px; background: #FFFCF6; color: #B04A33; font: 700 12px 'Inter'; outline: 1.5px dashed #E8C9B8; outline-offset: -4px; }
+.vg-linha-selo { flex: none; padding: 5px 9px; border-radius: 4px; background: #FFFCF6; color: #A74630; font: 700 12px 'Inter'; outline: 1.5px dashed #E8C9B8; outline-offset: -4px; }
 html:not(.modo-design) .tela button.r-btn.perfil-editar { display: inline-flex; white-space: nowrap; align-items: center; min-height: 32px; margin-top: 6px; padding: 0 12px !important; border-radius: 999px !important; background: #F6EEE6; color: var(--texto); font: 600 13px 'Inter'; }
 .perfil-trocar-cidade { margin: 12px 0 0; padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(80, 50, 30, .14); }
 .perfil-trocar-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font: 600 16px 'Inter'; }
-html:not(.modo-design) .tela .perfil-trocar-topo button.r-btn { min-height: 36px; padding: 0 4px; background: none; color: #B04A33; font-weight: 600; font-size: 14px; }
+html:not(.modo-design) .tela .perfil-trocar-topo button.r-btn { min-height: 36px; padding: 0 4px; background: none; color: #A74630; font-weight: 600; font-size: 14px; }
 .perfil-trocar-cidade input.r-input { width: 100%; min-height: 48px; font-size: 16px; box-sizing: border-box; }
 /* 5.14 Editar perfil (28/12) */
 .ed-foto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-html:not(.modo-design) .tela button.r-btn.ed-foto-trocar { min-height: 38px; padding: 0 16px !important; border-radius: 999px !important; background: #F6EEE6; color: #B04A33; font: 600 14px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.ed-foto-trocar { min-height: 38px; padding: 0 16px !important; border-radius: 999px !important; background: #F6EEE6; color: #A74630; font: 600 14px 'Inter'; }
 html:not(.modo-design) .tela button.r-btn.ed-foto-tirar { min-height: 32px; padding: 0 4px !important; background: none; color: var(--texto-sec); font: 500 13px 'Inter'; }
 html:not(.modo-design) .tela button.r-btn.ed-usuario { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 12px; padding: 0 14px !important; border: 1px solid var(--linha) !important; background: #fff; text-align: left; }
 .ed-usuario span { flex: none; font: 500 15px 'Inter'; color: var(--texto-sec); }
 .ed-usuario b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px 'Inter'; color: var(--texto); }
-.ed-usuario i { font-style: normal; font: 600 14px 'Inter'; color: #B04A33; }
+.ed-usuario i { font-style: normal; font: 600 14px 'Inter'; color: #A74630; }
 /* 28/12: Editar perfil logo abaixo da cidade, sem cortar no canto. */
 .perfil-ig-quem { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
 html:not(.modo-design) .tela button.r-btn.perfil-editar { position: static !important; margin: 8px 0 0 !important; min-height: 30px; padding: 0 12px !important; border: 1px solid #EADCC8 !important; background: #fff; font-size: 13px; }
@@ -238,9 +238,9 @@ html:not(.modo-design) .tela h1.ed-titulo { margin: 0 !important; text-align: ce
 .ed-cartao > :last-child:focus-within { border-radius: 0 0 16px 16px; }
 .ed-foto-centro { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 18px; }
 html:not(.modo-design) .tela button.r-btn.ed-foto-botao { position: relative; padding: 0 !important; background: none; border-radius: 50% !important; }
-.ed-foto-camera { position: absolute; right: 0; bottom: 2px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #C8553D; color: #fff; border: 3px solid var(--fundo, #FBF3E8); }
+.ed-foto-camera { position: absolute; right: 0; bottom: 2px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--acao, #C45038); color: #fff; border: 3px solid var(--fundo, #FBF3E8); }
 .ed-foto-links { display: flex; align-items: center; gap: 6px; color: var(--texto-sec); }
-html:not(.modo-design) .tela button.r-btn.ed-link { min-height: 36px; padding: 0 6px !important; background: none; color: #B04A33; font: 600 15px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.ed-link { min-height: 36px; padding: 0 6px !important; background: none; color: #A74630; font: 600 15px 'Inter'; }
 html:not(.modo-design) .tela button.r-btn.ed-link-sec { color: var(--texto-sec); font-weight: 500; }
 .ed-cartao { margin-top: 18px; background: #fff; border: 1px solid var(--linha); border-radius: 16px; overflow: visible; }
 .ed-linha { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-bottom: 1px solid var(--linha); }
@@ -258,7 +258,7 @@ html:not(.modo-design) .tela button.r-btn.ed-linha-botao { display: grid; grid-t
 /* 28/12: Nova viagem, com quem vai. */
 .nv-companhia { display: flex; flex-wrap: wrap; gap: 8px; }
 html:not(.modo-design) .tela button.r-btn.nv-chip { min-height: 40px; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid var(--linha) !important; background: #fff; color: var(--texto); font: 600 14px 'Inter'; }
-html:not(.modo-design) .tela button.r-btn.nv-chip.ativo { background: #F6E3DC; border-color: #C8553D !important; color: #B04A33; }
+html:not(.modo-design) .tela button.r-btn.nv-chip.ativo { background: #F6E3DC; border-color: #C8553D !important; color: #A74630; }
 
 /* 28/12: Trazer do Google Maps. */
 .imp-sub { margin: 6px 0 4px; font: 400 15px/21px 'Inter'; color: var(--texto-sec); }
@@ -273,10 +273,10 @@ html:not(.modo-design) .tela button.r-btn.imp-item { padding: 12px 14px !importa
 .imp-item b { font: 600 15px 'Inter'; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .imp-item small { font: 400 13px 'Inter'; color: var(--texto-sec); }
 .imp-ok, .imp-falta { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #E3F0E8; color: #2E7D52; }
-.imp-falta { background: #F6EEE6; color: #B04A33; font: 700 15px 'Inter'; }
-html:not(.modo-design) .tela button.r-btn.imp-cad { min-height: 36px; padding: 0 14px !important; border-radius: 999px !important; background: #C8553D; color: #fff; font: 600 14px 'Inter'; }
-html:not(.modo-design) .tela button.r-btn.imp-ver { width: 100%; min-height: 46px; margin-top: 12px; color: #B04A33; font: 600 15px 'Inter'; background: none; }
-html:not(.modo-design) .tela button.r-btn.imp-entrada { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 8px; border: 1px dashed #C8553D !important; border-radius: 12px !important; background: #FFF8F4; color: #B04A33; font: 600 15px 'Inter'; }
+.imp-falta { background: #F6EEE6; color: #A74630; font: 700 15px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.imp-cad { min-height: 36px; padding: 0 14px !important; border-radius: 999px !important; background: var(--acao, #C45038); color: #fff; font: 600 14px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.imp-ver { width: 100%; min-height: 46px; margin-top: 12px; color: #A74630; font: 600 15px 'Inter'; background: none; }
+html:not(.modo-design) .tela button.r-btn.imp-entrada { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 8px; border: 1px dashed #C8553D !important; border-radius: 12px !important; background: #FFF8F4; color: #A74630; font: 600 15px 'Inter'; }
 
 /* Convite para instalar (ui/instalarApp.tsx). */
 .instalar { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 90; max-width: 440px; margin: 0 auto;
@@ -285,7 +285,7 @@ html:not(.modo-design) .tela button.r-btn.imp-entrada { display: flex; align-ite
 .instalar-icone { flex: none; border-radius: 11px; }
 .instalar-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font: 400 13px/18px 'Inter'; color: #75675B; }
 .instalar-texto strong { font: 600 15px/20px 'Inter'; color: #2A211B; }
-html:not(.modo-design) .tela button.r-btn.instalar-botao, button.r-btn.instalar-botao { flex: none; height: 38px; padding: 0 16px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 14px/1 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.instalar-botao, button.r-btn.instalar-botao { flex: none; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--acao, #C45038); color: #fff; font: 700 14px/1 'Inter'; }
 button.r-btn.instalar-fechar { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #75675B; }
 @keyframes instalar-sobe { from { transform: translateY(16px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .instalar { animation: none; } }
@@ -332,11 +332,11 @@ button.r-btn.amigos-folha-x { width: 36px; height: 36px; display: grid; place-it
 html:not(.modo-design) .tela .carimbo-lugar-lista button.r-btn, .carimbo-lugar-lista button.r-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 14px !important; text-align: left; }
 .carimbo-lugar-lista b { flex: 1; min-width: 0; font: 600 15px/20px 'Inter'; color: #2A211B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .carimbo-lugar-lista svg.seta { flex: none; color: #B6A796; }
-html:not(.modo-design) .tela button.r-btn.carimbo-lugar-cidade, button.r-btn.carimbo-lugar-cidade { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 14px; padding: 0 16px !important; border-radius: 14px !important; background: #C8553D; color: #fff; font: 700 15px 'Inter'; text-align: center; }
+html:not(.modo-design) .tela button.r-btn.carimbo-lugar-cidade, button.r-btn.carimbo-lugar-cidade { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 14px; padding: 0 16px !important; border-radius: 14px !important; background: var(--acao, #C45038); color: #fff; font: 700 15px 'Inter'; text-align: center; }
 .carimbo-lugar-lista li.carimbo-nota, .carimbo-lugar-lista li.carimbo-lugar-nome, .carimbo-lugar-lista li.carimbo-frase, .carimbo-lugar-lista li.carimbo-frase-editar { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; box-sizing: border-box; }
 .carimbo-lugar-nome span, .carimbo-frase span { flex: 1; font: 400 14px/19px 'Inter'; color: #75675B; }
 .carimbo-frase span { color: #2A211B; font-style: italic; padding: 10px 0; }
-.carimbo-frase button.r-btn { font: 600 14px 'Inter'; color: #B04A33; }
+.carimbo-frase button.r-btn { font: 600 14px 'Inter'; color: #A74630; }
 .carimbo-nota-pontos { display: flex; gap: 2px; }
 html:not(.modo-design) .tela .carimbo-nota-pontos button.r-btn, .carimbo-nota-pontos button.r-btn { width: 28px; min-width: 0; height: 36px; display: grid; place-items: center; padding: 0 !important; }
 .carimbo-nota-pontos button.r-btn::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #E6D6BF; }
@@ -348,7 +348,7 @@ html:not(.modo-design) .tela .carimbo-nota-estrelas button.r-btn, .carimbo-nota-
 html:not(.modo-design) .tela .carimbo-lugar-lista li.carimbo-frase-editar, .carimbo-lugar-lista li.carimbo-frase-editar { padding: 10px 12px; gap: 8px; }
 html:not(.modo-design) .tela .carimbo-frase-editar input#comentario-cidade, .carimbo-frase-editar input#comentario-cidade { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 44px !important; margin: 0 !important; padding: 0 12px !important; border-radius: 12px !important; border: 1px solid #E6D6BF !important; background: #FBF4E9 !important; font: 400 15px 'Inter' !important; color: #2A211B !important; box-sizing: border-box !important; outline: none; box-shadow: none !important; }
 html:not(.modo-design) .tela .carimbo-frase-editar input#comentario-cidade:focus { border-color: #C8553D !important; }
-html:not(.modo-design) .tela .carimbo-lugar-lista .carimbo-frase-editar button.r-btn, .carimbo-lugar-lista .carimbo-frase-editar button.r-btn { flex: 0 0 auto !important; width: auto !important; min-height: 44px !important; height: 44px; padding: 0 16px !important; border-radius: 12px !important; background: #C8553D !important; color: #fff !important; font: 700 14px 'Inter' !important; justify-content: center; }
+html:not(.modo-design) .tela .carimbo-lugar-lista .carimbo-frase-editar button.r-btn, .carimbo-lugar-lista .carimbo-frase-editar button.r-btn { flex: 0 0 auto !important; width: auto !important; min-height: 44px !important; height: 44px; padding: 0 16px !important; border-radius: 12px !important; background: var(--acao, #C45038) !important; color: #fff !important; font: 700 14px 'Inter' !important; justify-content: center; }
 /* Média das notas dos lugares (29/12): estrelas logo abaixo do título da folha. */
 .carimbo-media { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .carimbo-media b { font: 700 15px 'Inter'; color: #2A211B; }
@@ -357,7 +357,7 @@ html:not(.modo-design) .tela .carimbo-lugar-lista .carimbo-frase-editar button.r
 .lf-apagar { display: flex; align-items: center; gap: 8px; margin: 0 16px 12px; padding: 10px 12px; border-radius: 14px; background: #fff; box-shadow: 0 1px 0 #F0E6D8 inset; }
 .lf-apagar span { flex: 1; font: 600 15px 'Inter'; color: #2A211B; }
 .lf-apagar button.r-btn { min-height: 40px; padding: 0 14px !important; border-radius: 10px; font: 600 14px 'Inter'; color: #2A211B; }
-.lf-apagar button.r-btn.lf-apagar-sim { background: #C8553D; color: #fff; }
+.lf-apagar button.r-btn.lf-apagar-sim { background: var(--acao, #C45038); color: #fff; }
 .lf-apagar-erro { margin: 0 16px 12px; font-size: 14px; color: var(--vermelho); }
 /* Abas Lugares | Mapa no perfil (29/12, como no Instagram): só ícones, linha fina e traço reto embaixo do escolhido. */
 .perfil-vistas { display: flex; margin: 16px 0 12px; border-bottom: 1px solid #E8DDCD; }
@@ -376,15 +376,15 @@ html:not(.modo-design) .tela button.r-btn.perfil-olho { position: absolute; top:
 .carimbo-av-fotos { display: flex; gap: 6px; padding: 0 14px 12px; overflow-x: auto; scrollbar-width: none; }
 html:not(.modo-design) .tela .carimbo-av-fotos button.r-btn.raio-proprio, .carimbo-av-fotos button.r-btn.raio-proprio { flex: none; width: 76px !important; min-height: 0; height: 76px; padding: 0 !important; border-radius: 10px !important; overflow: hidden; background: #F3E9DB; }
 .carimbo-av-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.carimbo-mais b { color: #B04A33 !important; }
-.carimbo-mais-icone { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #FBE6DF; color: #B04A33; }
+.carimbo-mais b { color: #A74630 !important; }
+.carimbo-mais-icone { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #FBE6DF; color: #A74630; }
 .carimbo-busca { display: grid; gap: 2px; padding: 10px 14px 8px; }
 .carimbo-busca input.r-input { width: 100%; box-sizing: border-box; min-height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid #E6D6BF; background: #FBF4E9; font: 500 16px 'Inter'; color: #2A211B; }
 html:not(.modo-design) .tela .carimbo-busca button.r-btn, .carimbo-busca button.r-btn { display: grid !important; gap: 1px; min-height: 52px; padding: 6px 2px !important; }
 .carimbo-busca button.r-btn b { white-space: normal; }
 .carimbo-busca button.r-btn span { font: 400 13px 'Inter'; color: #75675B; }
 .carimbo-busca p { margin: 8px 2px; font: 400 14px 'Inter'; color: #75675B; }
-html:not(.modo-design) .tela .carimbo-busca p button.r-btn, .carimbo-busca p button.r-btn { display: inline !important; min-height: 0; padding: 0 !important; color: #B04A33; font-weight: 600; }
+html:not(.modo-design) .tela .carimbo-busca p button.r-btn, .carimbo-busca p button.r-btn { display: inline !important; min-height: 0; padding: 0 !important; color: #A74630; font-weight: 600; }
 .carimbo-custo { margin-top: 14px; padding: 12px 14px; background: #fff; border-radius: 16px; display: grid; gap: 8px; }
 .carimbo-custo-topo { display: flex; align-items: center; gap: 6px; font: 600 15px 'Inter'; color: #2A211B; }
 .carimbo-custo label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 15px 'Inter'; color: #2A211B; }
@@ -561,7 +561,7 @@ html:not(.modo-design) .tela button.r-btn.lugar-mais-todos { flex: none; width: 
 .sua-cidade-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,14,10,0) 45%, rgba(20,14,10,.7) 100%); }
 .sua-cidade-foto b { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; font: 600 14px/18px 'Inter'; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sua-cidade-fui { display: flex; align-items: center; justify-content: center; height: 36px; margin-top: 8px; border-radius: 8px; background: #F6E3DC; color: #A8432F; font: 600 14px 'Inter'; text-decoration: none; }
-.sua-cidade-fui:active { background: #C8553D; color: #fff; }
+.sua-cidade-fui:active { background: var(--acao, #C45038); color: #fff; }
 .sua-cidade-foto b small { display: block; margin-top: 2px; font: 500 12px/15px 'Inter'; opacity: .85; }
 .sua-cidade-foto b { display: block; -webkit-line-clamp: unset; }
 /* 29/12: hospedagem por noite x noites, com o total. */
@@ -591,9 +591,9 @@ html:not(.modo-design) .carimbo-custo-plat button.r-btn.ativo { background: #F6E
 .trecho-modo.melhor svg { color: #C8553D; }
 .trecho-km { margin-left: auto; font: 500 13px 'Inter'; color: var(--texto-sec); }
 .trecho-hotel { display: flex; align-items: center; gap: 12px; margin: 12px 0 -6px; padding: 2px 12px; border-radius: 12px; background: #FBF1EA; }
-.trecho-hotel > span { font: 700 13px 'Inter'; color: #B04A33; white-space: nowrap; }
+.trecho-hotel > span { font: 700 13px 'Inter'; color: #A74630; white-space: nowrap; }
 .trecho-hotel .trecho { flex: 1; }
-html:not(.modo-design) .tela button.r-btn.trecho-convite { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 12px; padding: 8px 12px !important; border: 1.5px dashed #E3B9A6 !important; background: #FBF1EA; color: #B04A33; text-align: left; font: 600 14px/1.3 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.trecho-convite { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 12px; padding: 8px 12px !important; border: 1.5px dashed #E3B9A6 !important; background: #FBF1EA; color: #A74630; text-align: left; font: 600 14px/1.3 'Inter'; }
 
 /* 29/12: mapa de todos os dias, cada dia com sua cor. */
 .mapa-dias { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: var(--cartao-2); }
@@ -727,6 +727,8 @@ html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { margin-top: 0; }
 .busca-lista b { display: block; font: 600 16px/21px 'Inter', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .busca-lista small { display: block; font-size: 13px; color: var(--texto-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .busca-nada { padding: 14px 0; font-size: 15px; color: var(--texto-sec); }
+.busca-falhou { margin: 0; }
+.busca-falhou button.r-btn { padding: 0; color: var(--azul); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .ec-estado { flex: none; height: 36px !important; min-height: 36px !important; max-width: 130px; padding: 0 12px !important; border-radius: 18px !important; border: 0 !important; font: 500 14px 'Inter', sans-serif; background: var(--cartao-2); color: var(--texto); }
 .ec-estado.on { background: var(--fundo-escuro); color: #fff; font-weight: 600; }
@@ -769,7 +771,7 @@ html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-heig
 .hoje-slide-onde { font: 600 13px/17px 'Inter', sans-serif; color: rgba(255, 246, 236, .88); }
 .hoje-slide-texto b { font: 700 24px/29px 'Inter', sans-serif; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hoje-slide-motivo { font: 400 15px/20px 'Inter', sans-serif; color: rgba(255, 255, 255, .94); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.hoje-slide-preco { align-self: flex-start; margin-top: 8px; padding: 7px 14px; border-radius: 999px; background: #C8553D; color: #FFF; font: 700 15px/19px 'Inter', sans-serif; }
+.hoje-slide-preco { align-self: flex-start; margin-top: 8px; padding: 7px 14px; border-radius: 999px; background: var(--acao, #C45038); color: #FFF; font: 700 15px/19px 'Inter', sans-serif; }
 .hoje-pontos { display: flex; justify-content: center; gap: 2px; margin-top: 8px; }
 .hoje-pontos button { min-width: 24px; min-height: 24px; padding: 0 !important; background: none; display: grid; place-items: center; }
 .hoje-pontos i { width: 7px; height: 7px; border-radius: 50%; background: #D9CBBB; transition: width .2s, background .2s; }
@@ -795,7 +797,7 @@ html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-heig
 .cartao-com-coracao .coracao-no-cartao { position: absolute; top: 6px; right: 6px; z-index: 2; }
 .pedir-conta-barra { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--fundo-escuro, #2B211B); color: #fff; font: 500 14px/18px 'Inter', sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
 .pedir-conta-barra > span { flex: 1; min-width: 0; }
-.pedir-conta-barra button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 14px 'Inter', sans-serif; }
+.pedir-conta-barra button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--acao, #C45038); color: #fff; font: 700 14px 'Inter', sans-serif; }
 .pedir-conta-barra .pedir-conta-entrar { background: transparent; padding: 0 6px; color: #FFD9C8; }
 /* 01/01/2027: "De onde você sai?" no Descobrir, quando a cidade de saída não é conhecida (Vitrine.tsx, DeOndeSai). */
 .vit-saida { position: relative; margin: 4px 0 18px; padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: 0 1px 0 rgba(80,50,30,.06); }
@@ -807,3 +809,50 @@ html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-heig
 html:not(.modo-design) .tela button.r-btn.vg-aba { white-space: nowrap; flex: none; padding: 0 11px !important; gap: 5px; }
 .vg-aba span { min-width: 18px; padding: 0 5px; }
 @media (max-width: 374px) { html:not(.modo-design) .tela button.r-btn.vg-aba { padding: 0 9px !important; gap: 4px; font-size: 13px; } }
+/* 01/01/2027 (auditoria de horários): aviso de horário no roteiro (Viagem.tsx, AvisoHorario). Um por parada. */
+.parada-fechada, .parada-horario { flex-direction: column; align-items: flex-start; gap: 2px; }
+.parada-fechada > span:first-child, .parada-horario > span:first-child { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.parada-horario { display: flex; margin-top: 6px; font: 600 13px/18px 'Inter'; color: var(--ambar); }
+.parada-horario-acoes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+html:not(.modo-design) .parada-horario-acoes button.r-btn { min-height: 36px; padding: 0 !important; font: 700 13px 'Inter'; color: var(--azul); background: none; }
+
+/* Horário no roteiro (D-187): indicador sob a hora da parada e bloco de conflito com a saída em um toque. */
+.parada-marca { font: 600 12px/16px 'Inter', sans-serif; }
+.parada-marca--vermelho { color: #B3261E; }
+.parada-marca--ambar { color: var(--ambar); }
+.parada-marca--cinza { color: var(--texto-sec); }
+.horario-conflito { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #FBEDEA; }
+.horario-conflito-motivo { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; font: 700 14px/18px 'Inter', sans-serif; color: #8F1F17; text-align: left; }
+.horario-conflito-detalhe { margin: 2px 0 4px; font: 400 13px/18px 'Inter', sans-serif; color: #2A211B; }
+.horario-conflito-fonte { display: block; margin-top: 2px; font-size: 12px; color: #5E4F43; }
+.horario-conflito-fonte a { color: inherit; }
+.horario-conflito-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+.horario-conflito-ir { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--acao); color: #fff; font: 700 14px 'Inter', sans-serif; }
+.horario-conflito-manter { min-height: 40px; padding: 0 4px; color: #5E4F43; font: 600 14px 'Inter', sans-serif; }
+/* Tema escuro (D-117): o bloco fica escuro, com texto claro. */
+html[data-tema='escuro'] .horario-conflito { background: #3A1F1B; }
+html[data-tema='escuro'] .horario-conflito-motivo { color: #FFB4A9; }
+html[data-tema='escuro'] .horario-conflito-detalhe { color: #F3E7DD; }
+html[data-tema='escuro'] .horario-conflito-fonte, html[data-tema='escuro'] .horario-conflito-manter { color: #D8C6B8; }
+html[data-tema='escuro'] .parada-marca--vermelho { color: #FFB4A9; }
+html[data-tema='escuro'] { --horario-fechado: #FFB4A9; }
+/* Ficha do lugar (D-187): o horário abre a fonte; fora dos dias da viagem, uma linha. */
+.lugar-horario-botao { padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+.lugar-horario-detalhe { display: block; margin-top: 4px; font: 400 13px/18px 'Inter', sans-serif; color: var(--texto-sec); }
+.lugar-horario-detalhe a { color: var(--azul); }
+.lugar-horario-fora { margin: 8px 0 0; font: 600 14px/19px 'Inter', sans-serif; color: var(--ambar); }
+
+/* Tema escuro (01/01/2027, auditoria de acessibilidade): fundos brancos fixos no código (style="background: #fff")
+   ficavam brancos com o texto claro do tema (nome da parada e busca quase invisíveis). No escuro viram cartão do tema.
+   Ficam de fora os que fixam texto escuro (#14171f) e o que é sempre claro (data-tema="claro", cartão de embarque). */
+html[data-tema='escuro']:not(.modo-design) .tela [style*="background: rgb(255, 255, 255)"]:not([style*="color: rgb(20, 23, 31)"]):not([data-tema='claro'] *) { background: var(--cartao-1) !important; }
+html[data-tema='escuro'] .salvos-cidade { background: var(--cartao-2); }
+html[data-tema='escuro'] .salvos-cidade-item { background: var(--cartao-1); }
+html[data-tema='escuro'] .salvos-cidade-sub, html[data-tema='escuro'] .salvos-cidade h3 + .salvos-cidade-sub { color: var(--texto-sec); }
+html[data-tema='escuro'] .salvos-cidade-aviso { color: #F2C46B; }
+html[data-tema='escuro'] .trecho-modo.melhor { color: var(--texto); }
+/* Tema escuro: cartões e chips com fundo branco fixo em CSS (axe: contraste 1,14 com o texto claro do tema). */
+html[data-tema='escuro']:not(.modo-design) .tela :is(.ajustes-grupo, button.r-btn.nv-chip:not([aria-checked='true']), button.r-btn.vg-aba:not([aria-selected='true']), button.r-btn.vg-linha-viagem) { background: var(--cartao-1) !important; }
+html[data-tema='escuro'] .ajustes-grupo > * + * { border-top-color: var(--linha); }
+html[data-tema='escuro']:not(.modo-design) .tela .viagem-preparar { background: var(--cartao-1) !important; }
+html[data-tema='escuro'] .viagem-preparar > * + * { border-color: var(--linha) !important; }

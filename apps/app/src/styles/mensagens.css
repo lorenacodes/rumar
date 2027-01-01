@@ -13,12 +13,12 @@ html:not(.modo-design) .tela .dm-lista button.r-btn { display: flex; align-items
 .dm-lista .t small.nova { color: #2A211B; font-weight: 600; }
 .dm-lista .lado { display: grid; justify-items: end; gap: 4px; flex: none; }
 .dm-lista time { font: 400 12px 'Inter'; color: #9C8C7C; }
-.dm-qtd { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #C8553D; color: #fff; font: 700 12px/20px 'Inter'; text-align: center; box-sizing: border-box; }
+.dm-qtd { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--acao, #C45038); color: #fff; font: 700 12px/20px 'Inter'; text-align: center; box-sizing: border-box; }
 
 .dm-vazio { display: grid; justify-items: center; gap: 6px; padding: 40px 20px; background: #fff; border-radius: 16px; text-align: center; }
 .dm-vazio b { font: 600 17px 'Inter'; color: #2A211B; }
 .dm-vazio span { font: 400 14px/20px 'Inter'; color: #75675B; }
-html:not(.modo-design) .tela button.r-btn.dm-vazio-ir { margin-top: 10px; min-height: 44px; padding: 0 18px !important; background: #C8553D; color: #fff; font: 700 15px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.dm-vazio-ir { margin-top: 10px; min-height: 44px; padding: 0 18px !important; background: var(--acao, #C45038); color: #fff; font: 700 15px 'Inter'; }
 
 /* Conversa (29/12, refeita: cartão-postal, selo, barra flutuante) */
 .tela.dm-conversa { display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding: 0 !important; overflow: hidden;
@@ -29,7 +29,7 @@ html:not(.modo-design) .tela button.r-btn.dm-quem { flex: 1; min-width: 0; displ
 .dm-quem-selo { flex: none; padding: 2px; border-radius: 50%; border: 1.5px dashed #C8553D; display: grid; }
 .dm-quem-t { min-width: 0; display: grid; }
 .dm-quem-t b { font: 600 16px/20px 'Inter'; color: #2A211B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dm-quem-t small { font: 500 12.5px/16px 'Inter'; color: #B04A33; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-quem-t small { font: 500 12.5px/16px 'Inter'; color: #A74630; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .dm-fio { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px 12px; max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .dm-carregando { text-align: center; color: #75675B; }
@@ -43,7 +43,7 @@ html:not(.modo-design) .tela .dm-bolha.minha button.r-btn.raio-proprio { backgro
 html:not(.modo-design) .tela .dm-bolha.dela button.r-btn.raio-proprio { background: #fff; color: #2A211B; border-bottom-left-radius: 6px !important; box-shadow: 0 1px 3px rgba(42,33,27,.10); }
 .dm-bolha .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
 .dm-bolha time { justify-self: end; font: 400 11px 'Inter'; opacity: .72; }
-html:not(.modo-design) .tela button.r-btn.dm-apagar { margin-top: 4px; min-height: 32px; padding: 0 12px !important; background: #fff; color: #B04A33; font: 600 13px 'Inter'; box-shadow: 0 1px 3px rgba(42,33,27,.12); }
+html:not(.modo-design) .tela button.r-btn.dm-apagar { margin-top: 4px; min-height: 32px; padding: 0 12px !important; background: #fff; color: #A74630; font: 600 13px 'Inter'; box-shadow: 0 1px 3px rgba(42,33,27,.12); }
 
 /* Começo: cartão-postal */
 .dm-comeco { display: grid; justify-items: center; gap: 22px; padding: 22px 6px 10px; }
@@ -70,7 +70,7 @@ html:not(.modo-design) .tela .dm-ideias button.r-btn.raio-proprio:active { trans
 .dm-escrever p { margin: 0 6px 6px; font: 600 13px 'Inter'; color: var(--vermelho); }
 .dm-escrever > div { display: flex; align-items: flex-end; gap: 6px; max-width: 640px; margin: 0 auto; padding: 5px 5px 5px 16px; background: #fff; border-radius: 26px; box-shadow: 0 6px 20px rgba(80,50,30,.12), 0 0 0 1px #EFE2D1; }
 .dm-escrever textarea { flex: 1; min-width: 0; min-height: 42px; max-height: 120px; resize: none; padding: 10px 0; border: 0; background: transparent; font: 400 16px/22px 'Inter'; color: #2A211B; box-sizing: border-box; outline: none; field-sizing: content; }
-html:not(.modo-design) .tela button.r-btn.dm-enviar { flex: none; width: 42px; height: 42px; display: grid; place-items: center; padding: 0 !important; border-radius: 50% !important; background: #C8553D; color: #fff; transition: transform .15s, background .2s; }
+html:not(.modo-design) .tela button.r-btn.dm-enviar { flex: none; width: 42px; height: 42px; display: grid; place-items: center; padding: 0 !important; border-radius: 50% !important; background: var(--acao, #C45038); color: #fff; transition: transform .15s, background .2s; }
 html:not(.modo-design) .tela button.r-btn.dm-enviar:disabled { background: #F1E4D4; color: #C9A992; }
 .dm-enviar svg { transform: translateX(-1px); }
 .dm-enviar.voou svg { animation: dm-voa .6s ease-in; }

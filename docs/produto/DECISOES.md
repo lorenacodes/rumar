@@ -2004,3 +2004,43 @@ social). Só correções claras; nada de redesenho.
   conta esses pedidos não saem mais.
 Não feito, de propósito: menu diferente com e sem conta (D-185 e 28/12); cadastro longo (@, cidade e "Seu jeito de
 viajar"), que é decisão registrada e pulável; espaço vazio no topo do cadastro (D-183).
+
+## D-186 — Horário de funcionamento no roteiro: três estados, avisar e nunca mexer sozinho (01/01/2027)
+Pedido da fundadora depois do Teatro Santa Isabel marcado às 23h40 numa sexta (Recife).
+- **Causa do 23h40:** o lugar salvo entrava na viagem sempre no fim do dia (`colocarNaViagem`, `adicionarItem`,
+  mover de dia com `ordem 99`). A agenda empilha as paradas, então caiu depois do bar. Agora entra na posição do
+  período (antes da primeira parada de período mais tarde) e mudar de dia também respeita o período.
+- **Três estados por parada:** Compatível (aberto a visita toda), Conflito (fechado na hora, ou fecha antes de acabar
+  a visita) e Não confirmado (sem horário que dê para ler). Sem horário nunca vale como "aberto" para avisar, e
+  também não vale como "fechado" para esconder: só aparece aviso de "não confirmado" fora do comum (antes das 7h ou
+  a partir das 22h, fora de bares e casas noturnas), para não encher a tela.
+- **No conflito:** uma frase curta ("Não abre na sexta. Abre no domingo, 14h." / "Fecha às 17h: dá 30 min de visita.")
+  e três ações: Mudar horário, Trocar, Manter. Nada sai do roteiro sozinho. "Manter" vale para aquele horário; se o
+  horário da parada mudar, o aviso volta.
+- **Feriados nacionais** (leis federais) entram no cálculo; se o lugar não diz nada sobre feriado, avisa "Feriado:
+  confirme o horário antes de ir". Estaduais, municipais, Carnaval e Corpus Christi ainda não.
+- **Fonte e data do horário** ficam gravadas (`horario_fonte`, `horario_url`, `horario_em`) e aparecem no ⓘ.
+  Ordem de confiança: site oficial > canais oficiais > fonte pública/institucional > OpenStreetMap > avaliações.
+  Pesquisa à mão, com fonte citada, gravada por SQL; nada de API paga nem consulta em massa.
+- **Avaliações** só complementam (ex.: alguém foi à noite e estava fechado): hoje há 5 avaliações no app e nenhuma
+  fala de horário, então não há cruzamento a fazer ainda.
+- **Horários em português da curadoria** ("Terça a Sábado: 11h30–23h") passam a ser lidos quando dá para entender a
+  regra inteira; o que tem só a hora de abrir, "até o último cliente" ou erro de digitação continua "não confirmado".
+
+## D-187 — Horário no planejamento: não pôr lugar fechado sozinho, propor o que dá, respeitar a escolha (01/01/2027)
+Pedido da fundadora: "não quero resolver com textos soltos"; o planejador não deve pôr um lugar num horário em que se
+sabe que está fechado.
+- **Automático** (salvos -> roteiro, baralho): o lugar vai para o dia e período em que abre, o mais perto do que cabia.
+  Se não abre em nenhum dia da viagem, não entra: fica nos salvos, desmarcado, com "Não abre nos dias da viagem".
+  Sem horário conhecido, entra como antes (falta de dado nunca é "fechado").
+- **Manual**: pode pôr onde quiser. A escolha já mostra o que está fechado ("Dia 1 · fechado") e o botão principal é
+  a alternativa; "mesmo assim" grava a escolha consciente (`trip_items.horario_ciente`), e o aviso não se repete.
+  Mudar a parada de dia ou de hora desfaz a escolha (o aviso volta se houver conflito no horário novo).
+- **Roteiro**: o estado fica sob a hora (indicador); só o fechado ganha um bloco no cartão, com a saída em um toque e
+  "Manter". O "Trocar" de texto saiu do bloco (o ícone do cartão já troca).
+- **Graus**: fechado (fonte oficial), provavelmente fechado (OpenStreetMap), sem visita (horário de visitação), a
+  confirmar (sem dado, só em hora fora do comum).
+- **Avaliações**: não confirmam aberto nem fechado. Hoje há 5 avaliações no app, 2 com período e nenhuma sobre
+  horário; usar "o melhor período segundo quem foi" só com 3 ou mais avaliações concordando, separado do horário oficial.
+- **Teatro Santa Isabel**: visitas guiadas grátis aos domingos às 14h, 15h e 16h (Prefeitura do Recife); espetáculos
+  têm agenda e ingresso à parte. Gravado como `horario_tipo = visitacao`, com nota. A viagem da fundadora não foi mexida.

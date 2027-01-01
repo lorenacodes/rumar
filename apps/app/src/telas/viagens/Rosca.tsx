@@ -39,7 +39,7 @@ const IC: Record<string, string> = {
   outros: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 const COR_CAT: Record<string, [string, string]> = {
-  hospedagem: ['#EEE7F3', '#7A5A86'], alimentacao: ['#FBE3D8', '#B04A33'], lazer: ['#FBEBCF', '#A86B12'], transporte: ['#DDEEE5', '#2F7D5B'], outros: ['#ECE6DD', '#75675b'],
+  hospedagem: ['#EEE7F3', '#7A5A86'], alimentacao: ['#FBE3D8', '#A74630'], lazer: ['#FBEBCF', '#A86B12'], transporte: ['#DDEEE5', '#2F7D5B'], outros: ['#ECE6DD', '#75675b'],
 };
 export function IconeCusto({ id }: { id: string }) {
   const [fundo, cor] = COR_CAT[id] ?? COR_CAT.outros!;

@@ -960,7 +960,7 @@ function TrocarCidade({ aoFechar, aoSalvar }: { aoFechar: () => void; aoSalvar: 
       <input id="cidade-saida" className="r-input" autoFocus placeholder="Busque sua cidade" value={campo.texto}
         onChange={(e) => campo.digitar(e.target.value)} onFocus={campo.focar} {...campo.atributos} aria-expanded={campo.sugestoes.length > 0} />
       <SugestoesCidade campo={campo} />
-      {erro ? <p role="alert" style={{ margin: '8px 0 0', fontSize: '14px', color: '#B04A33' }}>Não deu para salvar. Tente de novo.</p> : null}
+      {erro ? <p role="alert" style={{ margin: '8px 0 0', fontSize: '14px', color: 'var(--azul)' }}>Não deu para salvar. Tente de novo.</p> : null}
     </div>
   );
 }

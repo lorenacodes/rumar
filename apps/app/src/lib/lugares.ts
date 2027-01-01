@@ -64,6 +64,12 @@ export interface LugarBase {
   telefone: string | null;
   site: string | null;
   horario: string | null;
+  /** 01/01/2027: origem do horário (vazio = OpenStreetMap), link e data da conferência. */
+  horario_fonte?: string | null;
+  horario_url?: string | null;
+  horario_em?: string | null;
+  horario_tipo?: 'visitacao' | 'funcionamento' | null;
+  horario_nota?: string | null;
   cozinha: string | null;
   estrelas: number | null;
   preco_min_centavos: number | null;
@@ -172,7 +178,7 @@ export const NOME_PAIS: Record<string, string> = { BR: 'Brasil', FR: 'França', 
 export const NOME_TIPO_DESTINO: Record<string, string> = { praia: 'Praia', historica: 'Histórica', natureza: 'Natureza', gastronomia: 'Gastronomia', cultural: 'Cultural', rural: 'Rural', aventura: 'Aventura', entretenimento: 'Diversão' };
 
 // ---------------------------------------------------------------- lugares
-const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
+const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
 const bases = new Map<string, LugarBase>();
 export const basePorId = (id: string) => bases.get(id) ?? null;
 
@@ -438,7 +444,7 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
     tags: r?.tags ?? [], slots: r?.slots ?? ['afternoon'], energia: 1, caminhada: 'low',
     // custo: 0 só quando a fonte diz que é grátis; 1 = "não sabemos" (nunca exibido como preço).
     custo: b.gratuito ? 0 : 1, local: false, lotado: false, lat: b.lat, lon: b.lon,
-    endereco: b.endereco, horario: b.horario, site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
+    endereco: b.endereco, horario: b.horario, horarioOrigem: origemDoHorario(b), site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
     destino: b.destino_id, ...(r?.ingresso === false ? { ingresso: false } : {}), foto: b.foto, base: true,
     // Lugar bem documentado (foto/Wikidata/horário): tende a ser um dos mais conhecidos.
     destaque: (b.relevancia ?? 0) >= 3 || (b.fama ?? 0) >= 3,
@@ -455,6 +461,7 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
 export type ResultadoBusca = { tipo: 'cidade' | 'lugar'; id: string; nome: string; detalhe: string | null; destino_id: string; categoria: string | null; foto: string | null };
 /** Busca do Descobrir (31/12): cidades e lugares juntos, sem acento e tolerante a erro de digitação (busca_geral). */
 export async function buscaGeral(termo: string, limite = 8): Promise<ResultadoBusca[]> {
+  // Banco frio (57014): a nova tentativa fica no fetch das leituras (lib/supabase.ts), para todas as consultas.
   const { data, error } = await supabase.rpc('busca_geral', { termo, limite });
   if (error) throw error;
   return (data ?? []) as ResultadoBusca[];
@@ -561,4 +568,15 @@ export async function baralhoMisto(pagina: number, temFotoBoa: (i: ItemFeed) => 
   }
   guardar(itens);
   return { itens, nomes, fim: pagina > 30 || itens.length === 0 };
+}
+
+/** 01/01/2027 (auditoria de horários): de onde veio o horário e quando foi conferido, para mostrar no (i). */
+/** Origem do horário (D-186/D-187). `oficial`: pesquisado em fonte oficial ou institucional (horario_fonte); senão,
+ * base aberta (OpenStreetMap), que pode estar velha: o app diz "provavelmente". */
+export type OrigemHorario = { fonte: string; url: string | null; em: string | null; oficial: boolean; tipo: 'visitacao' | 'funcionamento'; nota: string | null };
+export function origemDoHorario(b: Pick<LugarBase, 'horario' | 'fonte' | 'dados_de' | 'horario_fonte' | 'horario_url' | 'horario_em' | 'horario_tipo' | 'horario_nota'>): OrigemHorario | null {
+  if (!b.horario) return null;
+  const tipo = b.horario_tipo === 'visitacao' ? 'visitacao' : 'funcionamento';
+  if (b.horario_fonte) return { fonte: b.horario_fonte, url: b.horario_url ?? null, em: b.horario_em ?? null, oficial: true, tipo, nota: b.horario_nota ?? null };
+  return { fonte: b.fonte === 'osm' ? 'OpenStreetMap' : 'base de lugares', url: null, em: b.dados_de ?? null, oficial: false, tipo, nota: b.horario_nota ?? null };
 }

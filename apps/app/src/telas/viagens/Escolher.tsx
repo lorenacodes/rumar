@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { melhorDia, ordenarBaralho, periodoDo } from '../../lib/baralho';
+import { encaixeNaViagem } from '../../lib/horario';
+import { feriadosDoDestino } from '../../lib/feriados';
 import { DESTINO_CURADORIA, horarioLegivel, lugarPorId, lugaresDoDestino } from '../../lib/catalogo';
 import { mesclar } from '../../lib/grupo';
 import { basePorId, candidatosRoteiro, lugaresPerto, SELO_POPULARIDADE } from '../../lib/lugares';
@@ -113,14 +115,24 @@ export function Escolher() {
   const [novas, setNovas] = useState<{ dia: number; nome: string; lat?: number; lon?: number; itemId: string }[]>([]);
   const hospedagem = v?.hospedagem && temCoord(v.hospedagem) ? v.hospedagem : null;
 
-  // Antes de escolher, o cartão já diz onde o lugar cabe (o que os outros apps não fazem).
-  const previsao = useMemo(() => {
-    if (!atual || !v) return null;
+  // Onde entra: o dia mais perto das outras paradas e, D-187, um dia e período em que o lugar abre (horário que temos).
+  const ondeEntra = (l: Lugar) => {
     const todas = [...paradas, ...novas];
-    const e = melhorDia(atual, todas, totalDias, hospedagem);
+    const e = melhorDia(l, todas, totalDias, hospedagem);
+    const periodo = periodoDo(l);
+    const enc = v ? encaixeNaViagem(l.horario, v.viagem.data_ida, v.viagem.noites, feriadosDoDestino(v.viagem.destino_id), { dia: e.dia, periodo }) : null;
     const perto = e.perto !== null ? todas[e.perto] : null;
-    return perto && e.km !== null && e.km <= 3 ? `Cabe no dia ${e.dia}, perto de ${perto.nome}` : `Cabe no dia ${e.dia}`;
-  }, [atual, v, paradas, novas, totalDias, hospedagem]);
+    if (enc === 'nenhum') return { dia: e.dia, periodo, hora: null, texto: 'Não abre nos dias da viagem', perto: null, km: null };
+    if (enc && (enc.dia !== e.dia || enc.periodo !== periodo)) {
+      const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+      const hora = enc.abre % 60 ? `${Math.floor(enc.abre / 60)}h${String(enc.abre % 60).padStart(2, '0')}` : `${enc.abre / 60}h`;
+      return { dia: enc.dia, periodo: enc.periodo, hora: `${String(Math.floor(enc.abre / 60)).padStart(2, '0')}:${String(enc.abre % 60).padStart(2, '0')}`, texto: `Cabe no dia ${enc.dia} (${SEM[enc.diaSemana]}), às ${hora}`, perto: null, km: null };
+    }
+    const texto = perto && e.km !== null && e.km <= 3 ? `Cabe no dia ${e.dia}, perto de ${perto.nome}` : `Cabe no dia ${e.dia}`;
+    return { dia: e.dia, periodo, hora: null, texto, perto, km: e.km };
+  };
+  // Antes de escolher, o cartão já diz onde o lugar cabe (o que os outros apps não fazem).
+  const previsao = useMemo(() => (atual && v ? ondeEntra(atual).texto : null), [atual, v, paradas, novas, totalDias, hospedagem]);
   const motivo = useMemo(() => {
     if (!atual || !grupo) return null;
     const m = afinidade(atual, grupo).motivos[0];
@@ -135,13 +147,12 @@ export function Escolher() {
       setFeitos((f) => [...f, { id: atual.id, acao }]);
       setAviso(null);
     } else {
-      const todas = [...paradas, ...novas];
-      const e = melhorDia(atual, todas, totalDias, hospedagem);
-      const itemId = await adicionarDoBaralho(v.viagem.id, atual.id, e.dia, periodoDo(atual));
+      const e = ondeEntra(atual);
+      const itemId = await adicionarDoBaralho(v.viagem.id, atual.id, e.dia, e.periodo, e.hora);
       if (!itemId) { setAviso('Não deu para salvar. Confira a internet.'); setOcupado(false); setSaindo(0); setDx(0); return; }
       setNovas((n) => [...n, { dia: e.dia, nome: atual.nome, lat: atual.lat, lon: atual.lon, itemId }]);
       setFeitos((f) => [...f, { id: atual.id, acao, itemId }]);
-      const perto = e.perto !== null ? todas[e.perto] : null;
+      const perto = e.perto;
       setAviso(perto && e.km !== null && e.km <= 3 ? `Entrou no dia ${e.dia}, ${textoDistancia(e.km).replace(' em linha reta', '')} de ${perto.nome}.` : `Entrou no dia ${e.dia}.`);
     }
     setPos((p) => p + 1);

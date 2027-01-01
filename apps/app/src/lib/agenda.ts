@@ -1,4 +1,4 @@
-import { faixasDoDia } from './horario';
+import { faixasDoDia, situacaoNaVisita, type SituacaoHorario } from './horario';
 import type { Lugar } from './planejador';
 
 /**
@@ -6,7 +6,8 @@ import type { Lugar } from './planejador';
  * mais o deslocamento. Tempo de visita é estimativa por tipo de lugar; respeita a hora que a pessoa marcou,
  * a janela de almoço e jantar e a hora em que o lugar abre (OpenStreetMap). Avisa se o lugar fecha antes.
  */
-export interface ParadaAgenda { inicio: number; fim: number; fechaAntes: boolean; esperaAbrir: boolean }
+/** `horario` (01/01/2027): aberto, fechado, fecha no meio da visita ou não confirmado (visita inteira, data e feriado). */
+export interface ParadaAgenda { inicio: number; fim: number; fechaAntes: boolean; esperaAbrir: boolean; horario: SituacaoHorario }
 type Entrada = { l: Lugar; periodo: string; hora?: string | null; /** Tempo real (mediana das avaliações), se houver. */ minutos?: number | null };
 
 const BASE: Record<string, number> = { morning: 9 * 60, afternoon: 14 * 60, evening: 18 * 60, night: 21 * 60 };
@@ -24,7 +25,7 @@ export function duracaoVisita(l: Lugar, refeicaoNoite: boolean): number {
   return 60;
 }
 
-export function agendaDoDia(paradas: Entrada[], deslocamentos: (number | null)[], diaSemana: number): ParadaAgenda[] {
+export function agendaDoDia(paradas: Entrada[], deslocamentos: (number | null)[], diaSemana: number, opc: { data?: string; ehFeriado?: (data: string) => boolean } = {}): ParadaAgenda[] {
   const out: ParadaAgenda[] = [];
   let fimAnterior: number | null = null;
   paradas.forEach((p, i) => {
@@ -39,7 +40,7 @@ export function agendaDoDia(paradas: Entrada[], deslocamentos: (number | null)[]
       if (p.l.categoria === 'gastronomia') inicio = Math.max(inicio, noite ? 19 * 60 : 12 * 60);
       if (p.l.categoria === 'bares' && noite) inicio = Math.max(inicio, 19 * 60);
     }
-    const faixas = faixasDoDia(p.l.horario, diaSemana);
+    const faixas = faixasDoDia(p.l.horario, diaSemana, { data: opc.data, feriado: opc.data ? opc.ehFeriado?.(opc.data) : false });
     let esperaAbrir = false;
     if (faixas && faixas.length) {
       const abre = faixas.map(([a]) => a).filter((a) => a > inicio).sort((a, b) => a - b)[0];
@@ -48,8 +49,8 @@ export function agendaDoDia(paradas: Entrada[], deslocamentos: (number | null)[]
     }
     inicio = Math.round(inicio / 5) * 5;
     const fim = inicio + (p.minutos ?? duracaoVisita(p.l, noite));
-    const fechaAntes = faixas ? !faixas.some(([a, e]) => inicio >= a && inicio + 30 <= e) : false;
-    out.push({ inicio, fim, fechaAntes, esperaAbrir });
+    const horario = situacaoNaVisita(p.l.horario, diaSemana, inicio, fim - inicio, opc);
+    out.push({ inicio, fim, fechaAntes: horario.estado === 'fechado', esperaAbrir, horario });
     fimAnterior = fim;
   });
   return out;

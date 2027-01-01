@@ -64,7 +64,7 @@ export function horarioLegivel(h: string): string {
     .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (d) => DIAS[d] ?? d)
     .replace(/(\d)\s*-\s*(\d)/g, '$1–$2')
     .replace(/([a-zá]{3})-([a-zá]{3})/g, '$1–$2')
-    .replace(/\boff\b/g, 'fechado')
+    .replace(/\b(off|closed)\b/g, 'fechado')
     .replace(/24\/7/, 'aberto 24 horas')
     .replace(/;\s*/g, ' · ');
 }

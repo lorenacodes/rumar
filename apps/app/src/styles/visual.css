@@ -607,8 +607,9 @@ html .tela .abas-texto > button[aria-selected='true'] { color: var(--texto); fon
 html .tela .dias-tira { display: flex; gap: 4px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 2px; scrollbar-width: none; }
 html .tela .dias-tira::-webkit-scrollbar { display: none; }
 html .tela .dias-tira > button { flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: none !important; border: 0 !important; border-radius: 8px !important; color: var(--texto); }
-html .tela .dias-tira > button[aria-selected='true'] { background: var(--azul) !important; color: #fff; }
+html .tela .dias-tira > button[aria-selected='true'] { background: var(--acao) !important; color: #fff; }
 html .tela .dias-tira-semana { font-size: 12px; line-height: 14px; color: inherit; opacity: 0.75; }
+html .tela .dias-tira > button[aria-selected='true'] .dias-tira-semana { opacity: 1; } /* 01/01/2027: branco a 75% no terracota ficava em 3,1 */
 html .tela .dias-tira-num { font: 600 17px/20px 'Inter', sans-serif; letter-spacing: -0.02em; }
 
 /* 27/12 (fundadora: "algo que se destaque"): próxima viagem como cartão de embarque.

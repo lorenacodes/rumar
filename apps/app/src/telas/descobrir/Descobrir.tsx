@@ -88,7 +88,7 @@ function ConviteRoteiro({ destinoId, cidade }: { destinoId: string; cidade: stri
     // D-140: o que a cidade tem fica sobre a foto; aqui só a ação da tela.
     <div className="convite-roteiro" style={{ marginTop: '14px' }}>
       <button type="button" className="r-btn botao-largo" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '52px', marginTop: 0, borderRadius: '25px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Inter'" }}>Montar meu roteiro para {cidade}</button>
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '52px', marginTop: 0, borderRadius: '25px', background: 'var(--acao)', color: '#fff', font: "600 16px 'Inter'" }}>Montar meu roteiro para {cidade}</button>
     </div>
   );
 }
@@ -131,12 +131,16 @@ export function Descobrir() {
   const [emViagem, setEmViagem] = useState<{ id: string; destino_id: string } | null>(null);
   const abriuNaViagem = useRef(false);
   useEffect(() => {
+    const abriuEm = Date.now();
     void listarViagens().then((v) => {
       const hoje = hojeLocal();
       const agora = v.minhas.find((x) => x.status === 'ativo' && x.destino_id && x.data_ida <= hoje && new Date(Date.parse(`${x.data_ida}T12:00:00Z`) + x.noites * 864e5).toISOString().slice(0, 10) >= hoje);
       if (!agora?.destino_id) return;
       setEmViagem({ id: agora.id, destino_id: agora.destino_id });
-      if (!abriuNaViagem.current && !params.get('d') && !params.get('viagem')) {
+      // 01/01/2027: só pula para a cidade se a resposta chegou logo e a pessoa ainda não rolou o mural. Com o banco lento,
+      // a tela mudava sozinha segundos depois (e o teste do feed falhava às vezes). A revista da viagem segue a um toque.
+      const cedo = Date.now() - abriuEm < 3000 && window.scrollY < 80;
+      if (cedo && !abriuNaViagem.current && !new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('d') && !params.get('viagem')) {
         abriuNaViagem.current = true;
         setParams((p) => { const n = new URLSearchParams(p); n.set('d', agora.destino_id!); return n; }, { replace: true });
       }
@@ -152,6 +156,9 @@ export function Descobrir() {
     if (d && d !== destino?.id) { setTrocando(false); void destinoPorId(d).then((x) => x && dPedido.current === d && setDestino(x)); }
     else if (!d && destino) setDestino(null);
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 01/01/2027: a tela segue sempre o endereço. Se a cidade termina de carregar quando o endereço já não a pede
+  // (voltou ao mural geral no meio), ela não fica presa na tela (teste do feed "topo com uma busca só", às vezes).
+  useEffect(() => { if (destino && !params.get('d')) setDestino(null); }, [destino]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cidades do mural geral: favoritas e das próximas viagens primeiro, depois as mais fotografadas.
   useEffect(() => {
     if (destino) return;
@@ -284,7 +291,7 @@ export function Descobrir() {
                 {/* 29/12 (fundadora): as cartas de arrastar abrem só pelo botão ao lado da busca. */}
                 <div className="cartas-cheia">
                   <span className="cartas-cheia-voltar"><Voltar rotulo="Descobrir" sobreFoto aoTocar={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('arrastar'); return n; }, { replace: false })} /></span>
-                  {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" aria-label="Carregando lugares" />}</div>
+                  {cidades.length ? <FeedGeral cidades={cidades} aoAbrir={(id) => navegar(`/lugar/${id}`)} /> : <div className="mural-esqueleto" role="status" aria-label="Carregando lugares" />}</div>
               </>
             ) : (
               <>

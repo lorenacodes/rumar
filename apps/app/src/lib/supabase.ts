@@ -21,7 +21,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       const vigiar = (p: Promise<Response>) => (/\/functions\/v1\//.test(url) ? p : p.then((r) => { respostaDoServidor(r.status); return r; }, (e: unknown) => { falhaDoServidor(e); throw e; }));
       if (!eEscrita(url, metodo)) {
         const chave = chaveDeLeitura(url, metodo, opcoes);
-        return chave ? vigiar(leituraDividida(chave, entrada, opcoes)) : vigiar(fetch(entrada, opcoes));
+        return chave ? vigiar(leituraDividida(chave, entrada, opcoes)) : vigiar(lerComNovaTentativa(entrada, opcoes));
       }
       // Invalida no começo e de novo no fim: uma leitura que saiu durante a gravação pode voltar com o dado
       // de antes (31/12: o pedido de exclusão gravava, mas a tela mostrava o perfil antigo).
@@ -46,10 +46,22 @@ function chaveDeLeitura(url: string, metodo: string, opcoes?: RequestInit): stri
   return [metodo.toUpperCase(), url, corpo ?? '', h.get('authorization') ?? '', h.get('accept') ?? '', h.get('prefer') ?? '', h.get('range') ?? ''].join('\n');
 }
 
+/**
+ * 01/01/2027: com o banco frio (depois de um tempo parado), a primeira leitura pesada às vezes passa do limite de
+ * tempo do banco (erro 57014, resposta 500) e a tela mostrava vazio ("nada encontrado", globo sem cidades). A segunda,
+ * já aquecida, leva menos de 1 s. Só leituras (nunca gravação) e só esse erro: tenta de novo uma vez.
+ */
+export async function lerComNovaTentativa(entrada: RequestInfo | URL, opcoes?: RequestInit): Promise<Response> {
+  const r = await fetch(entrada, opcoes);
+  if (r.status !== 500 || entrada instanceof Request) return r;
+  const texto = await r.clone().text().catch(() => '');
+  return texto.includes('"57014"') ? fetch(entrada, opcoes) : r;
+}
+
 type RespostaGuardada = { status: number; statusText: string; headers: [string, string][]; corpo: ArrayBuffer | null };
 async function leituraDividida(chave: string, entrada: RequestInfo | URL, opcoes?: RequestInit): Promise<Response> {
   const r = await emVoo<RespostaGuardada>(`fetch:${chave}`, async () => {
-    const x = await fetch(entrada, opcoes);
+    const x = await lerComNovaTentativa(entrada, opcoes);
     const semCorpo = x.status === 204 || x.status === 205 || x.status === 304;
     return { status: x.status, statusText: x.statusText, headers: [...x.headers.entries()], corpo: semCorpo ? null : await x.arrayBuffer() };
   }, 2000, (x) => x.status >= 200 && x.status < 300);

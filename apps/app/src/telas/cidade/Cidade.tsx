@@ -85,7 +85,7 @@ export function Cidade() {
       const n = new Set(noRoteiro); n.delete(k); setNoRoteiro(n); return;
     }
     setNoRoteiro(new Set(noRoteiro).add(k));
-    if (viagem) await colocarNaViagem(viagem.id, viagem.noites, [l]);
+    if (viagem) await colocarNaViagem(viagem.id, viagem.noites, [l], { porSemEncaixe: true }); // escolha manual: o roteiro avisa
   };
   const escolhidos = viagem ? [] : (lugares ?? []).filter((l) => noRoteiro.has(chave(l)));
   const planejar = () => {

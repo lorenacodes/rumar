@@ -118,4 +118,4 @@ html[data-tema="claro"]:not(.modo-design) .quando-ir.so-meses { padding: 14px; }
 .onibus-link { justify-self: start; color: var(--azul); font-weight: 600; min-height: 40px; }
 .onibus-ok { font-size: 14px; color: var(--verde); font-weight: 600; }
 .onibus-form { display: grid; gap: 10px; }
-.cidade-link-capa { position: absolute; left: 12px; top: 12px; z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgba(246,241,233,.95); color: #B04A33; font: 700 13px "Inter"; text-decoration: none; }
+.cidade-link-capa { position: absolute; left: 12px; top: 12px; z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgba(246,241,233,.95); color: #A74630; font: 700 13px "Inter"; text-decoration: none; }

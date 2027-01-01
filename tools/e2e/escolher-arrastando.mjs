@@ -46,7 +46,10 @@ try {
   confere('cartão grande (ao menos 60% da altura)', ((await p.locator('.baralho-arrastar').boundingBox()).height / 844) >= 0.6);
   confere('foto do cartão é colorida e clara (medida)', await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('bovair.fotoViva.v1') ?? '{}'); const src = document.querySelector('.baralho-arrastar .baralho-foto img')?.getAttribute('src'); return !src || m[src] !== false; }));
   const nome1 = await p.locator('.baralho-arrastar article').getAttribute('aria-label');
-  confere(`cartão com foto real e nome (${nome1})`, Boolean(nome1) && (await p.locator('.baralho-arrastar .baralho-foto img').count()) === 1);
+  // Comida e noite sem foto aberta usam a capa desenhada de propósito (1e6f58f): foto real OU essa capa, nunca vazio.
+  const temFoto = (await p.locator('.baralho-arrastar .baralho-foto img').count()) === 1;
+  const temCapa = (await p.locator('.baralho-arrastar .baralho-capa').count()) === 1;
+  confere(`cartão com foto real (ou capa de comida/noite) e nome (${nome1}${temCapa ? ', capa' : ''})`, Boolean(nome1) && (temFoto || temCapa));
   confere(`cartão diz onde cabe (${await p.locator('.baralho-arrastar .baralho-previsao').innerText().catch(() => '')})`, /^Cabe no dia \d+/.test(await p.locator('.baralho-arrastar .baralho-previsao').innerText().catch(() => '')));
   confere('só arrastar: sem botões redondos de + e x', (await p.locator('.baralho-redondo').count()) === 0);
   confere('pular e pôr existem para leitor de tela', (await p.locator('button.visualmente-oculto').count()) === 2);

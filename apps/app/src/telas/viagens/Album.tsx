@@ -133,7 +133,7 @@ function OndeFoiNaViagem({ destinoId, sugestoes, valor, nomeValor, aoEscolher, t
       {achados.length ? <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0 }}>{achados.map((l) => <li key={l.id}><button type="button" className="r-btn" onClick={() => aoEscolher(l.id, l.nome)} style={{ width: '100%', minHeight: '44px', textAlign: 'left', borderBottom: '1px solid var(--linha)', font: "500 15px 'Inter'" }}>{l.nome}</button></li>)}</ul> : null}
       {texto.trim().length >= 2 ? (
         <p style={{ margin: '8px 0 0', fontSize: '14px' }}>Não está na lista?{' '}
-          <a href={`#/cadastrar-lugar?${new URLSearchParams({ nome: texto.trim(), postar: '1', volta: tripId, ...(destinoId ? { d: destinoId } : {}) })}`} style={{ color: '#B04A33', fontWeight: 700 }}>Cadastre o lugar</a>
+          <a href={`#/cadastrar-lugar?${new URLSearchParams({ nome: texto.trim(), postar: '1', volta: tripId, ...(destinoId ? { d: destinoId } : {}) })}`} style={{ color: 'var(--azul)', fontWeight: 700 }}>Cadastre o lugar</a>
         </p>
       ) : null}
     </div>

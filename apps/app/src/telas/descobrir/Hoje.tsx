@@ -260,7 +260,7 @@ function PorTerra({ saida }: { saida: string }) {
     })();
     return () => { vivo = false; };
   }, [saida]);
-  if (!perto) return <div className="mural-esqueleto" aria-label="Carregando" style={{ height: 220 }} />;
+  if (!perto) return <div className="mural-esqueleto" role="status" aria-label="Carregando" style={{ height: 220 }} />;
   if (!perto.length) return <p>Ainda não achamos cidades perto de {saida}.</p>;
   return (
     <>

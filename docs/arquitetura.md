@@ -144,3 +144,38 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   `/perfil/amigos`).
 - Teste: `criar-conta.mjs` (toque e arrasto no baralho) e `salvos-no-roteiro.mjs` (campo de saída sem conta e o coração
   nos cartões de passagem sem conta).
+
+## Horário de funcionamento (01/01/2027, D-186)
+- `lib/horario.ts`: lê o formato do OpenStreetMap (`opening_hours`): dias, várias faixas, intervalo de almoço, virada
+  da meia-noite, regras por data (`Dec 24 off`, `Jan-Mar`), `PH` (feriado). Regra mais à direita vence, como no OSM.
+  `fechadoDeVez` trata "closed", "off", "fechado permanentemente". `deTextoEmPortugues` traduz o texto da curadoria
+  ou devolve null. O que não dá para ler (sunrise, `||`, `+`, "a partir das 18h") vira "não sabemos" (null).
+  - `situacaoNaVisita` → `aberto | fechado | fecha_antes | sem_dado` (+ `feriadoSemRegra`).
+  - `abreNoPeriodo` (página do lugar), `proximaAbertura` (texto do aviso).
+- `lib/feriados.ts`: feriados nacionais (datas fixas + Sexta-feira da Paixão pela Páscoa). `feriadosDoDestino` só vale
+  para destinos `br-`.
+- `lib/agenda.ts` calcula a hora de cada parada e devolve `horario: SituacaoHorario`. Em `Viagem.tsx` (D-187):
+  `marcaDoHorario` põe o estado sob a hora da parada ("fecha 17h", "feriado", "a confirmar", "fora do horário");
+  só o fechado ganha `AvisoHorario` no cartão: motivo (toque abre horário, nota e fonte), a saída em um toque
+  ("Ir no domingo, 14h", `moverParaOHorario`) e "Manter" (`manterApesarDoHorario`). O "Manter" fica em
+  `trip_items.horario_ciente` (vale para todos da viagem); `moverItem` (mudou de dia) e `mudarHora` voltam a false.
+  O menu "Mudar de dia", a lista "Trocar por" e "outra opção" usam o horário (`abreNaParada`).
+- `encaixeNaViagem(horario, dataIda, noites, feriado, prefere, periodos)` (D-187): o dia e o período mais perto do
+  preferido em que o lugar abre; `'nenhum'` quando o horário diz que não abre em nenhum dia; `null` sem dado. Usado por
+  `colocarNaViagem` (salvos e mapinha: `semEncaixe` volta para quem chamou; `mesmoAssim` entra com horario_ciente;
+  `porSemEncaixe` para escolha manual de um lugar), `Escolher.tsx` (baralho), a ficha do lugar (botão principal já é
+  a alternativa; "mesmo assim" grava ciente) e `semDiaNaViagem` (salvos desmarcados, com o motivo).
+- Três graus (`origemDoHorario(...).oficial` e `tipo`): com `horario_fonte` diz "Fechado"; só OSM diz "Provavelmente
+  fechado"; `horario_tipo = 'visitacao'` diz "Sem visita"; sem dado nunca vira fechado.
+- Colunas `lugares.horario_fonte / horario_url / horario_em` (migração `20270101170000`, aditiva, sem valor padrão) e
+  `horario_tipo` (visitacao | funcionamento), `horario_nota` (até 140 caracteres), `trip_items.horario_ciente`
+  (migração `20270101200000`, aditiva).
+  `origemDoHorario` usa essas colunas; sem elas, "OpenStreetMap" com `dados_de`.
+- Entrada no dia certo: `posicaoPeloPeriodo` + `ordemNoDia` (`lib/viagens.ts`), usados por `adicionarItem`,
+  `adicionarDoBaralho`, `colocarNaViagem` e `moverParaDia`.
+- O planejador automático, o plano de chuva, a troca e a reordenação passam a data (regras por data e feriado).
+- Testes: `lib/horario.test.ts` (aberto a visita toda, fechado, fecha e reabre no mesmo dia, meia-noite, sem dado,
+  feriado, regra por data, texto em português), `lib/posicaoNoDia.test.ts`, e2e `tools/e2e/horarios.mjs` (com e sem
+  conta; cria e apaga a viagem de teste da e2e.ana).
+- Cuidado: o horário do OSM tem a data de `dados_de` (17/11/2026). Horário mudou depois da viagem criada? O aviso é
+  calculado na hora de abrir o roteiro, então acompanha o dado novo. O que ele não sabe é se o dado da base envelheceu.
