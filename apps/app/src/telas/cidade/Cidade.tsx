@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCapaEnviada } from '../../ui/foto';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { supabase } from '../../lib/supabase';
 import { destinoPorId, NOME_PAIS, type Destino } from '../../lib/lugares';
@@ -12,6 +12,9 @@ import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { Voltar } from '../../ui/pecas';
 import { Info } from '../../ui/info';
 import { Check } from '../../ui/check';
+import { CoracaoQueroIr } from '../../ui/CoracaoQueroIr';
+import { useSessao } from '../../conta/servico';
+import { favoritar, meusFavoritos } from '../../lib/social';
 import '../../styles/mapinha.css';
 import '../../styles/cidade.css';
 
@@ -27,6 +30,11 @@ const ORDEM: TipoMapinha[] = ['famoso', 'praia', 'escondido', 'noite', 'gratis']
 
 export function Cidade() {
   const { id = '' } = useParams();
+  // 01/01/2027 (integração): veio de um cartão com passagem? A data dela segue para o "Planejar".
+  const [params] = useSearchParams();
+  const idaVista = /^\d{4}-\d{2}-\d{2}$/.test(params.get('ida') ?? '') && (params.get('ida') ?? '') >= hojeLocal() ? params.get('ida')! : null;
+  const noitesVistas = Number(params.get('noites')) >= 1 && Number(params.get('noites')) <= 60 ? Number(params.get('noites')) : null;
+  const comPassagem = idaVista && noitesVistas ? `&ida=${idaVista}&noites=${noitesVistas}` : '';
   const navegar = useNavigate();
   const [destino, setDestino] = useState<Destino | null>(null);
   const [lugares, setLugares] = useState<LugarMapinha[] | null>(null);
@@ -36,6 +44,23 @@ export function Cidade() {
   const [viagem, setViagem] = useState<Viagem | null>(null);
   const [noRoteiro, setNoRoteiro] = useState<Set<string>>(new Set());
   const [filtro, setFiltro] = useState<TipoMapinha | 'todos'>('todos');
+  // 01/01/2027 (integração): "Quero conhecer" direto na cidade. A marca alimenta o Início, o Descobrir, o "Quando dá
+  // para ir" e a ideia do "Planejar nova viagem" (mesma lista de destinos favoritos).
+  const sessao = useSessao();
+  const [quero, setQuero] = useState(false);
+  useEffect(() => {
+    if (!sessao) return;
+    let vivo = true;
+    void meusFavoritos().then((fs) => { if (vivo) setQuero(fs.some((f) => f.destino_id === id)); }).catch(() => undefined);
+    return () => { vivo = false; };
+  }, [id, sessao]);
+  const alternarQuero = () => {
+    if (!destino) return;
+    const sim = !quero;
+    setQuero(sim);
+    const pais = NOME_PAIS[destino.pais] ?? destino.pais;
+    void favoritar({ chave: `${destino.nome}|${pais}`, nome: destino.nome, regiao: destino.regiao, pais, destino_id: destino.id }, sim).catch(() => setQuero(!sim));
+  };
   const [todos, setTodos] = useState(false);
 
   useEffect(() => {
@@ -83,7 +108,7 @@ export function Cidade() {
   const planejar = () => {
     if (viagem) return navegar(`/viagem/${viagem.id}?aba=roteiro`);
     if (escolhidos.length) guardarPendentes(id, escolhidos);
-    navegar(`/viagens/nova?d=${id}`);
+    navegar(`/viagens/nova?d=${id}${comPassagem}`);
   };
 
   const nome = destino?.nome ?? '';
@@ -183,10 +208,14 @@ export function Cidade() {
       </div>
 
       <div className="cidade-rodape">
+        {!viagem && comPassagem ? <small className="cidade-rodape-data">Com a passagem vista: ida {idaVista!.split('-').reverse().slice(0, 2).join('/')}, {noitesVistas} {noitesVistas === 1 ? 'noite' : 'noites'}</small> : null}
+        <div className="cidade-rodape-acoes">
+        {sessao && destino && !viagem ? <CoracaoQueroIr marcado={quero} aoTocar={alternarQuero} nome={destino.nome} tamanho={52} /> : null}
         <button type="button" className="r-btn mapinha-acao" onClick={planejar}>
-          {viagem ? 'Abrir minha viagem' : escolhidos.length ? 'Montar minha viagem' : `Planejar viagem para ${nome || 'cá'}`}
+          {viagem ? 'Abrir minha viagem' : escolhidos.length ? 'Montar minha viagem' : sessao && destino ? 'Planejar viagem' : `Planejar viagem para ${nome || 'cá'}`}
           {escolhidos.length ? <span key={escolhidos.length} className="mapinha-cont">{escolhidos.length}</span> : null}
         </button>
+        </div>
       </div>
     </main>
   );

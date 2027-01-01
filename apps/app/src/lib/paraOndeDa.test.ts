@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cabeNoBolso, type DestinoVoo } from './paraOndeDa';
+import { cabeNoBolso, type DestinoVoo, rotaCidadeComVoo } from './paraOndeDa';
 
 const d = (id: string, reais: number, ida = '2027-03-01', volta = '2027-03-05'): DestinoVoo => ({
   destino: { id, nome: id, regiao: null, pais: 'BR' },
@@ -22,5 +22,16 @@ describe('cabeNoBolso (D-113)', () => {
   });
   it('nada cabe: lista vazia', () => {
     expect(cabeNoBolso(lista, { valor: 10000, pessoas: 1 })).toEqual([]);
+  });
+});
+
+describe('rotaCidadeComVoo (01/01/2027)', () => {
+  it('leva a data e as noites da passagem vista para a cidade', () => {
+    expect(rotaCidadeComVoo('br-3106200', { ida: '2027-04-22', volta: '2027-04-25' })).toBe('/cidade/br-3106200?ida=2027-04-22&noites=3');
+  });
+  it('sem data válida, só a cidade (nada inventado)', () => {
+    expect(rotaCidadeComVoo('br-1', { ida: '2027-04-22', volta: '2027-04-22' })).toBe('/cidade/br-1');
+    expect(rotaCidadeComVoo('br-1', { ida: 'x', volta: '2027-04-22' })).toBe('/cidade/br-1');
+    expect(rotaCidadeComVoo('br-1', { ida: '2027-01-01', volta: '2027-06-01' })).toBe('/cidade/br-1');
   });
 });

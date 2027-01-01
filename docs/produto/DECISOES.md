@@ -1950,3 +1950,19 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   fundadora no ambiente `supabase-producao` e a chave guardada só nesse ambiente. Nada de colar código no painel.
   O importador v27 no ar já tem a correção (igual ao repositório, menos uma anotação de tipo): não será republicado
   enquanto a coleta roda; a próxima publicação dele vai pelo roteiro.
+
+## Da vontade à viagem com menos toques (01/01/2027)
+Feedback de testador: "entediante, não foi feito para diminuir os cliques, falta algo mais integrado". Fluxo escolhido:
+ver uma cidade com passagem -> viagem criada (o caminho central do produto).
+- A passagem vista (cartões "Passagens saindo de...", "Hoje no voalar", "ficou mais barato") leva a data junto:
+  `/cidade/<id>?ida=&noites=`. A cidade mostra a data numa linha acima do "Planejar" e a repassa.
+- Nova viagem com cidade e data já escolhidas vai direto ao resumo "Sua viagem" (cada item com "Alterar"); sem data,
+  começa pela etapa 1 como antes. Vale também para o cartão "Planejar nova viagem" e o "Para onde dá".
+- O orçamento já escolhido (perfil de viajante ou o "bolso" do Descobrir) vem marcado; a pessoa muda com um toque.
+- "Alterar" no resumo volta ao resumo (antes passava pelas etapas seguintes). Noites e pessoas passam pela data.
+- Resumo ganhou "Quando" e "Quem vai" com "Alterar" (antes data, noites e pessoas não tinham como mudar dali).
+- Coração "Quero conhecer" na tela da cidade (com conta): a mesma lista de destinos favoritos que alimenta Início,
+  Descobrir, "Quando dá para ir" e a ideia do "Planejar nova viagem".
+- Preço não vai na data repassada: é "o menor visto"; o preço da data é buscado de novo no planejamento.
+Medido (e2e.ana, Descobrir -> cartão de passagem, versão anterior x nova): 6 toques e 4 telas até "Criar viagem"
+(7 escolhendo o orçamento) -> 3 toques e 1 tela, com orçamento e data já preenchidos.

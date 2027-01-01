@@ -71,6 +71,17 @@ async function buscarSemMemoria(origem: string, noites: number, pessoas: number)
   };
 }
 
+/**
+ * 01/01/2027 (integração): endereço da cidade levando a passagem que a pessoa viu (ida e noites). A cidade passa isso
+ * ao "Planejar", e a viagem já nasce com a data dessa passagem (a pessoa pode mudar no resumo). Preço não vai junto:
+ * é "o menor visto", e o preço da data é buscado de novo no planejamento.
+ */
+export function rotaCidadeComVoo(destinoId: string, voo: Pick<Voo, 'ida' | 'volta'>): string {
+  const noites = Math.round((Date.parse(voo.volta) - Date.parse(voo.ida)) / 86_400_000);
+  const ok = /^\d{4}-\d{2}-\d{2}$/.test(voo.ida) && noites >= 1 && noites <= 60;
+  return ok ? `/cidade/${destinoId}?ida=${voo.ida}&noites=${noites}` : `/cidade/${destinoId}`;
+}
+
 export interface Cabe extends DestinoVoo { passagem: number; sobra: number; noites: number; sobraPorDia: number }
 
 /** O que cabe no valor (centavos): passagem de todos ≤ valor. Sobra = o que fica para hotel e passeios. */

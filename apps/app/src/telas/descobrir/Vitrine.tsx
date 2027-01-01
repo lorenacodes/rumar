@@ -14,7 +14,7 @@ import { FotoMini } from '../../ui/fotoMini';
 import { Info } from '../../ui/info';
 import { adicionarItem, listarViagens } from '../../lib/viagens';
 import { hojeLocal } from '../../lib/datas';
-import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
+import { buscarParaOndeDa, rotaCidadeComVoo, type DestinoVoo } from '../../lib/paraOndeDa';
 import { CabeEmQuanto, escolherHoje, voosNoBolso, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
 import { carregarPerfil, useSessao } from '../../conta/servico';
@@ -77,7 +77,7 @@ function fileiraPassagens(saida: { nome: string } | null, bolso: Bolso, v: Voos 
     sub: bolso === 'conforto' ? 'Ida e volta, com data marcada.' : 'Ida e volta pelo menor preço visto.',
     info: 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a toda hora: confira antes de comprar.',
     itens: lista.map((d) => ({ id: d.destino.id, nome: d.destino.nome, categoria: null, foto: v.fotos.get(d.destino.id)?.url ?? null,
-      selo: `Ida e volta ${reais(d.voo.preco)}`, linha: `Em ${mes(d.voo.ida)}`, rota: `/cidade/${d.destino.id}` })),
+      selo: `Ida e volta ${reais(d.voo.preco)}`, linha: `Em ${mes(d.voo.ida)}`, rota: rotaCidadeComVoo(d.destino.id, d.voo) })),
   };
 }
 

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSessao } from '../../conta/servico';
 import { nomeLugar } from '../../lib/nomeLugar';
 
-import type { DestinoVoo } from '../../lib/paraOndeDa';
+import { rotaCidadeComVoo, type DestinoVoo } from '../../lib/paraOndeDa';
 import { supabase } from '../../lib/supabase';
 import { fotoDoDestino } from '../../lib/storyViagem';
 import { linkOnibus } from '../../lib/voos';
@@ -53,7 +53,7 @@ export function escolherHoje(voos: DestinoVoo[] | null, fotos: Map<string, Foto>
   if (m.dia !== dia) m = { dia, hoje: [], vistos: [...m.vistos, ...m.hoje].slice(-400) };
   const vistos = new Set(m.vistos);
   const voosItens: ItemHoje[] = (voos ?? []).filter((d) => fotos.get(d.destino.id)?.url).map((v) => ({
-    id: v.destino.id, nome: v.destino.nome, foto: fotos.get(v.destino.id)!.url, linha: v.destino.id.startsWith('br-') ? 'Brasil' : ((v.destino as { pais?: string }).pais ?? ''), rota: `/cidade/${v.destino.id}`, cidade: v.destino.nome, destino: v.destino.id,
+    id: v.destino.id, nome: v.destino.nome, foto: fotos.get(v.destino.id)!.url, linha: v.destino.id.startsWith('br-') ? 'Brasil' : ((v.destino as { pais?: string }).pais ?? ''), rota: rotaCidadeComVoo(v.destino.id, v.voo), cidade: v.destino.nome, destino: v.destino.id,
   }));
   // Os três no mesmo formato (29/12, fundadora): se temos a passagem para a cidade dos três, todos mostram
   // "Ida e volta R$ X"; senão, nenhum mostra preço. Por isso, história e passeio grátis preferem cidades com passagem.
@@ -215,7 +215,7 @@ export function CabeEmQuanto({ lista, fotos, saida, inicial, fora }: { lista: De
       {cabe.length ? (
         <div role="list" className="fileira perto-fileira">
           {cabe.slice(0, 12).map((c) => (
-            <button key={c.destino.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(`/cidade/${c.destino.id}`)} aria-label={`${c.destino.nome}, ida e volta ${reais(c.voo.preco)}`}>
+            <button key={c.destino.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(rotaCidadeComVoo(c.destino.id, c.voo))} aria-label={`${c.destino.nome}, ida e volta ${reais(c.voo.preco)}`}>
               <FotoMini url={fotos.get(c.destino.id)?.url ?? null} className="perto-foto" />
               <b>{c.destino.nome}</b>
               <small className="cabe-preco">Ida e volta {reais(c.voo.preco)}</small>
@@ -283,7 +283,7 @@ function PorTerra({ saida }: { saida: string }) {
 export function FicouMaisBarato({ lista }: { lista: DestinoVoo[] | null }) {
   const navegar = useNavigate();
   const { salvos } = useViajante();
-  const [quedas, setQuedas] = useState<{ id: string; nome: string; antes: number; agora: number }[]>([]);
+  const [quedas, setQuedas] = useState<{ id: string; nome: string; antes: number; agora: number; rota: string }[]>([]);
   useEffect(() => {
     if (!lista?.length) return;
     void (async () => {
@@ -298,7 +298,7 @@ export function FicouMaisBarato({ lista }: { lista: DestinoVoo[] | null }) {
         if (!meus.has(d.destino.id)) continue;
         const antes = vistos[d.destino.id];
         // Só avisa queda de verdade: pelo menos 5% e R$ 20 a menos.
-        if (antes && d.voo.preco <= antes * 0.95 && antes - d.voo.preco >= 2000) achou.push({ id: d.destino.id, nome: d.destino.nome, antes, agora: d.voo.preco });
+        if (antes && d.voo.preco <= antes * 0.95 && antes - d.voo.preco >= 2000) achou.push({ id: d.destino.id, nome: d.destino.nome, antes, agora: d.voo.preco, rota: rotaCidadeComVoo(d.destino.id, d.voo) });
         vistos[d.destino.id] = d.voo.preco;
       }
       localStorage.setItem('voalar.precos-vistos', JSON.stringify(vistos));
@@ -309,7 +309,7 @@ export function FicouMaisBarato({ lista }: { lista: DestinoVoo[] | null }) {
   return (
     <section className="baixou" aria-label="Ficou mais barato">
       {quedas.map((q) => (
-        <button key={q.id} type="button" className="r-btn baixou-item" onClick={() => navegar(`/cidade/${q.id}`)}>
+        <button key={q.id} type="button" className="r-btn baixou-item" onClick={() => navegar(q.rota)}>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l6 6 4-4 6 6M20 10v5h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span><b>{q.nome} ficou mais barato</b><small><s>{reais(q.antes)}</s> {reais(q.agora)} ida e volta</small></span>
         </button>

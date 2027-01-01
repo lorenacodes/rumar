@@ -109,3 +109,14 @@ Quando a coleta terminar (consulta 1 de `tools/capacidade/retrato.sql` perto de 
    fundadora e o custo em reais na frente.
 Limites do teste: roda de um lugar só (não é a rede de um celular); não cobre gravações (fotos, avaliações) nem a
 função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar é bem mais que 40 usuários no dia.
+
+## Da passagem vista à viagem (01/01/2027)
+- `rotaCidadeComVoo(destinoId, voo)` (`lib/paraOndeDa.ts`): cartões com passagem (Vitrine, Hoje, "ficou mais barato")
+  abrem `/cidade/<id>?ida=AAAA-MM-DD&noites=N`. Só data e noites; o preço não viaja (é "o menor visto").
+- `Cidade.tsx` valida (`ida` >= hoje, 1-60 noites), mostra a linha da data e repassa a `/viagens/nova?d=&ida=&noites=`.
+- `NovaViagem.tsx`: com `d` + `ida` válidos e sem rascunho, abre no resumo (passo 5). `doResumo` (ref) faz o
+  "Alterar" do resumo voltar ao resumo (do passo 1 passa pelo 3, porque noites e pessoas mudam a passagem).
+- Orçamento pré-marcado: `preferencias.orcamento` ou `localStorage['voalar.bolso']`, só enquanto a pessoa não
+  escolhe (`faixaDaPessoa`). Se ela digita um valor total, o nível volta a seguir o valor (`faixaEf`, D-030);
+  o rascunho guarda só a faixa escolhida por ela.
+- Coração da cidade: `favorite_destinations` (mesma lista do Início/Descobrir), só com sessão e sem viagem.

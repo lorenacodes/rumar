@@ -43,13 +43,23 @@ const hoje = (dias = 0) => hojeLocal(dias);
 export function NovaViagem() {
   const navegar = useNavigate();
   const { preferencias } = useViajante();
+  useEffect(() => {
+    if (faixaDaPessoa.current) return;
+    const bolso = localStorage.getItem('voalar.bolso');
+    const conhecida = preferencias?.orcamento ?? (bolso === 'economico' || bolso === 'intermediario' || bolso === 'conforto' ? bolso : null);
+    if (conhecida) setFaixaBruta(conhecida);
+  }, [preferencias]);
   const [dataIda, setDataIda] = useState(hoje(60));
   const [noites, setNoites] = useState(5);
   const [viajantes, setViajantes] = useState(1);
   const [orcamento, setOrcamento] = useState('');
   // 28/12 (fundadora): sem preço real de cada lugar, a pessoa diz só se o orçamento é baixo, médio ou alto.
   // Isso escolhe os lugares; os valores (voo, hotel, dia a dia) continuam para a conta exata no futuro.
-  const [faixa, setFaixa] = useState<Nivel | null>(null);
+  const [faixa, setFaixaBruta] = useState<Nivel | null>(null);
+  // 01/01/2027 (integração): o orçamento já escolhido (perfil de viajante ou o "bolso" do Descobrir) vem marcado.
+  // Só enquanto a pessoa não escolheu aqui nem há rascunho; ela muda com um toque.
+  const faixaDaPessoa = useRef(false);
+  const setFaixa = (f: Nivel | null) => { faixaDaPessoa.current = true; setFaixaBruta(f); };
   // 28/12 (fundadora): a que horas chega e sai; o 1º e o último dia do roteiro seguem esses horários.
   const [horaChegada, setHoraChegada] = useState('');
   const [horaSaida, setHoraSaida] = useState('');
@@ -101,7 +111,7 @@ export function NovaViagem() {
     const r = lerRascunho();
     if (!r) return;
     setDataIda(r.dataIda >= hoje() ? r.dataIda : hoje(60)); setNoites(r.noites); setViajantes(r.viajantes); setOrcamento(r.orcamento);
-    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal); setFaixa(r.faixa ?? null); setHoraChegada(r.horaChegada ?? ''); setHoraSaida(r.horaSaida ?? ''); setCompanhia(r.companhia ?? null);
+    setDefinida(r.definida); setGuardado(r.guardado); setMensal(r.mensal); setPassagem(r.passagem); setDiaria(r.diaria); setDiaADia(r.diaADia); setSabeTotal(r.sabeTotal); if (r.faixa) setFaixa(r.faixa); setHoraChegada(r.horaChegada ?? ''); setHoraSaida(r.horaSaida ?? ''); setCompanhia(r.companhia ?? null);
     if (r.destinoId && !params.get('d')) void destinoPorId(r.destinoId).then((d) => d && setDestino(d));
     dataDaPessoa.current = true; setRecuperado(true); setPasso(5); // D-115: volta ao resumo, onde parou
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -118,6 +128,9 @@ export function NovaViagem() {
     if (g && /^[\d.,]+$/.test(g)) setGuardado(deUrl(g));
     // 28/12 (fundadora): a cidade só vem preenchida quando a pessoa escolheu (link de uma cidade ou rascunho dela).
     if (d) void destinoPorId(d).then(setDestino);
+    // 01/01/2027: cidade e data já escolhidas (passagem vista no Descobrir, na cidade ou no "Para onde dá"): vai direto
+    // ao resumo, onde cada item tem "Alterar". Antes eram 3 etapas repetindo o que a pessoa já tinha escolhido.
+    if (d && ida && ida >= hoje() && !lerRascunho()) setPasso(5);
   }, [params]);
   useEffect(() => {
     setLugaresNaBase(null);
@@ -214,6 +227,9 @@ export function NovaViagem() {
   // 26/12: sem hospedagem ou dia a dia, o total é só parte da viagem. Não dá para chamar de "para viajar com
   // tranquilidade" nem dizer quanto guardar por mês: quem é novo leria como o preço da viagem inteira.
   const faltaSomar = sabeTotal ? [] : [!custoPassagem && 'passagem', !custoHosp && 'hospedagem', !custoDia && 'dia a dia'].filter(Boolean) as string[];
+  // O orçamento que veio marcado sozinho (perfil ou bolso) cede ao valor que a pessoa digitou aqui (D-030: o nível segue
+  // o valor). O que ela marcou nesta tela continua valendo acima do valor.
+  const faixaEf = !faixaDaPessoa.current && nivelOrc && !faltaSomar.length ? null : faixa;
   const metaPrev = Math.round(custo * 1.1); // + 10% de reserva para imprevistos (igual à meta da viagem)
   const prev = custo && !faltaSomar.length ? preverPoupanca({ hoje: hoje(), dataIda, meta: metaPrev, guardado: num(guardado), mensal: num(mensal) }) : null;
   const f0 = (c: number) => dinheiro(c, moedaReferencia, 0);
@@ -231,7 +247,7 @@ export function NovaViagem() {
     if (dataIda < hoje()) return setErro('Escolha uma data a partir de hoje.');
     const fechada = conflitos.find((c) => c.data_definida !== false);
     if (definida === 'sim' && fechada && !window.confirm(`Você já tem ${textoConflito(fechada)} com data fechada nesses dias. Criar mesmo assim?`)) return;
-    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal, faixa, horaChegada, horaSaida, companhia });
+    const rascunho = () => guardarRascunho({ destinoId: destino.id, dataIda, noites, viajantes, orcamento, definida, guardado, mensal, passagem, diaria, diaADia, sabeTotal, faixa: faixaDaPessoa.current ? faixa : null, horaChegada, horaSaida, companhia });
     // Sem conta: guarda o que foi preenchido e volta aqui depois de criar a conta (antes dava erro de internet e perdia tudo).
     if (!sessao) { rascunho(); guardarDepoisDaConta(`/viagens/nova?d=${destino.id}`); return navegar('/conta/criar'); }
     if (!preferencias) { rascunho(); return navegar('/perfil-viajante'); }
@@ -239,7 +255,7 @@ export function NovaViagem() {
     const valor = custo || num(orcamento);
     const id = await criarViagem({
       destino: destino.nome, destinoId: destino.id, dataIda, noites, viajantes, orcamento: valor || null, dataDefinida: definida === 'sim', moedaDestino: paisDestino?.moeda ?? null,
-      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixa, horaChegada, horaSaida, hotel, companhia,
+      guardado: num(guardado), capacidadeMensal: mensal ? num(mensal) : null, diagnostico: diag, moedaPlanejamento: moedaReferencia, nivel: faixaEf, horaChegada, horaSaida, hotel, companhia,
     }, preferencias);
     setCriando(false);
     if (!id) return setErro('Não conseguimos criar a viagem. Confira a internet e tente de novo.');
@@ -281,11 +297,21 @@ export function NovaViagem() {
   // 28/12 (fundadora: lançar logo, menos telas): hotel e dia a dia saem do caminho; abrem pelo resumo ("Anotar").
   const VISIVEIS = ['Para onde', 'Orçamento', 'Quando', 'Sua viagem'] as const;
   const naBarra = passo <= 3 ? passo : 4;
+  // 01/01/2027: "Alterar" no resumo leva à etapa e o "Continuar" volta ao resumo (antes passava pelas etapas seguintes).
+  // Noites e pessoas (etapa 1) mudam a passagem: passa pela data (etapa 3) antes de voltar.
+  const doResumo = useRef(false);
+  const alterarDoResumo = (n: number) => { doResumo.current = true; setErro(null); setPasso(n); window.scrollTo({ top: 0 }); };
   const continuar = () => {
     if (passo === 1 && !destino) return setErro('Escolha o destino.');
-    setErro(null); setPasso(passo >= 3 ? 5 : passo + 1); window.scrollTo({ top: 0 });
+    setErro(null);
+    if (doResumo.current) { const prox = passo === 1 ? 3 : 5; if (prox === 5) doResumo.current = false; setPasso(prox); window.scrollTo({ top: 0 }); return; }
+    setPasso(passo >= 3 ? 5 : passo + 1); window.scrollTo({ top: 0 });
   };
-  const voltarPasso = () => { setErro(null); setPasso(passo === 5 ? 3 : passo === 4 ? 5 : passo - 1); window.scrollTo({ top: 0 }); };
+  const voltarPasso = () => {
+    setErro(null);
+    if (doResumo.current && passo !== 5) { doResumo.current = false; setPasso(5); window.scrollTo({ top: 0 }); return; }
+    setPasso(passo === 5 ? 3 : passo === 4 ? 5 : passo - 1); window.scrollTo({ top: 0 });
+  };
   return (
     <main className="tela" data-tela="nova-viagem" data-real="nova-viagem">
       <div ref={conteudoRef} style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0' }}>
@@ -482,31 +508,40 @@ export function NovaViagem() {
                 </div>
                 <div className="nv-resumo-topo">
                   <b>{rotuloDestino(destino)}</b>
-                  <span>{dataIda.split('-').reverse().slice(0, 2).join('/')} · {noites} {noites === 1 ? 'noite' : 'noites'} · {viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</span>
+                </div>
+                <div className="nv-resumo-linha">
+                  <span>Quando</span>
+                  <b>{dataIda.split('-').reverse().slice(0, 2).join('/')} · {noites} {noites === 1 ? 'noite' : 'noites'}</b>
+                  <button type="button" className="r-btn" onClick={() => alterarDoResumo(3)} aria-label="Alterar a data">Alterar</button>
+                </div>
+                <div className="nv-resumo-linha">
+                  <span>Quem vai</span>
+                  <b>{companhia ? `${NOME_COMPANHIA[companhia]} · ` : ''}{viajantes} {viajantes === 1 ? 'pessoa' : 'pessoas'}</b>
+                  <button type="button" className="r-btn" onClick={() => alterarDoResumo(1)} aria-label="Alterar noites, pessoas e com quem">Alterar</button>
                 </div>
                 {horaChegada || horaSaida ? (
                   <div className="nv-resumo-linha">
                     <span>Horários</span>
                     <b>{[horaChegada ? `chega ${horaChegada}` : null, horaSaida ? `sai ${horaSaida}` : null].filter(Boolean).join(' · ')}</b>
-                    <button type="button" className="r-btn" onClick={() => { setPasso(3); window.scrollTo({ top: 0 }); }} aria-label="Alterar horários">Alterar</button>
+                    <button type="button" className="r-btn" onClick={() => alterarDoResumo(3)} aria-label="Alterar horários">Alterar</button>
                   </div>
                 ) : null}
                 {hotel ? (
                   <div className="nv-resumo-linha">
                     <span>Onde fica</span>
                     <b>{hotel.nome}</b>
-                    <button type="button" className="r-btn" onClick={() => { setPasso(3); window.scrollTo({ top: 0 }); }} aria-label="Alterar hospedagem">Alterar</button>
+                    <button type="button" className="r-btn" onClick={() => alterarDoResumo(3)} aria-label="Alterar hospedagem">Alterar</button>
                   </div>
                 ) : null}
                 <div className="nv-resumo-linha">
                   <span>Orçamento</span>
-                  <b className={faixa ? '' : 'falta'}>{faixa ? FAIXAS.find((f) => f.id === faixa)!.nome : 'Pelo valor'}</b>
-                  <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label="Alterar orçamento">Alterar</button>
+                  <b className={faixaEf ? '' : 'falta'}>{faixaEf ? FAIXAS.find((f) => f.id === faixaEf)!.nome : 'Pelo valor'}</b>
+                  <button type="button" className="r-btn" onClick={() => alterarDoResumo(2)} aria-label="Alterar orçamento">Alterar</button>
                 </div>
                 {verValores || num(guardado) || num(mensal) ? <div className="nv-resumo-linha">
                   <span>Seu dinheiro</span>
                   <b className={num(guardado) || num(mensal) ? '' : 'falta'}>{num(guardado) || num(mensal) ? [num(guardado) ? f0(num(guardado)) : null, num(mensal) ? `${f0(num(mensal))}/mês` : null].filter(Boolean).join(' + ') : 'Depois'}</b>
-                  <button type="button" className="r-btn" onClick={() => { setPasso(2); window.scrollTo({ top: 0 }); }} aria-label={num(guardado) || num(mensal) ? 'Alterar seu dinheiro' : 'Anotar seu dinheiro'}>{num(guardado) || num(mensal) ? 'Alterar' : 'Anotar'}</button>
+                  <button type="button" className="r-btn" onClick={() => alterarDoResumo(2)} aria-label={num(guardado) || num(mensal) ? 'Alterar seu dinheiro' : 'Anotar seu dinheiro'}>{num(guardado) || num(mensal) ? 'Alterar' : 'Anotar'}</button>
                 </div> : null}
                 {!sabeTotal ? ([
                   ['Passagem', custoPassagem, 3],
@@ -516,7 +551,7 @@ export function NovaViagem() {
                   <div key={nome} className="nv-resumo-linha">
                     <span>{nome}</span>
                     <b className={valor ? '' : 'falta'}>{valor ? f0(valor) : 'Depois'}</b>
-                    <button type="button" className="r-btn" onClick={() => { setPasso(ir); window.scrollTo({ top: 0 }); }} aria-label={`${valor ? 'Alterar' : 'Anotar'} ${nome.toLowerCase()}`}>{valor ? 'Alterar' : 'Anotar'}</button>
+                    <button type="button" className="r-btn" onClick={() => alterarDoResumo(ir)} aria-label={`${valor ? 'Alterar' : 'Anotar'} ${nome.toLowerCase()}`}>{valor ? 'Alterar' : 'Anotar'}</button>
                   </div>
                 )) : null}
                 {!verValores && !sabeTotal ? <button type="button" className="r-btn nv-resumo-mais" onClick={() => setVerValores(true)}>Anotar valores (opcional)</button> : null}
@@ -536,7 +571,7 @@ export function NovaViagem() {
             <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '4px' }}>
               {faltaSomar.length ? `Falta somar ${faltaSomar.join(' e ')}.` : 'Com 10% para imprevistos'}
             </div>
-            {nivelOrc && !faltaSomar.length ? <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '6px' }}>≈ {dinheiro(nivelOrc.porPessoaDia, moedaReferencia, 0)} por pessoa por dia: {faixa ? <>o roteiro segue o orçamento <b style={{ color: '#fff' }}>{FAIXAS.find((f) => f.id === faixa)!.nome.toLowerCase()}</b> que você escolheu.</> : <>o roteiro será de nível <b style={{ color: '#fff' }}>{NOME_NIVEL[nivelOrc.nivel]}</b>.</>}</div> : null}
+            {nivelOrc && !faltaSomar.length ? <div style={{ fontSize: '13px', color: 'var(--sobre-escuro-sec)', marginTop: '6px' }}>≈ {dinheiro(nivelOrc.porPessoaDia, moedaReferencia, 0)} por pessoa por dia: {faixaEf ? <>o roteiro segue o orçamento <b style={{ color: '#fff' }}>{FAIXAS.find((f) => f.id === faixaEf)!.nome.toLowerCase()}</b> que você escolheu.</> : <>o roteiro será de nível <b style={{ color: '#fff' }}>{NOME_NIVEL[nivelOrc.nivel]}</b>.</>}</div> : null}
             {/* O que falta anotar aparece no resumo acima (um aviso por item). */}
           </div>
         ) : null}
