@@ -7,6 +7,7 @@ import { nivelDoOrcamento, type Nivel, type NivelDoOrcamento } from './nivel';
 import { hojeLocal } from './datas';
 import { regrasDaDieta } from './comida';
 import { supabase } from './supabase';
+import { comMini } from './miniatura';
 import { pontoDoLink } from './endereco';
 import { lugarPorId, LUGARES, DESTINO_CURADORIA } from './catalogo';
 import { candidatosRoteiro, lugaresPorIds, reporLugares, type LugarBase } from './lugares';
@@ -530,7 +531,8 @@ export async function apagarViagem(tripId: string): Promise<boolean> {
   const uid = await eu();
   const { data: fotos } = await supabase.from('viagem_fotos').select('caminho').eq('trip_id', tripId).eq('user_id', uid);
   const meus = (fotos ?? []).map((f) => f.caminho as string);
-  if (meus.length) await supabase.storage.from('fotos-viagem').remove(meus);
+  // 01/01/2027: a miniatura (.mini.jpg) ficava guardada depois de apagar a viagem (42 arquivos soltos).
+  if (meus.length) await supabase.storage.from('fotos-viagem').remove(comMini(meus));
   const { error, count } = await supabase.from('trips').delete({ count: 'exact' }).eq('id', tripId);
   if (!error && count) apagarOffline(tripId);
   return !error && Boolean(count);

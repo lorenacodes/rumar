@@ -1,5 +1,6 @@
 /** Fotos de uma pessoa (D-082): álbuns das viagens que eu posso ver + fotos de lugares publicadas. */
 import { assinarComMini } from './miniatura';
+import { comMini } from './miniatura';
 import { supabase } from './supabase';
 
 export interface FotoDaPessoa { id: string; origem: 'viagem' | 'lugar'; tipo: 'foto' | 'video'; trip_id: string | null; place_id: string | null; titulo: string | null; created_at: string; url: string; mini: string; balde: string; caminho: string }
@@ -45,6 +46,6 @@ export async function apagarMinhaFotoQualquer(f: FotoDaPessoa): Promise<boolean>
   const tabela = f.origem === 'viagem' ? 'viagem_fotos' : 'fotos_enviadas';
   const { error } = await supabase.from(tabela).delete().eq('id', f.id);
   if (error) return false;
-  await supabase.storage.from(f.balde).remove([f.caminho]);
+  await supabase.storage.from(f.balde).remove(comMini([f.caminho])); // 01/01/2027: e a miniatura
   return true;
 }

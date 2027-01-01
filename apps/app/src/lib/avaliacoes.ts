@@ -1,4 +1,5 @@
 /** Avaliações de quem foi (D-047): nota 1–5, comentário, acessibilidade e gasto por pessoa. */
+import { comMini } from './miniatura';
 import { supabase } from './supabase';
 
 export type Acessivel = 'sim' | 'em_parte' | 'nao';
@@ -74,7 +75,7 @@ export async function apagarAvaliacao(id: string) {
   const { data: m } = await supabase.from('fotos_enviadas').select('id, caminho').eq('avaliacao_id', id);
   if (m?.length) {
     await supabase.from('fotos_enviadas').delete().in('id', m.map((x) => x.id as string));
-    await supabase.storage.from('fotos-enviadas').remove(m.map((x) => x.caminho as string));
+    await supabase.storage.from('fotos-enviadas').remove(comMini(m.map((x) => x.caminho as string))); // 01/01/2027: e a miniatura
   }
   await supabase.from('avaliacoes').delete().eq('id', id);
 }
