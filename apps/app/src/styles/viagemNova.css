@@ -1,8 +1,8 @@
 /* Painel da viagem no visual novo (D-158): creme, terracota e verde, só no tema claro.
    As cores da marca são trocadas aqui dentro, então botões e abas da viagem seguem juntos. */
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] {
-  --azul: #C8553D;
-  --acao: #C8553D;
+  --azul: #B34933;
+  --acao: #C45038;
   --amarelo: #E9A23B;
   --marinho: #2A211B;
   --texto: #3a2f27;
@@ -13,7 +13,7 @@
   --cartao-2: #F8EEDF;
   --azul-claro-1: #F6DCCF;
   --azul-claro-2: #FBEDE6;
-  --fundo-escuro: #C8553D;
+  --fundo-escuro: #C45038;
   --verde: #2F7D5B;
   --botao-principal-texto: #2A211B;
   --capa-degrade: linear-gradient(180deg, rgba(20, 12, 6, .38) 0%, transparent 26%, transparent 44%, rgba(30, 18, 10, .55) 78%, rgba(30, 18, 10, .78) 100%);
@@ -22,7 +22,7 @@
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa { background: #3a2f27 !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { color: #fff !important; bottom: 40px !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto h1 { font: 600 34px/1.05 'Inter' !important; letter-spacing: -0.05em !important; color: #fff !important; text-shadow: 0 2px 16px rgba(0, 0, 0, .35) !important; font-size: 40px !important; }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-periodo { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255, 252, 246, .92); color: #B04A33 !important; font-weight: 700 !important; margin-bottom: 8px; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-periodo { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255, 252, 246, .92); color: #A74630 !important; font-weight: 700 !important; margin-bottom: 8px; }
 /* O creme sobe por cima da foto com cantos redondos, como uma folha. */
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa + * { position: relative; z-index: 3; margin-top: -24px !important; padding-top: 8px; border-radius: 26px 26px 0 0; background: #FBF4E9; }
 
@@ -32,19 +32,19 @@
 html .tela .abas-icones .aba-texto { flex: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 15px 0 12px; border-radius: 999px !important; border: 0 !important;
   background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto) !important; font: 600 14px 'Inter' !important; white-space: nowrap; transition: transform .15s, background .2s; }
 html .tela .abas-icones .aba-texto:active { transform: scale(.96); }
-html .tela .abas-icones .aba-texto[aria-selected='true'] { background: #FBE3D8 !important; color: #B04A33 !important; box-shadow: inset 0 0 0 1.5px #E9A592; }
+html .tela .abas-icones .aba-texto[aria-selected='true'] { background: #FBE3D8 !important; color: #A74630 !important; box-shadow: inset 0 0 0 1.5px #E9A592; }
 html .tela .abas-icones .aba-texto::after { display: none !important; }
 [data-tema='escuro'] .tela .abas-icones .aba-texto { background: var(--cartao-1) !important; }
 
 /* Dias: blocos maiores, o dia escolhido em terracota. */
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira { gap: 8px; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira > button { width: 58px; height: 66px; border-radius: 18px !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--linha); }
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira > button[aria-selected='true'] { background: #C8553D !important; color: #fff; box-shadow: 0 6px 14px rgba(200, 85, 61, .2); }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira > button[aria-selected='true'] { background: var(--acao, #C45038) !important; color: #fff; box-shadow: 0 6px 14px rgba(200, 85, 61, .2); }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .dias-tira-num { font-size: 21px; line-height: 24px; }
 html:not([data-tema='escuro']) body .tela[data-tela='viagem'] button.r-btn.voltar.voltar--foto.voltar--foto.voltar--foto.voltar--foto { width: 44px !important; height: 44px !important; border-radius: 50% !important; background: rgba(255, 255, 255, .78) !important; color: #2A211B !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(0, 0, 0, .12); }
 
 /* Nada pesado: segmentos escolhidos em terracota claro, sem preto. */
-:root:not([data-tema='escuro']) .tela[data-tela='viagem'] [role='tab'][aria-selected='true']:not(.aba-texto):not(.dias-tira > *) { background: #FBE3D8 !important; color: #B04A33 !important; }
+:root:not([data-tema='escuro']) .tela[data-tela='viagem'] [role='tab'][aria-selected='true']:not(.aba-texto):not(.dias-tira > *) { background: #FBE3D8 !important; color: #A74630 !important; }
 :root:not([data-tema='escuro']) .tela[data-tela='viagem'] .viagem-capa-texto { font-weight: 500; }
 .abas-icones .aba-icone { width: 19px; height: 19px; }
 .viagem-capa-clima { margin-top: 4px; font: 600 14px 'Inter'; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
@@ -76,7 +76,7 @@ html:not(.modo-design) .tela .viagem-preparar button.r-btn { display: flex; widt
 .viagem-preparar b { display: block; font: 700 16px/20px 'Inter'; }
 .viagem-preparar small { display: block; font: 400 13px/17px 'Inter'; color: var(--texto-sec); }
 .viagem-preparar button > span:last-child { font-size: 22px; color: #C8553D; }
-html:not(.modo-design) .tela button.r-btn.viagem-subvoltar { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0; background: none; color: #B04A33; font: 700 16px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.viagem-subvoltar { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0; background: none; color: #A74630; font: 700 16px 'Inter'; }
 /* 4 abas que cabem na tela, sem ícone, divididas por igual (28/12). */
 html:not(.modo-design) .tela[data-tela='viagem'] .abas-icones { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible !important; }
 html:not(.modo-design) .tela[data-tela='viagem'] .abas-icones .aba-icone { display: none !important; }

@@ -88,7 +88,7 @@ function ConviteRoteiro({ destinoId, cidade }: { destinoId: string; cidade: stri
     // D-140: o que a cidade tem fica sobre a foto; aqui só a ação da tela.
     <div className="convite-roteiro" style={{ marginTop: '14px' }}>
       <button type="button" className="r-btn botao-largo" onClick={() => navegar(`/viagens/nova?d=${destinoId}`)}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '52px', marginTop: 0, borderRadius: '25px', background: 'var(--azul)', color: '#fff', font: "600 16px 'Inter'" }}>Montar meu roteiro para {cidade}</button>
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '52px', marginTop: 0, borderRadius: '25px', background: 'var(--acao)', color: '#fff', font: "600 16px 'Inter'" }}>Montar meu roteiro para {cidade}</button>
     </div>
   );
 }

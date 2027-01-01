@@ -16,13 +16,13 @@
 .gr-avatar { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font: 700 13px 'Inter'; }
 .gr-balao { max-width: 76%; padding: 8px 12px 6px; border-radius: 18px 18px 18px 6px; background: var(--superficie, #fff); box-shadow: 0 1px 2px rgba(60, 40, 25, .06); }
 .gr-linha.seguida .gr-balao { border-radius: 18px 18px 18px 6px; }
-.gr-linha.meu .gr-balao { border-radius: 18px 18px 6px 18px; background: #C8553D; color: #fff; }
+.gr-linha.meu .gr-balao { border-radius: 18px 18px 6px 18px; background: var(--acao, #C45038); color: #fff; }
 .gr-balao b { display: block; font: 700 12.5px 'Inter'; margin-bottom: 1px; }
 .gr-balao p { margin: 0; font-size: 15px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .gr-balao time { display: block; margin-top: 2px; text-align: right; font-size: 11px; opacity: .65; }
 .gr-escrever { display: flex; gap: 8px; align-items: center; padding: 10px; background: var(--superficie, #fff); border-top: 1px solid var(--linha); }
 .gr-escrever input.r-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: 999px !important; }
-html:not(.modo-design) .tela button.r-btn.gr-enviar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50% !important; background: #C8553D; color: #fff; transition: transform .15s; }
+html:not(.modo-design) .tela button.r-btn.gr-enviar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50% !important; background: var(--acao, #C45038); color: #fff; transition: transform .15s; }
 .gr-enviar:disabled { opacity: .4; }
 .gr-enviar:not(:disabled):active { transform: scale(.9); }
 
@@ -31,7 +31,7 @@ html:not(.modo-design) .tela button.r-btn.gr-enviar { flex: none; display: grid;
 .gr-pregar textarea.r-input { width: 100%; min-height: 64px; padding: 10px 12px; border-radius: 14px !important; resize: vertical; font: 15px/20px 'Inter'; }
 .gr-pregar-linha { display: flex; gap: 8px; }
 .gr-pregar-linha input.r-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px !important; }
-html:not(.modo-design) .tela button.r-btn.gr-botao { flex: none; min-height: 44px; padding: 0 18px; border-radius: 12px !important; background: #C8553D; color: #fff; font: 600 15px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.gr-botao { flex: none; min-height: 44px; padding: 0 18px; border-radius: 12px !important; background: var(--acao, #C45038); color: #fff; font: 600 15px 'Inter'; }
 .gr-botao:disabled { opacity: .45; }
 .gr-erro { margin: 0; font-size: 13px; color: var(--vermelho); }
 .gr-mural { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
@@ -47,7 +47,7 @@ html:not(.modo-design) .tela button.r-btn.gr-botao { flex: none; min-height: 44p
 .gr-nota a small { display: block; margin-top: 4px; font-weight: 500; font-size: 12px; color: #75675b; text-decoration: none; }
 .gr-nota footer { display: grid; gap: 2px; font-size: 12px; color: #75675b; }
 .gr-nota footer > span:last-child { display: flex; gap: 12px; }
-html:not(.modo-design) .tela .gr-nota footer button.r-btn { min-height: 32px; padding: 0; background: none; color: #B04A33; font: 600 12.5px 'Inter'; }
+html:not(.modo-design) .tela .gr-nota footer button.r-btn { min-height: 32px; padding: 0; background: none; color: #A74630; font: 600 12.5px 'Inter'; }
 @media (prefers-reduced-motion: reduce) { .gr-nota, .gr-linha { animation: none; } .gr-nota { transform: none; } }
 
 /* Lista do grupo */

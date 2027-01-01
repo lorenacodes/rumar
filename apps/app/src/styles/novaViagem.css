@@ -1,7 +1,7 @@
 /* Nova viagem no visual novo (D-160): mesmas cores do painel (creme, terracota, verde), só no tema claro. */
 :root:not([data-tema='escuro']) .tela[data-tela='nova-viagem'] {
-  --azul: #C8553D;
-  --acao: #C8553D;
+  --azul: #B34933;
+  --acao: #C45038;
   --amarelo: #E9A23B;
   --marinho: #2A211B;
   --texto: #3a2f27;
@@ -45,7 +45,7 @@ html:not(.modo-design) .tela[data-tela] button.r-btn.cal-dia.cal-dia { position:
 .cal-dia.dentro.sab::before { right: 4px; border-radius: 0 22px 22px 0; }
 .cal-dia.ida:not(.volta):not(.sab)::before { left: 50%; background: #FBE3D8; }
 .cal-dia.volta:not(.ida):not(.dom)::before { right: 50%; background: #FBE3D8; }
-.cal-dia.ponta > span { background: #C8553D; color: #fff; font-weight: 700; box-shadow: 0 6px 14px rgba(200, 85, 61, .28); animation: cal-pulo .35s cubic-bezier(.3, 1.6, .5, 1); }
+.cal-dia.ponta > span { background: var(--acao, #C45038); color: #fff; font-weight: 700; box-shadow: 0 6px 14px rgba(200, 85, 61, .28); animation: cal-pulo .35s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes cal-pulo { from { transform: scale(.6); } }
 @media (prefers-reduced-motion: reduce) { .cal-dia.ponta > span { animation: none; } }
 
@@ -67,7 +67,7 @@ html[data-tema='escuro']:not(.modo-design) .tela[data-tela] button.r-btn.cal-nav
 .nv-faixas { display: grid; gap: 10px; margin-top: 16px; }
 html:not(.modo-design) .tela button.r-btn.nv-faixa { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px; border-radius: 16px; background: #fff; text-align: left; box-shadow: inset 0 0 0 1.5px #EADFD3; }
 html:not(.modo-design) .tela button.r-btn.nv-faixa.ativo { background: #FBE7DF; box-shadow: inset 0 0 0 2px #C9553B; }
-.nv-faixa-moedas { flex: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #F6EEE6; color: #B04A33; font: 700 16px 'Inter', sans-serif; letter-spacing: -0.04em; }
+.nv-faixa-moedas { flex: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #F6EEE6; color: #A74630; font: 700 16px 'Inter', sans-serif; letter-spacing: -0.04em; }
 .nv-faixa.ativo .nv-faixa-moedas { background: #fff; }
 .nv-faixa-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .nv-faixa-t b { font: 600 17px/22px 'Inter', sans-serif; color: var(--texto); }
@@ -85,12 +85,12 @@ html:not(.modo-design) .tela button.r-btn.nv-hotel-ok:disabled { opacity: .45; }
 .ovf-t { display: block; font: 600 17px/22px 'Inter', sans-serif; letter-spacing: -0.02em; }
 .ovf-tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 html:not(.modo-design) .tela button.r-btn.ovf-tipo { min-height: 40px; padding: 0 14px; border-radius: 20px; background: #F6EEE6; color: var(--texto); font-weight: 600; font-size: 14px; }
-html:not(.modo-design) .tela button.r-btn.ovf-tipo.ativo { background: #FBE7DF; box-shadow: inset 0 0 0 2px #C9553B; color: #B04A33; }
+html:not(.modo-design) .tela button.r-btn.ovf-tipo.ativo { background: #FBE7DF; box-shadow: inset 0 0 0 2px #C9553B; color: #A74630; }
 .ovf-campo { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--texto); }
 .ovf-campo input.r-input { min-height: 48px; font-size: 16px; font-weight: 400; }
-.ovf-erro { margin: 8px 0 0; font-size: 14px; color: #B04A33; }
+.ovf-erro { margin: 8px 0 0; font-size: 14px; color: #A74630; }
 html:not(.modo-design) .tela button.r-btn.ovf-ok { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 14px; min-height: 48px; border-radius: 12px; background: #C9553B; color: #fff; font-weight: 700; }
 html:not(.modo-design) .tela button.r-btn.ovf-ok:disabled { opacity: .5; }
 .ovf-ajuda { margin: 8px 0 0; font-size: 13px; color: var(--texto-sec); }
 .nv-resumo-capa { margin: 12px 0 0; border-radius: 16px; }
-html:not(.modo-design) .tela button.r-btn.nv-resumo-mais { display: block; margin: 12px 0 2px; padding: 0; min-height: 36px; background: none; color: #B04A33; font-weight: 600; font-size: 14px; }
+html:not(.modo-design) .tela button.r-btn.nv-resumo-mais { display: block; margin: 12px 0 2px; padding: 0; min-height: 36px; background: none; color: #A74630; font-weight: 600; font-size: 14px; }

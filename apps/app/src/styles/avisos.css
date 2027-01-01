@@ -4,13 +4,13 @@
 .avisos-corpo h1 { margin: 0; font: 600 28px/33px 'Inter'; letter-spacing: -0.02em; color: var(--texto); }
 .avisos-filtros { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 html:not(.modo-design) .tela.avisos button.r-btn.avisos-chip { min-height: 36px; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--linha); background: #fff; font: 600 14px 'Inter'; color: var(--texto); }
-html:not(.modo-design) .tela.avisos button.r-btn.avisos-chip.sel { background: #FBE3D8; border-color: #FBE3D8; color: #B04A33; }
-html:not(.modo-design) .tela.avisos button.r-btn.avisos-ler { margin-left: auto; min-height: 36px; padding: 0; color: #B04A33; font: 600 14px 'Inter'; }
+html:not(.modo-design) .tela.avisos button.r-btn.avisos-chip.sel { background: #FBE3D8; border-color: #FBE3D8; color: #A74630; }
+html:not(.modo-design) .tela.avisos button.r-btn.avisos-ler { margin-left: auto; min-height: 36px; padding: 0; color: #A74630; font: 600 14px 'Inter'; }
 .avisos-cartao { list-style: none; margin: 14px 0 0; padding: 0; background: #fff; border-radius: 22px; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); overflow: hidden; }
 .avisos-cartao.carregando { height: 160px; }
 .avisos-cartao li + li { border-top: 1px solid #F1E6D7; }
 html:not(.modo-design) .tela.avisos .avisos-cartao button.r-btn { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px !important; border-radius: 0 !important; text-align: left; color: var(--texto); }
-.avisos-marca { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #FBE3D8; color: #B04A33; }
+.avisos-marca { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #FBE3D8; color: #A74630; }
 .avisos-marca.amigo, .avisos-marca.conta { background: #E3F0E8; color: #2F7D5B; }
 .avisos-marca.volta { background: #FFF1C9; color: #9a6410; }
 .avisos-cartao .t { flex: 1; min-width: 0; }

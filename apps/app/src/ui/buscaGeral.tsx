@@ -13,13 +13,16 @@ export function BuscaGeral({ aoEscolher, aoDigitar, aoCancelar, placeholder = 'B
 }) {
   const [termo, setTermo] = useState('');
   const [lista, setLista] = useState<ResultadoBusca[] | null>(null);
+  // 01/01/2027: falha de rede ou banco não é "nada encontrado" (a pessoa desistiria de um lugar que existe).
+  const [falhou, setFalhou] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
   useEffect(() => { aoDigitar?.(termo); }, [termo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (termo.trim().length < 2) { setLista(null); return; }
+    if (termo.trim().length < 2) { setLista(null); setFalhou(false); return; }
     let vivo = true;
-    const t = setTimeout(() => void buscaGeral(termo, 8).then((l) => vivo && setLista(so ? l.filter((r) => r.tipo === so) : l), () => vivo && setLista([])), 200);
+    const t = setTimeout(() => void buscaGeral(termo, 8).then((l) => { if (vivo) { setFalhou(false); setLista(so ? l.filter((r) => r.tipo === so) : l); } }, () => { if (vivo) { setFalhou(true); setLista(null); } }), 200);
     return () => { vivo = false; clearTimeout(t); };
-  }, [termo, so]);
+  }, [termo, so, tentativa]);
   return (
     <div>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -30,6 +33,11 @@ export function BuscaGeral({ aoEscolher, aoDigitar, aoCancelar, placeholder = 'B
         </span>
         {aoCancelar ? <button type="button" className="r-btn busca-cancelar" onClick={aoCancelar}>Cancelar</button> : null}
       </div>
+      {falhou ? (
+        <p role="status" className="busca-nada busca-falhou">Não deu para buscar agora.{' '}
+          <button type="button" className="r-btn alvo-toque" onClick={() => setTentativa((n) => n + 1)}>Tentar de novo</button>
+        </p>
+      ) : null}
       {lista ? (
         <ul aria-label="Resultados" className="busca-lista">
           {lista.map((r) => (

@@ -117,7 +117,7 @@ export function CadastrarLugar() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', padding: '10px 14px', borderRadius: '12px', background: 'var(--cartao-1)', border: '1px solid var(--linha)' }}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#C9553B" strokeWidth="2" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" fill="#C9553B" /></svg>
           <span style={{ flex: 1, font: "600 16px 'Inter'" }}>Em {destino.nome}{destino.regiao ? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}> · {destino.regiao}</span> : null}</span>
-          <button type="button" className="r-btn" onClick={() => { const q = new URLSearchParams(params); q.delete('d'); q.set('nome', nome); navegar(`/cadastrar-lugar?${q}`, { replace: true }); }} style={{ color: '#B04A33', fontWeight: 700, minHeight: '36px' }}>Trocar</button>
+          <button type="button" className="r-btn" onClick={() => { const q = new URLSearchParams(params); q.delete('d'); q.set('nome', nome); navegar(`/cadastrar-lugar?${q}`, { replace: true }); }} style={{ color: 'var(--azul)', fontWeight: 700, minHeight: '36px' }}>Trocar</button>
         </div>
 
         {/* 28/12 (fundadora: "tem no Google"): o link que a pessoa cola é dela; lemos só o nome e o ponto do próprio link. */}

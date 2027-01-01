@@ -62,7 +62,7 @@ function AdicionarAViagem({ placeId, slots, destinoId, cidade: cidadeDada, horar
   }, [params, sessao, destinoId]);
   const caixa = { marginTop: '16px' } as const;
   // D-138 (27/12, revê a D-100): na ficha, a ação principal é ir (planejar/pôr na viagem). Avaliar fica nas avaliações.
-  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Inter'", background: 'var(--azul)', color: '#fff' } as const;
+  const botao = { width: '100%', height: '48px', marginTop: '10px', font: "600 15px 'Inter'", background: 'var(--acao)', color: '#fff' } as const;
   if (sessao === undefined) return null;
   if (!sessao) {
     return (

@@ -20,7 +20,7 @@ export function useConversa(tripId: string) {
 }
 
 const iniciais = (n: string) => (n.trim().charAt(0) || '?').toUpperCase();
-const CORES = ['#C8553D', '#2F7D5B', '#E9A23B', '#7A5A86', '#5E8C8A', '#B04A33'];
+const CORES = ['#C8553D', '#2F7D5B', '#E9A23B', '#7A5A86', '#5E8C8A', '#A74630'];
 const hora = (s: string) => new Date(s).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 function diaDe(s: string): string {
   const d = new Date(s), hoje = new Date(), ontem = new Date(Date.now() - 864e5);

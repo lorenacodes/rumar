@@ -461,6 +461,7 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
 export type ResultadoBusca = { tipo: 'cidade' | 'lugar'; id: string; nome: string; detalhe: string | null; destino_id: string; categoria: string | null; foto: string | null };
 /** Busca do Descobrir (31/12): cidades e lugares juntos, sem acento e tolerante a erro de digitação (busca_geral). */
 export async function buscaGeral(termo: string, limite = 8): Promise<ResultadoBusca[]> {
+  // Banco frio (57014): a nova tentativa fica no fetch das leituras (lib/supabase.ts), para todas as consultas.
   const { data, error } = await supabase.rpc('busca_geral', { termo, limite });
   if (error) throw error;
   return (data ?? []) as ResultadoBusca[];

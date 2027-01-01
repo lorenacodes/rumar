@@ -15,7 +15,7 @@
 .cidade-chips { display: flex; gap: 8px; overflow-x: auto; margin: 14px -20px 0; padding: 0 20px 4px; scrollbar-width: none; }
 .cidade-chips::-webkit-scrollbar { display: none; }
 .cidade-chip { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; border: 2px solid #EADFD2; color: #2B2118; font: 700 14px 'Inter'; }
-.cidade-chip.sel { background: #FBE3D8; border-color: #C8553D; color: #B04A33; }
+.cidade-chip.sel { background: #FBE3D8; border-color: #C8553D; color: #A74630; }
 .cidade-chip.praia.sel { background: #DDF0F4; border-color: #1F7A93; color: #1F7A93; }
 .cidade-chip.noite.sel { background: #F0E3EE; border-color: #6B3E66; color: #6B3E66; }
 .cidade-chip.gratis.sel { background: #E4F1EA; border-color: #2F7D5B; color: #2F7D5B; }
@@ -36,7 +36,7 @@
 .cidade-lista .tag.praia { border-color: #1F7A93; color: #1F7A93; } .cidade-lista .tag.noite { border-color: #6B3E66; color: #6B3E66; }
 .cidade-lista .tag.gratis { border-color: #2F7D5B; color: #2F7D5B; } .cidade-lista .tag.escondido { border-color: #9A621E; color: #9A621E; }
 .cidade-lista .ok { display: inline-flex; align-items: center; gap: 4px; color: #2F7D5B; font: 700 12px 'Inter'; }
-.cidade-mais { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #C8553D; color: #fff; display: grid; place-items: center; font: 500 26px/1 'Inter';
+.cidade-mais { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--acao, #C45038); color: #fff; display: grid; place-items: center; font: 500 26px/1 'Inter';
   box-shadow: 0 4px 12px rgba(200,85,61,.35); transition: transform .15s ease, background .2s ease; }
 .cidade-mais:active { transform: scale(.9); }
 .cidade-mais.dentro { background: #E4F1EA; color: #2F7D5B; box-shadow: none; }
@@ -71,16 +71,16 @@ html:not(.modo-design) .tela button.r-btn.cidade-sec.cidade-sec { border-radius:
 .cidade-cab .qtd { display: inline-grid; place-items: center; min-width: 28px; height: 24px; padding: 0 8px; border-radius: 12px; background: #EADFD2; color: #6B4A33; font: 700 13px 'Inter'; letter-spacing: 0; }
 .cidade-sub.linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cidade-sub.linha > span:last-child { flex: none; display: inline-block !important; }
-html:not(.modo-design) .tela button.r-btn.cidade-mapa.cidade-mapa { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px !important; background: #fff; color: #B04A33; box-shadow: inset 0 0 0 1.5px #E8C9BC; font: 700 13px 'Inter'; display: inline-flex; align-items: center; }
+html:not(.modo-design) .tela button.r-btn.cidade-mapa.cidade-mapa { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px !important; background: #fff; color: #A74630; box-shadow: inset 0 0 0 1.5px #E8C9BC; font: 700 13px 'Inter'; display: inline-flex; align-items: center; }
 .cidade-cartao { margin-top: 14px; background: #fff; border-radius: 22px; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); overflow: hidden; }
 .cidade-cartao .cidade-lista { margin: 0; box-shadow: none; border-radius: 0; }
-html:not(.modo-design) .tela button.r-btn.cidade-vertodos.cidade-vertodos { width: 100%; min-height: 52px; border-radius: 0 !important; background: #FBF6F0; border-top: 1px solid #F1E8DD; color: #B04A33; font: 700 15px 'Inter'; display: flex; align-items: center; justify-content: center; }
+html:not(.modo-design) .tela button.r-btn.cidade-vertodos.cidade-vertodos { width: 100%; min-height: 52px; border-radius: 0 !important; background: #FBF6F0; border-top: 1px solid #F1E8DD; color: #A74630; font: 700 15px 'Inter'; display: flex; align-items: center; justify-content: center; }
 .cidade-bilhetes { gap: 12px; padding: 4px 20px 14px; margin-top: 14px; }
 .cidade-bilhete, .cidade-bilhete.c1, .cidade-bilhete.c2 { transform: none; width: 230px; min-height: 0; border-radius: 20px; background: #fff; padding: 16px 16px 10px 20px;
   box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); display: flex; flex-direction: column; }
 .cidade-bilhete::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 4px; border-radius: 0 4px 4px 0; background: #C8553D; }
 .cidade-bilhete.c1::before { background: #2F7D5B; } .cidade-bilhete.c2::before { background: #1F7A93; }
-.cidade-bilhete small { text-transform: none; letter-spacing: 0; font: 700 13px/17px 'Inter'; color: #B04A33; }
+.cidade-bilhete small { text-transform: none; letter-spacing: 0; font: 700 13px/17px 'Inter'; color: #A74630; }
 .cidade-bilhete.c1 small { color: #2F7D5B; } .cidade-bilhete.c2 small { color: #1F7A93; }
 .cidade-bilhete p { flex: 1; font: 400 15px/21px 'Inter'; }
 .cidade-recados figure { box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 8px 24px rgba(80,50,30,.07); }
