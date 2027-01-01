@@ -775,7 +775,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       {pode ? <SalvosForaDoRoteiro tripId={v.viagem.id} destinoId={v.viagem.destino_id ?? null} cidade={v.viagem.destino} noites={v.viagem.noites}
         noRoteiro={v.itens.map((x) => x.place_id)} tirados={v.viagem.roteiro_tirados ?? []} recarregar={recarregar} /> : null}
       <div style={{ marginTop: '22px' }}>
-      {v.viagem.destino_id ? <Experiencias destino={{ id: v.viagem.destino_id }} cidade={v.viagem.destino} preferencias={grupo ?? preferencias ?? null} titulo="Experiências para esta viagem" max={3} /> : null}
+      {v.viagem.destino_id ? <Experiencias destino={{ id: v.viagem.destino_id }} cidade={v.viagem.destino} preferencias={grupo ?? preferencias ?? null} titulo="Experiências para esta viagem" max={3} naViagem={pode ? { id: v.viagem.id, dia } : undefined} /> : null}
       {preferencias?.networking && v.viagem.destino_id ? <div style={{ marginBottom: '14px' }}><BlocoNetworking destinoId={v.viagem.destino_id} cidade={v.viagem.destino} area={preferencias.area} /></div> : null}
         <ComoFoi v={v} itens={itens} />
         {pode && v.viagem.data_ida <= hojeLocal() ? <OndeFui v={v} recarregar={recarregar} /> : null}

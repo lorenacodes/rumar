@@ -12,7 +12,8 @@ const NOME_DESTINO: Record<string, string> = {
   '/destinos': 'Destinos', '/curiosos': 'Curiosidades',
 };
 
-export function Voltar({ para, rotulo, sobreFoto = false, aoTocar }: { para?: string; rotulo?: string; sobreFoto?: boolean; aoTocar?: () => void }) {
+/** `reserva` (01/01/2027): para onde ir quando não há tela anterior (link aberto direto); com histórico, volta a ela. */
+export function Voltar({ para, rotulo, sobreFoto = false, aoTocar, reserva }: { para?: string; rotulo?: string; sobreFoto?: boolean; aoTocar?: () => void; reserva?: string }) {
   const navegar = useNavigate();
   const texto = rotulo ?? (para ? NOME_DESTINO[para] : undefined) ?? 'Voltar';
   return (
@@ -20,7 +21,7 @@ export function Voltar({ para, rotulo, sobreFoto = false, aoTocar }: { para?: st
       type="button"
       className={`r-btn voltar${sobreFoto ? ' voltar--foto' : ''}`}
       aria-label={texto === 'Voltar' ? 'Voltar' : `Voltar para ${texto}`}
-      onClick={() => (aoTocar ? aoTocar() : para ? navegar(para) : window.history.state?.idx > 0 ? navegar(-1) : navegar('/inicio'))}
+      onClick={() => (aoTocar ? aoTocar() : para ? navegar(para) : window.history.state?.idx > 0 ? navegar(-1) : navegar(reserva ?? '/inicio'))}
       style={{ width: '48px', height: '48px', display: 'flex', alignItems: 'center', fontSize: '24px', marginLeft: '-4px' }}>
       {/* No modo de comparação com o design fica só a seta "←"; no visual novo, ícone + nome. */}
       <span className="voltar-seta" aria-hidden="true">←</span>

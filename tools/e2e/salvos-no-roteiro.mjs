@@ -44,6 +44,10 @@ try {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DSF });
     const p = await ctx.newPage();
     await p.goto(URL + '#/descobrir');
+    // 01/01/2027: sem conta o Descobrir pergunta de onde a pessoa sai; a cidade fica só no aparelho e as passagens aparecem.
+    await p.locator('#vit-saida').fill('Recif'); await p.getByRole('option', { name: /^Recife/ }).first().click();
+    confere('sem conta: "De onde você sai?" some depois de escolher', await p.locator('#vit-saida').waitFor({ state: 'detached', timeout: 15000 }).then(() => true, () => false));
+    confere('sem conta: a cidade fica só no aparelho (plano)', (await p.evaluate(() => localStorage.getItem('bovair.plano') ?? '')).includes('REC'));
     const fil = p.locator('section.vit-fileira[aria-label^="Passagens"], section.vit-fileira[aria-label^="Para onde voar"]').first();
     const tem = await fil.waitFor({ state: 'attached', timeout: 40000 }).then(() => true, () => false);
     if (tem) {

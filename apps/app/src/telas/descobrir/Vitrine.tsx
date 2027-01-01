@@ -18,7 +18,8 @@ import { hojeLocal } from '../../lib/datas';
 import { buscarParaOndeDa, rotaCidadeComVoo, type DestinoVoo } from '../../lib/paraOndeDa';
 import { CabeEmQuanto, escolherHoje, voosNoBolso, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
-import { carregarPerfil, useSessao } from '../../conta/servico';
+import { carregarPerfil, salvarCidadeDeSaida, useSessao } from '../../conta/servico';
+import { SugestoesCidade, useCampoCidade } from '../../ui/sugestoesCidade';
 import { NOME_ACESSIVEL, OBJETIVOS, type Acessivel, type Objetivo } from '../../lib/avaliacoes';
 import { socialDasFotos, type SocialDaFoto } from '../../lib/fotoSocial';
 import { Reacoes } from '../social/LugaresEFotos';
@@ -492,6 +493,7 @@ export function Vitrine() {
   return (
     <div className="vitrine">
       <SeuBolso bolso={bolso} escolher={escolherBolso} />
+      {saida === null ? <DeOndeSai /> : null}
       <FicouMaisBarato lista={voos?.lista ?? null} />
       <HojeNoVoalar itens={itensHoje} temPreco={itensHoje.some((i) => i.linha.startsWith('Ida e volta'))} />
       <EspecialDaEpoca />
@@ -504,5 +506,24 @@ export function Vitrine() {
       ) : <div className="mural-esqueleto" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
     </div>
+  );
+}
+
+/**
+ * 01/01/2027 (auditoria): sem cidade de saída (sem conta, ou conta sem cidade) o Descobrir não mostrava passagens e não
+ * dizia por quê. Uma pergunta só, com o mesmo campo e a mesma gravação do "Para onde dá" (salvarCidadeDeSaida):
+ * sem conta fica só neste aparelho (plano.origem) e vai para o perfil ao criar a conta; com conta grava no perfil.
+ */
+function DeOndeSai() {
+  const campo = useCampoCidade('', null);
+  useEffect(() => { if (campo.escolhida) void salvarCidadeDeSaida(campo.escolhida); }, [campo.escolhida]);
+  return (
+    <section className="vit-saida" aria-label="Cidade de onde você sai">
+      <label htmlFor="vit-saida"><b>De onde você sai?</b> Mostramos as passagens mais baratas.</label>
+      <input id="vit-saida" className="r-input" placeholder="Sua cidade" value={campo.texto}
+        onChange={(e) => campo.digitar(e.target.value)} onFocus={campo.focar} {...campo.atributos} aria-expanded={campo.sugestoes.length > 0} />
+      <SugestoesCidade campo={campo} />
+      <Info rotulo="Privacidade" style={{ marginTop: '6px' }}>Sem conta, a cidade fica só neste aparelho. Ao criar a conta, ela vai para o seu perfil, que você pode mudar a qualquer hora.</Info>
+    </section>
   );
 }
