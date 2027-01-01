@@ -35,8 +35,6 @@ jobs:
       - run: npm ci
       - run: npm run build:dev-telas --workspace @rumar/app
       - run: npx playwright install --with-deps chromium
-      # Fonte de reserva com nome nos dois lados do teste (o que a Inter não tem, como ≈ e ←): igual ao ambiente local.
-      - run: sudo apt-get install -y fonts-liberation
       - name: Comparar telas com a referência (limite 2%)
         run: npm run visual
       - name: Guardar capturas e diferenças
