@@ -71,5 +71,10 @@ tools/visual/compare.mjs    design × app, pixel a pixel, limite 2%
 - **Falha não vira vazio**: `perfilVitrine` lança erro (antes, banco lento = "Perfil não encontrado"); `listarViagensOuErro`
   tenta de novo em 0,8 s, depois usa a cópia do aparelho e, sem ela, lança erro. Perfil e Viagens mostram "Não deu..." com
   "Tentar de novo". As outras telas seguem com `listarViagens` (lista vazia em caso de erro, como antes).
+- **Passagens do dia** (`buscarParaOndeDa`): a resposta fica no aparelho (chave com a data do dia); a próxima abertura
+  mostra na hora e busca a nova por trás. Os preços já são "o menor visto" nos últimos dias, não ao vivo.
+- Índice `lugares_gratis_fama` ("grátis com foto" do Descobrir): 1,6 s -> 1 ms.
+- Publicar função: `.github/workflows/funcoes.yml` (Run workflow; confere tipos e resposta). Precisa do segredo
+  `SUPABASE_ACCESS_TOKEN` (CHECKLIST 5.5). Até lá, publicação pela ferramenta do Supabase, conferindo depois.
 - Números que ainda não chegaram (amigos, "Complete seu perfil", ideia de viagem) aparecem como um bloco que pisca,
   nunca como "0" ou texto provisório. Teste: `tools/e2e/banco-lento.mjs` (simula 500/57014 e atraso de 4 s).

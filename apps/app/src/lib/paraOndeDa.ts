@@ -4,6 +4,7 @@
  * Com o valor que ela tem, mostra o que cabe e quanto sobra para hotel e passeios. Nunca inventamos o resto.
  */
 import { hojeLocal } from './datas';
+import { guardado } from './guardado';
 import { supabase } from './supabase';
 import type { Voo } from './voos';
 
@@ -38,8 +39,23 @@ async function ligar(lista: Bruto[], extra: { lat: number; lon: number }[] = [])
 const memoria = new Map<string, Promise<ParaOndeDaResposta | null>>();
 export function buscarParaOndeDa(origem: string, noites: number, pessoas: number): Promise<ParaOndeDaResposta | null> {
   const k = `${origem}|${noites}|${pessoas}|${hojeLocal()}`;
-  if (!memoria.has(k)) memoria.set(k, buscarSemMemoria(origem, noites, pessoas).then((r) => { if (!r) memoria.delete(k); return r; }));
+  if (!memoria.has(k)) memoria.set(k, comCopia(k, () => buscarSemMemoria(origem, noites, pessoas)).then((r) => { if (!r) memoria.delete(k); return r; }));
   return memoria.get(k)!;
+}
+
+/**
+ * 01/01/2027, desempenho: a resposta do dia fica no aparelho. A próxima abertura mostra na hora a lista já vista hoje
+ * (os preços já são "o menor visto" nos últimos dias, não ao vivo) e busca a nova por trás, para a abertura seguinte.
+ * Lista vazia ou erro não ficam guardados.
+ */
+async function comCopia(k: string, buscar: () => Promise<ParaOndeDaResposta | null>): Promise<ParaOndeDaResposta | null> {
+  let semVoo: ParaOndeDaResposta | null = null;
+  const r = await guardado(`paraondeda|${k}`, 3 * 3600e3, async () => {
+    const x = await buscar();
+    if (x && !x.lista.length) { semVoo = x; return null; }
+    return x;
+  });
+  return r ?? semVoo;
 }
 async function buscarSemMemoria(origem: string, noites: number, pessoas: number): Promise<ParaOndeDaResposta | null> {
   const { data, error } = await supabase.functions.invoke('voos', { body: { origem, lat: 0, lon: 0, ida: hojeLocal(), noites, pessoas, destinos: true } });
