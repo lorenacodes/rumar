@@ -79,6 +79,9 @@ Pedido da fundadora, para não depender do histórico da conversa. Não é só p
   6) arquivos criados/alterados; 7) o que ficou; 8) o que precisa da autorização dela; 9) riscos e limites.
   Sem problemas extras: dizer isso. Sem teste: dizer isso.
 
+- **Cor e contraste (01/01/2027, permanente).** Botão com texto branco usa `var(--acao)`; texto e link na cor da
+  marca usam `var(--azul)`. Nada de hex de terracota novo em regra com texto. Mínimo 4,5:1, nos dois temas:
+  `tools/e2e/acessibilidade.mjs` reprova com problema grave (D-188).
 - **Pendências que dependem dela (01/01/2027, permanente).** Tudo o que depender de ação, autorização, decisão de
   produto ou acesso dela entra no "Painel de pendências" do topo de `docs/CHECKLIST_FUNDADORA.md`: o quê, por que
   depende dela e a urgência (Urgente / Importante / Pode esperar). Não parar o resto do trabalho por isso. Lembrar nos

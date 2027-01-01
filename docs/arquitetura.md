@@ -179,3 +179,15 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   conta; cria e apaga a viagem de teste da e2e.ana).
 - Cuidado: o horário do OSM tem a data de `dados_de` (17/11/2026). Horário mudou depois da viagem criada? O aviso é
   calculado na hora de abrir o roteiro, então acompanha o dado novo. O que ele não sabe é se o dado da base envelheceu.
+
+## Cores e contraste (01/01/2027, D-188)
+- Botão com texto branco: `var(--acao)`. Texto e link na cor da marca: `var(--azul)`. Cada tema define os dois
+  (`marca.css`; `novaViagem.css` e `viagemNova.css` repetem para as telas com paleta própria). Não usar hex de
+  terracota em regra nova com texto; decorativo pode.
+- `tools/e2e/acessibilidade.mjs` roda axe nos dois temas e reprova com problema grave ou crítico.
+
+## Leituras e banco frio (01/01/2027, D-189)
+- `lib/supabase.ts`: o `fetch` do cliente repete uma vez a leitura que volta 500 com código 57014 (tempo do banco
+  estourado). Gravação nunca é repetida. Outro erro 500 passa direto (não esconde defeito). Teste:
+  `lib/novaTentativa.test.ts`.
+- Fotos: apagar sempre com `comMini(caminhos)` (`lib/miniatura.ts`), para levar a miniatura junto (D-190).

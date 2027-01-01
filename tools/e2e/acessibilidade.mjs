@@ -47,4 +47,14 @@ try {
     console.log(`- [${a.impacto}] ${a.id}: ${a.ajuda} · ${a.telas.join(', ')} · ex.: ${a.exemplo}`);
   }
   await b.close();
+  // 01/01/2027: antes só listava e nunca reprovava (passou com 33 problemas de contraste no escuro).
+  // Agora reprova com problema grave ou crítico, e sem TEMA roda também o tema escuro.
+  const graves = [...achados.values()].filter((a) => a.impacto === 'critical' || a.impacto === 'serious');
+  console.log(graves.length ? `\nREPROVADO (${process.env.TEMA ?? 'claro'}): ${graves.length} tipo(s) grave(s) ou crítico(s)` : `\nTudo certo (${process.env.TEMA ?? 'claro'}).`);
+  if (graves.length) process.exitCode = 1;
+  if (!process.env.TEMA) {
+    const { spawnSync } = await import('node:child_process');
+    const escuro = spawnSync(process.execPath, [process.argv[1]], { env: { ...process.env, TEMA: 'escuro' }, stdio: 'inherit' });
+    if (escuro.status !== 0) process.exitCode = 1;
+  }
 }

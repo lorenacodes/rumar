@@ -2044,3 +2044,29 @@ sabe que está fechado.
   horário; usar "o melhor período segundo quem foi" só com 3 ou mais avaliações concordando, separado do horário oficial.
 - **Teatro Santa Isabel**: visitas guiadas grátis aos domingos às 14h, 15h e 16h (Prefeitura do Recife); espetáculos
   têm agenda e ingresso à parte. Gravado como `horario_tipo = visitacao`, com nota. A viagem da fundadora não foi mexida.
+
+## D-188 — Contraste da marca por tokens (A.1, aprovado pela fundadora em 01/01/2027)
+Pedido: "Pode escurecer o terracota dos botões", com o tom mais perto do atual que passe de 4,5:1.
+- **Botão** (`--acao`): #C45038, branco em cima 4,61 (era #C8553D, 4,35; no escuro #D9654B, 3,55). #C75138 passava
+  com 4,50 exatos, sem folga para arredondamento de tela; #B84A33 (5,17) escurecia mais que o necessário.
+- **Texto e link terracota** (`--azul`, claro): #B34933, 4,6 ou mais em todos os fundos claros usados (creme, areia,
+  branco). Selecionado (rosa-claro) #A74630 (era #B04A33, 4,4). Abas inativas #6F6257 (era #8a7a6c, 3,2 a 4,0).
+- **Um token, várias telas**: 31 regras com `#C8553D` fixo e texto branco passaram a `var(--acao)`; 3 botões com
+  `var(--azul)` e texto branco passaram a `var(--acao)`; cores fixas em componentes viraram `var(--azul)`. O
+  terracota decorativo (bordas, pontos, gradientes) ficou como estava.
+- **Tema escuro**: dia escolhido no roteiro usa `--acao` (era branco em coral, 2,25); cartão do baralho, dica do globo
+  e link das experiências seguem os tokens do tema.
+- **Resultado (axe, WCAG 2 AA, 12 telas com e sem conta)**: claro 42 -> 0, escuro 33 -> 0. O `acessibilidade.mjs`
+  agora reprova com problema grave e roda os dois temas.
+
+## D-189 — Banco frio não é "nada encontrado" (01/01/2027)
+Com o banco parado, a primeira leitura pesada passava do limite de 3 s do papel anônimo (erro 57014, resposta 500):
+a busca por "Florianópolis" dizia "Nada com esse nome ainda" e o globo vinha vazio. A segunda, aquecida, leva < 1 s.
+- Leitura (nunca gravação) que volta 500 com 57014 é repetida uma vez, no `fetch` do cliente (`lib/supabase.ts`).
+- A busca mostra "Não deu para buscar agora. Tentar de novo" em erro, em vez de dizer que não existe.
+- O limite de 3 s do banco não foi mudado (configuração de produção; aumentar esconderia consulta lenta).
+
+## D-190 — Apagar foto apaga a miniatura (01/01/2027)
+Apagar viagem, avaliação ou foto do perfil removia a foto e deixava a miniatura `.mini.jpg` guardada (42 arquivos
+soltos). Agora todos usam `comMini`, como o álbum. Limite: quando a dona apaga a viagem, as fotos dos outros
+participantes ficam (a regra do armazenamento só deixa cada um apagar as próprias); ver U.5 (c) no checklist.

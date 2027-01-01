@@ -8,7 +8,7 @@
 
 ---
 
-## Painel de pendências (atualizado 01/01/2027) — lista central
+## Painel de pendências (atualizado 01/01/2027, noite) — lista central
 
 Regra (fundadora, 01/01/2027): tudo o que depende de você entra aqui, com o motivo e a urgência. Eu sigo com o resto,
 lembro quando chegar a hora e só marco como feito quando você confirmar. Itens adiados por você não são perguntados
@@ -17,14 +17,13 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 
 | # | O que | Por que depende de você | Urgência | Detalhe |
 |---|---|---|---|---|
-| U.2 | Ligar a proteção contra senhas vazadas no Supabase (2 min) | Só você entra no painel do Supabase | Urgente | U.2 abaixo |
-| V.1 | Autorizar apagar 16 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` porque o U.2 está desligado) | Apagar dados é irreversível | Pode esperar (depois do U.2, senão voltam) | abaixo |
-| U.5 | Duas limpezas no banco (27 arquivos soltos; regra da foto trocada) | Apagar dados / regra no banco | Importante | U.5 abaixo |
+| U.2 | Ligar a proteção contra senhas vazadas no Supabase (2 min) | Só você entra no painel do Supabase | Urgente (o teste `criar-conta` reprova até ligar) | U.2 abaixo |
+| V.1 | Autorizar apagar 17 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` com o U.2 desligado; desde 01/01/2027 o teste não cria mais) | Apagar dados é irreversível | Pode esperar | abaixo |
+| U.5 | Limpezas no banco: 43 arquivos soltos (42 de teste, 1 real), regra da foto trocada e fotos de participantes quando a dona apaga a viagem | Apagar dados / regra no banco | Importante | U.5 abaixo |
 | D.1 | Início sem conta com caminho para o Descobrir (hoje quem não tem conta só vê o baralho) | Muda o fluxo do produto | Importante | recomendação no relatório de 01/01/2027 |
 | T.1 | Teste de usabilidade com pessoas reais (5 a 8 pessoas, 20 min cada) | Precisa de pessoas e do seu contato | Importante | 0.8 e `docs/TESTADORES.md` |
 | U.3 | Teste num Android de verdade | Só você tem o aparelho | Urgente | `docs/TESTES_ANDROID.md` |
-| A.1 | Contraste da cor da marca: texto branco no terracota fica em 3,55 a 4,35 (o mínimo de leitura é 4,5); 33 pontos no tema escuro, parte também no claro | Mexe na identidade visual | Importante | H.1 abaixo (A.1) |
-| H.1 | Horários oficiais das atrações: confirmar por telefone ou site (daqui os sites oficiais não abrem; só 1 de 12 confirmado) ou autorizar um lote de pesquisa | Decidir se vale o tempo; ligações são suas | Pode esperar | H.1 abaixo |
+| H.1 | Horários não confirmados: aprovar a proposta (confirmação por quem foi ao lugar) ou escolher outra | Decisão de produto | Pode esperar | H.1 abaixo |
 | 5.5 | Ligar a publicação de funções pelo GitHub (token) | Credencial sua | Pode esperar | 5.5 abaixo |
 | C.1 | Teste de capacidade do banco | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
 
@@ -34,14 +33,19 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 - [ ] **U.3 Testar num Android de verdade (31/12, 1 a 2 h, grátis).** Nenhum teste foi feito em aparelho real ainda.
       A lista pronta, em ordem, está em `docs/TESTES_ANDROID.md` (abrir, baralho, sem internet, foto grande, voltar).
       Melhor num celular simples (2 a 3 GB). Me mande o modelo e o que falhou que eu corrijo.
-- [ ] **U.5 Autorizar duas limpezas no banco (31/12, decisão, grátis).**
-      (a) Apagar 27 arquivos de álbum soltos (fotos sem registro, ninguém vê; 26 de contas de teste e 1 de uma conta
-      real). É irreversível, por isso espero o seu "pode".
+- [ ] **U.5 Autorizar limpezas no banco (31/12, atualizado 01/01/2027, decisão, grátis).**
+      (a) Apagar 43 arquivos de álbum soltos (fotos sem registro, ninguém vê; 42 de contas de teste e 1 de uma conta
+      real, todos de viagens já apagadas). Eram 27; a causa era a miniatura (.mini.jpg) que ficava ao apagar a
+      viagem, já corrigida (D-190). É irreversível, por isso espero o seu "pode".
       (b) Fechar uma brecha pequena: quem enviou uma foto pode apagá-la e subir outra com o mesmo nome, e a nova
       herda o "aprovada". A correção é uma regra no banco (não deixa apagar o arquivo enquanto a foto existe).
+      (c) Novo (01/01/2027): quando a dona apaga a viagem, as fotos que outros participantes puseram no álbum ficam
+      guardadas (a regra só deixa cada um apagar as próprias). Proposta: uma função no servidor que apaga os arquivos
+      das fotos quando a viagem é apagada (grátis; mexe em produção, por isso espero o "pode").
 - [ ] **U.2 Religar a proteção contra senhas vazadas (30/12, 2 min, grátis no plano Pro).** O Supabase avisa que está
       desligada; antes o app recusava senha vazada, hoje aceita. Onde: painel do Supabase → Authentication →
       Sign In / Providers → Email → "Prevent use of leaked passwords" → ligar e salvar. Me avise que eu rodo o teste.
+      Enquanto estiver desligada, o teste `criar-conta` reprova de propósito ("PENDENTE U.2") e não cria conta.
 
 - [x] **U.1 Pagar a fatura em aberto do Supabase (30/12).** Pago e projeto reativado em 30/12. O projeto "bo vair" foi pausado pelo Supabase por fatura
       não paga. Sem ele o app não abre contas, viagens nem perfis. Onde: painel do Supabase → organização → Billing →
@@ -50,17 +54,15 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 
 ## 0. Responder quando puder (sem pressa, depois da prova)
 
-- [ ] **A.1 Contraste da cor da marca (01/01/2027, grátis, decisão).** O teste automático (axe) aponta texto branco
-      sobre o terracota #D9654B (3,55) e #C8553D (4,35), e o rosa-claro dos chips (#B04A33 sobre #FBE3D8, 4,4). Pessoas
-      com baixa visão ou com sol na tela leem pior. Opções: (a) escurecer o terracota dos botões um tom (ex.: #B84A33,
-      passa de 4,5) mantendo a marca; (b) deixar como está. Não mudo sem você: é a identidade visual.
-
-- [ ] **H.1 Horários oficiais das atrações em viagens reais (01/01/2027, grátis, pode esperar).**
-      Pesquisei 12 atrações sem fonte oficial (Pateo do Collegio, Casa do Grito, Aquário de SP, Capela Dourada, Forte
-      do Brum, Museu da Gente Sergipana, Mercado Modelo, Elevador Lacerda, Museu Náutico e outras). Só o Aquário de SP
-      teve fonte oficial (corrigido para 9h às 17h). Nos outros, os guias se contradizem e alguns são de 2012: nada foi
-      gravado; o app segue dizendo "provavelmente" para o dado do OpenStreetMap. Os sites oficiais não abrem a partir
-      deste ambiente. Caminho barato: quem usa o app confirma o horário ao avaliar (decisão de produto sua).
+- [ ] **H.1 Horários não confirmados das atrações (01/01/2027, grátis, pode esperar).**
+      Situação: 12 atrações pesquisadas sem fonte oficial; só o Aquário de SP confirmado (9h às 17h). Nos outros, os guias
+      se contradizem e alguns são de 2012: nada foi gravado. Os sites oficiais não abrem a partir deste ambiente.
+      Como o app trata hoje (não muda sem você): **confirmado** = fonte oficial com data ("Fechado"); **provável** =
+      OpenStreetMap ("Provavelmente fechado"); **não confirmado** = sem dado, nunca tratado como fechado.
+      Proposta (decisão sua): (1) quem avalia o lugar responde "Estava aberto?" com um toque; (2) 3 respostas iguais
+      e recentes (até 6 meses) viram "confirmado por quem foi", com a data, separado do oficial; (3) uma resposta
+      "fechado" contra o dado oficial não muda nada, só põe o lugar numa lista para eu conferir a fonte; (4) dado com
+      mais de 12 meses volta a "provável". Custo: zero. Alternativa: você liga ou entra nos sites, eu gravo.
 
 - [ ] **0.10 Seções do Início antigo que sumiram (29/12).** "Onde seus amigos estiveram", "Viagens da galera" e "Curiosos"
       continuam no código, mas ninguém vê: o Início agora leva ao perfil. Decidir: (a) levar para o Descobrir (recomendado:
@@ -238,6 +240,8 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
       variables → Actions → New secret `HF_TOKEN`. Me avise; eu rodo a importação do Recife.
 
 - [ ] **5.5 Ligar a publicação de funções pelo GitHub (grátis, ~10 min, quando puder)** — atualizado 01/01/2027.
+      Conferido em 01/01/2027: o roteiro `funcoes.yml` nunca rodou no GitHub (0 execuções); daqui não dá para ver se o
+      ambiente `supabase-producao` existe. Quando fizer os 3 passos, me avise que eu rodo uma vez para conferir.
       Para que serve: publicar funções do servidor direto do repositório, sem ninguém colar código no painel. O
       roteiro confere os tipos antes, pede a sua aprovação e testa depois. Não é urgente: a correção do importador
       já está no ar e a coleta funciona; isto vale para as próximas mudanças.
@@ -314,6 +318,8 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 - **Senha das contas de teste:** fica fora do repositório. Numa conversa nova, eu gero outra se precisar rodar os testes.
 
 ## Já feito
+- [x] **A.1 Contraste da cor da marca (aprovado por você em 01/01/2027, feito no mesmo dia).** Botão #C45038 (4,61),
+      texto e link #B34933, selecionado #A74630, abas #6F6257. Auditoria axe: claro 42 -> 0, escuro 33 -> 0 (D-188).
 - [x] **0.H (01/01/2027)** Teatro Santa Isabel às 23h40 na viagem a Recife: ela mesma trocou o teatro pelo Palácio do
       Campo das Princesas (confirmado por ela em 01/01/2027). A causa (salvo entrando no fim do dia) já estava corrigida.
 
