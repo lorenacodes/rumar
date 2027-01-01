@@ -94,7 +94,7 @@ export async function eu(): Promise<string | null> {
   return data.session?.user.id ?? null;
 }
 
-async function registrar(tripId: string, texto: string) {
+export async function registrar(tripId: string, texto: string) {
   const uid = await eu();
   if (uid) await supabase.from('trip_events').insert({ trip_id: tripId, autor: uid, texto: texto.slice(0, 200) });
 }
@@ -170,20 +170,25 @@ export async function montarRoteiro(v: Viagem, pessoas: Pessoa[], reserva: Prefe
   const prefs = pelaCompanhia({ ...base, orcamento: nivelDaViagem(v)?.nivel ?? base.orcamento }, v.companhia);
   // Paris tem curadoria; as demais cidades usam os lugares já coletados da base.
   const destinoId = v.destino_id ?? (v.destino === 'Paris' ? DESTINO_CURADORIA : null);
-  const candidatos = destinoId === DESTINO_CURADORIA || !destinoId ? LUGARES : await candidatosRoteiro(destinoId, prefs.orcamento, [...(prefs.cozinhasAmo ?? []), ...regrasDaDieta(prefs.dieta).favorece], prefs.diferente === true);
+  // 31/12: candidatos, hospedagem e quem sou eu ao mesmo tempo (em fila deixavam "Criar viagem" mais lento).
+  const [candidatos, { data: hosp }, uid] = await Promise.all([
+    destinoId === DESTINO_CURADORIA || !destinoId ? LUGARES : candidatosRoteiro(destinoId, prefs.orcamento, [...(prefs.cozinhasAmo ?? []), ...regrasDaDieta(prefs.dieta).favorece], prefs.diferente === true),
+    supabase.from('trip_lodging').select('lat, lon').eq('trip_id', v.id).maybeSingle(),
+    eu(),
+  ]);
   if (!candidatos.length) {
     await registrar(v.id, 'Roteiro vazio: ainda não há lugares coletados nesta cidade (pedido de coleta registrado).');
     return;
   }
-  const { data: hosp } = await supabase.from('trip_lodging').select('lat, lon').eq('trip_id', v.id).maybeSingle();
   const inicio = typeof hosp?.lat === 'number' && typeof hosp?.lon === 'number' ? { lat: hosp.lat, lon: hosp.lon } : null;
   const dias = planejar(candidatos, prefs, { destino: v.destino, dataIda: v.data_ida, noites: v.noites, inicio, chegada: v.hora_chegada, saida: v.hora_saida });
-  const uid = await eu();
   const linhas = dias.flatMap((d) => d.paradas.filter((p) => p.lugar).map((p, i) => ({ trip_id: v.id, dia: d.numero, periodo: p.periodo, ordem: i, hora: p.hora, place_id: p.lugar!.id, adicionado_por: uid, automatico: true })));
   await supabase.from('trip_items').delete().eq('trip_id', v.id);
-  if (linhas.length) await supabase.from('trip_items').insert(linhas);
-  await supabase.from('trips').update({ regras_roteiro: REGRAS_ROTEIRO, roteiro_tirados: [] }).eq('id', v.id);
-  await registrar(v.id, pessoas.length > 1 ? `Roteiro refeito com as preferências de ${pessoas.length} pessoas.` : 'Roteiro montado com o seu jeito de viajar.');
+  await Promise.all([
+    linhas.length ? supabase.from('trip_items').insert(linhas) : null,
+    supabase.from('trips').update({ regras_roteiro: REGRAS_ROTEIRO, roteiro_tirados: [] }).eq('id', v.id),
+    registrar(v.id, pessoas.length > 1 ? `Roteiro refeito com as preferências de ${pessoas.length} pessoas.` : 'Roteiro montado com o seu jeito de viajar.'),
+  ]);
 }
 
 /**

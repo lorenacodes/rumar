@@ -35,8 +35,9 @@ for (const [cidade, uf] of CIDADES.filter(([c]) => !SO || SO.includes(c))) {
   console.log(`— ${cidade}${uf ? ` (${uf})` : ''}`);
   await p.goto(URL + '#/descobrir'); await p.waitForTimeout(1500); await todasCidades(p);
   await p.getByRole('button', { name: /Escolher cidade/ }).click();
-  await p.locator('#busca-destino-geral').fill(cidade); await p.waitForTimeout(1500);
-  await p.getByRole('list', { name: 'Cidades encontradas' }).getByRole('button').filter({ hasText: uf ? new RegExp(`${uf}\\b`) : /França/ }).first().click();
+  // 31/12: a busca do Descobrir é a busca geral (cidades e lugares).
+  await p.locator('#busca-geral').fill(cidade); await p.waitForTimeout(2500);
+  await p.getByRole('list', { name: 'Resultados' }).getByRole('button').filter({ hasText: /Cidade/ }).filter({ hasText: new RegExp(`^${cidade}`) }).first().click();
   await p.waitForTimeout(3000);
   // Feed é o padrão (D-031); cobertura e lista ficam em "Lista e filtros".
   await p.locator('article.postal').first().waitFor({ timeout: 15000 }).catch(() => {});

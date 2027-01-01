@@ -43,7 +43,7 @@ const p = await ctx.newPage(); p.on('dialog', (d) => d.accept());
 await p.goto(URL + `#/viagens/nova?d=${SALVADOR}`); await p.waitForTimeout(3000);
 const ida = await p.evaluate(() => { const d = new Date(Date.now() + 200 * 864e5); return d.toISOString().slice(0, 10); });
 await passo(p, 3); await p.locator('#ida').fill(ida); await passo(p, 5);
-await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForTimeout(9000);
+await p.getByRole('button', { name: /Criar viagem/ }).click(); await p.waitForURL(/#\/viagem\//, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
 const id = p.url().split('/viagem/')[1]?.split('?')[0];
 confere(`viagem criada (${id})`, Boolean(id));
 if (id) {

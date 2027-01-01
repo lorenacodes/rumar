@@ -244,11 +244,16 @@ export function NovaViagem() {
     setCriando(false);
     if (!id) return setErro('Não conseguimos criar a viagem. Confira a internet e tente de novo.');
     apagarRascunho();
+    // 31/12: os "Quero ir" desta cidade já vêm sendo buscados enquanto os gastos entram.
+    const queroIr = queroIrNaCidade(destino.id).catch(() => []);
     // As partes informadas entram no custo da viagem (selo "informado por você").
     if (!sabeTotal) {
-      if (custoPassagem) await adicionarGasto(id, { categoria: 'passagem', descricao: `Passagem ida e volta (${viajantes} ${viajantes === 1 ? 'pessoa' : 'pessoas'})`, valor: custoPassagem });
-      if (custoHosp) await adicionarGasto(id, { categoria: 'hospedagem', descricao: `Hospedagem (${noites} ${noites === 1 ? 'noite' : 'noites'})`, valor: custoHosp });
-      if (custoDia) await adicionarGasto(id, { categoria: 'alimentacao', descricao: `Comida, passeios e transporte (${noites + 1} dias)`, valor: custoDia });
+      // 31/12: os três ao mesmo tempo (em fila somavam ~1,6 s em "Criar viagem").
+      await Promise.all([
+        custoPassagem ? adicionarGasto(id, { categoria: 'passagem', descricao: `Passagem ida e volta (${viajantes} ${viajantes === 1 ? 'pessoa' : 'pessoas'})`, valor: custoPassagem }) : null,
+        custoHosp ? adicionarGasto(id, { categoria: 'hospedagem', descricao: `Hospedagem (${noites} ${noites === 1 ? 'noite' : 'noites'})`, valor: custoHosp }) : null,
+        custoDia ? adicionarGasto(id, { categoria: 'alimentacao', descricao: `Comida, passeios e transporte (${noites + 1} dias)`, valor: custoDia }) : null,
+      ]);
     }
     if (!lugaresNaBase) void pedirCidade(destino.id);
     // "Seguir este roteiro": troca o roteiro automático pelos lugares do roteiro que a pessoa viu.
@@ -257,8 +262,9 @@ export function NovaViagem() {
     // D-155: o que a pessoa tocou no mapinha entra no roteiro.
     // 31/12 (fundadora): os lugares que marcou "Quero ir" nesta cidade entram também.
     const vistos = new Set<string>();
-    const paraLevar = [...tomarPendentes(destino.id), ...(await queroIrNaCidade(destino.id).catch(() => []))]
-      .filter((l) => (!l.place_id || vistos.has(l.place_id) ? false : (vistos.add(l.place_id), true)));
+    // Passeio sem lugar na base (place_id vazio) entra sempre; lugar repetido entra uma vez só.
+    const paraLevar = [...tomarPendentes(destino.id), ...(await queroIr)]
+      .filter((l) => (!l.place_id ? true : vistos.has(l.place_id) ? false : (vistos.add(l.place_id), true)));
     if (paraLevar.length && await colocarNaViagem(id, noites, paraLevar)) return navegar(`/viagem/${id}?aba=roteiro`, { replace: true });
     navegar(`/viagem/${id}`, { replace: true });
   };

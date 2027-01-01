@@ -41,12 +41,16 @@ await p.locator('#cad-nome').fill(`${nome} tela`);
 await p.getByRole('radio', { name: 'Bar' }).click();
 const mapa = p.getByRole('application', { name: /Mapa/ });
 await mapa.waitFor(); await p.waitForTimeout(2500);
+// 31/12: o quadro "Já está no app?" pode empurrar o mapa para baixo da tela; rola até ele antes de tocar.
+await mapa.scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
 const caixa = await mapa.boundingBox();
 await p.mouse.click(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2); await p.waitForTimeout(600);
 confere('tocar no mapa marca o ponto', await p.getByText('Se não, arraste o marcador.').isVisible());
-await botao.click(); await p.waitForTimeout(5000);
-const id = (p.url().match(/lugar\/(usr-[a-z0-9]+)/) ?? [])[1];
-confere('depois de cadastrar abre a ficha do lugar', Boolean(id) && await p.getByText(`${nome} tela`).first().isVisible());
+await botao.click().catch(() => {}); await p.waitForURL(/lugar\/usr-/, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
+// Limpeza mesmo se a tela falhar: acha o lugar de teste pelo nome.
+const id = (p.url().match(/lugar\/(usr-[a-z0-9]+)/) ?? [])[1]
+  ?? (await (await fetch(`${SB}/rest/v1/lugares?select=id&destino_id=eq.${RECIFE}&nome=eq.${encodeURIComponent(`${nome} tela`)}`, { headers: { apikey: PK } })).json())?.[0]?.id;
+confere('depois de cadastrar abre a ficha do lugar', /lugar\/usr-/.test(p.url()) && await p.getByText(`${nome} tela`).first().isVisible());
 confere('a avaliação já vem aberta', await p.locator('#avaliar').waitFor({ timeout: 8000 }).then(() => true, () => false));
 if (id) confere('limpeza: desfaz o cadastro de teste', (await rpc('desfazer_cadastro_lugar', { p_lugar: id })).corpo === true);
 
