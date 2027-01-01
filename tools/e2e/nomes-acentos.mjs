@@ -39,6 +39,11 @@ async function rodada(largura, comConta) {
   await p.screenshot({ path: `${OUT}/nomes-acentos-${largura}${comConta ? '-conta' : ''}.png` });
   await p.locator('#busca-lugar').fill('refeições'); await p.waitForTimeout(3000);
   const itens = await p.locator('main li').allInnerTexts();
+  // 01/01/2027: falhou 3 vezes em bateria com 0 itens (nunca isolado). Sem mudar o critério, guarda a prova do estado.
+  if (!itens.length) {
+    await p.screenshot({ path: `${OUT}/nomes-acentos-zero-${largura}${comConta ? '-conta' : ''}.png` });
+    console.log('     diagnóstico: campo =', JSON.stringify(await p.locator('#busca-lugar').inputValue().catch(() => '(sem campo)')), '| endereço =', p.url());
+  }
   confere(`"refeições" acha restaurantes, todos com acento (${itens.length})`, itens.length > 0 && !itens.some((t) => /Refeicoes/.test(t)));
   confere('sem erro no console', erros.length === 0);
   if (erros.length) console.log('     ', erros.join(' | '));

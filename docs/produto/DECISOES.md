@@ -2086,3 +2086,27 @@ O D-189 tratava o sintoma. A `busca_geral` levava 1,2 s em média e até 5,3 s p
 - **Resultado**: 12 termos pela API entre 0,23 e 0,52 s com a rede (antes, "Gramado" 3,4 s e erro 500). Teste de
   regressão: `tools/e2e/busca-rapida.mjs`. A nova tentativa do D-189 fica como rede de segurança.
 - Para medir, a extensão `pgstattuple` foi criada e retirada na mesma hora (só leitura).
+
+## D-192 — Globo das cidades com índice; Descobrir sem busca repetida (01/01/2027)
+- **`globo_cidades`** (globo da nova viagem e do início) levava 0,9 s com tudo em memória e passava de 3 s (limite
+  do anônimo) com o banco ocupado: 500 nos testes `limite-do-dia` e `hospedagem-perto`. Lia as 154 mil linhas de
+  `lugares` para escolher uma capa por cidade entre 3.854 candidatas. Índice parcial `lugares_capa_globo` na ordem da
+  escolha (680 KB, criado com `concurrently`, só acrescenta): 904 ms -> 118 ms. Desfazer: `drop index lugares_capa_globo`.
+- **Descobrir com conta**: a lista dependia de `salvos` e `preferencias` mesmo quando não os usava; cada vez que
+  chegavam do banco a mesma busca ia de novo (até 18 pedidos iguais na primeira abertura, resultado 3 a 6 s depois).
+  Agora só a aba "Salvos" depende de salvos e só o "Para você" sem busca depende das preferências. Medido: 1 pedido,
+  resultado em 1 s, em 8 rodadas com conta.
+- **Ainda aberto**: `nomes-acentos` falhou 3 vezes em bateria com 0 itens na rodada com conta, e o pedido da busca nem
+  saiu; nunca falhou isolado (11 rodadas). Causa não provada. O teste guarda print e o valor do campo se falhar de novo.
+
+## D-193 — Testes sem e-mail real, sem arquivo e sem viagem sobrando (01/01/2027)
+- `cadastro.mjs` mandava um e-mail de confirmação de verdade a cada rodada (passo "e-mail que não existe"). Agora a
+  resposta do cadastro é simulada no navegador e o teste confere a mensagem; nada sai do app.
+- `criar-conta.mjs` não cria mais `teste.vazada.*` enquanto U.2 estiver desligado (reprova de propósito).
+- Quem limpava foto pela API esquecia a miniatura: `feed-viagens`, `amigos`, `perfil-vitrine` e `ataque` (o app gera
+  a miniatura quando a dona vê a foto sem ela). Medido depois: 0 arquivos novos soltos.
+- `cidades.mjs` criava uma viagem para Salvador a cada execução e não apagava; agora apaga no fim.
+- Fica sem limpar (só moderador apaga): as denúncias que o `feed-viagens` cria. São 146, todas de contas de teste e de
+  fotos que já não existem. Apagar uma foto não apaga as denúncias dela (proposta em U.5 (d)).
+- Confirmado: a nova tentativa de leitura (D-189) só vale para GET/HEAD e para as 53 funções da lista `SO_LEITURA`;
+  nenhuma delas grava (conferido no banco: nenhuma volátil, nenhuma com insert/update/delete).

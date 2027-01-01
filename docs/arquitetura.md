@@ -195,3 +195,10 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   medir como `anon` (`set local role anon; explain analyze ...`). Ela precisa filtrar sozinha o que a regra filtraria.
   Índices GIN de busca com `gin_pending_list_limit = 512`.
 - Fotos: apagar sempre com `comMini(caminhos)` (`lib/miniatura.ts`), para levar a miniatura junto (D-190).
+  Vale também para testes que limpam pela API: o app gera a miniatura quando a dona vê uma foto sem ela (D-193).
+- Repetição só em leitura: `eEscrita` (`lib/emVoo.ts`). Função nova na lista `SO_LEITURA` precisa ser `stable` e não
+  gravar nada, senão a nova tentativa repetiria a gravação.
+- Consultas que rodam em toda abertura (globo, destaques, feed) devem ter índice para o filtro e a ordem usados:
+  com o banco ocupado, 1 s vira mais de 3 s e o anônimo recebe 500 (D-192, `lugares_capa_globo`).
+- Efeitos de lista (ex.: Descobrir) só dependem do que usam: dado do perfil que chega depois (salvos, preferências)
+  refaz a busca inteira se estiver nas dependências (D-192).

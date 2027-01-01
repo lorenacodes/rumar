@@ -18,7 +18,7 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 | # | O que | Por que depende de você | Urgência | Detalhe |
 |---|---|---|---|---|
 | U.2 | Ligar a proteção contra senhas vazadas no Supabase (2 min) | Só você entra no painel do Supabase | Urgente (o teste `criar-conta` reprova até ligar) | U.2 abaixo |
-| V.1 | Autorizar apagar 17 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` com o U.2 desligado; desde 01/01/2027 o teste não cria mais) | Apagar dados é irreversível | Pode esperar | abaixo |
+| V.1 | Autorizar apagar 17 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` com o U.2 desligado; desde 01/01/2027 o teste não cria mais) e a conta não confirmada `e2e.teste@dominio-que-nao-existe-bovair.com.br` (o teste de cadastro criava e mandava e-mail; parou em 01/01/2027) | Apagar dados é irreversível | Pode esperar | abaixo |
 | U.5 | Limpezas no banco: 43 arquivos soltos (42 de teste, 1 real), regra da foto trocada e fotos de participantes quando a dona apaga a viagem | Apagar dados / regra no banco | Importante | U.5 abaixo |
 | D.1 | Início sem conta com caminho para o Descobrir (hoje quem não tem conta só vê o baralho) | Muda o fluxo do produto | Importante | recomendação no relatório de 01/01/2027 |
 | T.1 | Teste de usabilidade com pessoas reais (5 a 8 pessoas, 20 min cada) | Precisa de pessoas e do seu contato | Importante | 0.8 e `docs/TESTADORES.md` |
@@ -42,6 +42,12 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
       (c) Novo (01/01/2027): quando a dona apaga a viagem, as fotos que outros participantes puseram no álbum ficam
       guardadas (a regra só deixa cada um apagar as próprias). Proposta: uma função no servidor que apaga os arquivos
       das fotos quando a viagem é apagada (grátis; mexe em produção, por isso espero o "pode").
+      Como seria, com segurança: uma Edge Function com a chave de serviço (fica só no servidor), chamada pelo app
+      depois que a dona confirma. Ela confere que quem chama é a dona, lê os caminhos das fotos da viagem (de todos)
+      antes de apagar e remove foto e miniatura de cada um. Nada muda para quem não é dona; sem custo no plano atual.
+      (d) Novo (01/01/2027): apagar uma foto não apaga as denúncias dela. Hoje há 146 denúncias soltas, todas de
+      contas de teste. Proposta: apagar as 146 junto com o V.1 e um gatilho no banco que apaga as denúncias da foto
+      quando ela é apagada.
 - [ ] **U.2 Religar a proteção contra senhas vazadas (30/12, 2 min, grátis no plano Pro).** O Supabase avisa que está
       desligada; antes o app recusava senha vazada, hoje aceita. Onde: painel do Supabase → Authentication →
       Sign In / Providers → Email → "Prevent use of leaked passwords" → ligar e salvar. Me avise que eu rodo o teste.

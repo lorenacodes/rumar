@@ -8,6 +8,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { passo } from './lib/passos.mjs';
+import { apagarViagem } from './apagar.mjs';
 const todasCidades = async (p) => { await p.waitForTimeout(2500); if (/[?&]d=/.test(p.url())) { await p.evaluate(() => { location.hash = '#/descobrir'; }); await p.waitForTimeout(2000); } }; // conta em viagem hoje abre na cidade da viagem; volta ao mural geral
 const OUT = process.env.E2E_OUT ?? 'tools/e2e/out';
 mkdirSync(OUT, { recursive: true });
@@ -126,6 +127,8 @@ await p.getByRole('tab', { name: 'Mapa' }).click(); await p.waitForTimeout(4500)
 confere('mapa do roteiro', (await p.locator('.maplibregl-marker').count()) > 0 || (await p.locator('.mapa-google iframe').count()) > 0);
 await foto('salvador-mapa');
 const id = p.url().split('/viagem/')[1]?.split('?')[0];
+// 01/01/2027: a viagem de teste sai no fim (antes ficava uma nova a cada execução).
+confere('viagem de teste apagada no fim', await apagarViagem(p, id));
 console.log('\nResumo:\n ' + resumo.join('\n '));
 console.log('— Erros:', erros.length ? erros : 'nenhum');
 console.log('VIAGEM', id);
