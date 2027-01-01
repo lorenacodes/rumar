@@ -114,7 +114,7 @@ await design.route('**/*', (route) => {
   return route.abort();
 });
 await design.goto('file://' + DESIGN);
-await design.addStyleTag({ content: "*:not(svg):not(path) { font-family: 'Inter', sans-serif !important; }" });
+await design.addStyleTag({ content: "*:not(svg):not(path) { font-family: 'Inter', 'Liberation Sans', sans-serif !important; }" });
 await design.evaluate(() => document.fonts.ready);
 // Nomes trocados com aprovação da fundadora (D-013, D-156 e D-172 voalar, D-016 aba Perfil): o design
 // é comparado já com os nomes novos, para a troca não contar como diferença.
