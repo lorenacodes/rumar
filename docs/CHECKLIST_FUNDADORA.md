@@ -10,6 +10,14 @@
 
 ## URGENTE
 
+- [ ] **U.3 Testar num Android de verdade (31/12, 1 a 2 h, grátis).** Nenhum teste foi feito em aparelho real ainda.
+      A lista pronta, em ordem, está em `docs/TESTES_ANDROID.md` (abrir, baralho, sem internet, foto grande, voltar).
+      Melhor num celular simples (2 a 3 GB). Me mande o modelo e o que falhou que eu corrijo.
+- [ ] **U.5 Autorizar duas limpezas no banco (31/12, decisão, grátis).**
+      (a) Apagar 27 arquivos de álbum soltos (fotos sem registro, ninguém vê; 26 de contas de teste e 1 de uma conta
+      real). É irreversível, por isso espero o seu "pode".
+      (b) Fechar uma brecha pequena: quem enviou uma foto pode apagá-la e subir outra com o mesmo nome, e a nova
+      herda o "aprovada". A correção é uma regra no banco (não deixa apagar o arquivo enquanto a foto existe).
 - [ ] **U.2 Religar a proteção contra senhas vazadas (30/12, 2 min, grátis no plano Pro).** O Supabase avisa que está
       desligada; antes o app recusava senha vazada, hoje aceita. Onde: painel do Supabase → Authentication →
       Sign In / Providers → Email → "Prevent use of leaked passwords" → ligar e salvar. Me avise que eu rodo o teste.
@@ -198,6 +206,22 @@
       Settings → Access Tokens → New token (tipo **Read**) → GitHub do repositório → Settings → Secrets and
       variables → Actions → New secret `HF_TOKEN`. Me avise; eu rodo a importação do Recife.
 
+- [ ] **5.5 Ligar a publicação de funções pelo GitHub (grátis, ~10 min, quando puder)** — atualizado 01/01/2027.
+      Para que serve: publicar funções do servidor direto do repositório, sem ninguém colar código no painel. O
+      roteiro confere os tipos antes, pede a sua aprovação e testa depois. Não é urgente: a correção do importador
+      já está no ar e a coleta funciona; isto vale para as próximas mudanças.
+      Passo 1 (GitHub → repositório rumar → Settings → Environments → New environment): nome `supabase-producao`.
+        - "Required reviewers": marque você. Sem o seu clique, a chave não é usada.
+        - "Deployment branches and tags": "Selected branches" → `main`.
+      Passo 2 (supabase.com → avatar → Account preferences → Access Tokens → Generate new token): nome
+        `github-publicar-funcoes`; se o painel oferecer validade, escolha a menor que servir (ex.: 90 dias).
+        Copie o valor uma vez só.
+      Passo 3 (no mesmo ambiente `supabase-producao` → Environment secrets → Add secret): nome
+        `SUPABASE_ACCESS_TOKEN`, valor = o token. Não salve em "Repository secrets", só no ambiente.
+      Cuidado: esse token dá acesso à conta inteira do Supabase (o Supabase não tem token só de um projeto).
+        Nunca cole no chat nem em arquivo. Se vazar: Access Tokens → Revoke, e gere outro.
+      Depois, me avise: eu rodo uma publicação de teste de uma função que não mexe em dados e confiro.
+
 ## 6. Limpeza no painel do Supabase (5 min)
 
 - [ ] **6.1 Apagar a função antiga `sonda-lugares`** (Edge Functions; está desligada, só ocupa lugar).
@@ -259,6 +283,8 @@
 - **Senha das contas de teste:** fica fora do repositório. Numa conversa nova, eu gero outra se precisar rodar os testes.
 
 ## Já feito
+- [x] **U.4 (01/01/2027)** Aprovou as 12 telas como referência do teste de aparência. Gravadas; as 4 que só falham no CI
+      (7.3, 28.7, 5.9, 5.10): causa achada (letras desenhadas diferente no CI) e corrigida no teste; passam contra o design. CI verde.
 
 - [x] 0.2 Autorizado redefinir a senha das contas de teste sempre que sumir na troca de ambiente (10/12). Só o hash vai ao banco; só as 5 contas e2e.*.
 - [x] 0.1 Autorizada a nova senha das contas de teste (09/12). Feita só para as 5 contas e2e.*; login conferido.
@@ -299,3 +325,6 @@
   limitado a 1 por segundo, sem custo). Decidir se libero o endereço nominatim.openstreetmap.org no ambiente.
   Andamento dos selos: 26 lugares em 6 de 208 cidades.
 - [ ] (29/12, opcional) Apagar no painel do Supabase (Storage, balde `fotos-viagem`) o arquivo órfão `a07eb0d4-…/e579f5ca-…_9aaaa3ef-….jpg`: a foto duplicada do álbum já saiu do banco; o arquivo (~200 KB) não aparece em lugar nenhum, só ocupa espaço. O banco não deixa apagar por SQL.
+- [x] U.6 (31/12) Juntar 3 lugares repetidos: Arena Fonte Nova → wd-q6499360; Ilha dos Frades → wd-q20056100;
+  Olinda Art & Grill vazio desativado (fica o usr-e637…). Avaliações, fotos e salvos movidos; arquivos intactos.
+  Para desfazer: os ids antigos (usr-3e11…, usr-b6f7…, usr-8fbc…) seguem no banco com ativo=false.

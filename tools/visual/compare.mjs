@@ -10,6 +10,12 @@
  * - O app é servido a partir de apps/app/dist-dev-telas, na rota #/dev/telas/<id>.
  * - Limite: 2% de pixels diferentes por tela (docs/ESPECIFICACAO.md, seção 1).
  * - Saída: tools/visual/out/<id>-design.png, -app.png, -diff.png e resumo.md.
+ *
+ * 01/01/2027 (U.4): tela que mudou por decisão da fundadora depois do design (ex.: linha acima do título tirada
+ * pelo "pouco texto") pode ser comparada com uma referência aprovada, tela por tela:
+ *   - tools/visual/aprovadas.json lista o id, a decisão e a data (só entra com o "pode" dela);
+ *   - node tools/visual/compare.mjs --ids <id> --gravar-aprovadas grava a tela atual como referência;
+ *   - as demais continuam comparadas com o design. Mesmo limite de 2% para todas.
  */
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -31,6 +37,11 @@ const H = 844;
 
 const args = process.argv.slice(2);
 const argIds = args.includes('--ids') ? args[args.indexOf('--ids') + 1]?.split(',') : null;
+const GRAVAR = args.includes('--gravar-aprovadas');
+const DIR_APROVADAS = join(ROOT, 'tools/visual/aprovadas');
+const LISTA_APROVADAS = join(ROOT, 'tools/visual/aprovadas.json');
+/** id -> motivo (decisão da fundadora). */
+const APROVADAS = new Map(existsSync(LISTA_APROVADAS) ? JSON.parse(readFileSync(LISTA_APROVADAS, 'utf8')).telas.map((t) => [t.id, t]) : []);
 
 if (!existsSync(DIST)) {
   console.error(`Build não encontrado em ${DIST}. Rode: npm run build:dev-telas --workspace @rumar/app`);
@@ -58,7 +69,9 @@ function serve() {
 
 /** CSS @font-face equivalente ao link do Google Fonts, apontando para os arquivos locais. */
 function fontCss(base) {
-  const files = ['lexend-exa/500.css', 'lexend-exa/600.css', 'open-sans/400.css', 'open-sans/500.css', 'open-sans/600.css'];
+  // D-173 (28/12, fundadora): o app é todo em Inter. O design é comparado na mesma fonte, como já acontece com os
+  // nomes trocados (D-013/D-156/D-172) e os emojis (D-037): igual com igual, mesmo limite de 2%.
+  const files = ['inter/400.css', 'inter/500.css', 'inter/600.css', 'inter/700.css'];
   return files
     .map((f) => {
       const pkg = f.split('/')[0];
@@ -73,6 +86,14 @@ function diffRatio(a, b, diffPath) {
   const diff = new PNG({ width: W, height: H });
   const n = pixelmatch(imgA.data, imgB.data, diff.data, W, H, { threshold: 0.1 });
   writeFileSync(diffPath, PNG.sync.write(diff));
+  // Onde estão as diferenças (faixas de 40 px com pixels diferentes): ajuda a achar a causa pelo log do CI.
+  const faixas = [];
+  for (let y0 = 0; y0 < H; y0 += 40) {
+    let c = 0;
+    for (let y = y0; y < Math.min(H, y0 + 40); y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (diff.data[i] === 255 && diff.data[i + 1] === 0 && diff.data[i + 2] === 0) c++; }
+    if (c > 50) faixas.push(`${y0}-${y0 + 40}:${c}`);
+  }
+  diffRatio.faixas = faixas.join(' ');
   return n / (W * H);
 }
 
@@ -80,7 +101,9 @@ const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch();
+// Letras desenhadas do mesmo jeito em qualquer máquina (sem "hinting"): antes, o CI desenhava o texto um pouco
+// diferente deste ambiente e telas iguais davam 2 a 3% (7.3, 28.7, 5.9, 5.10; e as aprovadas, gravadas fora do CI).
+const browser = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', '--disable-font-subpixel-positioning'] });
 const ctxDesign = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 1968, height: 1200 } });
 const ctxApp = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: W, height: H } });
 
@@ -101,15 +124,17 @@ await design.route('**/*', (route) => {
   return route.abort();
 });
 await design.goto('file://' + DESIGN);
+await design.addStyleTag({ content: "*:not(svg):not(path) { font-family: 'Inter', sans-serif !important; }" });
 await design.evaluate(() => document.fonts.ready);
-// Nomes trocados com aprovação da fundadora (D-013 e D-156 Voalá, D-016 aba Perfil): o design
+// Nomes trocados com aprovação da fundadora (D-013, D-156 e D-172 voalar, D-016 aba Perfil): o design
 // é comparado já com os nomes novos, para a troca não contar como diferença.
 await design.evaluate(() => {
   const andar = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = andar.nextNode(); n; n = andar.nextNode()) {
     n.nodeValue = n.nodeValue
-      .replace(/\bRumar\b/g, 'Voalá')
-      .replace(/\brumar\b/g, 'voalá')
+      // D-172 (28/12): o nome passou a ser voalar (antes Voalá, D-156).
+      .replace(/\bRumar\b/g, 'Voalar')
+      .replace(/\brumar\b/g, 'voalar')
       // Aba "Passaporte" virou "Perfil" (D-016): só na barra de abas e nas trilhas.
       .replace(/^Passaporte · /, 'Perfil · ')
       .replace('ficam no seu Passaporte', 'ficam no seu Perfil');
@@ -157,19 +182,38 @@ for (const id of ids) {
       if (/[\u2713\u2708\u2661\u2715\u2315\u2197]/.test(t)) n.nodeValue = t.replace(/\u2713 ?/g, '').replace(/\u2708/g, '→').replace(/\u2661 ?/g, '').replace(/\u2315/g, '').replace(/\u2715/g, '×').replace(/ ?\u2197/g, '');
     }
   });
-  const pngDesign = await el.screenshot();
+  const aprovada = APROVADAS.has(id);
+  const pngDesignAntigo = aprovada || GRAVAR ? null : await el.screenshot();
 
   await app.goto(`${base}/#/dev/telas/${id}`);
   await app.locator(`[data-dev-tela="${id}"]`).waitFor();
   await app.evaluate(() => document.fonts.ready);
   const pngApp = await app.screenshot({ clip: { x: 0, y: 0, width: W, height: H } });
 
+  if (GRAVAR) {
+    if (!aprovada) {
+      linhas.push(`| ${id} | — | não está em aprovadas.json (precisa do "pode" da fundadora) |`);
+      falhas++;
+      continue;
+    }
+    mkdirSync(DIR_APROVADAS, { recursive: true });
+    writeFileSync(join(DIR_APROVADAS, `${id}.png`), pngApp);
+    linhas.push(`| ${id} | — | referência gravada |`);
+    continue;
+  }
+  const arqAprovada = join(DIR_APROVADAS, `${id}.png`);
+  if (aprovada && !existsSync(arqAprovada)) {
+    linhas.push(`| ${id} | — | sem referência aprovada |`);
+    falhas++;
+    continue;
+  }
+  const pngDesign = aprovada ? readFileSync(arqAprovada) : pngDesignAntigo;
   writeFileSync(join(OUT, `${id}-design.png`), pngDesign);
   writeFileSync(join(OUT, `${id}-app.png`), pngApp);
   const ratio = diffRatio(pngDesign, pngApp, join(OUT, `${id}-diff.png`));
   const ok = ratio <= LIMITE;
-  if (!ok) falhas++;
-  linhas.push(`| ${id} | ${(ratio * 100).toFixed(2)}% | ${ok ? 'ok' : 'acima do limite'} |`);
+  if (!ok) { falhas++; console.error(`${id} diferenças por faixa (y: pixels): ${diffRatio.faixas}`); }
+  linhas.push(`| ${id} | ${(ratio * 100).toFixed(2)}% | ${ok ? 'ok' : 'acima do limite'}${aprovada ? ' (referência aprovada)' : ''} |`);
 }
 
 await browser.close();

@@ -30,7 +30,7 @@ if (ETAPA === '1') {
   confere('avaliar abre o formulário com foto', await t.locator('#avaliar input[type=file]').count() >= 1);
   await t.getByRole('radio', { name: '5 de 5' }).click();
   await t.locator('#avaliar input[type=file]').setInputFiles('apps/app/public/fotos/destaque-sao-paulo.jpg'); await t.waitForTimeout(800);
-  await t.getByLabel(/São minhas/).check();
+
   await t.getByLabel('Comentário').fill('Teste automático (apagar)');
   await t.screenshot({ path: `${OUT}/01-formulario.png`, fullPage: true });
   await t.getByRole('button', { name: /^Publicar$/ }).click(); await t.waitForTimeout(6000);

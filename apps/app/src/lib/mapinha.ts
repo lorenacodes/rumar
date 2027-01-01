@@ -4,11 +4,12 @@ import { assinarComMini } from './miniatura';
  * Vale para qualquer destino: os lugares vêm da RPC `mapinha_da_cidade` (famosos, pouco conhecidos e grátis).
  */
 import { supabase } from './supabase';
-import { adicionarItem, eu, listarViagens, type Viagem } from './viagens';
+import { eu, listarViagens, registrar, type Viagem } from './viagens';
 import { meusFavoritos } from './social';
 import { destinoPorId, destinoPorNome, type Destino } from './lugares';
 import { hojeLocal } from './datas';
 import { md5 } from './md5';
+import { useViajante } from '../state/viajante';
 
 export type TipoMapinha = 'viajantes' | 'famoso' | 'praia' | 'escondido' | 'noite' | 'gratis';
 export interface LugarMapinha {
@@ -140,21 +141,51 @@ export function tomarPendentes(destinoId: string): Pendentes['lugares'] {
 
 /** Põe os escolhidos no roteiro, um por dia (à tarde), sem repetir o que já está lá. Devolve quantos entraram. */
 export async function colocarNaViagem(tripId: string, noites: number, lugares: Pick<LugarMapinha, 'place_id' | 'nome'>[]): Promise<number> {
-  const { data: ja } = await supabase.from('trip_items').select('place_id').eq('trip_id', tripId);
-  const tem = new Set(((ja ?? []) as { place_id: string }[]).map((i) => i.place_id));
+  // 31/12: tudo num pedido só (antes, 3 pedidos em fila por lugar deixavam "Criar viagem" com ~9 s).
+  const [{ data: ja }, uid] = await Promise.all([supabase.from('trip_items').select('place_id, dia, ordem').eq('trip_id', tripId), eu()]);
+  const itens = (ja ?? []) as { place_id: string; dia: number; ordem: number }[];
+  const tem = new Set(itens.map((i) => i.place_id));
+  const ultima = new Map<number, number>();
+  for (const i of itens) ultima.set(i.dia, Math.max(ultima.get(i.dia) ?? -1, i.ordem ?? -1));
   const dias = Math.max(1, noites + 1);
-  const uid = await eu();
-  let n = 0;
-  for (const [k, l] of lugares.entries()) {
+  let jaEstavam = 0;
+  const novos = lugares.flatMap((l, k) => {
     const dia = (k % dias) + 1;
-    if (l.place_id) {
-      if (tem.has(l.place_id)) { n++; continue; }
-      if (await adicionarItem(tripId, l.place_id, dia, 'afternoon')) n++;
-    } else {
-      // Passeio sem lugar na base (ex.: tour da prefeitura): entra com o nome.
-      const { error } = await supabase.from('trip_items').insert({ trip_id: tripId, dia, periodo: 'afternoon', ordem: 900 + k, place_id: `livre-${crypto.randomUUID()}`, nome_livre: l.nome.slice(0, 80), adicionado_por: uid, situacao: 'confirmado' });
-      if (!error) n++;
-    }
-  }
-  return n;
+    if (l.place_id && tem.has(l.place_id)) { jaEstavam++; return []; }
+    const ordem = (ultima.get(dia) ?? -1) + 1; ultima.set(dia, ordem);
+    // Passeio sem lugar na base (ex.: tour da prefeitura) entra com o nome.
+    return [l.place_id
+      ? { trip_id: tripId, dia, periodo: 'afternoon', ordem, place_id: l.place_id, nome_livre: null, adicionado_por: uid, situacao: 'confirmado' }
+      : { trip_id: tripId, dia, periodo: 'afternoon', ordem: 900 + k, place_id: `livre-${crypto.randomUUID()}`, nome_livre: l.nome.slice(0, 80), adicionado_por: uid, situacao: 'confirmado' }];
+  });
+  if (!novos.length) return jaEstavam;
+  const { error } = await supabase.from('trip_items').insert(novos);
+  if (error) return jaEstavam;
+  const nomes = lugares.filter((l) => !l.place_id || !tem.has(l.place_id)).map((l) => l.nome).filter(Boolean);
+  await registrar(tripId, novos.length === 1 && nomes[0] ? `Adicionou ${nomes[0]} ao roteiro.` : `Adicionou ${novos.length} lugares ao roteiro.`);
+  return jaEstavam + novos.length;
+}
+
+/** Sem apagar: o que a pessoa tocou no "+" da cidade (para mostrar na lista de salvos antes de criar a viagem). */
+export function verPendentes(destinoId: string): Pendentes['lugares'] {
+  try {
+    const p = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Pendentes | null;
+    return p && p.destinoId === destinoId && Date.now() - p.em <= 30 * 86400000 ? p.lugares : [];
+  } catch { return []; }
+}
+
+export type SalvoDaCidade = { place_id: string; nome: string; foto: string | null };
+/**
+ * Lugares que a pessoa marcou "Quero ir" numa cidade (31/12). 01/01/2027: também sem conta (os salvos do aparelho)
+ * e com a foto, para a lista "Salvos nesta cidade" no resumo da viagem e na aba Roteiro (a pessoa escolhe quais entram).
+ */
+export async function queroIrNaCidade(destinoId: string): Promise<SalvoDaCidade[]> {
+  const { data: s } = await supabase.auth.getSession();
+  const uid = s.session?.user.id;
+  const doAparelho = useViajante.getState().salvos;
+  const doBanco = uid ? (((await supabase.from('saved_places').select('place_id').eq('user_id', uid).limit(500)).data ?? []) as { place_id: string }[]).map((x) => x.place_id) : [];
+  const ids = [...new Set([...doBanco, ...doAparelho])].filter((x) => !x.startsWith('livre-'));
+  if (!ids.length) return [];
+  const { data } = await supabase.from('lugares').select('id, nome, foto').eq('destino_id', destinoId).in('id', ids.slice(0, 400));
+  return ((data ?? []) as { id: string; nome: string; foto: string | null }[]).map((l) => ({ place_id: l.id, nome: l.nome, foto: l.foto }));
 }

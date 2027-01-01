@@ -8,47 +8,34 @@ const NOME_UF: Record<string, string> = {
   PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina',
   SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins',
 };
-const sem = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /**
- * Explorar cidades do Brasil (D-084), compacto: busca + estado numa linha, tipos numa fileira.
- * A lista só aparece quando a pessoa busca ou filtra, para não empurrar as recomendações para baixo.
+ * Explorar cidades do Brasil (D-084): estado e tipos numa fileira só. A busca por nome é a barra do Descobrir
+ * (31/12: uma busca só). A lista só aparece quando a pessoa filtra.
  */
 export function ExplorarCidades({ aoEscolher }: { aoEscolher: (d: Destino) => void }) {
-  const [termo, setTermo] = useState('');
   const [uf, setUf] = useState<string | null>(null);
   const [tipo, setTipo] = useState<string | null>(null);
   const [lista, setLista] = useState<Destino[] | null>(null);
   const [todas, setTodas] = useState(false);
-  // Digitar o nome de um estado ("Bahia", "pernambuco") filtra pelo estado.
-  const ufDoTermo = UFS.find((u) => termo.trim().length >= 4 && sem(NOME_UF[u]!) === sem(termo.trim()));
-  const ativo = !!(termo.trim() || uf || tipo);
+  const ativo = !!(uf || tipo);
   useEffect(() => {
     setTodas(false);
     if (!ativo) { setLista(null); return; }
-    const t = setTimeout(() => void explorarCidades({ uf: uf ?? ufDoTermo ?? null, tipo, termo: ufDoTermo ? '' : termo }).then(setLista), 250);
+    const t = setTimeout(() => void explorarCidades({ uf, tipo }).then(setLista), 250);
     return () => clearTimeout(t);
-  }, [termo, uf, tipo, ufDoTermo, ativo]);
+  }, [uf, tipo, ativo]);
   const chip = (on: boolean) => ({ flex: 'none', height: '36px', padding: '0 14px', borderRadius: '18px', whiteSpace: 'nowrap', font: `${on ? 600 : 500} 14px 'Inter'`, ...(on ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)' }) }) as const;
   const mostrar = lista ? (todas ? lista.slice(0, 24) : lista.slice(0, 5)) : [];
   return (
     <section aria-label="Explorar cidades" style={{ marginTop: '16px' }}>
       <h2 style={{ margin: 0, font: "600 17px 'Inter'", letterSpacing: '-0.02em' }}>Explorar cidades</h2>
-      <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-        <span style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--texto-sec)' }}><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          <label htmlFor="busca-cidade" className="visualmente-oculto">Buscar cidade ou estado</label>
-          <input id="busca-cidade" className="r-input busca-com-icone" type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Cidade ou estado"
-            style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: '46px', padding: '0 14px 0 40px', borderRadius: '23px', font: "500 16px 'Inter'", background: 'var(--cartao-2)', border: 0 }} />
-        </span>
+      <div role="group" aria-label="Tipo de viagem" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '8px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
         <label htmlFor="estado-cidade" className="visualmente-oculto">Estado</label>
-        <select id="estado-cidade" value={uf ?? ''} onChange={(e) => setUf(e.target.value || null)}
-          style={{ flex: 'none', minHeight: '46px', maxWidth: '112px', padding: '0 12px', borderRadius: '23px', border: 0, font: `${uf ? 600 : 500} 15px 'Inter'`, ...(uf ? { background: 'var(--fundo-escuro)', color: '#fff' } : { background: 'var(--cartao-2)', color: 'var(--texto)' }) }}>
+        <select id="estado-cidade" className={`ec-estado${uf ? ' on' : ''}`} value={uf ?? ''} onChange={(e) => setUf(e.target.value || null)}>
           <option value="">Estado</option>
           {UFS.map((u) => <option key={u} value={u}>{NOME_UF[u]}</option>)}
         </select>
-      </div>
-      <div role="group" aria-label="Tipo de viagem" className="fileira-chips" style={{ display: 'flex', gap: '6px', overflowX: 'auto', margin: '8px -20px 0', padding: '0 20px 2px', scrollbarWidth: 'none' }}>
         {Object.entries(TIPOS_CIDADE).map(([id, nome]) => <button key={id} type="button" className="r-btn" aria-pressed={tipo === id} onClick={() => setTipo(tipo === id ? null : id)} style={chip(tipo === id)}>{nome}</button>)}
       </div>
       {lista === null ? null : !lista.length ? <p style={{ fontSize: '15px', color: 'var(--texto-sec)', margin: '8px 0 0' }}>Nenhuma cidade com esses filtros.</p> : (

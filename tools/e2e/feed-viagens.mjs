@@ -16,7 +16,6 @@ await t.goto(URL + '#/viagens/ja-fiz'); await t.waitForTimeout(2000);
 await t.locator('#busca-destino-geral').fill('Olinda'); await t.waitForTimeout(2500);
 await t.locator('ul[aria-label="Cidades encontradas"] button').first().click(); await t.waitForTimeout(500);
 await t.getByRole('radio', { name: 'Evento' }).click(); await t.getByLabel('Qual evento?').fill('Carnaval teste');
-await t.getByRole('radio', { name: 'Todos' }).click();
 await t.getByRole('button', { name: 'Salvar viagem' }).click(); await t.waitForTimeout(5000);
 // 29/12: foto da viagem entra pela avaliação do lugar.
 await t.getByRole('button', { name: 'Postar fotos' }).click();
@@ -26,7 +25,6 @@ const lugarDoTeste = t.url();
 const viagemDoTempo = await t.evaluate(() => new URLSearchParams(location.hash.split('?')[1]?.split('#')[0] ?? '').get('viagem'));
 await t.getByRole('radio', { name: '5 de 5' }).click();
 await t.getByLabel('Escolher fotos ou vídeos').setInputFiles(['tools/e2e/foto-teste.jpg', 'tools/e2e/foto-teste.jpg']);
-await t.getByLabel(/São minhas/).check();
 await t.getByRole('button', { name: 'Publicar' }).click(); await t.waitForTimeout(8000);
 confere('foto postada pela avaliação', (await t.getByRole('region', { name: 'Avaliações' }).locator('li img').count()) >= 2);
 await t.goto(URL + `#/viagem/${viagemDoTempo}`); await t.waitForTimeout(5000);

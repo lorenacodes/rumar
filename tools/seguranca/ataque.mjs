@@ -72,6 +72,31 @@ const baixa = await fetch(`${URL}/storage/v1/object/authenticated/fotos-viagem/$
 ok('Bia NÃO baixa a foto da viagem privada da Ana', baixa.status >= 400);
 const assina = await fetch(`${URL}/storage/v1/object/sign/fotos-viagem/${caminho}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${bia.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
 ok('Bia NÃO gera link da foto privada da Ana', assina.status >= 400);
+// 31/12: miniaturas (.mini.jpg) seguem a regra da original. A Ana sobe a mini da foto privada e uma foto
+// solta (sem linha aprovada) com mini; a Bia e quem está sem conta não leem nenhuma.
+{
+  const jpg = new Uint8Array([255, 216, 255, 217]);
+  const miniPriv = caminho.replace(/\.jpg$/, '.mini.jpg');
+  const solta = `${ana.id}/22222222-2222-2222-2222-222222222222.jpg`, miniSolta = solta.replace(/\.jpg$/, '.mini.jpg');
+  const sobe = (balde, c) => fetch(`${URL}/storage/v1/object/${balde}/${c}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${ana.token}`, 'Content-Type': 'image/jpeg' }, body: jpg });
+  const st = [await sobe('fotos-viagem', miniPriv), await sobe('fotos-enviadas', solta), await sobe('fotos-enviadas', miniSolta)].map((r) => r.status);
+  ok(`Ana sobe a miniatura da própria foto (${st})`, st.every((x) => x < 300));
+  const ler = (balde, c, t) => fetch(`${URL}/storage/v1/object/authenticated/${balde}/${c}`, { headers: { apikey: KEY, Authorization: `Bearer ${t ?? KEY}` } });
+  const assinar = (balde, c, t) => fetch(`${URL}/storage/v1/object/sign/${balde}/${c}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${t ?? KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
+  ok('Ana lê a própria miniatura', (await ler('fotos-viagem', miniPriv, ana.token)).status === 200);
+  ok('Bia NÃO baixa a miniatura da foto privada da Ana', (await ler('fotos-viagem', miniPriv, bia.token)).status >= 400);
+  ok('Bia NÃO assina a miniatura da foto privada da Ana', (await assinar('fotos-viagem', miniPriv, bia.token)).status >= 400);
+  ok('sem conta NÃO baixa a miniatura da foto privada', (await ler('fotos-viagem', miniPriv)).status >= 400);
+  ok('sem conta NÃO assina a miniatura da foto privada', (await assinar('fotos-viagem', miniPriv)).status >= 400);
+  ok('Bia NÃO baixa miniatura de foto sem aprovação', (await ler('fotos-enviadas', miniSolta, bia.token)).status >= 400);
+  ok('sem conta NÃO baixa miniatura de foto sem aprovação', (await ler('fotos-enviadas', miniSolta)).status >= 400);
+  ok('sem conta NÃO baixa foto sem aprovação', (await ler('fotos-enviadas', solta)).status >= 400);
+  const l = await (await fetch(`${URL}/storage/v1/object/list/fotos-enviadas`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${bia.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: `${ana.id}/` }) })).json().catch(() => []);
+  ok('Bia NÃO lista as fotos não aprovadas da Ana', !(Array.isArray(l) && l.some((f) => f.name?.startsWith('22222222'))));
+  ok('Bia NÃO apaga a miniatura da Ana', (await (await fetch(`${URL}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${bia.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [miniPriv] }) })).json().catch(() => [])).length === 0 && (await ler('fotos-viagem', miniPriv, ana.token)).status === 200);
+  await fetch(`${URL}/storage/v1/object/fotos-viagem`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [miniPriv] }) });
+  await fetch(`${URL}/storage/v1/object/fotos-enviadas`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [solta, miniSolta] }) });
+}
 ok('Bia NÃO lê a linha do álbum privado', vazio(await B(`/rest/v1/viagem_fotos?trip_id=eq.${trip}&select=id`)));
 // D-071/D-082: feed e fotos no perfil não vazam a viagem privada.
 const idFotoPrivada = (await A(`/rest/v1/viagem_fotos?trip_id=eq.${trip}&select=id`)).corpo?.[0]?.id;

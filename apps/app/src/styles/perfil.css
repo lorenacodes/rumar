@@ -333,9 +333,6 @@ html:not(.modo-design) .tela button.r-btn.mf-foto { position: relative; display:
 .mf-foto img, .mf-foto video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mf-foto i { position: absolute; right: 10px; bottom: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--texto); font: 600 13px 'Inter'; font-style: normal; }
 .mf-legenda { display: block; width: 100%; box-sizing: border-box; min-height: 46px; margin-top: 12px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--cartao-1); font: 500 16px 'Inter'; color: var(--texto); }
-.mf-declaro { display: flex; gap: 10px; align-items: center; margin-top: 12px; font: 400 14px/19px 'Inter'; color: var(--texto-sec); }
-.mf-declaro input { width: 22px; height: 22px; flex: none; accent-color: #C9553B; }
-.mf-declaro a { color: #B04A33; font-weight: 600; }
 .mf-acoes { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 html:not(.modo-design) .tela button.r-btn.mf-cancelar { flex: none; min-height: 48px; padding: 0 12px !important; background: none; color: var(--texto-sec); font: 600 15px 'Inter'; }
 html:not(.modo-design) .tela button.r-btn.mf-publicar { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px !important; background: #C9553B; color: #fff; font: 700 16px 'Inter'; }
@@ -452,8 +449,6 @@ html:not(.modo-design) .tela button.r-btn.pst-lugar { display: flex; align-items
 .pst-lugar > span { flex: 1; display: flex; flex-direction: column; }
 .pst-lugar b { font: 700 16px 'Inter'; }
 .pst-legenda { padding: 12px; resize: vertical; font-family: 'Inter'; }
-.pst-declaro { display: flex; align-items: center; gap: 10px; font: 500 15px 'Inter'; }
-.pst-declaro input { width: 22px; height: 22px; accent-color: #C8553D; }
 .pst-msg { margin: 0; color: #B04A33; font: 600 14px 'Inter'; }
 .pst-rodape { position: sticky; bottom: 0; margin-top: auto; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(transparent, #FBF6EE 30%); display: flex; justify-content: center; }
 html:not(.modo-design) .tela button.r-btn.pst-publicar { width: 100%; max-width: 480px; }

@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { guardado } from '../../lib/guardado';
 import { supabase } from '../../lib/supabase';
 import { CATEGORIAS_LUGAR, nomesDestinos } from '../../lib/lugares';
 import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
+import { motivoDeViagem } from '../../lib/motivoDeViagem';
 import { nomeLugar } from '../../lib/nomeLugar';
 import type { CategoriaLugar } from '../../lib/lugares';
 import { Avatar } from '../../ui/avatar';
 import { Estrelas } from '../../ui/estrelas';
 import { FotoMini } from '../../ui/fotoMini';
+import { CoracaoDestino } from '../../ui/coracaoDestino';
 import { Info } from '../../ui/info';
 import { adicionarItem, listarViagens } from '../../lib/viagens';
-import { guardarPendentes } from '../../lib/mapinha';
 import { hojeLocal } from '../../lib/datas';
-import { buscarParaOndeDa, type DestinoVoo } from '../../lib/paraOndeDa';
-import { CabeEmQuanto, escolherHoje, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
+import { buscarParaOndeDa, rotaCidadeComVoo, type DestinoVoo } from '../../lib/paraOndeDa';
+import { CabeEmQuanto, escolherHoje, voosNoBolso, EspecialDaEpoca, FicouMaisBarato, HojeNoVoalar, NaSuaCidade, type ItemHoje } from './Hoje';
 import { fotoDoDestino } from '../../lib/storyViagem';
 import { carregarPerfil, useSessao } from '../../conta/servico';
 import { NOME_ACESSIVEL, OBJETIVOS, type Acessivel, type Objetivo } from '../../lib/avaliacoes';
@@ -32,7 +34,7 @@ import type { Preferencias } from '../../lib/planejador';
 type Post = {
   avaliacao_id: string; user_id: string; nome: string | null; username: string | null; place_id: string; lugar: string;
   destino_id: string; nota: number; comentario: string | null; criada_em: string; fotos: string[]; gasto_centavos: number | null;
-  foto_ids: string[]; acessivel: Acessivel | null; wifi: string | null; objetivo: Objetivo | null; tempo_min: number | null; periodo: 'manha' | 'tarde' | 'noite' | null; querem_ir: number | null; roteiro_id: string | null;
+  foto_ids: string[]; acessivel: Acessivel | null; wifi: string | null; objetivo: Objetivo | null; periodo: 'manha' | 'tarde' | 'noite' | null; querem_ir: number | null; roteiro_id: string | null;
 };
 type Cartao = { onde?: string; destino?: string | null; id: string; nome: string; categoria: CategoriaLugar | null; foto: string | null; selo?: string | null; linha?: string | null; rota?: string };
 type Fileira = { chave: string; titulo: string; sub: string; info?: string; itens: Cartao[] };
@@ -76,7 +78,7 @@ function fileiraPassagens(saida: { nome: string } | null, bolso: Bolso, v: Voos 
     sub: bolso === 'conforto' ? 'Ida e volta, com data marcada.' : 'Ida e volta pelo menor preço visto.',
     info: 'Menor preço visto no Aviasales, ida e volta, 1 pessoa. Muda a toda hora: confira antes de comprar.',
     itens: lista.map((d) => ({ id: d.destino.id, nome: d.destino.nome, categoria: null, foto: v.fotos.get(d.destino.id)?.url ?? null,
-      selo: `Ida e volta ${reais(d.voo.preco)}`, linha: `Em ${mes(d.voo.ida)}`, rota: `/cidade/${d.destino.id}` })),
+      selo: `Ida e volta ${reais(d.voo.preco)}`, linha: `Em ${mes(d.voo.ida)}`, rota: rotaCidadeComVoo(d.destino.id, d.voo) })),
   };
 }
 
@@ -173,7 +175,6 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }:
   const navegar = useNavigate();
   // 29/12 (fundadora): o que a pessoa contou na avaliação, curto, para quem vai depois.
   const detalhes = [
-    p.tempo_min ? `Ficou ${p.tempo_min >= 300 ? 'meio dia' : p.tempo_min >= 60 ? `${p.tempo_min / 60}h` : `${p.tempo_min} min`}` : null,
     p.periodo ? { manha: 'De manhã', tarde: 'À tarde', noite: 'À noite' }[p.periodo] : null,
     p.wifi ? (p.wifi === 'sim' ? 'Wi-Fi livre' : 'Sem Wi-Fi livre') : null,
     p.acessivel ? NOME_ACESSIVEL[p.acessivel] : null,
@@ -204,17 +205,19 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }:
     if (comDica) fecharDica();
     if (!sessao) return navegar('/entrar');
     if (levado === 'sim' && viagem) return navegar(`/viagem/${viagem}?aba=roteiro`);
-    if (!viagem) { guardarPendentes(p.destino_id, [{ place_id: p.place_id, nome: nomeLugar(p.lugar) } as never]); return navegar(`/viagens/nova?d=${p.destino_id}`); }
+    if (!viagem) return;
     setLevado('indo');
     const ok = await adicionarItem(viagem, p.place_id, 1, 'afternoon');
     setLevado(ok ? 'sim' : 'nao');
   };
   // 29/12 (fundadora: "muito gritando"): ícone discreto, na cor das outras ações; o texto fica só para leitor de tela.
-  const levarBotao = (
+  // 31/12 (fundadora: "pode criar um monte de viagem que nunca vai fazer"): a mala só aparece com viagem para a
+  // cidade. Sem viagem, vale o "Quero ir": o lugar entra no roteiro quando ela criar a viagem para lá.
+  const levarBotao = !viagem ? null : (
     <span className="vit-post-levar-caixa">
     {comDica ? <button type="button" className="r-btn vit-dica" onClick={fecharDica}>Leve para sua viagem</button> : null}
     <button type="button" className={`r-btn vit-post-levar${levado === 'sim' ? ' feito' : ''}`} onClick={() => void levar()} disabled={levado === 'indo'}
-      aria-label={levado === 'sim' ? 'Está na sua viagem. Abrir roteiro' : viagem ? 'Pôr na minha viagem' : 'Planejar viagem para cá'}>
+      aria-label={levado === 'sim' ? 'Está na sua viagem. Abrir roteiro' : 'Pôr na minha viagem'}>
       {/* O mesmo ícone da aba Viagens, com "+" (ou visto) no canto. */}
       <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true">
         <rect x="2.5" y="8" width="16" height="11.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -249,7 +252,9 @@ function CartaoPost({ p, urls, cidade, social, aoSocial, viagem, dica = false }:
       </Link>
       {fotos.length ? (
         <div className="vit-post-foto">
-          <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`}>
+          {/* 31/12 (fundadora): o nome por cima da foto não segura o dedo; arrastar em qualquer parte passa a foto
+              e um toque abre o lugar. */}
+          <div className={`vit-post-fotos${fotos.length > 1 ? ' varias' : ''}`} onClick={() => navegar(`/lugar/${p.place_id}`)}>
             {fotos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
           </div>
           {fotos.length > 1 ? <span className="vit-post-n">1/{fotos.length}</span> : null}
@@ -304,7 +309,8 @@ function FileiraCartoes({ f }: { f: Fileira }) {
       <p>{f.sub}{f.info ? <Info rotulo="Fonte" style={{ display: 'inline', marginLeft: '8px' }}>{f.info}</Info> : null}</p>
       <div role="list" className="fileira perto-fileira">
         {f.itens.filter((c) => !falhou.has(c.id)).map((c) => (
-          <button key={c.id} role="listitem" type="button" className="r-btn perto-cartao" onClick={() => navegar(c.rota ?? `/lugar/${c.id}`)}
+          <div key={c.id} role="listitem" className="cartao-com-coracao">
+          <button type="button" className="r-btn perto-cartao" onClick={() => navegar(c.rota ?? `/lugar/${c.id}`)}
             aria-label={[c.nome, c.selo, c.linha].filter(Boolean).join(', ')}>
             {c.foto ? <FotoMini url={c.foto} className="perto-foto" aoFalhar={() => setFalhou((x) => new Set(x).add(c.id))} /> : (
               // Premiado sem foto ainda: vira medalha com o prêmio (nada de foto inventada).
@@ -317,6 +323,9 @@ function FileiraCartoes({ f }: { f: Fileira }) {
             {c.foto && c.selo ? <small className="selo-linha">{c.selo}</small> : null}
             {c.linha ? <small className="vit-linha">{c.linha}</small> : c.categoria ? <small>{CATEGORIAS_LUGAR[c.categoria].nome}</small> : null}
           </button>
+          {/* 01/01/2027: nos cartões de passagem (o id é de cidade), o coração guarda o destino sem abrir a cidade. */}
+          {f.chave === 'passagens' ? <CoracaoDestino destino={{ id: c.id, nome: c.nome }} sobreFoto className="coracao-no-cartao" /> : null}
+          </div>
         ))}
       </div>
     </section>
@@ -325,6 +334,8 @@ function FileiraCartoes({ f }: { f: Fileira }) {
 
 export function Vitrine() {
   const [fileiras, setFileiras] = useState<Fileira[] | null>(null);
+  const [semRede, setSemRede] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
   const [posts, setPosts] = useState<Post[]>([]);
   const [social, setSocial] = useState<Map<string, SocialDaFoto>>(new Map());
   const [urls, setUrls] = useState<Map<string, string>>(new Map());
@@ -369,18 +380,33 @@ export function Vitrine() {
   };
   useEffect(() => { if (saida) void voosPromessa(saida).then(setVoos); }, [saida]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Hoje no voalar" com preço nos três (29/12, fundadora): história e passeio grátis vêm das cidades com passagem.
-  const [extrasHoje, setExtrasHoje] = useState<{ historias: ItemHoje[]; gratis: ItemHoje[] }>({ historias: [], gratis: [] });
+  const [extrasHoje, setExtrasHoje] = useState<{ historias: ItemHoje[]; gratis: ItemHoje[]; motivos: ItemHoje[] }>({ historias: [], gratis: [], motivos: [] });
+  // 01/01/2027: o "Hoje" só mostra cidades com passagem dentro do bolso escolhido.
+  const listaNoBolso = voosNoBolso(voos?.lista ?? null, bolso);
   useEffect(() => {
-    const ids = (voos?.lista ?? []).map((d) => d.destino.id).slice(0, 60);
+    const ids = (listaNoBolso ?? []).map((d) => d.destino.id).slice(0, 60);
     if (!ids.length) return;
     const nomeDe = new Map((voos?.lista ?? []).map((d) => [d.destino.id, d.destino.nome]));
-    void Promise.all([
+    // 01/01/2027: lugares e fotos (sem preço) das cidades com passagem ficam 6 h no aparelho; a próxima abertura mostra
+    // o "Hoje" sem esperar 4 pedidos. Se algum falhar, nada é guardado (não vira "Hoje" vazio na próxima).
+    const chaveExtras = `hoje-extras|${ids.join(',')}`;
+    void guardado(chaveExtras, 6 * 3_600_000, () => Promise.all([
       supabase.from('curiosidades').select('id, nome, foto, pais, destino_id').in('destino_id', ids).not('foto', 'is', null).order('fama', { ascending: false }).limit(60),
       supabase.from('lugares').select('id, nome, foto, destino_id').eq('ativo', true).in('destino_id', ids).eq('gratuito', true).not('foto', 'is', null)
         .in('categoria', ['praias', 'parques', 'atracoes', 'historico', 'museus', 'cultura']).order('fama', { ascending: false, nullsFirst: false }).limit(80),
       supabase.from('lugares').select('id, nome, foto, destino_id').eq('ativo', true).in('destino_id', ids).not('foto', 'is', null).not('fama', 'is', null)
         .in('categoria', ['historico', 'museus']).order('fama', { ascending: false }).limit(80),
-    ]).then(([c, g, h]) => setExtrasHoje({
+      // 01/01/2027: lugares com "por que vale" (trecho da Wikipédia) nas cidades com passagem: o "Hoje" um por vez.
+      supabase.from('lugares').select('id, nome, foto, destino_id, porque, porque_url, gratuito').eq('ativo', true).in('destino_id', ids)
+        .not('foto', 'is', null).not('porque', 'is', null).not('categoria', 'in', '(hospedagem,transporte,trabalho)').order('fama', { ascending: false, nullsFirst: false }).limit(300),
+    ]).then((rs) => {
+      if (rs.some((r) => r.error)) throw new Error('hoje_extras');
+      return rs.map((r) => ({ data: r.data as unknown[] | null })) as [{ data: unknown[] | null }, { data: unknown[] | null }, { data: unknown[] | null }, { data: unknown[] | null }];
+    })).then(([c, g, h, mo]) => setExtrasHoje({
+      // Pela fama (os mais conhecidos têm fotos melhores); a memória do dia faz a fila andar.
+      motivos: (((mo.data ?? []) as { id: string; nome: string; foto: string; destino_id: string; porque: string; porque_url: string | null; gratuito: boolean | null }[]).filter((x) => motivoDeViagem(x.porque, x.nome)).map((x) => ({
+        id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null,
+        motivo: x.porque, motivoUrl: x.porque_url, gratis: x.gratuito === true }))),
       historias: [
         ...embaralhar(((c.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
           id: x.id, nome: x.nome, foto: x.foto, linha: '', rota: `/curiosos?c=${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
@@ -389,14 +415,17 @@ export function Vitrine() {
       ],
       gratis: embaralhar(((g.data ?? []) as { id: string; nome: string; foto: string; destino_id: string }[]).map((x) => ({
         id: x.id, nome: nomeLugar(x.nome), foto: x.foto, linha: '', rota: `/lugar/${x.id}`, destino: x.destino_id, cidade: nomeDe.get(x.destino_id) ?? null }))),
-    }));
-  }, [voos]);
+    }), () => undefined);
+  }, [voos, bolso]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (saida === undefined) return;
     setFileiras(null);
+    setSemRede(false);
     let vivo = true;
-    void carregarFileiras(bolso).then(async (l) => {
+    void carregarFileiras(bolso).catch(() => [] as Fileira[]).then(async (l) => {
       if (!vivo) return;
+      // Nada veio (sem rede ou banco fora do ar, 31/12): avisa e tenta de novo, sem esqueleto eterno.
+      if (!l.length) { setSemRede(true); return; }
       setFileiras(l);
       const p = fileiraPassagens(saida, bolso, await voosPromessa(saida));
       if (!vivo || !p) return;
@@ -409,7 +438,12 @@ export function Vitrine() {
       });
     });
     return () => { vivo = false; };
-  }, [bolso, saida]);
+  }, [bolso, saida, tentativa]);
+  useEffect(() => {
+    if (!semRede) return;
+    const voltou = () => setTentativa((t) => t + 1);
+    window.addEventListener('online', voltou); return () => window.removeEventListener('online', voltou);
+  }, [semRede]);
   const mais = async () => {
     if (carregando.current || fim) return;
     carregando.current = true;
@@ -435,7 +469,7 @@ export function Vitrine() {
 
   // Intercala: dois posts, uma fileira; o que sobrar de fileiras vem no fim.
   // "Hoje no voalar" tira um item de cada fileira; ele não se repete logo abaixo.
-  const itensHoje = escolherHoje(voos?.lista ?? null, voos?.fotos ?? new Map(), extrasHoje.historias, extrasHoje.gratis);
+  const itensHoje = escolherHoje(listaNoBolso, voos?.fotos ?? new Map(), extrasHoje.historias, extrasHoje.gratis, extrasHoje.motivos);
   const usadosHoje = new Set(itensHoje.map((i) => i.id));
   const blocos: React.ReactNode[] = [];
   const fs = (fileiras ?? []).map((f) => ({ ...f, itens: f.itens.filter((c) => !usadosHoje.has(c.id)) })).filter((f) => f.itens.length >= 3);
@@ -462,7 +496,12 @@ export function Vitrine() {
       <HojeNoVoalar itens={itensHoje} temPreco={itensHoje.some((i) => i.linha.startsWith('Ida e volta'))} />
       <EspecialDaEpoca />
       {saida ? <NaSuaCidade cidade={saida.nome} /> : null}
-      {fileiras ? blocos : <div className="mural-esqueleto" aria-label="Carregando" />}
+      {fileiras ? blocos : semRede ? (
+        <div role="alert" className="vit-sem-rede">
+          <p>Sem conexão agora.</p>
+          <button type="button" className="r-btn" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</button>
+        </div>
+      ) : <div className="mural-esqueleto" aria-label="Carregando" />}
       <div ref={fundo} aria-hidden="true" style={{ height: '1px' }} />
     </div>
   );

@@ -32,7 +32,7 @@ await form.scrollIntoViewIfNeeded(); await p.screenshot({ path: `${S}/fa-390.png
 const [fc] = await Promise.all([p.waitForEvent('filechooser'), prato.click()]);
 await fc.setFiles('tools/e2e/foto-teste.jpg'); await p.waitForTimeout(800);
 confere('foto escolhida aparece como miniatura', await form.locator('img').count() >= 1);
-confere('pede para confirmar que a foto é sua', await form.getByText(/São minhas/).isVisible());
+confere('sem checkbox de foto (já está nos Termos, 31/12)', (await form.getByText(/São minhas/).count()) === 0);
 await p.setViewportSize({ width: 1366, height: 900 }); await p.waitForTimeout(600);
 await p.screenshot({ path: `${S}/fa-1366.png` });
 const sobra2 = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -130,7 +130,7 @@ export function Porta() {
               {erroLogin ? <p className="porta-erro" role="alert">{erroLogin}</p> : null}
               <div className="porta-botoes">
                 <button type="submit" className="r-btn porta-btn principal" disabled={enviando || !email || !senha}>{enviando ? 'Entrando…' : 'Entrar'}</button>
-                <button type="button" className="r-btn porta-btn linha" onClick={() => navegar('/conta/criar')}>Criar conta grátis</button>
+                <button type="button" className="r-btn porta-btn linha" onClick={() => navegar('/inicio')}>Criar conta grátis</button>
               </div>
             </form>
           ) : (
@@ -148,9 +148,8 @@ export function Porta() {
             ) : null}
             {/* 31/12 (fundadora: "quem aperta em criar conta quer criar a conta"): o botão leva direto ao cadastro.
                 O app continua abrindo sem conta (28/12), pelo link discreto. */}
-            <button type="button" className="r-btn porta-btn principal" onClick={() => seguir(() => navegar('/conta/criar'))}>Criar conta</button>
+            <button type="button" className="r-btn porta-btn principal" onClick={() => seguir(() => navegar('/inicio'))}>Criar conta</button>
             <button type="button" className="r-btn porta-btn linha" onClick={() => { setEntrando(true); setErro(null); }}>Já tenho conta</button>
-            <button type="button" className="r-btn porta-explorar" onClick={() => seguir(() => navegar('/inicio'))}>Explorar sem conta</button>
           </div>
             </>
           )}

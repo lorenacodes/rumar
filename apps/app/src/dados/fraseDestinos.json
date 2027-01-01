@@ -1,1 +1,217 @@
-{}
+{
+ "ar-buenos-aires": {
+  "frase": "Tango em San Telmo, La Boca colorida e o Teatro Colón",
+  "fonte": "Wikipédia: Buenos Aires",
+  "url": "https://pt.wikipedia.org/wiki/Buenos_Aires"
+ },
+ "br-2800308": {
+  "frase": "Orla de Atalaia, caranguejo na Passarela e mar morno o ano todo",
+  "fonte": "Wikipédia: Aracaju",
+  "url": "https://pt.wikipedia.org/wiki/Aracaju"
+ },
+ "br-1501402": {
+  "frase": "Açaí no Ver-o-Peso, Estação das Docas e o Círio de Nazaré",
+  "fonte": "Wikipédia: Belém (Pará)",
+  "url": "https://pt.wikipedia.org/wiki/Bel%C3%A9m_%28Par%C3%A1%29"
+ },
+ "br-3106200": {
+  "frase": "Pampulha de Niemeyer, Mercado Central e pão de queijo",
+  "fonte": "Wikipédia: Belo Horizonte",
+  "url": "https://pt.wikipedia.org/wiki/Belo_Horizonte"
+ },
+ "br-1400100": {
+  "frase": "Porta de entrada para o Monte Roraima, à beira do Rio Branco",
+  "fonte": "Wikipédia: Boa Vista (Roraima)",
+  "url": "https://pt.wikipedia.org/wiki/Boa_Vista_%28Roraima%29"
+ },
+ "br-5300108": {
+  "frase": "Congresso e Catedral de Niemeyer sob o céu do cerrado",
+  "fonte": "Wikipédia: Brasília",
+  "url": "https://pt.wikipedia.org/wiki/Bras%C3%ADlia"
+ },
+ "br-5002704": {
+  "frase": "Sobá na Feira Central e o Pantanal ali perto",
+  "fonte": "Wikipédia: Campo Grande (Mato Grosso do Sul)",
+  "url": "https://pt.wikipedia.org/wiki/Campo_Grande_%28Mato_Grosso_do_Sul%29"
+ },
+ "br-5103403": {
+  "frase": "Portal do Pantanal, com a Chapada dos Guimarães ao lado",
+  "fonte": "Wikipédia: Cuiabá",
+  "url": "https://pt.wikipedia.org/wiki/Cuiab%C3%A1"
+ },
+ "br-4106902": {
+  "frase": "Jardim Botânico, Ópera de Arame e trem pela Serra do Mar",
+  "fonte": "Wikipédia: Curitiba",
+  "url": "https://pt.wikipedia.org/wiki/Curitiba"
+ },
+ "br-4205407": {
+  "frase": "Joaquina, Lagoa da Conceição e ostras frescas na ilha",
+  "fonte": "Wikipédia: Florianópolis",
+  "url": "https://pt.wikipedia.org/wiki/Florian%C3%B3polis"
+ },
+ "br-2304400": {
+  "frase": "Praia do Futuro, Beach Park e jangadas na Beira-Mar",
+  "fonte": "Wikipédia: Fortaleza",
+  "url": "https://pt.wikipedia.org/wiki/Fortaleza"
+ },
+ "br-2507507": {
+  "frase": "Ponta do Seixas, onde o sol nasce primeiro nas Américas",
+  "fonte": "Wikipédia: João Pessoa",
+  "url": "https://pt.wikipedia.org/wiki/Jo%C3%A3o_Pessoa"
+ },
+ "br-1600303": {
+  "frase": "Fortaleza de São José e um pé em cada hemisfério no Marco Zero",
+  "fonte": "Wikipédia: Macapá",
+  "url": "https://pt.wikipedia.org/wiki/Macap%C3%A1"
+ },
+ "br-2704302": {
+  "frase": "Piscinas naturais de Pajuçara e mar verde-esmeralda",
+  "fonte": "Wikipédia: Maceió",
+  "url": "https://pt.wikipedia.org/wiki/Macei%C3%B3"
+ },
+ "br-1302603": {
+  "frase": "Teatro Amazonas, Encontro das Águas e a floresta ao lado",
+  "fonte": "Wikipédia: Manaus",
+  "url": "https://pt.wikipedia.org/wiki/Manaus"
+ },
+ "br-2408102": {
+  "frase": "Praia de Ponta Negra e o Forte dos Reis Magos",
+  "fonte": "Wikipédia: Natal (Rio Grande do Norte)",
+  "url": "https://pt.wikipedia.org/wiki/Natal_%28Rio_Grande_do_Norte%29"
+ },
+ "br-4314902": {
+  "frase": "Pôr do sol na orla do Guaíba",
+  "fonte": "Wikipédia: Porto Alegre",
+  "url": "https://pt.wikipedia.org/wiki/Porto_Alegre"
+ },
+ "br-1100205": {
+  "frase": "A ferrovia Madeira-Mamoré à beira do Rio Madeira",
+  "fonte": "Wikipédia: Porto Velho",
+  "url": "https://pt.wikipedia.org/wiki/Porto_Velho"
+ },
+ "br-2611606": {
+  "frase": "Marco Zero, praia de Boa Viagem e Olinda colada",
+  "fonte": "Wikipédia: Recife",
+  "url": "https://pt.wikipedia.org/wiki/Recife"
+ },
+ "br-1200401": {
+  "frase": "Calçadão da Gameleira e a história da borracha na Amazônia",
+  "fonte": "Wikipédia: Rio Branco (Acre)",
+  "url": "https://pt.wikipedia.org/wiki/Rio_Branco_%28Acre%29"
+ },
+ "br-3304557": {
+  "frase": "Cristo Redentor, Pão de Açúcar e pôr do sol no Arpoador",
+  "fonte": "Wikipédia: Rio de Janeiro (cidade)",
+  "url": "https://pt.wikipedia.org/wiki/Rio_de_Janeiro_%28cidade%29"
+ },
+ "br-2927408": {
+  "frase": "Pelourinho colorido, acarajé e pôr do sol no Farol da Barra",
+  "fonte": "Wikipédia: Salvador (Bahia)",
+  "url": "https://pt.wikipedia.org/wiki/Salvador_%28Bahia%29"
+ },
+ "br-2111300": {
+  "frase": "Casarões de azulejo e bumba-meu-boi",
+  "fonte": "Wikipédia: São Luís (Maranhão)",
+  "url": "https://pt.wikipedia.org/wiki/S%C3%A3o_Lu%C3%ADs_%28Maranh%C3%A3o%29"
+ },
+ "br-3550308": {
+  "frase": "Avenida Paulista, MASP e comida de todos os cantos do mundo",
+  "fonte": "Wikipédia: São Paulo",
+  "url": "https://pt.wikipedia.org/wiki/S%C3%A3o_Paulo"
+ },
+ "br-2211001": {
+  "frase": "Encontro dos rios Poti e Parnaíba, no calor do Piauí",
+  "fonte": "Wikipédia: Teresina",
+  "url": "https://pt.wikipedia.org/wiki/Teresina"
+ },
+ "br-3205309": {
+  "frase": "Convento da Penha no alto e a Praia de Camburi",
+  "fonte": "Wikipédia: Vitória (Espírito Santo)",
+  "url": "https://pt.wikipedia.org/wiki/Vit%C3%B3ria_%28Esp%C3%ADrito_Santo%29"
+ },
+ "cl-santiago": {
+  "frase": "Os Andes nevados à vista e o Cerro San Cristóbal",
+  "fonte": "Wikipédia: Santiago (Chile)",
+  "url": "https://pt.wikipedia.org/wiki/Santiago_%28Chile%29"
+ },
+ "es-barcelona": {
+  "frase": "Sagrada Família, Park Güell de Gaudí e praia na cidade",
+  "fonte": "Wikipédia: Barcelona",
+  "url": "https://pt.wikipedia.org/wiki/Barcelona"
+ },
+ "es-madri": {
+  "frase": "Museu do Prado, Parque do Retiro e a Plaza Mayor",
+  "fonte": "Wikipédia: Madrid",
+  "url": "https://pt.wikipedia.org/wiki/Madrid"
+ },
+ "fr-paris": {
+  "frase": "Torre Eiffel, Louvre e passeio pelo Sena",
+  "fonte": "Wikipédia: Paris",
+  "url": "https://pt.wikipedia.org/wiki/Paris"
+ },
+ "gb-londres": {
+  "frase": "Big Ben, Museu Britânico e o Tâmisa",
+  "fonte": "Wikipédia: Londres",
+  "url": "https://pt.wikipedia.org/wiki/Londres"
+ },
+ "it-roma": {
+  "frase": "Coliseu, Fontana di Trevi e o Vaticano a pé",
+  "fonte": "Wikipédia: Roma",
+  "url": "https://pt.wikipedia.org/wiki/Roma"
+ },
+ "pt-cascais": {
+  "frase": "Boca do Inferno, praias de vila e Sintra ao lado",
+  "fonte": "Wikipédia: Cascais",
+  "url": "https://pt.wikipedia.org/wiki/Cascais"
+ },
+ "pt-lisboa": {
+  "frase": "Passeio por Belém e pôr do sol nos miradouros",
+  "fonte": "Wikipédia: Lisboa",
+  "url": "https://pt.wikipedia.org/wiki/Lisboa"
+ },
+ "pt-porto": {
+  "frase": "Ribeira, caves do vinho do Porto e a Ponte Luís I",
+  "fonte": "Wikipédia: Porto",
+  "url": "https://pt.wikipedia.org/wiki/Porto"
+ },
+ "us-nova-york": {
+  "frase": "Estátua da Liberdade, piquenique no Central Park e a Broadway",
+  "fonte": "Wikipédia: Nova Iorque",
+  "url": "https://pt.wikipedia.org/wiki/Nova_Iorque"
+ },
+ "uy-montevideu": {
+  "frase": "Rambla à beira do rio e parrilla no Mercado del Puerto",
+  "fonte": "Wikipédia: Montevidéu",
+  "url": "https://pt.wikipedia.org/wiki/Montevid%C3%A9u"
+ },
+ "br-2605459": {
+  "frase": "Baía do Sancho, golfinhos rotadores e mar de piscina",
+  "fonte": "Wikipédia: Fernando de Noronha",
+  "url": "https://pt.wikipedia.org/wiki/Fernando_de_Noronha"
+ },
+ "br-4309100": {
+  "frase": "Natal Luz, chocolate artesanal e o Lago Negro",
+  "fonte": "Wikipédia: Gramado",
+  "url": "https://pt.wikipedia.org/wiki/Gramado"
+ },
+ "br-4108304": {
+  "frase": "Cataratas do Iguaçu, Itaipu e três países num dia",
+  "fonte": "Wikipédia: Foz do Iguaçu",
+  "url": "https://pt.wikipedia.org/wiki/Foz_do_Igua%C3%A7u"
+ },
+ "br-3509700": {
+  "frase": "Clima de serra, Capivari e o Festival de Inverno",
+  "fonte": "Wikipédia: Campos do Jordão",
+  "url": "https://pt.wikipedia.org/wiki/Campos_do_Jord%C3%A3o"
+ },
+ "br-3146107": {
+  "frase": "Igrejas de Aleijadinho e ladeiras de pedra do ouro barroco",
+  "fonte": "Wikipédia: Ouro Preto",
+  "url": "https://pt.wikipedia.org/wiki/Ouro_Preto"
+ },
+ "br-3303807": {
+  "frase": "Centro colonial de pedra e cachaça de alambique",
+  "fonte": "Wikipédia: Paraty",
+  "url": "https://pt.wikipedia.org/wiki/Paraty"
+ }
+}

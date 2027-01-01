@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
 
   if (p.acao === 'gravar') {
     if (!CATEGORIAS.has(p.categoria) || typeof p.destino_id !== 'string') return json({ erro: 'parametros' }, 400);
-    let lugares = ((p.lugares ?? []) as Record<string, unknown>[]).map((l) => ({ ...l, destino_id: p.destino_id, categoria: p.categoria, ativo: true, atualizado_em: new Date().toISOString() }));
+    let lugares: Record<string, unknown>[] = ((p.lugares ?? []) as Record<string, unknown>[]).map((l) => ({ ...l, destino_id: p.destino_id, categoria: p.categoria, ativo: true, atualizado_em: new Date().toISOString() }));
     // 29/12: na coleta do interior, o raio de uma cidade pequena pode alcançar a vizinha: o que já é de outra cidade fica com ela.
     if (p.manter_dono === true && lugares.length) {
       const deOutra = new Set<string>();
@@ -105,7 +105,8 @@ Deno.serve(async (req) => {
     }
     if (p.final) {
       // O que não veio nesta coleta saiu da fonte: fica inativo (não apaga, pode estar numa viagem).
-      await db.from('lugares').update({ ativo: false }).eq('destino_id', p.destino_id).eq('categoria', p.categoria).eq('fonte', 'osm').lt('atualizado_em', p.inicio);
+      // 01/01/2027: só os ainda ativos (usa o índice parcial e não regrava os já inativos; era a consulta mais pesada do banco).
+      await db.from('lugares').update({ ativo: false }).eq('destino_id', p.destino_id).eq('categoria', p.categoria).eq('ativo', true).eq('fonte', 'osm').lt('atualizado_em', p.inicio);
       const { count } = await db.from('lugares').select('id', { count: 'exact', head: true }).eq('destino_id', p.destino_id).eq('categoria', p.categoria).eq('ativo', true);
       await db.from('cobertura').upsert({ destino_id: p.destino_id, categoria: p.categoria, quantidade: count ?? 0, limite_atingido: Boolean(p.limite_atingido), raio_km: p.raio_km ?? null, fonte: 'OpenStreetMap', dados_de: p.dados_de ?? null, atualizado_em: new Date().toISOString() });
     }

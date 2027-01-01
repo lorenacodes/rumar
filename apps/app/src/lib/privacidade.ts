@@ -47,13 +47,14 @@ export async function meusDados(): Promise<Record<string, unknown>> {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error('sem sessão');
   const uid = u.user.id;
-  const [perfil, consentimentos, plano, preferencias, favoritos, salvos, amizades, membros, fotos, avaliacoes, notasCidade, aulasVistas] = await Promise.all([
+  const [perfil, consentimentos, plano, preferencias, favoritos, salvos, cidadesFui, amizades, membros, fotos, avaliacoes, notasCidade, aulasVistas] = await Promise.all([
     supabase.from('profiles').select('*').eq('user_id', uid).maybeSingle(),
     supabase.from('consents').select('*').eq('user_id', uid),
     supabase.from('savings_plan').select('*').eq('user_id', uid).maybeSingle(),
     supabase.from('travel_preferences').select('*').eq('user_id', uid).maybeSingle(),
     supabase.from('favorite_destinations').select('*').eq('user_id', uid),
     supabase.from('saved_places').select('*').eq('user_id', uid),
+    supabase.from('cidades_visitadas').select('*').eq('user_id', uid),
     supabase.from('friendships').select('*'),
     supabase.from('trip_members').select('trip_id, papel, status').eq('user_id', uid),
     supabase.from('fotos_enviadas').select('id, place_id, tipo, legenda, status, created_at, caminho').eq('user_id', uid),
@@ -73,7 +74,7 @@ export async function meusDados(): Promise<Record<string, unknown>> {
     aviso: 'Dados da sua conta no Voalar (LGPD, art. 18). A data de nascimento nunca foi guardada: só "maior de 18".',
     conta: { id: uid, email: u.user.email, criada_em: u.user.created_at },
     perfil: perfil.data, consentimentos: consentimentos.data, plano: plano.data, jeito_de_viajar: preferencias.data,
-    destinos_favoritos: favoritos.data, lugares_salvos: salvos.data, amizades: amizades.data, participacao_em_viagens: membros.data, viagens, fotos_enviadas: fotos.data,
+    destinos_favoritos: favoritos.data, lugares_salvos: salvos.data, cidades_onde_ja_foi: cidadesFui.data, amizades: amizades.data, participacao_em_viagens: membros.data, viagens, fotos_enviadas: fotos.data,
     avaliacoes_de_lugares: avaliacoes.data, notas_de_cidades: notasCidade.data, aulas_de_idioma: aulasVistas.data,
   };
 }

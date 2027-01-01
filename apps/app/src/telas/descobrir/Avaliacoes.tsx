@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 
 import { useSessao } from '../../conta/servico';
-import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, meuTempoEPeriodo, PERIODOS, TEMPOS, type PeriodoVisita, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
+import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, meuPeriodo, PERIODOS, type PeriodoVisita, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { dinheiro } from '../../lib/moedas';
 import '../../styles/perfil.css';
@@ -56,12 +56,10 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [acessivel, setAcessivel] = useState<Acessivel | 'nao_sei' | null>(null);
   const [wifi, setWifi] = useState<Wifi | 'nao_sei' | null>(null);
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
-  const [tempo, setTempo] = useState<string | null>(null);
   const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
   useEffect(() => { let vivo = true; void meuObjetivo(placeId).then((o) => { if (vivo && o) setObjetivo(o); }); return () => { vivo = false; }; }, [placeId]);
   const [gasto, setGasto] = useState('');
   const [arquivos, setArquivos] = useState<File[]>([]);
-  const [declaro, setDeclaro] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [denunciadas, setDenunciadas] = useState<string[]>([]);
@@ -102,7 +100,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     if (minha) {
       setNota(minha.nota); setComentario(minha.comentario ?? ''); setAcessivel(minha.acessivel); setWifi(minha.wifi ?? null);
       setGasto(minha.gasto_centavos != null ? textoDeCentavos(minha.gasto_centavos) : '');
-      void meuTempoEPeriodo(placeId).then((x) => { if (x) { setTempo(x.tempo_min ? String(x.tempo_min) : null); setPeriodo(x.periodo); } });
+      void meuPeriodo(placeId).then(setPeriodo);
     }
     setAberto(true); setMsg(null);
     // 28/12 (fundadora): fotos já escolhidas na caixa "Fotos de quem foi" vêm junto; a caixa fecha.
@@ -114,18 +112,17 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   };
   const salvar = async () => {
     if (!nota) return setMsg('Escolha de 1 a 5 estrelas.');
-    if (arquivos.length && !declaro) return setMsg('Confirme que as fotos são suas.');
     setSalvando(true);
     const centavos = gasto ? centavosDoTexto(gasto) : null;
     // 29/12: avaliando a partir de uma viagem (?viagem=), a data da visita é a da viagem; assim o destaque separa as viagens.
     const tripId = viagemParam.get('viagem');
     const { data: tv } = tripId ? await supabase.from('trips').select('data_ida').eq('id', tripId).maybeSingle() : { data: null };
     const visitouEm = (tv as { data_ida: string } | null)?.data_ida ?? minha?.visitou_em ?? null;
-    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm, tempoMin: tempo ? Number(tempo) : null, periodo });
+    const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm, periodo });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
-    setSalvando(false); setAberto(false); setArquivos([]); setDeclaro(false); window.dispatchEvent(new Event('avaliacao-fechada'));
+    setSalvando(false); setAberto(false); setArquivos([]); window.dispatchEvent(new Event('avaliacao-fechada'));
     // 26/12: "Seu valor ajuda quem vem depois" (a fundadora gostou no ônibus e pediu aqui também).
     setMsg(falhou ? `Avaliação publicada. ${falhou} ${falhou === 1 ? 'arquivo não foi' : 'arquivos não foram'} enviados.` : centavos ? PUBLICADA_COM_VALOR : PUBLICADA);
     carregar();
@@ -143,9 +140,13 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const destaque = (lista ?? []).length >= 2 ? [...(lista ?? [])].filter((x) => x.comentario && x.nota >= 4).sort((x, y) => y.nota - x.nota)[0]?.comentario?.split(/(?<=[.!?])\s/)[0]?.slice(0, 110) ?? null : null;
   const apagarMinha = () => { if (minha && window.confirm('Apagar sua avaliação e as fotos dela?')) void apagarAvaliacao(minha.id).then(() => { setAberto(false); setMsg(null); carregar(); }); };
   const editarMinha = () => { abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); };
-  // Gasto por pessoa: em restaurante, café e bar vem logo depois da nota (é o que mais ajuda quem vai depois).
+  // Gasto por pessoa (31/12, fundadora): a pergunta segue o que a pessoa marcou. Em restaurante, café e bar vem logo
+  // depois do comentário; nos outros lugares, aparece depois de escolher o objetivo.
+  const rotuloGasto = comida || objetivo === 'comer' ? 'Quanto custou a refeição, por pessoa?'
+    : objetivo === 'lazer' || objetivo === 'cultura' || objetivo === 'natureza' ? 'Quanto pagou no passeio, por pessoa?'
+    : objetivo === 'compras' ? 'Quanto gastou nas compras, por pessoa?' : 'Quanto gastou, por pessoa?';
   const blocoGasto = (
-    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>Gastou por pessoa <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
+    <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>{rotuloGasto} <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
       <CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={moeda} />
     </label>
   );
@@ -204,12 +205,6 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
               </button>
             )}
             <input ref={seletor} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { escolher(e.target.files); e.target.value = ''; }} aria-label="Escolher fotos ou vídeos" />
-            {arquivos.length ? (
-              <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '13px', lineHeight: '18px', marginTop: '10px' }}>
-                <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} style={{ width: '22px', height: '22px', flex: 'none', marginTop: '1px' }} />
-                <span>São minhas, foram feitas aqui e podem aparecer na página do lugar. <a href="#/termos" style={{ color: 'var(--azul)' }}>Regras</a></span>
-              </label>
-            ) : null}
           </div>
 
 
@@ -218,13 +213,11 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
           {comida ? blocoGasto : null}
 
-          <Opcoes rotulo="Quanto tempo ficou?" valor={tempo} aoMudar={setTempo} opcoes={TEMPOS} />
           <Opcoes rotulo="Foi de" valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS} />
           <Opcoes rotulo="Com qual objetivo você foi?" valor={objetivo} aoMudar={setObjetivo} opcoes={OBJETIVOS} />
+          {!comida && (objetivo || gasto) ? blocoGasto : null}
           <Opcoes rotulo="Wi-Fi livre?" valor={wifi} aoMudar={setWifi} opcoes={[['sim', 'Sim'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
           <Opcoes rotulo="Dá para ir de cadeira de rodas?" valor={acessivel} aoMudar={setAcessivel} opcoes={[['sim', 'Sim'], ['em_parte', 'Em parte'], ['nao', 'Não'], ['nao_sei', 'Não sei']]} />
-
-          {!comida ? blocoGasto : null}
 
           <div className="mf-acoes" style={{ marginTop: '18px' }}>
             <button type="button" className="r-btn mf-cancelar" onClick={() => (setAberto(false), setArquivos([]), window.dispatchEvent(new Event('avaliacao-fechada')))}>Cancelar</button>

@@ -63,11 +63,14 @@ async function buscarFavoritos(): Promise<Favorito[]> {
   const { data } = await supabase.from('favorite_destinations').select('chave, nome, regiao, pais, destino_id').order('created_at');
   return (data ?? []) as Favorito[];
 }
-export async function favoritar(f: Favorito, sim: boolean) {
+/** Devolve se gravou (01/01/2027: o coração volta quando falha). */
+export async function favoritar(f: Favorito, sim: boolean): Promise<boolean> {
   const uid = await eu();
-  if (!uid) return;
-  if (sim) await supabase.from('favorite_destinations').upsert({ user_id: uid, ...f });
-  else await supabase.from('favorite_destinations').delete().eq('user_id', uid).eq('chave', f.chave);
+  if (!uid) return false;
+  const { error } = sim
+    ? await supabase.from('favorite_destinations').upsert({ user_id: uid, ...f })
+    : await supabase.from('favorite_destinations').delete().eq('user_id', uid).eq('chave', f.chave);
+  return !error;
 }
 
 /** Link de perfil por @ (28/12): acha a pessoa pelo nome de usuário exato (respeita bloqueios da busca). */

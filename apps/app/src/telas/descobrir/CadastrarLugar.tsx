@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { LINK_MAPA, localizarEndereco, nomeDoLink, pontoDoLink } from '../../lib/endereco';
 
 import { useSessao } from '../../conta/servico';
-import { destinoPorId, type Destino } from '../../lib/lugares';
+import { buscaGeral, CATEGORIAS_LUGAR, destinoPorId, type CategoriaLugar, type Destino, type ResultadoBusca } from '../../lib/lugares';
 import { cadastrarLugar, type CategoriaCadastro, registrarPeriodo, type Periodo } from '../../lib/cadastroLugar';
 import { MarcarNoMapa } from '../../ui/MarcarNoMapa';
 import { BotaoPrincipal, Voltar } from '../../ui/pecas';
@@ -73,6 +73,22 @@ export function CadastrarLugar() {
   useEffect(() => { if (linkVeio && destino && !link) lerLink(linkVeio); }, [destino]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (sessao === null) navegar('/entrar', { replace: true }); }, [sessao, navegar]);
 
+  // 31/12 (fundadora: "a pessoa pode criar um lugar duplicado"): enquanto digita o nome, mostra os parecidos da
+  // mesma cidade (busca inteligente, sem acento e com erro de digitação). Um toque usa o que já existe.
+  const [parecidos, setParecidos] = useState<ResultadoBusca[]>([]);
+  useEffect(() => {
+    const t = nome.trim();
+    if (t.length < 3 || !destino?.id) { setParecidos([]); return; }
+    let vivo = true;
+    const espera = window.setTimeout(() => void buscaGeral(t, 10).then((l) => vivo && setParecidos(l.filter((r) => r.tipo === 'lugar' && r.destino_id === destino.id).slice(0, 3)), () => undefined), 250);
+    return () => { vivo = false; window.clearTimeout(espera); };
+  }, [nome, destino?.id]);
+  const usarExistente = (id: string, nomeExistente: string) => {
+    const volta = params.get('volta');
+    if (volta) { sessionStorage.setItem(`album-lugar:${volta}`, JSON.stringify({ id, nome: nomeExistente })); navegar(`/viagem/${volta}`, { replace: true }); return; }
+    navegar(params.get('postar') ? `/lugar/${id}?postar=1` : `/lugar/${id}#avaliar=1`, { replace: true });
+  };
+
   if (destino === undefined || sessao === undefined) return <main className="tela" aria-busy="true" style={{ padding: '40px 20px' }}>Carregando…</main>;
   // 28/12 (fundadora: "não acha o lugar"): sem a cidade no link, pergunta aqui mesmo.
   if (!destino || destino.lat == null || destino.lon == null) return <EscolherCidadeDoLugar aoEscolher={(id) => { const q = new URLSearchParams(params); q.set('d', id); navegar(`/cadastrar-lugar?${q}`, { replace: true }); }} />;
@@ -110,6 +126,14 @@ export function CadastrarLugar() {
         {avisoLink ? <p role="status" style={{ margin: '6px 0 0', fontSize: '14px', color: 'var(--texto-sec)' }}>{avisoLink}</p> : null}
         <label htmlFor="cad-nome" style={rotulo}>Nome do lugar</label>
         <input id="cad-nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoComplete="off" placeholder="Ex.: Bar do Peixe" style={campo} />
+        {parecidos.length ? (
+          <div role="region" aria-label="Já está no app?" className="cad-parecidos">
+            <p>Já está no app? Toque para usar.</p>
+            <ul>
+              {parecidos.map((r) => <li key={r.id}><button type="button" className="r-btn" onClick={() => usarExistente(r.id, r.nome)}><b>{r.nome}</b><small>{r.categoria ? CATEGORIAS_LUGAR[r.categoria as CategoriaLugar]?.nome : r.detalhe}</small></button></li>)}
+            </ul>
+          </div>
+        ) : null}
 
         <span style={rotulo}>O que é?</span>
         <div role="radiogroup" aria-label="O que é" className="cad-chips">

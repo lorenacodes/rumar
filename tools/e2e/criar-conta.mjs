@@ -31,20 +31,21 @@ for (const largura of [390, 320]) {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await p.goto(URL); await p.waitForTimeout(2500);
   // Sem conta: abre a porta de entrada (D-157) com Criar conta grátis e Já tenho conta, sem pedir idade.
-  confere('porta de entrada com Criar conta, Já tenho conta e Explorar sem conta, sem pedir idade', /#\/comecar/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
-    && await p.getByRole('button', { name: 'Explorar sem conta' }).isVisible() && await p.getByRole('button', { name: 'Já tenho conta' }).isVisible());
+  confere('porta de entrada com Criar conta e Já tenho conta, sem pedir idade', /#\/comecar/.test(p.url()) && (await p.locator('#nascimento').count()) === 0
+    && await p.getByRole('button', { name: 'Criar conta', exact: true }).isVisible() && await p.getByRole('button', { name: 'Já tenho conta' }).isVisible());
   // 28/12 (D-128 revisto): sem conta dá para navegar; perfil pede conta.
-  await p.getByRole('button', { name: 'Explorar sem conta' }).click(); await p.waitForTimeout(2500);
-  confere('Começar abre o Início sem conta', /#\/inicio/.test(p.url()));
+  // 31/12 (D-185): Criar conta abre primeiro o baralho de destinos; o fim do baralho leva ao cadastro.
+  await p.getByRole('button', { name: 'Criar conta', exact: true }).click(); await p.waitForTimeout(3000);
+  confere('Criar conta abre o baralho de destinos', /#\/inicio/.test(p.url()) && (await p.locator('.bd-cartao').count()) > 0);
   await p.goto(URL + '#/perfil/amigos'); await p.waitForTimeout(2500);
   confere('sem conta, amigos pede conta (volta para a porta)', /#\/comecar/.test(p.url()));
   await p.goto(URL + '#/conta/criar'); await p.waitForTimeout(1500);
-  // 31/12 (fundadora): a idade é um toque, não a data.
-  confere('cadastro pede a confirmação de 18 anos', await p.getByText('Tenho 18 anos ou mais').isVisible());
+  // 31/12 (D-184): o cadastro pede a data de nascimento (confere os 18 anos e adapta o app).
+  confere('cadastro pede a data de nascimento', await p.locator('#nascimento').isVisible());
   await p.locator('#nome').fill('Teste'); await p.locator('#email').fill('teste@exemplo.com'); await p.locator('#senha').fill('abc12345');
   await p.getByRole('button', { name: /^Criar conta$/ }).click(); await p.waitForTimeout(800);
-  confere('sem marcar os 18 anos não cria conta', /#\/conta\/criar/.test(p.url()) && await p.getByText('Confirme que você tem 18 anos ou mais.').isVisible());
-  await p.getByRole('button', { name: 'Tenho menos' }).click(); await p.waitForTimeout(1200);
+  confere('sem a data não cria conta', /#\/conta\/criar/.test(p.url()) && await p.getByText('Confira a data de nascimento.').isVisible());
+  await p.locator('#nascimento').fill('01012015'); await p.getByRole('button', { name: /^Criar conta$/ }).click(); await p.waitForTimeout(1200);
   confere('menor de 18 não cria conta', /#\/menor-de-18/.test(p.url()));
 }
 // Senha que já vazou na internet: o Supabase recusa (nenhuma conta é criada) e o app diz o motivo em português.

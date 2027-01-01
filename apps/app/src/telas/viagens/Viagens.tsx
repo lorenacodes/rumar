@@ -4,7 +4,8 @@ import { hojeLocal } from '../../lib/datas';
 import { useNavigate } from 'react-router-dom';
 
 import { useSessao } from '../../conta/servico';
-import { aceitarConvite, listarViagens, sairDaViagem, type Viagem } from '../../lib/viagens';
+import { estadoServidor } from '../../lib/conexao';
+import { aceitarConvite, listarViagens, listarViagensOuErro, sairDaViagem, type Viagem } from '../../lib/viagens';
 import { supabase } from '../../lib/supabase';
 import { Abas } from '../../ui/abas';
 import { CartaoEmbarque } from '../../ui/embarque';
@@ -33,7 +34,9 @@ export function Viagens() {
   const navegar = useNavigate();
   const sessao = useSessao();
   const [dados, setDados] = useState<Awaited<ReturnType<typeof listarViagens>> | null>(null);
-  const carregar = () => void listarViagens().then(setDados);
+  // 01/01/2027: falha do banco mostra "não deu" com tentar de novo (antes ficava "Nenhuma viagem marcada").
+  const [falhou, setFalhou] = useState(false);
+  const carregar = () => { setFalhou(false); void listarViagensOuErro().then(setDados, () => setFalhou(true)); };
   // Andamento de cada viagem: paradas no roteiro, hospedagem escolhida e quanto do orçamento já foi guardado.
   const [falhas, setFalhas] = useState<Set<string>>(new Set());
   const [aba, setAba] = useState<'proximas' | 'feitas' | 'salvas'>('proximas');
@@ -245,14 +248,20 @@ export function Viagens() {
               <div role="tablist" aria-label="Viagens" className="vg-abas">
                 {abas.map((x) => <button key={x.id} type="button" role="tab" aria-selected={aba === x.id} className={`r-btn vg-aba ${aba === x.id ? 'sel' : ''}`} onClick={() => setAba(x.id)}>{x.nome}{x.n ? <span>{x.n}</span> : null}</button>)}
               </div>
-              {!dados ? <p className="vg-vazio">Carregando…</p> : null}
+              {!dados && falhou ? (
+                <div role="alert" className="vit-sem-rede">
+                  <p>Não deu para abrir suas viagens agora.</p>
+                  <button type="button" className="r-btn" onClick={carregar}>Tentar de novo</button>
+                </div>
+              ) : !dados ? <p className="vg-vazio">Carregando…</p> : null}
               {dados && aba === 'proximas' ? (prox.length ? (
                 <Pilha lista={prox} rotulo="Próximas viagens" />
               ) : (
                 <div className="vg-vazio-cartao">
+                  {estadoServidor() === 'fora' ? <b>Suas viagens aparecem quando a conexão voltar.</b> : <>
                   <b>Nenhuma viagem marcada</b>
                   <span>Escolha um destino e monte o roteiro.</span>
-                  <BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal>
+                  <BotaoPrincipal onClick={() => navegar('/viagens/nova')}>Nova viagem</BotaoPrincipal></>}
                 </div>
               )) : null}
               {dados && aba === 'feitas' ? (

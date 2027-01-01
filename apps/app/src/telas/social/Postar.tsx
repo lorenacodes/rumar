@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { PERIODOS, salvarAvaliacao, TEMPOS, type Acessivel, type Objetivo, type PeriodoVisita, type Wifi } from '../../lib/avaliacoes';
+import { PERIODOS, salvarAvaliacao, type Acessivel, type Objetivo, type PeriodoVisita, type Wifi } from '../../lib/avaliacoes';
 import { Opcoes } from '../descobrir/Avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { supabase } from '../../lib/supabase';
 import { enderecosDaFoto } from '../../lib/fotoCommons';
 import { fotoDoDestino } from '../../lib/storyViagem';
+import { buscaGeral } from '../../lib/lugares';
 import { EscolherEstrelas } from '../../ui/estrelas';
 
 /**
@@ -23,48 +24,43 @@ const PADRAO = [
 ];
 type Achado = { id: string; nome: string; cidade: string | null };
 
-/** Busca do lugar: palavra por palavra; se uma palavra é uma cidade (ex.: "Olinda art"), procura o resto dentro dela. */
-export function useBuscaLugar(texto: string, destinos: string[]) {
+/**
+ * Busca do lugar (31/12, fundadora: "está demorando muito"): a mesma busca inteligente do Descobrir (sem acento,
+ * com erro de digitação, 20 ms). Lugares das cidades da viagem vêm primeiro. Se o texto tem o nome de uma cidade
+ * ("olinda art"), procura o resto dentro dela. `buscou` só fica verdadeiro quando a resposta deste texto chegou:
+ * antes disso não se oferece "Cadastre o lugar" (evita lugar duplicado).
+ */
+function useBuscaLugar(texto: string, destinos: string[]) {
   const [achados, setAchados] = useState<Achado[]>([]);
   const [cidadeAchada, setCidadeAchada] = useState<{ id: string; nome: string } | null>(null);
+  const [buscou, setBuscou] = useState(false);
   useEffect(() => {
-    const t = texto.trim().replace(/[,()%]/g, '');
-    if (t.length < 2) { setAchados([]); return; }
+    const t = texto.trim();
+    setBuscou(false);
+    if (t.length < 2) { setAchados([]); setCidadeAchada(null); return; }
     let vivo = true;
     const pronto = window.setTimeout(() => {
       void (async () => {
-        const palavras = t.split(/\s+/).filter((w) => w.length >= 2);
-        const { data: cids } = await supabase.from('destinos').select('id, nome').in('nome', palavras.map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase())).limit(3);
-        const cidade = ((cids ?? []) as { id: string; nome: string }[])[0] ?? null;
-        if (!vivo) return;
-        setCidadeAchada(cidade);
-        const resto = cidade ? palavras.filter((w) => w.toLowerCase() !== cidade.nome.toLowerCase()) : palavras;
-        const q = (filtro: string[] | null, termos: string[]) => {
-          let c = supabase.from('lugares').select('id, nome, destinos(nome)').limit(8);
-          for (const w of termos) c = c.or(`nome.ilike.${w}%,nome.ilike.% ${w}%`);
-          if (filtro) c = c.in('destino_id', filtro);
-          return c;
-        };
-        let data: unknown[] | null = null;
-        if (cidade && resto.length) ({ data } = await q([cidade.id], resto));
-        if (!data?.length && destinos.length) ({ data } = await q(destinos, palavras));
-        if (!data?.length) ({ data } = await q(null, palavras));
-        // Quem tem o que foi digitado inteiro no nome vem primeiro; mesmo nome na mesma cidade aparece uma vez só.
+        const tudo = await buscaGeral(t, 10).catch(() => []);
         const sem = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const alvo = sem(resto.join(' '));
-        // Palavra inteira ("art" em "Olinda Art & Grill") vale mais que começo de palavra ("art" em "Arte Sacra").
-        const nota = (n: string) => { const x = sem(n); return (new RegExp(`(^|[^a-z0-9])${alvo.replace(/[^a-z0-9 ]/g, '')}([^a-z0-9]|$)`).test(x) ? 2 : 0) + (x.includes(alvo) ? 1 : 0); };
+        const cidade = tudo.find((r) => r.tipo === 'cidade' && new RegExp(`(^|\\s)${sem(r.nome)}(\\s|$)`).test(sem(t))) ?? null;
+        const resto = cidade ? sem(t).replace(sem(cidade.nome), '').trim() : '';
+        const naCidade = cidade && resto.length >= 2 ? (await buscaGeral(resto, 10).catch(() => [])).filter((r) => r.tipo === 'lugar' && r.destino_id === cidade.id) : [];
+        if (!vivo) return;
         const vistos = new Set<string>();
-        const lista = ((data ?? []) as unknown as { id: string; nome: string; destinos: { nome: string } | null }[])
-          .map((l) => ({ id: l.id, nome: l.nome, cidade: l.destinos?.nome ?? null }))
-          .filter((l) => { const k = `${sem(l.nome)}|${l.cidade}`; if (vistos.has(k)) return false; vistos.add(k); return true; })
-          .sort((a, b) => nota(b.nome) - nota(a.nome));
-        if (vivo) setAchados(lista);
+        const lista = [...naCidade, ...tudo.filter((r) => r.tipo === 'lugar')]
+          .filter((r) => (vistos.has(r.id) ? false : (vistos.add(r.id), true)))
+          .sort((a, b) => Number(destinos.includes(b.destino_id)) - Number(destinos.includes(a.destino_id)))
+          .slice(0, 8)
+          .map((r) => ({ id: r.id, nome: r.nome, cidade: r.detalhe }));
+        setCidadeAchada(cidade ? { id: cidade.id, nome: cidade.nome } : null);
+        setAchados(lista);
+        setBuscou(true);
       })();
-    }, 250);
+    }, 200);
     return () => { vivo = false; window.clearTimeout(pronto); };
   }, [texto, destinos]);
-  return { achados, cidadeAchada };
+  return { achados, cidadeAchada, buscou };
 }
 
 export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[]; aoFechar: () => void; aoPublicar: () => void }) {
@@ -78,14 +74,12 @@ export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[];
   const [lugar, setLugar] = useState<Achado | null>(null);
   const [nota, setNota] = useState(0);
   const [legenda, setLegenda] = useState('');
-  // 29/12 (fundadora): duas perguntas de um toque que ensinam o roteiro (tempo real e quando abre).
-  const [tempo, setTempo] = useState<string | null>(null);
+  // 29/12 (fundadora): pergunta de um toque que ensina o roteiro (quando abre). 31/12: sem "quanto tempo ficou".
   const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
-  const [declaro, setDeclaro] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [pronto, setPronto] = useState(false);
-  const { achados, cidadeAchada } = useBuscaLugar(lugar ? '' : texto, destinos);
+  const { achados, cidadeAchada, buscou } = useBuscaLugar(lugar ? '' : texto, destinos);
 
   // Abertura: fotos reais das cidades das viagens da pessoa (sem viagem: três destinos do Brasil).
   useEffect(() => {
@@ -124,7 +118,6 @@ export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[];
   const publicar = async () => {
     if (!lugar) return setMsg('Diga onde foi a foto.');
     if (!nota) return setMsg('Dê sua nota de 1 a 5.');
-    if (!declaro) return setMsg('Confirme que as fotos são suas.');
     setEnviando(true); setMsg(null);
     // Se já avaliou o lugar, mantém o que já tinha (gasto, wifi, objetivo) e só troca nota e legenda.
     const { data: s } = await supabase.auth.getSession();
@@ -134,7 +127,7 @@ export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[];
     const r = await salvarAvaliacao(lugar.id, {
       nota, comentario: legenda.trim() || a?.comentario || '', acessivel: a?.acessivel ?? null, wifi: a?.wifi ?? null, objetivo: a?.objetivo ?? null,
       gastoCentavos: a?.gasto_centavos ?? null, moeda: a?.gasto_moeda ?? 'BRL', visitouEm: a?.visitou_em ?? null,
-      ...(tempo ? { tempoMin: Number(tempo) } : {}), ...(periodo ? { periodo } : {}),
+      ...(periodo ? { periodo } : {}),
     });
     if (!r.ok) { setEnviando(false); return setMsg(r.mensagem); }
     let falhou = 0;
@@ -235,15 +228,13 @@ export function Postar({ destinos, aoFechar, aoPublicar }: { destinos: string[];
                 {achados.map((l) => <li key={l.id}><button type="button" className="r-btn" onClick={() => { setLugar(l); setMsg(null); }}><b>{l.nome}</b>{l.cidade ? <small>{l.cidade}</small> : null}</button></li>)}
               </ul>
             ) : null}
-            {texto.trim().length >= 2 ? <p className="pst-nada">Não achou? <button type="button" className="r-btn" onClick={cadastrar}>Cadastre o lugar</button></p> : null}
+            {texto.trim().length >= 2 && buscou ? <p className="pst-nada">Não achou? <button type="button" className="r-btn" onClick={cadastrar}>Cadastre o lugar</button></p> : null}
           </div>
         )}
 
         <div className="pst-nota"><span>Sua nota</span><EscolherEstrelas valor={nota} aoMudar={(n) => { setNota(n); setMsg(null); }} /></div>
-        <Opcoes rotulo="Quanto tempo ficou?" valor={tempo} aoMudar={setTempo} opcoes={TEMPOS} />
         <Opcoes rotulo="Foi de" valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS} />
         <textarea className="r-input pst-legenda" rows={3} maxLength={1000} placeholder="Legenda: como foi lá?" value={legenda} onChange={(e) => setLegenda(e.target.value)} aria-label="Legenda (vira sua avaliação do lugar)" />
-        <label className="pst-declaro"><input type="checkbox" checked={declaro} onChange={(e) => { setDeclaro(e.target.checked); setMsg(null); }} />As fotos são minhas.</label>
         {msg ? <p className="pst-msg" role="alert">{msg}</p> : null}
       </div>
       <div className="pst-rodape">

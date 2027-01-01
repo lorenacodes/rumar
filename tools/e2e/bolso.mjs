@@ -31,7 +31,7 @@ await passo(p, 5); await p.waitForTimeout(500);
 confere('previsão diz quando junta', await p.getByText(/Você junta tudo em|Na data, faltariam/).first().isVisible());
 confere('gráfico aparece', (await p.locator('figure svg[role=img]').count()) === 1);
 if (OUT) await p.screenshot({ path: `${OUT}/nova-bolso.png`, fullPage: true });
-await p.getByRole('button', { name: 'Criar viagem' }).click(); await p.waitForTimeout(8000);
+await p.getByRole('button', { name: 'Criar viagem' }).click(); await p.waitForURL(/#\/viagem\//, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
 confere('abre a viagem', /#\/viagem\//.test(p.url()));
 await p.getByRole('button', { name: /para preparar|Tudo pronto/ }).first().click().catch(() => {}); await p.waitForTimeout(1500);
 const bolso = p.getByRole('region', { name: 'Dinheiro da viagem' });

@@ -82,12 +82,23 @@ export function BaralhoDestinos() {
   const [estouro, setEstouro] = useState<{ dir: 1 | -1; n: number } | null>(null);
   const ini = useRef<{ x: number } | null>(null);
 
+  // Sem rede ou banco fora do ar (31/12): avisa e tenta de novo, em vez de deixar a primeira tela vazia para sempre.
+  const [falhou, setFalhou] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
-    void supabase.from('destinos').select('id, nome, pais, regiao_nome, tipos, peso').eq('tipos_fonte', 'curadoria').then(({ data }) => {
+    let vivo = true;
+    const limite = () => (typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : new AbortController().signal);
+    setFalhou(false);
+    void supabase.from('destinos').select('id, nome, pais, regiao_nome, tipos, peso').eq('tipos_fonte', 'curadoria').abortSignal(limite()).then(({ data, error }) => {
+      if (!vivo) return;
       const com = ((data ?? []) as Dest[]).filter((d) => temFoto(d.nome));
+      if (error || !com.length) { setFalhou(true); return; }
       void supabase.from('lugares').select('destino_id, nome, fama').in('destino_id', com.map((d) => d.id)).in('categoria', CATS)
         .eq('ativo', true).is('duplicado_de', null).neq('tipo', 'wikidata_Q483110').gte('fama', 2).order('fama', { ascending: false }).limit(3000)
+        .abortSignal(limite())
         .then(({ data: ls }) => {
+          // Sem os lugares famosos o baralho abre mesmo assim (com a frase ou os tipos da cidade).
+          if (!vivo) return;
           const m: Record<string, string[]> = {};
           for (const l of (ls ?? []) as { destino_id: string; nome: string }[]) {
             const n = limpo(l.nome); const v = (m[l.destino_id] ??= []);
@@ -100,7 +111,13 @@ export function BaralhoDestinos() {
           setLista([...variada(fortes), ...embaralhar(com.filter((d) => tem(d) && !fortes.includes(d))), ...embaralhar(com.filter((d) => !tem(d)))]);
         });
     });
-  }, []);
+    return () => { vivo = false; };
+  }, [tentativa]);
+  useEffect(() => {
+    if (!falhou) return;
+    const voltou = () => setTentativa((t) => t + 1);
+    window.addEventListener('online', voltou); return () => window.removeEventListener('online', voltou);
+  }, [falhou]);
 
   const atual = lista?.[pos] ?? null;
   const proximo = lista?.[pos + 1] ?? null;
@@ -152,7 +169,14 @@ export function BaralhoDestinos() {
   return (
     <section className="bd" aria-label="Arraste: direita amei, esquerda não amei">
       <div className="bd-mesa">
-        {lista === null ? <div className="bd-cartao bd-cartao--vazio" aria-busy="true" /> : null}
+        {lista === null ? (
+          falhou ? (
+            <div className="bd-cartao bd-cartao--vazio bd-sem-rede" role="alert">
+              <b>Sem conexão agora.</b>
+              <button type="button" className="r-btn raio-proprio bd-guardar" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</button>
+            </div>
+          ) : <div className="bd-cartao bd-cartao--vazio" aria-busy="true" />
+        ) : null}
         {proximo && vistas < RODADA - 1 ? <div className="bd-cartao bd-cartao--atras" aria-hidden="true"><FotoDestino nome={proximo.nome} credito={false} /><span className="bd-sombra" /></div> : null}
         {atual ? (
           <div key={atual.id} className={!mexeu ? 'bd-cartao bd-cartao--dica' : 'bd-cartao'} onPointerDown={aoDescer} onPointerMove={aoMover} onPointerUp={aoSubir} onPointerCancel={() => { ini.current = null; setDx(0); }}
@@ -174,10 +198,10 @@ export function BaralhoDestinos() {
             {estouro.dir === 1 ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg>{[0, 1, 2, 3, 4, 5].map((k) => <b key={k} style={{ ['--a' as string]: `${k * 60}deg` }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" /></svg></b>)}</> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>}
           </span>
         ) : null}
-        <div className="bd-guia" aria-hidden="true">
+        {falhou && lista === null ? null : <div className="bd-guia" aria-hidden="true">
           <span className="bd-barras">{Array.from({ length: RODADA }, (_, k) => <i key={k} className={k < vistas ? 'cheio' : k === vistas ? 'agora' : ''} />)}</span>
           <span className="bd-frase">Qual te dá vontade de ir?</span>
-        </div>
+        </div>}
         {!mexeu && atual ? (
           <div className="bd-ensina" aria-hidden="true">
             <span className="bd-ensina-nao"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></i>Não amei</span>

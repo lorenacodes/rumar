@@ -16,6 +16,7 @@ export async function prepararMini(arquivo: Blob): Promise<Blob> {
   c.width = Math.round(img.width * escala);
   c.height = Math.round(img.height * escala);
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  img.close?.(); // libera a foto decodificada na hora (aparelho simples tem pouca memória)
   return new Promise((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('imagem'))), 'image/jpeg', 0.8));
 }
 
@@ -39,5 +40,27 @@ export async function assinarComMini(balde: string, caminhos: string[], segundos
   const ass = new Map((data ?? []).filter((d) => d.signedUrl && d.path && !d.error).map((d) => [d.path!, d.signedUrl as string]));
   const m = new Map<string, { url: string; mini: string }>();
   caminhos.forEach((c, k) => { const url = ass.get(c); if (url) m.set(c, { url, mini: (minis[k] && ass.get(minis[k]!)) || url }); });
+  const faltam = caminhos.filter((c, k) => minis[k] && ass.get(c) && !ass.get(minis[k]!));
+  if (faltam.length) void completarMinis(balde, faltam.map((c) => [c, ass.get(c)!] as const));
   return m;
+}
+
+/**
+ * Fotos antigas (antes de 29/12) não têm miniatura. Quando a DONA vê as próprias fotos, o aparelho dela gera a que
+ * falta a partir da original e envia ao lado (31/12). Sem chave de administrador: cada pessoa só grava na própria
+ * pasta (regra do banco). Nunca troca nada: upsert desligado, a original não é tocada. Até 5 por vez, uma por uma.
+ */
+const tentadas = new Set<string>();
+async function completarMinis(balde: string, pares: (readonly [string, string])[]) {
+  const uid = (await supabase.auth.getSession()).data.session?.user.id;
+  if (!uid) return;
+  const minhas = pares.filter(([c]) => c.startsWith(`${uid}/`) && !tentadas.has(`${balde}/${c}`)).slice(0, 5);
+  for (const [c, url] of minhas) {
+    tentadas.add(`${balde}/${c}`);
+    try {
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      await enviarMini(balde, c, await r.blob());
+    } catch { /* fica a original; tenta de novo numa próxima abertura do app */ }
+  }
 }

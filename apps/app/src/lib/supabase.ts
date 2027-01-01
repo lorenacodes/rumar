@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
-import { eEscrita, houveEscrita } from './emVoo';
+import { falhaDoServidor, respostaDoServidor } from './conexao';
+import { eEscrita, emVoo, houveEscrita } from './emVoo';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
@@ -16,11 +17,44 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     fetch: (entrada, opcoes) => {
       const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
       const metodo = opcoes?.method ?? (entrada instanceof Request ? entrada.method : 'GET');
-      if (eEscrita(url, metodo)) houveEscrita();
-      return fetch(entrada, opcoes);
+      // Funções do servidor respondem 503 de propósito (ex.: hotéis ainda desligado): só banco, contas e fotos contam.
+      const vigiar = (p: Promise<Response>) => (/\/functions\/v1\//.test(url) ? p : p.then((r) => { respostaDoServidor(r.status); return r; }, (e: unknown) => { falhaDoServidor(e); throw e; }));
+      if (!eEscrita(url, metodo)) {
+        const chave = chaveDeLeitura(url, metodo, opcoes);
+        return chave ? vigiar(leituraDividida(chave, entrada, opcoes)) : vigiar(fetch(entrada, opcoes));
+      }
+      // Invalida no começo e de novo no fim: uma leitura que saiu durante a gravação pode voltar com o dado
+      // de antes (31/12: o pedido de exclusão gravava, mas a tela mostrava o perfil antigo).
+      houveEscrita();
+      return vigiar(fetch(entrada, opcoes)).finally(houveEscrita);
     },
   },
 });
+
+/**
+ * 01/01/2027, desempenho: leituras idênticas (mesmo endereço, mesmo corpo, mesma conta) feitas ao mesmo tempo
+ * por partes diferentes da tela viram um pedido só, e a resposta ainda vale por 2 s para quem pedir logo depois.
+ * O Perfil pedia as mesmas avaliações, amizades e favoritos 2 a 4 vezes ao abrir. Mesma regra de emVoo:
+ * qualquer gravação ou troca de conta invalida na hora. Só guarda resposta 2xx. Fica de fora quem pode
+ * cancelar o pedido (abortSignal), o login e as funções do servidor.
+ */
+function chaveDeLeitura(url: string, metodo: string, opcoes?: RequestInit): string | null {
+  if (opcoes?.signal || !/\/(rest|storage)\/v1\//.test(url)) return null;
+  const corpo = opcoes?.body;
+  if (corpo != null && typeof corpo !== 'string') return null;
+  const h = new Headers(opcoes?.headers);
+  return [metodo.toUpperCase(), url, corpo ?? '', h.get('authorization') ?? '', h.get('accept') ?? '', h.get('prefer') ?? '', h.get('range') ?? ''].join('\n');
+}
+
+type RespostaGuardada = { status: number; statusText: string; headers: [string, string][]; corpo: ArrayBuffer | null };
+async function leituraDividida(chave: string, entrada: RequestInfo | URL, opcoes?: RequestInit): Promise<Response> {
+  const r = await emVoo<RespostaGuardada>(`fetch:${chave}`, async () => {
+    const x = await fetch(entrada, opcoes);
+    const semCorpo = x.status === 204 || x.status === 205 || x.status === 304;
+    return { status: x.status, statusText: x.statusText, headers: [...x.headers.entries()], corpo: semCorpo ? null : await x.arrayBuffer() };
+  }, 2000, (x) => x.status >= 200 && x.status < 300);
+  return new Response(r.corpo, { status: r.status, statusText: r.statusText, headers: r.headers });
+}
 
 // Entrar, sair ou trocar de conta: nada do que estava no ar vale mais.
 supabase.auth.onAuthStateChange(() => houveEscrita());

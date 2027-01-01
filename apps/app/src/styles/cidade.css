@@ -58,7 +58,7 @@
 .cidade-recados figcaption { margin-top: 6px; font: 400 12px 'Inter'; color: #7A6A5C; }
 .cidade-rodape { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
   background: linear-gradient(0deg, #F6F1E9 70%, rgba(246,241,233,0)); }
-.cidade .cidade-mais { border-radius: 50% !important; padding: 0; }
+.cidade .cidade-mais { padding: 0; }
 .cidade .cidade-sec, .cidade .cidade-chip { display: inline-flex; align-items: center; justify-content: center; }
 html:not(.modo-design) .tela button.r-btn.cidade-chip.cidade-chip { border-radius: 999px !important; }
 html:not(.modo-design) .tela button.r-btn.cidade-sec.cidade-sec { border-radius: 999px !important; }
@@ -107,3 +107,8 @@ html:not(.modo-design) .tela button.r-btn.cidade-vertodos.cidade-vertodos { widt
 /* 29/12: a linha do lugar abre os detalhes; a dica "antes de ir" aparece no lugar. */
 .cidade-abrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
 .cidade-lista .frase.dica { color: #8A4A1F; }
+/* 01/01/2027: a data da passagem que a pessoa viu, logo acima do "Planejar" (a viagem nasce com ela). */
+.cidade-rodape-data { display: block; margin: 0 0 8px; font-size: 13px; line-height: 17px; color: #6E5F52; text-align: center; }
+.cidade-rodape-acoes { display: flex; align-items: center; gap: 10px; }
+.cidade-rodape-acoes .mapinha-acao { flex: 1; min-width: 0; }
+.cidade-rodape-acoes .coracao-quero { background: #fff !important; box-shadow: 0 2px 8px rgba(80,50,30,.14); }

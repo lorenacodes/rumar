@@ -1,4 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { useCapaEnviada } from '../../ui/foto';
 import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 import type { Map as MapaLibre, Marker } from 'maplibre-gl';
@@ -164,6 +165,9 @@ export function Mapinha() {
 // Foto do lugar; sem foto (ou se ela falhar), o desenho próprio do tipo de lugar.
 function FotoDoCartao({ l }: { l: LugarMapinha }) {
   const [falhou, setFalhou] = useState(false);
+  // 01/01/2027: sem foto da base, a foto de quem foi; só sem nenhuma, o desenho.
+  const enviada = useCapaEnviada(l.place_id ?? '', !l.foto && Boolean(l.place_id));
+  if (!l.foto && enviada) return <div className={`f ${l.tipo}`}><img src={enviada} alt="" loading="lazy" /></div>;
   if (!l.foto || falhou) return <div className={`f ${l.tipo} desenho`} dangerouslySetInnerHTML={{ __html: desenhoDoLugar(l.nome, l.categoria, l.categoria) }} />;
   return <div className={`f ${l.tipo}`}><img src={fotoPequena(l.foto)} alt="" onError={(e) => { if (e.currentTarget.src !== l.foto) e.currentTarget.src = l.foto!; else setFalhou(true); }} /></div>;
 }

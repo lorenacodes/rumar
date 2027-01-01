@@ -49,13 +49,13 @@ export async function notasDosLugares(ids: string[]): Promise<Map<string, { medi
   return new Map(((data ?? []) as { place_id: string; media: number; quantidade: number }[]).map((r) => [r.place_id, { media: Number(r.media), quantidade: r.quantidade }]));
 }
 
-export async function salvarAvaliacao(placeId: string, a: { nota: number; comentario: string; acessivel: Acessivel | null; wifi?: Wifi | null; objetivo?: Objetivo | null; gastoCentavos: number | null; moeda: string; visitouEm: string | null; tempoMin?: number | null; periodo?: PeriodoVisita | null }): Promise<{ ok: true; id: string } | { ok: false; mensagem: string }> {
+export async function salvarAvaliacao(placeId: string, a: { nota: number; comentario: string; acessivel: Acessivel | null; wifi?: Wifi | null; objetivo?: Objetivo | null; gastoCentavos: number | null; moeda: string; visitouEm: string | null; periodo?: PeriodoVisita | null }): Promise<{ ok: true; id: string } | { ok: false; mensagem: string }> {
   const { data: s } = await supabase.auth.getSession();
   const uid = s.session?.user.id;
   if (!uid) return { ok: false, mensagem: 'Entre na sua conta para avaliar.' };
   const { data, error } = await supabase.from('avaliacoes').upsert({
     place_id: placeId, user_id: uid, nota: a.nota, comentario: a.comentario.trim() || null, acessivel: a.acessivel, wifi: a.wifi ?? null, objetivo: a.objetivo ?? null,
-    gasto_centavos: a.gastoCentavos, gasto_moeda: a.gastoCentavos != null ? a.moeda : null, visitou_em: a.visitouEm, ...(a.tempoMin !== undefined ? { tempo_min: a.tempoMin } : {}), ...(a.periodo !== undefined ? { periodo: a.periodo } : {}), updated_at: new Date().toISOString(),
+    gasto_centavos: a.gastoCentavos, gasto_moeda: a.gastoCentavos != null ? a.moeda : null, visitou_em: a.visitouEm, ...(a.periodo !== undefined ? { periodo: a.periodo } : {}), updated_at: new Date().toISOString(),
   }, { onConflict: 'place_id,user_id' }).select('id').single();
   return error || !data ? { ok: false, mensagem: 'Não deu para salvar a avaliação.' } : { ok: true, id: data.id as string };
 }
@@ -132,15 +132,14 @@ export async function gastosDosLugares(ids: string[]): Promise<Map<string, Gasto
  * lugar no roteiro (mediana, a partir de 3 avaliações) no lugar da estimativa por tipo de lugar.
  */
 export type PeriodoVisita = 'manha' | 'tarde' | 'noite';
-export const TEMPOS: [string, string][] = [['30', '30 min'], ['60', '1h'], ['120', '2h'], ['180', '3h'], ['300', 'Meio dia']];
 export const PERIODOS: [PeriodoVisita, string][] = [['manha', 'Manhã'], ['tarde', 'Tarde'], ['noite', 'Noite']];
 
-export async function meuTempoEPeriodo(placeId: string): Promise<{ tempo_min: number | null; periodo: PeriodoVisita | null } | null> {
+export async function meuPeriodo(placeId: string): Promise<PeriodoVisita | null> {
   const { data: s } = await supabase.auth.getSession();
   const uid = s.session?.user.id;
   if (!uid) return null;
-  const { data } = await supabase.from('avaliacoes').select('tempo_min, periodo').eq('place_id', placeId).eq('user_id', uid).maybeSingle();
-  return (data as { tempo_min: number | null; periodo: PeriodoVisita | null } | null) ?? null;
+  const { data } = await supabase.from('avaliacoes').select('periodo').eq('place_id', placeId).eq('user_id', uid).maybeSingle();
+  return (data as { periodo: PeriodoVisita | null } | null)?.periodo ?? null;
 }
 
 const cacheTempo = new Map<string, number | null>();

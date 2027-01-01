@@ -1,4 +1,5 @@
 import { assinarComMini } from '../../lib/miniatura';
+import { estadoServidor } from '../../lib/conexao';
 import { fotoNaMedida } from '../../lib/fotoCommons';
 import { Logo } from '../../ui/logo';
 import { useEffect, useMemo, useState } from 'react';
@@ -18,10 +19,10 @@ import { hojeLocal } from '../../lib/datas';
 import { fotosDePerfil } from '../../lib/amigos';
 import { fotosDasViagens } from '../../lib/fotosPessoa';
 import { amigosDoPerfil, lugaresAmados, type Conexoes, type LugarAmado } from '../../lib/perfilVivido';
-import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
+import { GOSTOS_VIAGEM, limparBio, MAX_BIO, MAX_GOSTOS, minhaVitrineGuardada, perfilVitrine, salvarVitrine, type GostoViagem, type Vitrine } from '../../lib/perfilVitrine';
 import { desfazerAmizade, minhasAmizades, pedirAmizade, type Amizade, idPorUsuario } from '../../lib/social';
 import { supabase } from '../../lib/supabase';
-import { eu, listarViagens, textoMotivo, viagensDoPerfil, type Viagem } from '../../lib/viagens';
+import { eu, listarViagens, listarViagensOuErro, textoMotivo, viagensDoPerfil, type Viagem } from '../../lib/viagens';
 import { Abas } from '../../ui/abas';
 import { AvisoExclusao, PlanejarCartao } from '../viagens/Planejar';
 import { BotaoFavoritos } from '../s25/Inicio';
@@ -63,6 +64,8 @@ export function Pessoa() {
   const navegar = useNavigate();
   const [id, setId] = useState(param === 'eu' ? '' : param);
   const [p, setP] = useState<Vitrine | null | undefined>(undefined);
+  const [falhou, setFalhou] = useState(false);
+  const [viagensFalhou, setViagensFalhou] = useState(false);
   // 28/12 (fundadora): tocar na cidade abre só a busca de cidade; nome e foto ficam em "Editar perfil".
   const [trocarCidade, setTrocarCidade] = useState(false);
   const [priv, setPriv] = useState<PrivacidadeDoPerfil | null>(null);
@@ -107,6 +110,9 @@ export function Pessoa() {
   const [pedidos, setPedidos] = useState<Amizade[]>([]);
   // Onde fica cada cidade das viagens (para o mapa de onde já esteve).
   const [semFoto, setSemFoto] = useState(false);
+  // 01/01/2027: "Complete seu perfil" só aparece quando tudo o que ele conta já chegou (antes mostrava "2 de 6" e pulava para "3 de 6").
+  const [fotoOk, setFotoOk] = useState(false);
+  const [porLugarOk, setPorLugarOk] = useState(false);
   // 31/12: "Complete seu perfil" precisa saber se já avaliou algum lugar.
   const [avaliou, setAvaliou] = useState<boolean | null>(null);
   const temJeito = Boolean(useViajante((v) => v.preferencias));
@@ -122,18 +128,27 @@ export function Pessoa() {
 
   const carregar = () => {
     if (!id) return;
-    void perfilVitrine(id).then((v) => setP(v && como ? { ...v, eu: false, amigos: false } : v));
+    // 01/01/2027: o meu perfil desenha na hora com a cópia do aparelho; banco lento ou fora não vira "não encontrado".
+    if (param === 'eu' && !como) { const g = minhaVitrineGuardada(id); if (g) setP((x) => x ?? g); }
+    const vitrine = (tentativa: number) => perfilVitrine(id).then((v) => { setFalhou(false); setP(v && como ? { ...v, eu: false, amigos: false } : v); }, () => {
+      if (tentativa < 1) { setTimeout(() => void vitrine(tentativa + 1), 2000); return; }
+      setFalhou(true);
+    });
+    void vitrine(0);
     void privacidadeDoPerfil(id).then((x) => setPriv(x && como ? { ...x, posso_ver: !x.privado, bloqueei: false, me_bloqueou: false } : x));
-    void fotosDePerfil([id]).then((m) => setSemFoto(!m.get(id)));
+    void fotosDePerfil([id]).then((m) => { setSemFoto(!m.get(id)); setFotoOk(true); });
     void lugaresAmados(id).then(setAmados);
     void amigosDoPerfil(id).then(setConexoes);
-    void cidadesPorLugares(id).then(setPorLugar);
+    void cidadesPorLugares(id).then((l) => { setPorLugar(l); setPorLugarOk(true); });
     void minhasAmizades().then((l) => {
       const a = l.find((x) => x.outro.user_id === id && x.status === 'pendente');
       setPedido(a ? (a.enviadaPorMim ? 'enviado' : 'recebido') : 'nada');
       setPedidos(l.filter((x) => x.status === 'pendente' && !x.enviadaPorMim));
     });
-    void Promise.all([listarViagens(), eu()]).then(async ([v, uid]) => {
+    setViagensFalhou(false);
+    void Promise.all([listarViagensOuErro(), eu()]).catch(() => { setViagensFalhou(true); return null; }).then(async (r) => {
+      if (!r) return;
+      const [v, uid] = r;
       const souEu = uid === id;
       // Eu: todas as viagens em que estou. Outra pessoa: todas em que ela participa e que posso ver (sem dinheiro).
       const lista: ViagemPerfil[] = souEu
@@ -166,10 +181,64 @@ export function Pessoa() {
   useEffect(() => { if (id && id !== 'eu' && !como) void podeMandarMensagem(id).then(setPodeMsg); else setPodeMsg(false); }, [id, como]);
   useEffect(() => { if (p && viagens && !viagens.length && p.fotos) setAba('fotos'); }, [p, viagens]);
 
+  // 28/12 (fundadora): o perfil é o Início. Topo com avisos, favoritos e ajustes (não depende do banco).
+  const barraEu = (
+    <div className="inicio-barra">
+      <Logo altura={26} className="vg-logo" />
+      <span className="vg-pilula">
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Notificações (${naoLidos} não lidas)` : 'Notificações'} style={{ borderRadius: '50%', position: 'relative' }}>
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
+        </button>
+        {/* 29/12 (fundadora): mensagens diretas, com a contagem de não lidas. */}
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/mensagens')} aria-label={naoLidasMsg ? `Mensagens (${naoLidasMsg} não lidas)` : 'Mensagens'} style={{ borderRadius: '50%', position: 'relative' }}>
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
+          {naoLidasMsg ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidasMsg > 9 ? '9+' : naoLidasMsg}</span> : null}
+        </button>
+        <BotaoFavoritos quantos={nFavs} sessao />
+        {/* 28/12 (fundadora): editar perfil é um lápis, como a engrenagem. */}
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil/nome')} aria-label="Editar perfil" style={{ borderRadius: '50%' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z" /><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M13.5 6.5l4 4" /></svg>
+        </button>
+        <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil')} aria-label="Configurações da conta" style={{ borderRadius: '50%' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
+        </button>
+      </span>
+    </div>
+  );
+  // 01/01/2027: primeira abertura sem cópia no aparelho: a estrutura aparece na hora (barra, cartão e menu), com
+  // blocos que piscam no lugar de foto, nome e números. Nada de nome, número ou texto que ainda não chegou.
+  if (p === undefined && !falhou && param === 'eu' && !como) return (
+    <main className="tela perfil-ig" data-tela="pessoa" aria-busy="true">
+      {barraEu}
+      <div style={{ padding: '0 16px 28px' }}>
+        <div className="perfil-cartao perfil-esqueleto" aria-label="Carregando o perfil">
+          <header className="perfil-ig-topo">
+            <span className="esq esq-foto" />
+            <div className="perfil-ig-quem"><span className="esq esq-nome" /><span className="esq esq-cidade" /></div>
+          </header>
+          <div className="perfil-ig-numeros esq-numeros"><span className="esq" /><span className="esq" /></div>
+        </div>
+      </div>
+      <Abas ativa="passaporte" />
+    </main>
+  );
+  if (p === undefined && falhou) return (
+    <main className="tela" data-tela="pessoa">
+      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}>
+        {param !== 'eu' ? <Voltar para="/perfil/amigos" /> : null}
+        <div role="alert" className="vit-sem-rede">
+        <p>{estadoServidor() === 'fora' ? 'O perfil aparece quando a conexão voltar.' : 'Não deu para abrir o perfil agora.'}</p>
+        <button type="button" className="r-btn" onClick={() => { setFalhou(false); carregar(); }}>Tentar de novo</button>
+        </div>
+      </div>
+      {param === 'eu' ? <Abas ativa="passaporte" /> : null}
+    </main>
+  );
   if (p === undefined) return <main className="tela" aria-busy="true" />;
   if (p === null) return (
     <main className="tela" data-tela="pessoa">
-      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}><Voltar para="/perfil/amigos" /><p style={{ fontSize: '15px' }}>Perfil não encontrado.</p></div>
+      <div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px' }}><Voltar para="/perfil/amigos" /><p style={{ fontSize: '15px' }}>{estadoServidor() === 'fora' ? 'O perfil aparece quando a conexão voltar.' : 'Perfil não encontrado.'}</p></div>
     </main>
   );
 
@@ -232,28 +301,7 @@ export function Pessoa() {
       {/* D-119: perfil no jeito de rede social. Topo curto, números numa linha e a grade de fotos das viagens. */}
       {p.eu ? (
         // 28/12 (fundadora): o perfil é o Início. Topo com avisos, favoritos e ajustes; o @ vai para o cartão.
-        <div className="inicio-barra">
-          <Logo altura={26} className="vg-logo" />
-          <span className="vg-pilula">
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/notificacoes')} aria-label={naoLidos ? `Notificações (${naoLidos} não lidas)` : 'Notificações'} style={{ borderRadius: '50%', position: 'relative' }}>
-              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 21h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-              {naoLidos ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidos > 9 ? '9+' : naoLidos}</span> : null}
-            </button>
-            {/* 29/12 (fundadora): mensagens diretas, com a contagem de não lidas. */}
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/mensagens')} aria-label={naoLidasMsg ? `Mensagens (${naoLidasMsg} não lidas)` : 'Mensagens'} style={{ borderRadius: '50%', position: 'relative' }}>
-              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>
-              {naoLidasMsg ? <span className="aba-bolinha" style={{ top: '4px', right: '4px' }}>{naoLidasMsg > 9 ? '9+' : naoLidasMsg}</span> : null}
-            </button>
-            <BotaoFavoritos quantos={nFavs} sessao />
-            {/* 28/12 (fundadora): editar perfil é um lápis, como a engrenagem. */}
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil/nome')} aria-label="Editar perfil" style={{ borderRadius: '50%' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z" /><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M13.5 6.5l4 4" /></svg>
-            </button>
-            <button type="button" className="r-btn vg-busca" onClick={() => navegar('/perfil')} aria-label="Configurações da conta" style={{ borderRadius: '50%' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-3.8l-.3 2.2a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.3 2.2h3.8l.3-2.2a7.4 7.4 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" /></svg>
-            </button>
-          </span>
-        </div>
+        barraEu
       ) : como ? (
         <div className="perfil-como">
           <button type="button" className="r-btn perfil-como-sair" onClick={() => navegar('/pessoa/eu')} aria-label="Sair da visualização">
@@ -300,17 +348,17 @@ export function Pessoa() {
             {p.cidades ? <div><button type="button" className="r-btn" onClick={() => { setVista('mapa'); window.setTimeout(() => document.getElementById('perfil-mapa')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }} aria-label={`Ver ${p.cidades === 1 ? 'a cidade' : `as ${p.cidades} cidades`} no mapa`}><dd>{p.cidades}</dd><dt>{p.cidades === 1 ? 'cidade' : 'cidades'}</dt></button></div> : null}
             <div>
               {p.eu ? (
-                <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{nAmigos}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
+                <button type="button" className="r-btn" onClick={() => navegar('/perfil/amigos')} aria-label={pedidos.length ? `Ver meus amigos. ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Ver meus amigos'}><dd>{conexoes ? nAmigos : <span className="num-carregando" aria-label="Carregando" />}{pedidos.length ? <i className="perfil-ig-ponto" aria-hidden="true" /> : null}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
               ) : (
                 // 29/12 (fundadora): os amigos aparecem só quando a pessoa toca no número.
-                <button type="button" className="r-btn" onClick={() => setVerAmigos(true)} aria-label={`Ver amigos de ${primeiro}`}><dd>{nAmigos}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
+                <button type="button" className="r-btn" onClick={() => setVerAmigos(true)} aria-label={`Ver amigos de ${primeiro}`}><dd>{conexoes ? nAmigos : <span className="num-carregando" aria-label="Carregando" />}</dd><dt>{nAmigos === 1 ? 'amigo' : 'amigos'}</dt></button>
               )}
             </div>
           </dl>
 
 
         {editando ? (
-          <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP); }} />
+          <EditarVitrine inicial={p} onFim={(salvou) => { setEditando(false); if (salvou) void perfilVitrine(id).then(setP, () => undefined); }} />
         ) : (
           <section aria-label="Sobre">
             {/* 29/12 (fundadora): a bio aparece também para a própria pessoa; gostos e "amigo de" saíram (amigos só no número). */}
@@ -336,11 +384,11 @@ export function Pessoa() {
                 }}>{priv?.bloqueei ? 'Desbloquear' : 'Bloquear'}</button>
               ) : null}
             </div>
-            {p.eu && !como && avaliou !== null && viagens !== null ? (
+            {p.eu && !como && avaliou !== null && viagens !== null && conexoes !== null && fotoOk && porLugarOk ? (
               <CompletarPerfil itens={[
                 { id: 'foto', titulo: 'Foto de perfil', texto: 'Seus amigos te acham mais fácil.', botao: 'Pôr foto', feito: !semFoto, icone: ICONES.foto, ir: () => navegar('/perfil/nome') },
                 { id: 'bio', titulo: 'Sua bio', texto: 'Conte em uma frase como você viaja.', botao: 'Escrever', feito: Boolean(p.bio), icone: ICONES.bio, ir: () => setEditando(true) },
-                { id: 'cidade', titulo: 'Uma cidade onde já foi', texto: 'Ganha o carimbo e a foto no mapa.', botao: 'Registrar', feito: vividas.length > 0 || porLugar.length > 0, icone: ICONES.cidade, ir: () => navegar('/viagens/ja-fiz') },
+                { id: 'cidade', titulo: 'Uma cidade onde já foi', texto: 'Ganha o carimbo e a foto no mapa.', botao: 'Registrar', feito: vividas.length > 0 || porLugar.length > 0, icone: ICONES.cidade, ir: () => navegar('/ja-fui') },
                 { id: 'avaliar', titulo: 'Sua primeira avaliação', texto: 'Ajude quem vai depois de você.', botao: 'Avaliar', feito: avaliou, icone: ICONES.avaliar, ir: () => navegar('/descobrir') },
                 { id: 'jeito', titulo: 'Seu jeito de viajar', texto: 'Sugestões com a sua cara.', botao: 'Responder', feito: temJeito, icone: ICONES.jeito, ir: () => navegar('/bem-vindo/perfil?completar=1') },
                 { id: 'amigo', titulo: 'Seu primeiro amigo', texto: 'Planejar junto é mais fácil.', botao: 'Encontrar', feito: nAmigos > 0, icone: ICONES.amigo, ir: () => navegar('/perfil/amigos') },
@@ -365,7 +413,7 @@ export function Pessoa() {
           : agoraV || planos.length ? <ProximosDestinos planos={planos} hoje={hoje} agora={agoraV} topo eu={false} /> : null}
 
         {/* 28/12 (fundadora): sem abas. Três blocos, cada um só quando tem algo: carimbos (viagens feitas), lugares que amei e fotos. */}
-        {viagens === null ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
+        {viagens === null && !viagensFalhou ? <p aria-busy="true" className="perfil-ig-vazio">Carregando…</p> : null}
         {grade.length || extras.length ? (
           <section id="perfil-viagens" aria-label="Viagens feitas" className="perfil-bloco">
             {/* 29/12 (fundadora): sem título; os círculos já dizem o que são, como os destaques do Instagram. */}
@@ -401,7 +449,7 @@ export function Pessoa() {
                     <span className="perfil-carimbo-foto">{c.foto ? <img {...fotoNaMedida(c.foto)} alt="" loading="lazy" /> : <FotoLugar id={c.cidade} proporcao="1" credito={false} compacto />}</span>
                     <span className="perfil-carimbo-t">
                       <b>{c.cidade}</b>
-                      <small>{new Date(c.data).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}</small>
+                      {c.data ? <small>{new Date(c.data).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}</small> : null}
                       {medias.get(c.destinoId) ? <Pontos nota={medias.get(c.destinoId)!} /> : null}
                     </span>
                   </button>
@@ -409,6 +457,11 @@ export function Pessoa() {
               ))}
             </ul>
           </section>
+        ) : viagensFalhou && !viagens ? (
+          <div role="alert" className="vit-sem-rede">
+            <p>Não deu para carregar as viagens.</p>
+            <button type="button" className="r-btn" onClick={carregar}>Tentar de novo</button>
+          </div>
         ) : viagens && p.eu ? (
           <button type="button" className="r-btn perfil-convite" onClick={() => navegar('/viagens/ja-fiz')}>
             <span className="perfil-convite-selo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M12 5v14M5 12h14" /></svg></span>
@@ -467,16 +520,20 @@ async function mediasPorCidade(userId: string): Promise<Map<string, number>> {
 type CidadePorLugar = { destinoId: string; cidade: string; lat: number; lon: number; pais: string; data: string; foto: string | null };
 /** Cidades dos lugares que a pessoa avaliou ou fotografou (a primeira vez que esteve lá). */
 async function cidadesPorLugares(userId: string): Promise<CidadePorLugar[]> {
-  const [av, ft] = await Promise.all([
+  const [av, ft, cv] = await Promise.all([
     supabase.from('avaliacoes').select('place_id, created_at').eq('user_id', userId).limit(500),
     supabase.from('fotos_enviadas').select('place_id, created_at, caminho, tipo').eq('user_id', userId).eq('status', 'aprovada').limit(500),
+    // 31/12: cidades marcadas em "Onde você já foi?" (sem foto e sem data).
+    supabase.from('cidades_visitadas').select('destino_id').eq('user_id', userId).limit(500),
   ]);
   const linhas = [...((av.data ?? []) as { place_id: string; created_at: string }[]), ...((ft.data ?? []) as { place_id: string; created_at: string }[])];
-  if (!linhas.length) return [];
-  const { data: lug } = await supabase.from('lugares').select('id, destino_id').in('id', [...new Set(linhas.map((l) => l.place_id))].slice(0, 400));
+  const marcadas = ((cv.data ?? []) as { destino_id: string }[]).map((x) => x.destino_id);
+  if (!linhas.length && !marcadas.length) return [];
+  const { data: lug } = linhas.length ? await supabase.from('lugares').select('id, destino_id').in('id', [...new Set(linhas.map((l) => l.place_id))].slice(0, 400)) : { data: [] };
   const destDoLugar = new Map(((lug ?? []) as { id: string; destino_id: string }[]).map((l) => [l.id, l.destino_id]));
   const primeira = new Map<string, string>();
   for (const l of linhas) { const d = destDoLugar.get(l.place_id); if (d && (!primeira.has(d) || l.created_at < primeira.get(d)!)) primeira.set(d, l.created_at); }
+  for (const d of marcadas) if (!primeira.has(d)) primeira.set(d, ''); // sem data: não inventamos quando foi
   if (!primeira.size) return [];
   // A foto do carimbo é a da própria pessoa naquela cidade.
   const caminhoDe = new Map<string, string>();
@@ -551,7 +608,8 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem, viagens, aoEs
         .sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0) || b.fotos.length - a.fotos.length));
     })();
   }, [c.destinoId, userId, (viagem?.fotos ?? []).map((f) => f.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
-  const quando = new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const quando = c.data ? new Date(c.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : '';
+  const esteve = (quem: string) => (quando ? `${quem} esteve aqui em ${quando}` : `${quem} esteve aqui`);
   const todosLugares = lugares;
   const daViagem = (id: string) => (todosLugares ?? []).filter((l) => !viagens || viagens.length < 2 || (viagemDe.get(l.id) ?? viagens[0]!.id) === id);
   // 29/12 (fundadora): a cidade não recebe nota direta; vale a média das notas dos lugares.
@@ -573,7 +631,7 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem, viagens, aoEs
       .map((foto, k) => ({ tipo: 'lugar', id: l.id, foto, nome: l.nome, nota: k === 0 ? l.nota : null, comentario: k === 0 ? l.comentario : null })));
     const varias = viagens && viagens.length > 1;
     const telas: TelaStory[] = [
-      { tipo: 'capa', foto: capaStory, titulo: c.cidade, linha: varias ? `${primeiro} esteve aqui ${viagens!.length} vezes` : [`${primeiro} esteve aqui em ${quando}`, viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · '), media },
+      { tipo: 'capa', foto: capaStory, titulo: c.cidade, linha: varias ? `${primeiro} esteve aqui ${viagens!.length} vezes` : [esteve(primeiro), viagem ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : ''].filter(Boolean).join(' · '), media },
       // Várias viagens: cada uma abre com o mês e as noites, e depois os lugares daquela viagem.
       ...(varias ? viagens!.flatMap((x): TelaStory[] => {
         const ls = daViagem(x.id);
@@ -591,7 +649,7 @@ function CarimboDeLugares({ c, userId, primeiro, onFechar, viagem, viagens, aoEs
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div>
             <h2 style={{ margin: 0, font: "600 22px/27px 'Inter'" }}>{c.cidade}</h2>
-            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[viagens && viagens.length > 1 ? `Você esteve aqui ${viagens.length} vezes` : primeiro ? `${primeiro} esteve aqui em ${quando}` : `Você esteve aqui em ${quando}`, viagem && !(viagens && viagens.length > 1) ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : '', viagem?.quemVe ?? ''].filter(Boolean).join(' · ')}</span>
+            <span style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>{[viagens && viagens.length > 1 ? `Você esteve aqui ${viagens.length} vezes` : esteve(primeiro || 'Você'), viagem && !(viagens && viagens.length > 1) ? `${viagem.noites} ${viagem.noites === 1 ? 'noite' : 'noites'}` : '', viagem?.quemVe ?? ''].filter(Boolean).join(' · ')}</span>
             {media ? <span className="carimbo-media"><Estrelas nota={media} tamanho={18} /><b>{media.toFixed(1).replace('.', ',')}</b><Info rotulo="média dos lugares">Média das notas que {primeiro || 'você'} deu aos lugares daqui.</Info></span> : null}
           </div>
           <button type="button" className="r-btn perfil-icone claro" onClick={onFechar} aria-label="Fechar">

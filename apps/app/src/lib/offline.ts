@@ -3,6 +3,7 @@
  * do roteiro), para abrir no exterior sem dados móveis. Sai junto com a conta (apagarTudoOffline no "Sair").
  * Guarda no máximo as 5 viagens abertas mais recentemente.
  */
+import { estadoServidor } from './conexao';
 const PREFIXO = 'bovair.offline.';
 const MAX = 5;
 
@@ -34,9 +35,13 @@ export function apagarTudoOffline() {
   try { for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIXO)) localStorage.removeItem(k); } catch { /* nada a fazer */ }
 }
 
-/** Falha de rede (sem internet), e não recusa do servidor. */
+/**
+ * Falha de rede (sem internet) ou servidor fora do ar (31/12: projeto pausado), e não recusa do servidor.
+ * Nos dois casos o app usa a cópia do aparelho e guarda as mudanças para mandar depois.
+ */
 export const semRede = (erro: { message?: string } | null | undefined) =>
-  (typeof navigator !== 'undefined' && navigator.onLine === false) || /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(erro?.message ?? '');
+  (typeof navigator !== 'undefined' && navigator.onLine === false) || /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(erro?.message ?? '')
+  || (Boolean(erro) && estadoServidor() === 'fora');
 
 /** Todas as cópias guardadas (para a lista de viagens sem internet). */
 export function copiasOffline<T>(): Copia<T>[] {

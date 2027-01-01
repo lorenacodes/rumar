@@ -43,7 +43,7 @@ const SO_LEITURA = new Set(['roteiro_publico', 'perfil_publico', 'mural_geral', 
   'hospedagem_de_quem_foi', 'globo_cidades', 'gastos_dos_lugares', 'fotos_viajantes_da_cidade', 'fotos_viagem_denunciadas',
   'fotos_do_lugar', 'fotos_de_perfil', 'fotos_das_viagens', 'fotos_da_pessoa', 'foto_social', 'feed_viagens', 'feed_publico',
   'destinos_perto', 'custo_de_quem_foi', 'curiosidades_feed', 'conversa_com', 'comentarios_da_foto', 'cidades_em_destaque',
-  'buscar_pessoas', 'bem_avaliados_da_cidade', 'avaliacoes_do_lugar_v2', 'avaliacoes_do_lugar', 'amigos_estiveram', 'amigos_do_perfil']);
+  'buscar_pessoas', 'busca_geral', 'fotos_dos_destinos', 'bem_avaliados_da_cidade', 'avaliacoes_do_lugar_v2', 'avaliacoes_do_lugar', 'amigos_estiveram', 'amigos_do_perfil']);
 
 /** O que um pedido ao Supabase faz: true quando pode mudar dados. */
 export function eEscrita(url: string, metodo: string): boolean {

@@ -642,6 +642,8 @@ html:not(.modo-design) .tela .vit-post .vit-quero.ativo { background: none; colo
 .vit-post-querem, .vit-post-texto, .vit-post-detalhes { margin-left: 10px !important; margin-right: 10px !important; }
 .vit-post .lf-comentarios { padding: 0 10px 12px; }
 .vit-post-foto .vit-post-n { right: auto; left: 12px; }
+.vit-post-foto .vit-post-sobre, .vit-post-foto .vit-post-n { pointer-events: none; }
+.vit-post-fotos { cursor: pointer; }
 
 .vit-post-roteiro { display: inline-block; margin: -6px 10px 14px; font: 700 14px 'Inter'; color: #C8553D; text-decoration: none; }
 html:not(.modo-design) .tela .vit-post .vit-post-levar { margin-left: auto; margin-right: 4px; min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; background: none; color: var(--texto); }
@@ -699,3 +701,99 @@ button.r-btn.inicio-entrar { height: 44px; padding: 0 18px; border-radius: 999px
 .criar-conta-carimbo small { display: block; font: 700 11px/14px 'Inter'; letter-spacing: .12em; text-transform: uppercase; }
 @keyframes criar-conta-carimba { from { transform: translateX(-50%) rotate(-8deg) scale(2.2); opacity: 0; } to { transform: translateX(-50%) rotate(-8deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .criar-conta-aviao, .criar-conta-rota-feita { transition: none; } .criar-conta-carimbo, .criar-conta-bilhete.emitido .criar-conta-aviao { animation: none; } }
+
+/* Descobrir sem conexão (31/12): uma frase e o botão de tentar de novo, no lugar do esqueleto que não acabava. */
+.vit-sem-rede { padding: 48px 0 24px; text-align: center; }
+.vit-sem-rede p { margin: 0 0 16px; font: 600 18px/24px 'Inter'; color: var(--texto); }
+html:not(.modo-design) .tela button.r-btn.vit-sem-rede, html:not(.modo-design) .tela .vit-sem-rede button.r-btn { min-height: 48px; padding: 0 28px; border-radius: 24px !important; background: var(--fundo-escuro) !important; color: #FBF4E9; font: 700 15px 'Inter'; }
+/* A tela já avisa sozinha (baralho, Descobrir): a faixa do topo não repete. */
+body:has(.bd-sem-rede, .vit-sem-rede) .aviso-servidor { display: none !important; }
+html.com-faixa main.tela { margin-top: calc(44px + env(safe-area-inset-top)); height: calc(100dvh - 44px - env(safe-area-inset-top)) !important; }
+html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { height: 100dvh !important; }
+html.com-faixa:has(.bd-sem-rede, .vit-sem-rede) main.tela { margin-top: 0; }
+
+/* Busca do Descobrir aberta (31/12): mesma pílula da barra fechada, agora digitável. */
+.busca-pilula { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 54px; padding: 0 18px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(80,50,30,.06), 0 6px 18px rgba(80,50,30,.06); color: var(--texto-sec); }
+.busca-pilula input, .busca-pilula input:focus, .busca-pilula input:focus-visible { flex: 1; min-width: 0; height: 54px; border: 0 !important; outline: 0 !important; box-shadow: none !important; border-radius: 0; background: transparent; font: 500 16px 'Inter', sans-serif; color: var(--texto); padding: 0; -webkit-appearance: none; appearance: none; }
+.busca-pilula input::placeholder { color: var(--texto-sec); }
+.busca-pilula input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.busca-cancelar { flex: none; min-height: 44px; color: var(--azul); font: 600 15px 'Inter', sans-serif; }
+.busca-lista { list-style: none; margin: 8px 0 0; padding: 0; }
+.busca-lista button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 0; text-align: left; border-bottom: 1px solid var(--linha); }
+.busca-lista img, .busca-icone { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--cartao-2); }
+.busca-icone.cidade { background: var(--cartao-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20V9l5-3v14M9 20V4l7 4v12M16 20v-8l4 2v6M2 20h20' fill='none' stroke='%237a6a5e' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px no-repeat; }
+.busca-icone.lugar { background: var(--cartao-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z' fill='none' stroke='%237a6a5e' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='10' r='2.2' fill='none' stroke='%237a6a5e' stroke-width='1.6'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.busca-lista .busca-texto { flex: 1; min-width: 0; }
+.busca-lista b { display: block; font: 600 16px/21px 'Inter', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busca-lista small { display: block; font-size: 13px; color: var(--texto-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busca-nada { padding: 14px 0; font-size: 15px; color: var(--texto-sec); }
+
+.ec-estado { flex: none; height: 36px !important; min-height: 36px !important; max-width: 130px; padding: 0 12px !important; border-radius: 18px !important; border: 0 !important; font: 500 14px 'Inter', sans-serif; background: var(--cartao-2); color: var(--texto); }
+.ec-estado.on { background: var(--fundo-escuro); color: #fff; font-weight: 600; }
+
+/* Cadastro de lugar (31/12): parecidos que já estão no app, para não duplicar. */
+.cad-parecidos { margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: #FFF6E5; }
+.cad-parecidos p { margin: 0 0 4px; font: 600 14px 'Inter', sans-serif; }
+.cad-parecidos ul { list-style: none; margin: 0; padding: 0; }
+.cad-parecidos button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 44px; padding: 6px 0; text-align: left; }
+.cad-parecidos b { font: 600 15px 'Inter', sans-serif; }
+.cad-parecidos small { font-size: 13px; color: var(--texto-sec); }
+
+/* "@" de quem postou a foto (01/01/2027): abre o perfil; toque de 32 px, legível sobre qualquer foto. */
+.foto-autor {
+  position: absolute; left: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; min-height: 32px;
+  padding: 0 10px; border-radius: 16px; background: rgba(0, 0, 0, .55); color: #fff; font: 600 12px/1 'Inter';
+  text-decoration: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.foto-autor:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Na capa do lugar o pé da foto é do nome; o "@" fica logo abaixo do coração. */
+.lugar-capa .foto-autor { z-index: 3; top: calc(62px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 14px; }
+
+/* "Quando dá para ir" (01/01/2027): a passagem real embaixo da sugestão, com a fonte no (i). */
+.vg-planejar-voo { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #F1E6D7; padding: 0 16px 0 14px; }
+html:not(.modo-design) .tela .vg-planejar-voo > button.r-btn { flex: 1; min-height: 48px; padding: 0 !important; text-align: left; font: 400 14px/19px 'Inter'; color: var(--texto-sec); }
+.vg-planejar-voo > button b { color: var(--texto); font-weight: 700; }
+.vg-planejar-voo > span { flex: none; }
+
+/* "Hoje no voalar" um por vez (01/01/2027, fundadora): foto grande que passa, com motivo real e preço. Sem caixa
+   escura em volta: título como as outras seções e a foto direto na página. */
+.hoje.hoje-um { margin-top: 28px; padding: 0; border-radius: 0; background: none; color: var(--texto); }
+.hoje-um h2 { color: var(--texto); font: 600 20px/26px 'Inter', sans-serif; letter-spacing: -0.01em; }
+.hoje-um h2 span { color: var(--texto-sec); font: 500 13px/1 'Inter', sans-serif; }
+.hoje-trilho { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 12px; }
+.hoje-trilho::-webkit-scrollbar { display: none; }
+.hoje-slide { flex: 0 0 100%; scroll-snap-align: start; position: relative; padding: 0 !important; background: none; color: #FFF; text-align: left; display: block; border-radius: 16px; overflow: hidden; }
+.hoje-slide .hoje-slide-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: #E9DFD2; }
+.hoje-slide-texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 64px 18px 18px;
+  background: linear-gradient(to top, rgba(20, 14, 10, .9) 0%, rgba(20, 14, 10, .62) 55%, rgba(20, 14, 10, 0) 100%); display: flex; flex-direction: column; gap: 4px; }
+.hoje-slide-onde { font: 600 13px/17px 'Inter', sans-serif; color: rgba(255, 246, 236, .88); }
+.hoje-slide-texto b { font: 700 24px/29px 'Inter', sans-serif; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hoje-slide-motivo { font: 400 15px/20px 'Inter', sans-serif; color: rgba(255, 255, 255, .94); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hoje-slide-preco { align-self: flex-start; margin-top: 8px; padding: 7px 14px; border-radius: 999px; background: #C8553D; color: #FFF; font: 700 15px/19px 'Inter', sans-serif; }
+.hoje-pontos { display: flex; justify-content: center; gap: 2px; margin-top: 8px; }
+.hoje-pontos button { min-width: 24px; min-height: 24px; padding: 0 !important; background: none; display: grid; place-items: center; }
+.hoje-pontos i { width: 7px; height: 7px; border-radius: 50%; background: #D9CBBB; transition: width .2s, background .2s; }
+.hoje-pontos button[aria-selected="true"] i { width: 18px; border-radius: 4px; background: #C8553D; }
+.hoje.hoje-um .r-btn[aria-controls], .hoje.hoje-um > span button, .hoje.hoje-um > span > span { color: var(--texto-sec) !important; }
+.hoje-um a { color: inherit; }
+
+/* 01/01/2027: "Planejar nova viagem" enquanto procura a ideia e a passagem (no lugar de um texto provisório). */
+.vg-procurando, .num-carregando { display: block; width: 62%; height: 12px; margin-top: 6px; border-radius: 6px; background: linear-gradient(100deg, #f3e9db 30%, #e6d6bf 50%, #f3e9db 70%); background-size: 300% 100%; animation: mural-brilho 1.2s linear infinite; }
+/* Número que ainda não chegou (ex.: amigos): um bloco que pisca, nunca um "0" provisório. */
+.num-carregando { display: inline-block; width: 22px; height: 22px; margin: 0; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) { .vg-procurando, .num-carregando { animation: none; } }
+
+/* 01/01/2027: perfil na primeira abertura, antes da primeira resposta do banco (só estrutura, nenhum dado). */
+.perfil-esqueleto .esq { display: block; border-radius: 6px; background: linear-gradient(100deg, #f3e9db 30%, #e6d6bf 50%, #f3e9db 70%); background-size: 300% 100%; animation: mural-brilho 1.2s linear infinite; }
+.perfil-esqueleto .esq-foto { width: 76px; height: 76px; border-radius: 50%; flex: none; }
+.perfil-esqueleto .esq-nome { width: 120px; height: 22px; margin: 6px 0 10px; }
+.perfil-esqueleto .esq-cidade { width: 110px; height: 30px; border-radius: 15px; }
+.tela.perfil-ig .perfil-cartao .perfil-ig-numeros.esq-numeros > .esq { flex: 1; height: 58px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .perfil-esqueleto .esq { animation: none; } }
+/* 01/01/2027: coração de destino nos cartões de passagem e barra "crie uma conta" (ui/coracaoDestino). */
+.cartao-com-coracao { position: relative; flex: none; scroll-snap-align: start; }
+.cartao-com-coracao .coracao-no-cartao { position: absolute; top: 6px; right: 6px; z-index: 2; }
+.pedir-conta-barra { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--fundo-escuro, #2B211B); color: #fff; font: 500 14px/18px 'Inter', sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+.pedir-conta-barra > span { flex: 1; min-width: 0; }
+.pedir-conta-barra button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #C8553D; color: #fff; font: 700 14px 'Inter', sans-serif; }
+.pedir-conta-barra .pedir-conta-entrar { background: transparent; padding: 0 6px; color: #FFD9C8; }

@@ -40,7 +40,17 @@ try {
   confere('aviso de privacidade completo', /O que guardamos e por quê/i.test(await texto()) && /São Paulo/.test(await texto()));
   await p.goto(URL + '#/entrar'); await p.waitForTimeout(800);
   confere('entrar sem botões Google/celular falsos', !/Continuar com Google|Continuar com o celular/.test(await texto()));
+} catch (e) {
+  erros.push(`parou: ${String(e.message).split('\n')[0].slice(0, 200)}`);
 } finally {
+  // Rede de segurança (31/12): mesmo se a tela falhar, a conta de teste nunca fica marcada para apagar.
+  try {
+    const SB = 'https://iunrivtuhwaytmwclmui.supabase.co', KEY = 'sb_publishable_d6lqjjWeuf81otJOT2xKFA_eWPaY0oG';
+    const t = await (await fetch(`${SB}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'e2e.tempo@bovair.com.br', password: process.env.E2E_SENHA }) })).json();
+    const r = await fetch(`${SB}/rest/v1/profiles?user_id=eq.${t.user.id}&deletion_requested_at=not.is.null`, { method: 'PATCH', headers: { apikey: KEY, Authorization: `Bearer ${t.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ deletion_requested_at: null }) });
+    const ficou = await r.json().catch(() => []);
+    if (Array.isArray(ficou) && ficou.length) erros.push('a tela não desistiu: pedido de exclusão desfeito pela API');
+  } catch (e) { erros.push(`não deu para conferir a exclusão da conta de teste: ${e.message}`); }
   console.log('— Erros:', erros.length ? erros : 'nenhum');
   await b.close();
   process.exit(erros.length ? 1 : 0);

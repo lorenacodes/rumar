@@ -66,7 +66,6 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
   const [gasto, setGasto] = useState('');
   const tipo: 'lugar' | 'prato' = comida ? 'prato' : 'lugar';
   const [legenda, setLegenda] = useState('');
-  const [declaro, setDeclaro] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [denunciadas, setDenunciadas] = useState<string[]>([]);
@@ -79,7 +78,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
   useEffect(() => { const u = arquivos.map((a) => URL.createObjectURL(a)); setPrevias(u); return () => u.forEach((x) => URL.revokeObjectURL(x)); }, [arquivos]);
 
   const enviar = async () => {
-    if (!arquivos.length || !declaro) return;
+    if (!arquivos.length) return;
     setEnviando(true);
     let ok = 0; let erro: string | null = null;
     for (let i = 0; i < arquivos.length; i++) {
@@ -90,7 +89,7 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
     const centavos = centavosDoTexto(gasto);
     if (ok && comida && centavos != null && centavos > 0) await supabase.rpc('registrar_gasto', { p_lugar: placeId, p_centavos: centavos, p_moeda: 'BRL' });
     setEnviando(false); setProgresso(null); setGasto('');
-    if (ok) { setMsg(`Foto publicada. Obrigado!${ok > 1 ? ` (${ok})` : ''}${erro ? ` ${erro}` : ''}`); setArquivos([]); setLegenda(''); setDeclaro(false); setAberto(false); carregar(); }
+    if (ok) { setMsg(`Foto publicada. Obrigado!${ok > 1 ? ` (${ok})` : ''}${erro ? ` ${erro}` : ''}`); setArquivos([]); setLegenda(''); setAberto(false); carregar(); }
     else if (erro) setMsg(erro);
   };
   // Abriu a avaliação: entrega as fotos escolhidas a ela e fecha esta caixa (uma pergunta só).
@@ -144,13 +143,9 @@ export function FotosDeQuemFoi({ placeId, nome, comida }: { placeId: string; nom
           {/* 28/12 (fundadora): em restaurante, bar e café, quanto gastou por pessoa. */}
           {comida ? <label htmlFor="mf-gasto" style={{ display: 'block', margin: '12px 0 4px', font: "600 14px 'Inter'" }}>Gastou por pessoa <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span></label> : null}
           {comida ? <CampoDinheiro id="mf-gasto" valor={gasto} aoMudar={setGasto} rotulo="Quanto gastou por pessoa" /> : null}
-          <label className="mf-declaro">
-            <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} />
-            <span>É minha e não mostra rostos de outros. <a href="#/termos">Regras</a></span>
-          </label>
           <div className="mf-acoes">
             <button type="button" className="r-btn mf-cancelar" onClick={() => (setAberto(false), setArquivos([]))}>Cancelar</button>
-            <button type="button" className="r-btn mf-publicar" disabled={!arquivos.length || !declaro || enviando} onClick={() => void enviar()}>{progresso ?? (arquivos.length > 1 ? `Publicar ${arquivos.length}` : 'Publicar')}</button>
+            <button type="button" className="r-btn mf-publicar" disabled={!arquivos.length || enviando} onClick={() => void enviar()}>{progresso ?? (arquivos.length > 1 ? `Publicar ${arquivos.length}` : 'Publicar')}</button>
           </div>
         </div>
       )}

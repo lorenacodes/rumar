@@ -1,3 +1,4 @@
+import { guardado } from '../../lib/guardado';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
@@ -46,7 +47,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre, zoom = 1.
       // Com foto de um lugar famoso dela vira foto no planeta; as outras viram pontinhos que também se tocam.
       const [{ data }, { data: todas }] = await Promise.all([
         supabase.from('destinos').select('id, nome, lat, lon').in('nome', nomes).not('lat', 'is', null).order('peso', { ascending: false }),
-        supabase.rpc('globo_cidades', { limite: 2500 }),
+        guardado('globo-cidades', 12 * 3600e3, async () => { const r = await supabase.rpc('globo_cidades', { limite: 2500 }); if (r.error) throw r.error; return r.data ?? []; }).then((data) => ({ data }), () => ({ data: [] })),
       ]);
       const vistos = new Set<string>();
       const pontos: Ponto[] = [];

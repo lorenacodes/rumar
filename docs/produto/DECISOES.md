@@ -1871,5 +1871,113 @@ Pedido da fundadora ("telas poluídas", "fundo tipo no de roteiro desnecessário
   Rodadas de 5 cartas variadas (praia, história, natureza, comida, exterior), só arrastar (Amei / Não amei, com dica animada até o primeiro toque). No fim: leque das que amou, "Seu lado: X e Y" (tipos das escolhidas) e "Criar conta e guardar". Sem abas e sem pergunta de dinheiro (fundadora, 31/12).
   As escolhidas ficam no aparelho e viram favoritos quando a pessoa entra. Saem do Início sem conta os blocos
   destaque, No Brasil e Lá fora; ficam Lugares curiosos, o convite e a busca.
-- **Porta:** botão principal "Criar conta" (direto para /conta/criar); "Explorar sem conta" vira link. Substitui o
+- **Porta (revisto 31/12):** "Criar conta" abre o baralho; o fim do baralho ("Criar conta e guardar") leva ao cadastro. Saem "Explorar sem conta" e "Conhecer o app".
+- **Frase de cada carta:** escrita à mão por cidade (`dados/fraseDestinos.json`, fonte: artigo da Wikipédia em português, cada fato conferido no texto). Lote 1: 43 de 214 cidades; Goiânia e Palmas ficaram de fora (fato não confirmado). Sem frase: os 3 lugares mais conhecidos (lugares.fama), sem nomes em inglês. Substitui o
   "Começar" da D-157/28-12.
+
+## 31/12/2026 — Feedback da primeira usuária nova
+- Avaliação e Postar sem "as fotos são minhas" (já está nos Termos) e sem "Quanto tempo ficou?".
+- Quem vê a viagem feita segue o perfil: público mostra para todos.
+- Uma busca só (busca_geral): cidades e lugares, sem acento e com erro de digitação; a barra não muda ao abrir.
+- Valor por pessoa aparece depois do objetivo, com a pergunta certa (refeição, passeio, compras).
+- Contra lugar duplicado: o banco já recusa o mesmo nome na mesma cidade; o cadastro mostra os parecidos
+  ("Já está no app?") e o Postar só oferece cadastrar depois que a busca respondeu.
+- "Onde você já foi?" (cadastro, depois de "quer conhecer", e em /ja-fui): marca cidade sem foto e sem data.
+  Guarda só a cidade (cidades_visitadas); o carimbo no perfil não mostra data, para não inventar quando foi.
+
+## 01/01/2027 — Fotos de quem foi em todo lugar
+- Foto publicada entra na hora (já era assim desde 19/11): quem posta responde por ela. Denúncia esconde a foto
+  até ser revista (necessário para tirar do ar o que for denunciado; não é aprovação prévia).
+- Sem foto nossa (base/curadoria), a foto de quem foi vira a capa: roteiro, página do lugar, mapinha e cidade.
+- Foto grande (roteiro e capa do lugar) vai passando: a nossa primeiro, depois as de quem foi, a cada 4 s.
+  Miniaturas de lista ficam paradas (muitas girando cansam e gastam internet).
+- Cada foto de quem foi mostra o @ de quem postou; tocar abre o perfil (sem conta, leva para criar conta,
+  como qualquer perfil).
+
+## 01/01/2027 — "Quando dá para ir" no Início
+- O cartão "Planejar nova viagem" deixou de sugerir cidade genérica: usa as favoritas ("quero conhecer") sem viagem
+  e onde a pessoa ainda não foi, e mostra a passagem ida e volta mais barata vista dos próximos 6 meses, saindo da
+  cidade dela (das 3 primeiras favoritas, a mais barata). Fonte no (i): Aviasales, por pessoa, pode mudar.
+- Tocar abre a viagem nova já com a cidade, a data e as noites desse voo (antes abria em branco).
+- Sem preço visto, só a sugestão (nunca inventamos). Guardado no aparelho por 12 h.
+- Por quê: o risco nº 1 do produto é a pessoa não voltar entre uma viagem e outra. "Quero conhecer" vira
+  "dá para ir, e quando", com dado real, e o preço muda: motivo para abrir o app de novo.
+
+## 01/01/2027 — Faixa "Sem conexão" só quando o servidor está mesmo fora
+- Erro 500/501 (o servidor respondeu, mas uma consulta falhou, ex.: tempo esgotado) não acende mais a faixa.
+  Fora = 502 a 599 (inclui 540, projeto pausado) ou a rede não chegar.
+- "Conexão de volta" some sozinha depois de 10 s. Antes, um único 500 deixava a faixa verde na tela até tocar
+  em Atualizar, empurrando a tela 44 px para baixo.
+
+## 01/01/2027 — "Hoje no voalar" respeita o bolso
+- Pedido da fundadora: com Bolso "Pouco", o "Hoje" mostrava passagem de R$ 10.814. Agora só cidades com ida e
+  volta dentro do bolso: Pouco até R$ 1.500, No meio até R$ 4.000, Sem limite sem teto (por pessoa). Se nada
+  couber, as 3 mais baratas. História e passeio grátis do "Hoje" também vêm só dessas cidades.
+
+## 01/01/2027 — "Hoje no voalar": uma foto por vez, com o motivo de ir
+- Pedido da fundadora: uma foto grande passando de cada vez, com o preço da passagem e "por que eu viajaria para
+  conhecer esse lugar". Sem a caixa escura: título como as outras seções, foto 4:5, pontinhos, passa sozinha a cada
+  5 s (para quando a pessoa mexe; sem movimento com "reduzir movimento"). Até 5 lugares, um por cidade.
+- Motivo = trecho da Wikipédia já gravado (`lugares.porque`), mostrado como está, com a fonte no (i). Só entra o que
+  responde à pergunta (`lib/motivoDeViagem.ts`): alcance amplo (mundo, Brasil, América Latina, UNESCO,
+  cartão-postal); fora texto local ("do bairro"), cortado, com negação, e tipos que ninguém viaja para ver (ponte,
+  prédio, estádio, estação, rua...). Com menos de 3 cidades com motivo, volta o trio antigo.
+
+## Primeira abertura rápida e banco lento sem tela enganosa (01/01/2027)
+- Pedido da fundadora: abrir rápido, sem esconder conteúdo nem parecer pronto antes da hora; falha do banco não pode
+  sumir com a seção sem explicação.
+- Decidido: o meu perfil abre com a cópia do aparelho (dados reais da última vez) e troca pelo atual; o que ainda não
+  chegou aparece como bloco que pisca, não como "0"; falha do banco no Perfil e em Viagens mostra "Não deu..." com
+  "Tentar de novo" (nunca "Perfil não encontrado" nem "Nenhuma viagem marcada").
+- Sem custo: cache das cidades em destaque no próprio banco (pg_cron, a cada 30 min) e uma função que busca a capa de
+  várias cidades de uma vez.
+
+## Abertura sem espera, teste de aparência e capacidade (01/01/2027)
+- Perfil sem cópia no aparelho mostra só a estrutura (barra, cartão, menu) com blocos que piscam; nenhum dado
+  provisório. "Hoje no voalar" guarda lugares e fotos (nunca preço) por 6 h; preço sempre vem da busca do dia.
+- Teste de aparência: o design é comparado na fonte Inter (D-173) e com o nome voalar (D-172), como já era com os
+  emojis (D-037). Limite continua 2%. Tela mudada por decisão da fundadora só vira "referência aprovada"
+  (`tools/visual/aprovadas.json`) com o "pode" dela (U.4). O teste visual não segura mais o APK de teste.
+- Capacidade: roteiro pronto (`tools/capacidade/`), só depois da coleta; nenhum teste de carga com a coleta rodando.
+- 01/01/2027, U.4 (fundadora: "pode gravar"): 1.1, 1.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.13, 5.14, 5.15 e 5.16 passam a ser
+  comparadas com a tela atual (`tools/visual/aprovadas/<id>.png`, lista em `aprovadas.json`). Limite 2% igual. As
+  demais 147 seguem comparadas com o design. As 4 que falham só no CI (7.3, 28.7, 5.9, 5.10) não foram aprovadas:
+  seguem em investigação. Para mudar uma tela aprovada de propósito: nova decisão dela e `--gravar-aprovadas`.
+- 01/01/2027, causa das 4 telas que falhavam só no CI: a máquina do CI desenhava as letras um pouco diferente deste
+  ambiente (suavização). Corrigido no teste (`--font-render-hinting=none` e afins no navegador do compare.mjs), sem
+  aprovar nada: 7.3, 28.7, 5.9 e 5.10 passam contra o design. CI verde: 159 de 159, limite 2%.
+- 01/01/2027, publicação de funções: só pelo roteiro do GitHub (`funcoes.yml`), a partir do `main`, com aprovação da
+  fundadora no ambiente `supabase-producao` e a chave guardada só nesse ambiente. Nada de colar código no painel.
+  O importador v27 no ar já tem a correção (igual ao repositório, menos uma anotação de tipo): não será republicado
+  enquanto a coleta roda; a próxima publicação dele vai pelo roteiro.
+
+## Da vontade à viagem com menos toques (01/01/2027)
+Feedback de testador: "entediante, não foi feito para diminuir os cliques, falta algo mais integrado". Fluxo escolhido:
+ver uma cidade com passagem -> viagem criada (o caminho central do produto).
+- A passagem vista (cartões "Passagens saindo de...", "Hoje no voalar", "ficou mais barato") leva a data junto:
+  `/cidade/<id>?ida=&noites=`. A cidade mostra a data numa linha acima do "Planejar" e a repassa.
+- Nova viagem com cidade e data já escolhidas vai direto ao resumo "Sua viagem" (cada item com "Alterar"); sem data,
+  começa pela etapa 1 como antes. Vale também para o cartão "Planejar nova viagem" e o "Para onde dá".
+- O orçamento já escolhido (perfil de viajante ou o "bolso" do Descobrir) vem marcado; a pessoa muda com um toque.
+- "Alterar" no resumo volta ao resumo (antes passava pelas etapas seguintes). Noites e pessoas passam pela data.
+- Resumo ganhou "Quando" e "Quem vai" com "Alterar" (antes data, noites e pessoas não tinham como mudar dali).
+- Coração "Quero conhecer" na tela da cidade (com conta): a mesma lista de destinos favoritos que alimenta Início,
+  Descobrir, "Quando dá para ir" e a ideia do "Planejar nova viagem".
+- Preço não vai na data repassada: é "o menor visto"; o preço da data é buscado de novo no planejamento.
+Medido (e2e.ana, Descobrir -> cartão de passagem, versão anterior x nova): 6 toques e 4 telas até "Criar viagem"
+(7 escolhendo o orçamento) -> 3 toques e 1 tela, com orçamento e data já preenchidos.
+
+## Salvos que viram roteiro e coração nos cartões de passagem (01/01/2027)
+- **Lugares salvos entram com controle.** Antes, ao criar a viagem, todos os "Quero ir" da cidade (e o "+" da cidade)
+  entravam no roteiro sem a pessoa ver. Agora o resumo mostra "Seus salvos em <cidade>", todos marcados; um toque tira.
+  Só os marcados entram.
+- **Aba Roteiro:** os salvos da cidade que ainda não estão no roteiro aparecem com "Pôr N no roteiro". Some quando todos
+  já estão. Não mostra o que a pessoa tirou do roteiro (ela já decidiu). Nada repete (colocarNaViagem confere).
+- **Coração nos cartões de passagem** (Descobrir e Hoje): mesma lista de destinos favoritos (favorite_destinations),
+  sem segundo sistema. Cidade, cartões, Início/perfil e "Quando dá para ir" usam a mesma tabela. Sem conta: não grava
+  e mostra "Crie uma conta para guardar destinos." com Criar conta e Entrar.
+- **Destino desejado que virou viagem:** em "Destinos que curti" mostra "Viagem em DD/MM" e abre a viagem. Cidade onde
+  a pessoa já esteve mostra "Você já foi". Continuam na lista: foi ela que marcou; tirar sozinho seria perder dado dela.
+- Passos: guardar um destino visto numa passagem: abrir a cidade + coração + voltar (3) -> 1 toque no cartão.
+  Pôr no roteiro um salvo que ficou de fora: "+ Adicionar lugar", procurar no Descobrir, adicionar (3 ou mais, e
+  lembrar o nome) -> 1 toque.

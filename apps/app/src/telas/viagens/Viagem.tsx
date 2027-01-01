@@ -1,3 +1,4 @@
+import { SalvosForaDoRoteiro } from './SalvosNaCidade';
 import { fotoNaMedida } from '../../lib/fotoCommons';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { CampoDinheiro, centavosDoTexto, textoDeCentavos } from '../../ui/CampoDinheiro';
@@ -568,6 +569,17 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
   // "Outra opção" (26/12, fundadora): mesma categoria, perto de onde a pessoa está (se ela deixar) ou da parada.
   const [buscandoOutra, setBuscandoOutra] = useState<string | null>(null);
   const [semOutra, setSemOutra] = useState<string | null>(null);
+  // 01/01/2027 (fundadora): lugar sem foto da base mostra a foto de quem foi (ex.: Odoyá). Um pedido para o dia todo.
+  const [comFotoEnviada, setComFotoEnviada] = useState<Set<string>>(new Set());
+  const semFotoDaBase = itens.filter(({ it, l }) => it.dia === dia && !basePorId(l.id)?.foto && !temFoto(l.id) && !l.id.startsWith('livre-')).map(({ l }) => l.id).sort().join(',');
+  useEffect(() => {
+    if (!semFotoDaBase) return;
+    let vivo = true;
+    void import('../../lib/fotosEnviadas').then((m) => m.fotosAprovadas(semFotoDaBase.split(','))).then((mapa) => {
+      if (vivo) setComFotoEnviada((antes) => new Set([...antes, ...[...mapa].filter(([, fs]) => fs.some((f) => f.tipo !== 'video')).map(([k]) => k)]));
+    }, () => undefined);
+    return () => { vivo = false; };
+  }, [semFotoDaBase]);
   const pedirOutra = async (it: Item, l: Lugar) => {
     setBuscandoOutra(it.id); setSemOutra(null);
     const aqui = await ondeEstou();
@@ -678,11 +690,12 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
               <div style={{ minWidth: 0, paddingLeft: '8px', paddingBottom: ultimo ? 0 : '6px' }}>
                 <article className="roteiro-cartao" style={{ background: '#fff', borderRadius: '16px', padding: '10px', overflow: 'hidden' }}>
                   {/* 26/12 (fundadora): o roteiro mostra a foto do lugar grande, para dar vontade de ir. Só foto real. */}
-                  {basePorId(l.id)?.foto || temFoto(l.id) ? (
-                    <button type="button" className="r-btn roteiro-foto" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-hidden="true" tabIndex={-1}
-                      style={{ display: 'block', width: 'calc(100% + 20px)', margin: '-10px -10px 10px', overflow: 'hidden', borderRadius: '16px 16px 0 0' }}>
-                      <FotoLugar id={l.id} proporcao="16 / 9" credito={false} />
-                    </button>
+                  {basePorId(l.id)?.foto || temFoto(l.id) || comFotoEnviada.has(l.id) ? (
+                    // A foto abre o lugar (o nome logo abaixo é o botão acessível); o "@" de quem postou abre o perfil.
+                    <div className="roteiro-foto" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)}
+                      style={{ display: 'block', width: 'calc(100% + 20px)', margin: '-10px -10px 10px', overflow: 'hidden', borderRadius: '16px 16px 0 0', cursor: 'pointer' }}>
+                      <FotoLugar id={l.id} proporcao="16 / 9" credito={false} passando />
+                    </div>
                   ) : null}
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
                   <button type="button" className="r-btn" onClick={() => navegar(`/lugar/${l.id}?viagem=${v.viagem.id}`)} aria-label={`${l.nome}: detalhes`}
@@ -759,6 +772,8 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
           <BotaoContorno onClick={() => navegar(`/descobrir?d=${destinoDe(v) ?? ""}&viagem=${v.viagem.id}&dia=${dia}`)}>+ Adicionar lugar no dia {dia}</BotaoContorno>
         </div>
       ) : null}
+      {pode ? <SalvosForaDoRoteiro tripId={v.viagem.id} destinoId={v.viagem.destino_id ?? null} cidade={v.viagem.destino} noites={v.viagem.noites}
+        noRoteiro={v.itens.map((x) => x.place_id)} tirados={v.viagem.roteiro_tirados ?? []} recarregar={recarregar} /> : null}
       <div style={{ marginTop: '22px' }}>
       {v.viagem.destino_id ? <Experiencias destino={{ id: v.viagem.destino_id }} cidade={v.viagem.destino} preferencias={grupo ?? preferencias ?? null} titulo="Experiências para esta viagem" max={3} /> : null}
       {preferencias?.networking && v.viagem.destino_id ? <div style={{ marginBottom: '14px' }}><BlocoNetworking destinoId={v.viagem.destino_id} cidade={v.viagem.destino} area={preferencias.area} /></div> : null}
@@ -1274,6 +1289,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
   const [limite, setLimite] = useState(textoDeCentavos(v.viagem.orcamento_centavos));
   const [mudarOrc, setMudarOrc] = useState(false);
   const [anotar, setAnotar] = useState(false);
+  const enviandoGasto = useRef(false);
   const [aberta, setAberta] = useState<string | null>(null);
   const [desc, setDesc] = useState('');
   const [valor, setValor] = useState('');
@@ -1393,7 +1409,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
             <CampoDinheiro rotulo="Valor em reais" valor={valor} aoMudar={setValor} />
             <div style={{ display: 'flex', gap: '8px' }}>
               <button type="button" className="r-btn tarefa-acao" style={{ flex: 1, height: '48px' }} onClick={() => setAnotar(false)}>Cancelar</button>
-              <span style={{ flex: 2 }}><BotaoPrincipal onClick={() => { if (desc && valor) void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: centavosDoTexto(valor) }).then(() => (setDesc(''), setValor(''), setAnotar(false), recarregar())); }}>Adicionar gasto</BotaoPrincipal></span>
+              <span style={{ flex: 2 }}><BotaoPrincipal onClick={() => { if (!desc || !valor || enviandoGasto.current) return; enviandoGasto.current = true; void adicionarGasto(v.viagem.id, { categoria: cat, descricao: desc, valor: centavosDoTexto(valor) }).then(() => (setDesc(''), setValor(''), setAnotar(false), recarregar())).finally(() => { enviandoGasto.current = false; }); }}>Adicionar gasto</BotaoPrincipal></span>
             </div>
           </div>
         ) : (

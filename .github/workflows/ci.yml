@@ -9,7 +9,7 @@ on:
 
 jobs:
   checar:
-    name: Tipos, testes e teste visual
+    name: Tipos e testes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,9 +20,22 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  # 01/01/2027 (U.4): o teste de aparência continua rodando e continua reprovando o CI quando passa de 2%, mas não
+  # segura mais o APK de teste (ele não era gerado desde 28/12). Nada foi afrouxado: mesmo limite, mesmas telas.
+  visual:
+    name: Teste visual (limite 2%)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build:dev-telas --workspace @rumar/app
       - run: npx playwright install --with-deps chromium
-      - name: Comparar telas com o design (limite 2%)
+      - name: Comparar telas com a referência (limite 2%)
         run: npm run visual
       - name: Guardar capturas e diferenças
         if: always()

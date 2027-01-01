@@ -15,6 +15,7 @@ import { rotuloCidade, type Cidade } from '../lib/cidades';
 import { useEscolhas } from '../state/escolhas';
 import { usePlano } from '../state/plano';
 import { sincronizarViajante, useViajante } from '../state/viajante';
+import { esquecerMinhaVitrine } from '../lib/perfilVitrine';
 import { Capacitor } from '@capacitor/core';
 
 export type Resultado<T extends string> = { ok: true } | { ok: false; motivo: T };
@@ -412,6 +413,7 @@ export async function sair(): Promise<void> {
   useEscolhas.setState({ valores: {}, consentimentoNecessidades: false });
   useViajante.getState().limpar();
   useFluxoConta.getState().set({ email: '', erros: 0, enviadoEm: 0 });
+  esquecerMinhaVitrine();
   apagarTudoOffline(); // cópias das viagens guardadas para usar sem internet (D-067)
 }
 
