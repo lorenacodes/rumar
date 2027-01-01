@@ -154,9 +154,22 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   - `abreNoPeriodo` (página do lugar), `proximaAbertura` (texto do aviso).
 - `lib/feriados.ts`: feriados nacionais (datas fixas + Sexta-feira da Paixão pela Páscoa). `feriadosDoDestino` só vale
   para destinos `br-`.
-- `lib/agenda.ts` calcula a hora de cada parada e devolve `horario: SituacaoHorario`. `Viagem.tsx` → `AvisoHorario`
-  mostra o aviso; "Manter" fica em `localStorage` (`voalar.horario-ciente`, `{itemId: inicio}`), só no aparelho.
-- Colunas `lugares.horario_fonte / horario_url / horario_em` (migração `20270101170000`, aditiva, sem valor padrão).
+- `lib/agenda.ts` calcula a hora de cada parada e devolve `horario: SituacaoHorario`. Em `Viagem.tsx` (D-187):
+  `marcaDoHorario` põe o estado sob a hora da parada ("fecha 17h", "feriado", "a confirmar", "fora do horário");
+  só o fechado ganha `AvisoHorario` no cartão: motivo (toque abre horário, nota e fonte), a saída em um toque
+  ("Ir no domingo, 14h", `moverParaOHorario`) e "Manter" (`manterApesarDoHorario`). O "Manter" fica em
+  `trip_items.horario_ciente` (vale para todos da viagem); `moverItem` (mudou de dia) e `mudarHora` voltam a false.
+  O menu "Mudar de dia", a lista "Trocar por" e "outra opção" usam o horário (`abreNaParada`).
+- `encaixeNaViagem(horario, dataIda, noites, feriado, prefere, periodos)` (D-187): o dia e o período mais perto do
+  preferido em que o lugar abre; `'nenhum'` quando o horário diz que não abre em nenhum dia; `null` sem dado. Usado por
+  `colocarNaViagem` (salvos e mapinha: `semEncaixe` volta para quem chamou; `mesmoAssim` entra com horario_ciente;
+  `porSemEncaixe` para escolha manual de um lugar), `Escolher.tsx` (baralho), a ficha do lugar (botão principal já é
+  a alternativa; "mesmo assim" grava ciente) e `semDiaNaViagem` (salvos desmarcados, com o motivo).
+- Três graus (`origemDoHorario(...).oficial` e `tipo`): com `horario_fonte` diz "Fechado"; só OSM diz "Provavelmente
+  fechado"; `horario_tipo = 'visitacao'` diz "Sem visita"; sem dado nunca vira fechado.
+- Colunas `lugares.horario_fonte / horario_url / horario_em` (migração `20270101170000`, aditiva, sem valor padrão) e
+  `horario_tipo` (visitacao | funcionamento), `horario_nota` (até 140 caracteres), `trip_items.horario_ciente`
+  (migração `20270101200000`, aditiva).
   `origemDoHorario` usa essas colunas; sem elas, "OpenStreetMap" com `dados_de`.
 - Entrada no dia certo: `posicaoPeloPeriodo` + `ordemNoDia` (`lib/viagens.ts`), usados por `adicionarItem`,
   `adicionarDoBaralho`, `colocarNaViagem` e `moverParaDia`.

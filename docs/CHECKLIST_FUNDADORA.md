@@ -24,6 +24,7 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 | D.1 | Início sem conta com caminho para o Descobrir (hoje quem não tem conta só vê o baralho) | Muda o fluxo do produto | Importante | recomendação no relatório de 01/01/2027 |
 | T.1 | Teste de usabilidade com pessoas reais (5 a 8 pessoas, 20 min cada) | Precisa de pessoas e do seu contato | Importante | 0.8 e `docs/TESTADORES.md` |
 | U.3 | Teste num Android de verdade | Só você tem o aparelho | Urgente | `docs/TESTES_ANDROID.md` |
+| H.1 | Horários oficiais das atrações: confirmar por telefone ou site (daqui os sites oficiais não abrem; só 1 de 12 confirmado) ou autorizar um lote de pesquisa | Decidir se vale o tempo; ligações são suas | Pode esperar | H.1 abaixo |
 | 5.5 | Ligar a publicação de funções pelo GitHub (token) | Credencial sua | Pode esperar | 5.5 abaixo |
 | C.1 | Teste de capacidade do banco | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
 
@@ -52,7 +53,14 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 - [ ] **0.H Sua viagem a Recife: o Teatro Santa Isabel está às 23h40 da sexta (01/01, decisão, grátis).**
       O erro que o pôs lá foi corrigido, mas não mexi na sua viagem. O teatro só recebe visita aos domingos, das 14h
       às 17h (Prefeitura do Recife). Posso movê-lo para o dia 3 (domingo, 20/06) à tarde, ou você mesma faz pelo aviso
-      no roteiro ("Mudar horário" ou "Manter").
+      no roteiro: um toque em "Ir no domingo, 14h" ou "Manter" (D-187).
+
+- [ ] **H.1 Horários oficiais das atrações em viagens reais (01/01/2027, grátis, pode esperar).**
+      Pesquisei 12 atrações sem fonte oficial (Pateo do Collegio, Casa do Grito, Aquário de SP, Capela Dourada, Forte
+      do Brum, Museu da Gente Sergipana, Mercado Modelo, Elevador Lacerda, Museu Náutico e outras). Só o Aquário de SP
+      teve fonte oficial (corrigido para 9h às 17h). Nos outros, os guias se contradizem e alguns são de 2012: nada foi
+      gravado; o app segue dizendo "provavelmente" para o dado do OpenStreetMap. Os sites oficiais não abrem a partir
+      deste ambiente. Caminho barato: quem usa o app confirma o horário ao avaliar (decisão de produto sua).
 
 - [ ] **0.10 Seções do Início antigo que sumiram (29/12).** "Onde seus amigos estiveram", "Viagens da galera" e "Curiosos"
       continuam no código, mas ninguém vê: o Início agora leva ao perfil. Decidir: (a) levar para o Descobrir (recomendado:

@@ -46,6 +46,13 @@
   nada sobreposto a mapa/foto sem necessidade, agrupar o que é parecido, nada repetido, sem texto que sobra. Buscar
   uma solução criativa (que conte uma história, gere vontade), não a mais óbvia. Conferir no print antes de publicar.
 
+- **Qualidade de experiência antes de "pronto" (01/01/2027, permanente).** Antes de pôr qualquer coisa na tela,
+  responder: a pessoa precisa disso? em que momento? onde ela espera ver? dá para ser visual (cor, ícone, estado no
+  próprio controle) em vez de texto? já aparece em outro lugar (repetição)? aumentou toques ou passos? existe um jeito
+  mais simples? a tela ficou mais carregada? Preferir: indicador visual, informação dentro da escolha, aviso só no
+  conflito e com a ação direta, detalhe que abre com um toque. Nada de texto solto dentro de cartão para "resolver"
+  um problema. Solução tecnicamente certa com experiência ruim não está concluída.
+
 ## Diretriz permanente: trabalho proativo (31/12/2026) — vale para toda tarefa futura
 Pedido da fundadora, para não depender do histórico da conversa. Não é só para a próxima tarefa.
 - **Fazer mais que o pedido.** Antes de mexer: ler o código relacionado e procurar erros, bugs, inconsistências e

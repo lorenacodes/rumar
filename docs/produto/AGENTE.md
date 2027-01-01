@@ -102,6 +102,11 @@ os testes criam contas em domínios falsos `...-bovair.com.br` que inflavam a co
 - Roteiros reais: 269 paradas em 14 viagens; 75 têm horário. Simuladas: 50 compatíveis, 21 em conflito (8 fechado,
   13 fecha antes) em 7 viagens, 4 sem leitura. Simulação pela hora gravada de cada parada (a agenda do app pode variar).
 - Testes: vitest, tsc, e2e `horarios.mjs` com e sem conta, prints a 390 px.
+- Segunda rodada (D-187, pedido dela): planejador não põe lugar fechado (encaixa no dia e período em que abre ou deixa
+  nos salvos com o motivo); roteiro com indicador na hora e bloco só no conflito, com saída em um toque e "Manter"
+  gravado na parada; ficha do lugar com "fechado" na própria escolha; troca e mudar de dia respeitam o horário.
+  Bug extra: a ficha seguia a viagem anterior ao trocar de link. Pesquisa oficial: 1 de 12 confirmado (Aquário de SP);
+  o resto ficou em H.1. e2e `horarios.mjs`: 24 itens, com e sem conta.
 
 ### 31/12/2026 (rotina diária, junto com a auditoria de estabilidade)
 - Supabase certo; erros_app 24 h: 1 ("Failed to fetch dynamically imported module", #/viagens/nova, 01:22, logo após
