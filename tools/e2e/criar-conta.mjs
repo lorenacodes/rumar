@@ -67,7 +67,11 @@ for (const largura of [390, 320]) {
   await bv.close();
 }
 // Senha que já vazou na internet: o Supabase recusa (nenhuma conta é criada) e o app diz o motivo em português.
-{
+// 01/01/2027: com a proteção desligada (U.2, painel do Supabase), cada rodada criava uma conta real não confirmada
+// e mandava e-mail para domínio inexistente (retornos prejudicam o envio de e-mails do projeto). Até U.2 ser ligado,
+// a verificação continua reprovando, mas sem criar conta. Depois de ligar: rodar com U2_ATIVO=1.
+if (!process.env.U2_ATIVO) confere('senha vazada: PENDENTE U.2 (proteção de senhas vazadas desligada no Supabase; rode com U2_ATIVO=1 depois de ligar)', false);
+else {
   const bv = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
   const p = await (await bv.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await p.goto(URL + '#/idade'); await p.locator('#nascimento').fill('15/03/1990'); await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(1000);

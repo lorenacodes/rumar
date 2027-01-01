@@ -41,8 +41,10 @@ for (const entrar of [true]) {
     const hist = p.getByRole('region', { name: 'Lugares com história' }).getByRole('listitem');
     await hist.first().waitFor({ timeout: 20000 });
     confere('Descobrir tem a fileira Lugares com história', (await hist.count()) >= 3);
-    primeiro = ((await hist.first().getAttribute('aria-label')) ?? '').split(',')[0];
-    await hist.first().click(); await p.waitForTimeout(3500);
+    // d73c4a8: o item agrupa o cartão e o coração; o nome fica no botão do cartão.
+    const cartao = hist.first().locator('button.perto-cartao');
+    primeiro = ((await cartao.getAttribute('aria-label')) ?? '').split(',')[0];
+    await cartao.click(); await p.waitForTimeout(3500);
   }
   const fichas = p.locator('article.ficha');
   confere(`abre a ficha tocada primeiro (${primeiro})`, /#\/curiosos/.test(p.url()) && (primeiro === null || (await fichas.first().getAttribute('aria-label')) === primeiro));
