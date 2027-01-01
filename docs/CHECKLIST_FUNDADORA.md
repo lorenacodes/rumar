@@ -19,11 +19,12 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 |---|---|---|---|---|
 | U.2 | Ligar a proteção contra senhas vazadas no Supabase (2 min) | Só você entra no painel do Supabase | Urgente | U.2 abaixo |
 | V.1 | Autorizar apagar 16 cadastros de teste `teste.vazada.*` (nenhum confirmado; criados pelo teste `criar-conta` porque o U.2 está desligado) | Apagar dados é irreversível | Pode esperar (depois do U.2, senão voltam) | abaixo |
-| 0.H | Teatro Santa Isabel às 23h40 na sua viagem a Recife | É a sua viagem; não mexo sem você | Importante | 0.H abaixo |
+| 0.H | Teatro Santa Isabel na sua viagem a Recife: a sua conta o trocou hoje; confirmar para fechar | Só você confirma | Pode esperar | 0.H abaixo |
 | U.5 | Duas limpezas no banco (27 arquivos soltos; regra da foto trocada) | Apagar dados / regra no banco | Importante | U.5 abaixo |
 | D.1 | Início sem conta com caminho para o Descobrir (hoje quem não tem conta só vê o baralho) | Muda o fluxo do produto | Importante | recomendação no relatório de 01/01/2027 |
 | T.1 | Teste de usabilidade com pessoas reais (5 a 8 pessoas, 20 min cada) | Precisa de pessoas e do seu contato | Importante | 0.8 e `docs/TESTADORES.md` |
 | U.3 | Teste num Android de verdade | Só você tem o aparelho | Urgente | `docs/TESTES_ANDROID.md` |
+| A.1 | Contraste da cor da marca: texto branco no terracota fica em 3,55 a 4,35 (o mínimo de leitura é 4,5); 33 pontos no tema escuro, parte também no claro | Mexe na identidade visual | Importante | H.1 abaixo (A.1) |
 | H.1 | Horários oficiais das atrações: confirmar por telefone ou site (daqui os sites oficiais não abrem; só 1 de 12 confirmado) ou autorizar um lote de pesquisa | Decidir se vale o tempo; ligações são suas | Pode esperar | H.1 abaixo |
 | 5.5 | Ligar a publicação de funções pelo GitHub (token) | Credencial sua | Pode esperar | 5.5 abaixo |
 | C.1 | Teste de capacidade do banco | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
@@ -54,6 +55,13 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
       O erro que o pôs lá foi corrigido, mas não mexi na sua viagem. O teatro só recebe visita aos domingos, das 14h
       às 17h (Prefeitura do Recife). Posso movê-lo para o dia 3 (domingo, 20/06) à tarde, ou você mesma faz pelo aviso
       no roteiro: um toque em "Ir no domingo, 14h" ou "Manter" (D-187).
+      Atualização 01/01/2027 (15h51, Brasília): o histórico da viagem mostra que a sua conta trocou o Teatro pelo
+      Palácio do Campo das Princesas. Se foi você, basta confirmar e eu fecho este item.
+
+- [ ] **A.1 Contraste da cor da marca (01/01/2027, grátis, decisão).** O teste automático (axe) aponta texto branco
+      sobre o terracota #D9654B (3,55) e #C8553D (4,35), e o rosa-claro dos chips (#B04A33 sobre #FBE3D8, 4,4). Pessoas
+      com baixa visão ou com sol na tela leem pior. Opções: (a) escurecer o terracota dos botões um tom (ex.: #B84A33,
+      passa de 4,5) mantendo a marca; (b) deixar como está. Não mudo sem você: é a identidade visual.
 
 - [ ] **H.1 Horários oficiais das atrações em viagens reais (01/01/2027, grátis, pode esperar).**
       Pesquisei 12 atrações sem fonte oficial (Pateo do Collegio, Casa do Grito, Aquário de SP, Capela Dourada, Forte
