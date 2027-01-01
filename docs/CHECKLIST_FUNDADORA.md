@@ -16,7 +16,8 @@
 - [ ] **U.4 Aprovar 12 telas como referência do teste de aparência (atualizado 01/01/2027, decisão, grátis).**
       Já resolvido sem você: o APK de teste voltou a ser gerado (01/01, 03:19); a fonte Inter (D-173) e o nome
       voalar (D-172) entram na comparação; e um erro de fonte das telas de teste foi corrigido. O teste voltou de
-      5 para 147 de 159 telas dentro dos 2%, sem afrouxar o limite.
+      5 para 147 de 159 telas dentro dos 2% aqui e 143 no CI, sem afrouxar o limite (4 telas, 7.3, 28.7, 5.9 e
+      5.10, ficam entre 2,0% e 2,9% só na máquina do CI; a causa ainda não foi achada, eu sigo nisso).
       Falta você: 12 telas (1.1, 1.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.13, 5.14, 5.15, 5.16) mudaram por decisão sua
       depois do design (a linha pequena acima do título saiu pelo "pouco texto"; 5.14 "Editar perfil" foi refeita).
       Escolha: (a) "pode": a tela de hoje vira a referência dessas 12 (eu gravo e o CI fica verde; mudança nelas
