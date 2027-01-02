@@ -487,3 +487,20 @@ html:not(.modo-design) .tela button.r-btn.pst-publicar { width: 100%; max-width:
 html[data-tema='escuro'] .av-item { background: var(--cartao-2); box-shadow: none; }
 .lugar-nota { background: #fff !important; border-color: transparent !important; box-shadow: 0 2px 12px rgba(80, 50, 30, .08); }
 html[data-tema='escuro'] .lugar-nota { background: var(--cartao-2) !important; box-shadow: none; }
+
+/* D-198: "O que você pediu?" na avaliação. Itens do cardápio em pílulas com o preço; o escolhido vira linha com valor editável. */
+.av-pedidos { margin-top: 14px; }
+.av-pedidos-cardapio { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+html:not(.modo-design) .tela button.r-btn.av-pedido-opcao { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--fundo); border: 1px solid var(--linha); color: var(--texto); font: 600 14px 'Inter'; }
+html:not(.modo-design) .tela button.r-btn.av-pedido-opcao small { font-weight: 500; color: var(--texto-sec); }
+html:not(.modo-design) .tela button.r-btn.av-pedido-opcao[aria-pressed='true'] { background: var(--fundo-escuro); border-color: var(--fundo-escuro); color: #fff; }
+html:not(.modo-design) .tela button.r-btn.av-pedido-opcao[aria-pressed='true'] small { color: rgba(255, 255, 255, .85); }
+.av-pedidos-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.av-pedidos-lista li { display: flex; align-items: center; gap: 8px; }
+.av-pedido-nome { flex: 1; min-width: 0; font-size: 15px; }
+input.av-pedido-nome { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); font: 500 16px/22px 'Inter'; color: var(--texto); background: var(--fundo); }
+html:not(.modo-design) .tela button.r-btn.av-pedido-tirar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--texto-sec); background: none; }
+.av-pedidos-dica { margin: 6px 0 0; font-size: 13px; color: var(--texto-sec); }
+html:not(.modo-design) .tela button.r-btn.av-pedido-outro { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 8px; padding: 0 4px; background: none; color: var(--azul); font: 600 14px 'Inter'; }
+.av-pediu { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--texto); }
+.av-pediu b { font-weight: 600; color: var(--texto-sec); margin-right: 2px; }

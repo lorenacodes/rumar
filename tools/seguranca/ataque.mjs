@@ -40,6 +40,10 @@ ok('Sem conta NÃO grava item de cardápio', (await anon('/rest/v1/cardapio', { 
 ok('Bia NÃO grava item de cardápio', (await B('/rest/v1/cardapio', { method: 'POST', body: JSON.stringify(itemFalso) })).status >= 400);
 ok('Bia NÃO recalcula a faixa de preço', (await B('/rest/v1/rpc/cardapio_faixa_do_lugar', { method: 'POST', body: JSON.stringify({ p_lugar: 'cur-poa-sakaes' }) })).status >= 400);
 ok('Sem conta lê o cardápio', ((await anon('/rest/v1/cardapio?lugar_id=eq.cur-poa-sakaes&select=nome')).corpo ?? []).length > 0);
+// D-198: o que a pessoa pediu só é gravado pelo dono da avaliação.
+const itemPedido = { avaliacao_id: '00000000-0000-4000-8000-000000000000', nome: 'Teste', preco_centavos: 100 };
+ok('Sem conta NÃO grava item consumido', (await anon('/rest/v1/avaliacao_itens', { method: 'POST', body: JSON.stringify(itemPedido) })).status >= 400);
+ok('Bia NÃO grava item em avaliação que não é dela', (await B('/rest/v1/avaliacao_itens', { method: 'POST', body: JSON.stringify(itemPedido) })).status >= 400);
 ok('Bia NÃO lê consentimentos da Ana', vazio(await B(`/rest/v1/consents?user_id=eq.${ana.id}&select=*`)));
 ok('preferencias_do_grupo_v2 não revela nada a quem não participa', vazio(await B('/rest/v1/rpc/preferencias_do_grupo_v2', { method: 'POST', body: JSON.stringify({ t: trip }) })));
 

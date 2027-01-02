@@ -17,6 +17,7 @@ import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
 import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente, refeicoesTexto, cardapioDoLugar, SECOES_CARDAPIO, type ItemCardapio } from '../../lib/lugares';
+import { precosPagos } from '../../lib/avaliacoes';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
 import { linkWhatsApp } from '../../lib/whatsapp';
@@ -442,20 +443,36 @@ function BotaoAdicionar({ placeId, slots, destinoId, horario, nome }: { placeId:
 
 /** D-198 (fundadora): cardápio guardado, fechado por padrão; um toque mostra cada item com o preço. */
 function Cardapio({ itens, moeda }: { itens: ItemCardapio[]; moeda: string }) {
+  // Quem avaliou e pediu o item conta quanto pagou; se mudou, aparece embaixo do preço (D-198).
+  const [pagos, setPagos] = React.useState<Map<number, { centavos: number; moeda: string; em: string }>>(new Map());
+  const [aberto, setAberto] = React.useState(false);
+  React.useEffect(() => { if (aberto && !pagos.size) void precosPagos(itens.map((i) => i.id)).then(setPagos); }, [aberto]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <details className="lugar-cardapio">
+    <details className="lugar-cardapio" onToggle={(e) => setAberto((e.currentTarget as HTMLDetailsElement).open)}>
       <summary>Ver cardápio <small>{itens.length} {itens.length === 1 ? 'item' : 'itens'}</small></summary>
-      {SECOES_CARDAPIO.map(([secao, titulo]) => {
-        const da = itens.filter((i) => i.secao === secao);
-        return da.length ? (
-          <div key={secao} className="lugar-cardapio-secao">
-            <b>{titulo}</b>
-            <ul>{da.map((i) => (
-              <li key={i.nome}><span>{i.nome}{i.serve_pessoas ? <small> · serve {i.serve_pessoas}</small> : null}</span><span>{dinheiro(i.preco_centavos, moeda)}</span></li>
-            ))}</ul>
-          </div>
-        ) : null;
-      })}
+      <div className="cardapio-folha">
+        <p className="cardapio-titulo">Cardápio</p>
+        {SECOES_CARDAPIO.map(([secao, titulo]) => {
+          const da = itens.filter((i) => i.secao === secao);
+          return da.length ? (
+            <section key={secao} className="cardapio-secao" aria-label={titulo}>
+              <h4>{titulo}</h4>
+              <ul>{da.map((i) => {
+                const pago = pagos.get(i.id);
+                const mudou = pago && pago.moeda === moeda && pago.centavos !== i.preco_centavos;
+                return (
+                  <li key={i.id}>
+                    <span className="cardapio-linha"><span className="cardapio-nome">{i.nome}</span><span className="cardapio-pontos" aria-hidden="true" /><span className="cardapio-preco">{dinheiro(mudou ? pago.centavos : i.preco_centavos, moeda)}</span></span>
+                    {i.serve_pessoas || mudou ? (
+                      <small>{[i.serve_pessoas ? `serve ${i.serve_pessoas}` : null, mudou ? `quem foi pagou em ${mesAno(pago.em)}` : null].filter(Boolean).join(' · ')}</small>
+                    ) : null}
+                  </li>
+                );
+              })}</ul>
+            </section>
+          ) : null;
+        })}
+      </div>
     </details>
   );
 }

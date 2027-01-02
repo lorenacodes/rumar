@@ -2212,3 +2212,11 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
 - 02/01 (fundadora: "incongruência entre o valor mínimo e o máximo"): com cardápio, a faixa de preço do lugar sai
   dele, calculada no banco (gatilho em `cardapio`, migração `20270102080000_cardapio_faixa.sql`). Menor e maior item,
   por pessoa quando o prato diz quantas serve; bebidas não entram. Assim o topo e o cardápio nunca se contradizem.
+- 02/01 (fundadora): o cardápio aberto tem cara de cardápio: folha de papel com moldura, seções entre filetes e
+  pontilhado ligando o prato ao preço (claro e escuro pelos tokens).
+- 02/01 (fundadora): na avaliação de restaurante, café e bar, "O que você pediu?" (opcional). Com cardápio, a pessoa
+  toca nos itens (pílulas com o preço) e corrige o valor se pagou outro; "Outro item" põe o que não está no cardápio.
+  Tabela `avaliacao_itens` (migração `20270102090000_avaliacao_itens.sql`): vê quem vê a avaliação (a moderada some
+  junto), grava só o dono, no máximo 30 itens. Na avaliação aparece "Pediu Ramen R$ 58 · ...". No cardápio, se o
+  último valor pago por quem foi é diferente, o item mostra esse valor com "quem foi pagou em mês/ano".
+  Limite: basta um relato para o valor aparecer; uma avaliação falsa é tirada pela denúncia (some junto).

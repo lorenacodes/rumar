@@ -158,3 +158,39 @@ export async function tempoDeVisita(ids: string[]): Promise<Map<string, number>>
   }
   return new Map(ids.flatMap((id) => { const m = cacheTempo.get(id); return m ? [[id, m] as [string, number]] : []; }));
 }
+
+/**
+ * D-198 (fundadora, 02/01/2027): o que a pessoa consumiu e quanto pagou. Item do cardápio leva o id; o valor pago
+ * pode ser diferente do cardápio (o restaurante muda preço). Item fora do cardápio vai só com nome e valor.
+ */
+export interface ItemConsumido { cardapio_id: number | null; nome: string; preco_centavos: number | null; moeda: string }
+export async function itensDasAvaliacoes(avaliacaoIds: string[]): Promise<Map<string, ItemConsumido[]>> {
+  if (!avaliacaoIds.length) return new Map();
+  const { data } = await supabase.from('avaliacao_itens').select('avaliacao_id, cardapio_id, nome, preco_centavos, moeda')
+    .in('avaliacao_id', avaliacaoIds.slice(0, 100)).order('id').limit(600);
+  const m = new Map<string, ItemConsumido[]>();
+  for (const r of (data ?? []) as (ItemConsumido & { avaliacao_id: string })[]) {
+    const { avaliacao_id, ...item } = r; m.set(avaliacao_id, [...(m.get(avaliacao_id) ?? []), item]);
+  }
+  return m;
+}
+/** Troca os itens da minha avaliação pelos novos (apaga os antigos e grava a lista). */
+export async function salvarItensConsumidos(avaliacaoId: string, itens: ItemConsumido[]): Promise<boolean> {
+  const apagou = await supabase.from('avaliacao_itens').delete().eq('avaliacao_id', avaliacaoId);
+  if (apagou.error) return false;
+  const limpos = itens.map((i) => ({ ...i, nome: i.nome.trim().slice(0, 80) })).filter((i) => i.nome).slice(0, 30);
+  if (!limpos.length) return true;
+  const { error } = await supabase.from('avaliacao_itens').insert(limpos.map((i) => ({ avaliacao_id: avaliacaoId, ...i })));
+  return !error;
+}
+/** Último valor que alguém pagou em cada item do cardápio (para mostrar quando o preço mudou). */
+export async function precosPagos(cardapioIds: number[]): Promise<Map<number, { centavos: number; moeda: string; em: string }>> {
+  if (!cardapioIds.length) return new Map();
+  const { data } = await supabase.from('avaliacao_itens').select('cardapio_id, preco_centavos, moeda, criado_em')
+    .in('cardapio_id', cardapioIds.slice(0, 80)).not('preco_centavos', 'is', null).order('criado_em', { ascending: false }).limit(300);
+  const m = new Map<number, { centavos: number; moeda: string; em: string }>();
+  for (const r of (data ?? []) as { cardapio_id: number; preco_centavos: number; moeda: string; criado_em: string }[]) {
+    if (!m.has(r.cardapio_id)) m.set(r.cardapio_id, { centavos: r.preco_centavos, moeda: r.moeda, em: r.criado_em });
+  }
+  return m;
+}

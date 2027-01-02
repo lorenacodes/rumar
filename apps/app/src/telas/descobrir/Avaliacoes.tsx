@@ -4,9 +4,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 
 import { useSessao } from '../../conta/servico';
-import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, meuPeriodo, PERIODOS, type PeriodoVisita, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
+import { apagarAvaliacao, avaliacoesDoLugar, denunciar, midiasDasAvaliacoes, meuObjetivo, meuPeriodo, PERIODOS, type PeriodoVisita, NOME_ACESSIVEL, OBJETIVOS, resumir, salvarAvaliacao, itensDasAvaliacoes, salvarItensConsumidos, type ItemConsumido, type Acessivel, type Avaliacao, type Midia, type Objetivo, type Wifi } from '../../lib/avaliacoes';
 import { enviarFoto } from '../../lib/fotosEnviadas';
 import { dinheiro } from '../../lib/moedas';
+import { cardapioDoLugar, SECOES_CARDAPIO, type ItemCardapio } from '../../lib/lugares';
 import '../../styles/perfil.css';
 import { EscolherEstrelas, Estrelas } from '../../ui/estrelas';
 import { Avatar } from '../../ui/avatar';
@@ -62,6 +63,14 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const [periodo, setPeriodo] = useState<PeriodoVisita | null>(null);
   useEffect(() => { let vivo = true; void meuObjetivo(placeId).then((o) => { if (vivo && o) setObjetivo(o); }); return () => { vivo = false; }; }, [placeId]);
   const [gasto, setGasto] = useState('');
+  // D-198 (fundadora): o que a pessoa pediu. Do cardápio, escolhe com um toque e corrige o valor se pagou outro.
+  type Pedido = { cardapio_id: number | null; nome: string; preco: string };
+  const [cardapio, setCardapio] = useState<ItemCardapio[]>([]);
+  const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [consumos, setConsumos] = useState<Map<string, ItemConsumido[]>>(new Map());
+  useEffect(() => { let vivo = true; if (comida) void cardapioDoLugar(placeId).then((c) => { if (vivo) setCardapio(c); }); return () => { vivo = false; }; }, [placeId, comida]);
+  const alternar = (i: ItemCardapio) => setPedidos((ps) => ps.some((p) => p.cardapio_id === i.id)
+    ? ps.filter((p) => p.cardapio_id !== i.id) : [...ps, { cardapio_id: i.id, nome: i.nome, preco: textoDeCentavos(i.preco_centavos) }]);
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [salvando, setSalvando] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -82,7 +91,10 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     window.addEventListener('bovair:mandar-foto', ir);
     return () => window.removeEventListener('bovair:mandar-foto', ir);
   });
-  const carregar = () => { void avaliacoesDoLugar(placeId).then(setLista); void midiasDasAvaliacoes(placeId).then(setMidias); };
+  const carregar = () => {
+    void avaliacoesDoLugar(placeId).then((l) => { setLista(l); if (comida) void itensDasAvaliacoes(l.map((a) => a.id)).then(setConsumos); });
+    void midiasDasAvaliacoes(placeId).then(setMidias);
+  };
   useEffect(carregar, [placeId, sessao]); // eslint-disable-line react-hooks/exhaustive-deps
   // Abrir direto no formulário (#avaliar, vindo da viagem).
   useEffect(() => { if (window.location.hash.includes('avaliar=1') && sessao && lista) { abrir(); setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ block: 'center' }), 300); } }, [sessao, lista !== null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -104,6 +116,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
       setNota(minha.nota); setComentario(minha.comentario ?? ''); setAcessivel(minha.acessivel); setWifi(minha.wifi ?? null);
       setGasto(minha.gasto_centavos != null ? textoDeCentavos(minha.gasto_centavos) : '');
       void meuPeriodo(placeId).then(setPeriodo);
+      if (comida) setPedidos((consumos.get(minha.id) ?? []).map((i) => ({ cardapio_id: i.cardapio_id, nome: i.nome, preco: textoDeCentavos(i.preco_centavos) })));
     }
     setAberto(true); setMsg(null);
     // 28/12 (fundadora): fotos já escolhidas na caixa "Fotos de quem foi" vêm junto; a caixa fecha.
@@ -124,8 +137,9 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     const r = await salvarAvaliacao(placeId, { nota, comentario, acessivel: acessivel === 'nao_sei' ? null : acessivel, wifi: wifi === 'nao_sei' ? null : wifi, objetivo, gastoCentavos: Number.isFinite(centavos) ? centavos : null, moeda, visitouEm, periodo });
     if (!r.ok) { setSalvando(false); return setMsg(r.mensagem); }
     let falhou = 0;
+    if (comida && !(await salvarItensConsumidos(r.id, pedidos.map((p) => ({ cardapio_id: p.cardapio_id, nome: p.nome, preco_centavos: centavosDoTexto(p.preco) || null, moeda }))))) falhou++;
     for (const f of arquivos) { const e = await enviarFoto(placeId, f, comida ? 'prato' : 'lugar', '', r.id); if (!e.ok) falhou++; }
-    setSalvando(false); setAberto(false); setArquivos([]); window.dispatchEvent(new Event('avaliacao-fechada'));
+    setSalvando(false); setAberto(false); setArquivos([]); setPedidos([]); window.dispatchEvent(new Event('avaliacao-fechada'));
     // 26/12: "Seu valor ajuda quem vem depois" (a fundadora gostou no ônibus e pediu aqui também).
     setMsg(falhou ? `Avaliação publicada. ${falhou} ${falhou === 1 ? 'arquivo não foi' : 'arquivos não foram'} enviados.` : centavos ? PUBLICADA_COM_VALOR : PUBLICADA);
     carregar();
@@ -159,6 +173,46 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginTop: '14px' }}>{rotuloGasto} <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span>
       <CampoDinheiro valor={gasto} aoMudar={setGasto} moeda={moeda} />
     </label>
+  );
+  const blocoPedidos = (
+    <div className="av-pedidos">
+      <div style={{ fontSize: '14px', fontWeight: 600 }}>O que você pediu? <span style={{ fontWeight: 400, color: 'var(--texto-sec)' }}>(opcional)</span></div>
+      {cardapio.length ? (
+        <div className="av-pedidos-cardapio" role="group" aria-label="Escolher do cardápio">
+          {SECOES_CARDAPIO.flatMap(([secao]) => cardapio.filter((i) => i.secao === secao)).map((i) => {
+            const marcado = pedidos.some((p) => p.cardapio_id === i.id);
+            return (
+              <button key={i.id} type="button" className="r-btn av-pedido-opcao" aria-pressed={marcado} onClick={() => alternar(i)}>
+                <span>{i.nome}</span><small>{dinheiro(i.preco_centavos, moeda)}</small>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      {pedidos.length ? (
+        <ul className="av-pedidos-lista">
+          {pedidos.map((p, k) => (
+            <li key={p.cardapio_id ?? `outro-${k}`}>
+              {p.cardapio_id ? <span className="av-pedido-nome">{p.nome}</span>
+                : <input className="r-input av-pedido-nome" maxLength={80} value={p.nome} placeholder="Prato ou bebida" aria-label="Nome do item"
+                    onChange={(e) => setPedidos((ps) => ps.map((x, j) => (j === k ? { ...x, nome: e.target.value } : x)))} />}
+              <CampoDinheiro valor={p.preco} moeda={moeda} rotulo={`Quanto pagou em ${p.nome || 'este item'}`} style={{ width: '118px', flex: 'none' }}
+                aoMudar={(v) => setPedidos((ps) => ps.map((x, j) => (j === k ? { ...x, preco: v } : x)))} />
+              <button type="button" className="r-btn av-pedido-tirar" aria-label={`Tirar ${p.nome || 'este item'}`} onClick={() => setPedidos((ps) => ps.filter((_, j) => j !== k))}>
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {pedidos.some((p) => p.cardapio_id) ? <p className="av-pedidos-dica">Pagou outro valor? Toque no preço e mude.</p> : null}
+      {pedidos.length < 30 ? (
+        <button type="button" className="r-btn av-pedido-outro" onClick={() => setPedidos((ps) => [...ps, { cardapio_id: null, nome: '', preco: '' }])}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+          {cardapio.length ? 'Outro item' : 'Pôr item'}
+        </button>
+      ) : null}
+    </div>
   );
   return (
     <section id="avaliacoes" aria-label="Avaliações" style={{ marginTop: '28px', scrollMarginTop: '16px' }}>
@@ -221,6 +275,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
           <textarea ref={texto} className="r-input" maxLength={600} rows={2} value={comentario} onChange={(e) => setComentario(e.target.value)} aria-label="Comentário"
             placeholder="Conte como foi (opcional)" style={{ ...campo, marginTop: '14px', resize: 'none', overflow: 'hidden', minHeight: '64px' }} />
           {comentario.length > 450 ? <div style={{ fontSize: '12px', color: 'var(--texto-sec)', textAlign: 'right' }}>{comentario.length}/600</div> : null}
+          {comida ? blocoPedidos : null}
           {comida ? blocoGasto : null}
 
           <Opcoes rotulo="Foi de" valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS} />
@@ -264,6 +319,9 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
                   <div style={{ display: 'flex', gap: '6px', marginTop: '10px', overflowX: 'auto', scrollbarWidth: 'none' }}>
                     {fotos.map((m) => <a key={m.id} href={m.url} target="_blank" rel="noopener noreferrer"><Miniatura url={m.url} video={m.tipo === 'video'} /></a>)}
                   </div>
+                ) : null}
+                {consumos.get(a.id)?.length ? (
+                  <div className="av-pediu"><b>Pediu</b> {consumos.get(a.id)!.map((i) => `${i.nome}${i.preco_centavos ? ` ${dinheiro(i.preco_centavos, i.moeda)}` : ''}`).join(' · ')}</div>
                 ) : null}
                 {meta.length ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '6px' }}>{meta.join(' · ')}</div> : null}
                 {!a.minha && sessao ? (
