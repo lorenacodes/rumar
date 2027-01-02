@@ -65,7 +65,7 @@ export function JanelaStory({ dados, destinoId, aoFechar, link }: { dados: Omit<
   const [img, setImg] = useState<{ blob: Blob; url: string } | null>(null);
   const [erro, setErro] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
-  const nome = `bovair-${dados.destino.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase()}.png`;
+  const nome = `voalar-${dados.destino.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase()}.png`;
   useEffect(() => {
     let vivo = true;
     void fotoDoDestino(destinoId).then((foto) => gerarStory({ ...dados, foto })).then((blob) => { if (vivo) setImg({ blob, url: URL.createObjectURL(blob) }); }).catch(() => vivo && setErro(true));

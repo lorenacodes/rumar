@@ -121,7 +121,9 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 ## Nome voalar (28/12/2026)
 - [ ] Buscar "voalar" no INPI (busca.inpi.gov.br), classes 9 (aplicativo) e 39 (viagens). Se estiver livre, registrar
       (a partir de cerca de R$ 142 por classe para pessoa física ou MEI; conferir o valor atual no site do INPI).
-- [ ] Ver se voalar.com.br está livre no registro.br (cerca de R$ 40 por ano).
+- [ ] **Registrar voalar.com.br no registro.br (30/12: disponível, R$ 40 por 1 ano).** É por isso que o endereço não abre:
+      o domínio ainda não existe. Depois de registrar, me avise: eu passo os registros de DNS para o GitHub Pages,
+      ligo o domínio no site e troco o link de convite e os endereços do Supabase e do Google para o novo.
 - [ ] Pedir a quem desenhou a marca a versão oficial com o "r" (a atual é adaptação nossa) e o ícone em PNG.
 - [ ] Instagram @voalar.app: pôr o link do app na bio quando o site tiver o nome novo.
 

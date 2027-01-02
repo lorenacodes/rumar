@@ -48,7 +48,7 @@ export async function sugerir(nome: string, tentativa: string): Promise<string[]
   const ano = new Date().getFullYear();
   const candidatos = [
     ultimo ? `${primeiro}.${ultimo}` : '', ultimo ? `${primeiro}${ultimo}` : '', ultimo ? `${primeiro}_${ultimo}` : '',
-    t ? `${t}.viaja` : '', t ? `${t}_${ano}` : '', `${primeiro}.viaja`, `${primeiro}.bovair`, `${primeiro}${String(ano).slice(2)}`,
+    t ? `${t}.viaja` : '', t ? `${t}_${ano}` : '', `${primeiro}.viaja`, `${primeiro}.voalar`, `${primeiro}${String(ano).slice(2)}`,
     `${primeiro}.${Math.floor(100 + Math.random() * 900)}`,
   ].filter((c, i, a) => c && !problemaNoFormato(c) && a.indexOf(c) === i);
   const livres: string[] = [];
