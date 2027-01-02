@@ -147,9 +147,12 @@ try {
   console.log('— Com conta: ficha do lugar');
   const tD = await viagem('2027-06-18', 4);
   await p.goto(URL + `#/lugar/${TEATRO}?viagem=${tD}&dia=1`);
+  // Desde a ficha em blocos (D-195), "adicionar à viagem" abre pelo botão + no alto.
+  const abrirAdicionar = async () => { const mais = p.getByRole('button', { name: /^Adicionar .* à viagem$/ }); if (await espera(mais)) await mais.click(); };
+  await abrirAdicionar();
   const principal = p.getByRole('button', { name: 'Adicionar no dia 3 (domingo)' });
   confere('dia 1 (sexta): botão principal já é o domingo', await espera(principal));
-  const dias = await p.locator('select').nth(1).locator('option').allTextContents();
+  const dias = await p.getByRole('dialog').locator('select').nth(1).locator('option').allTextContents();
   confere('dias fechados marcados na escolha', dias.includes('Dia 1 · fechado') && dias.includes('Dia 3'));
   await principal.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await p.screenshot({ path: `${OUT}/horarios-lugar.png` });
@@ -158,6 +161,8 @@ try {
   te = await teatroEm(tD);
   confere('"mesmo assim" põe no dia 1 como escolha consciente', te?.dia === 1 && te.horario_ciente === true);
   await p.goto(URL + `#/lugar/${TEATRO}?viagem=${tB}&dia=1`);
+  await p.reload(); // só o hash muda: recarrega para fechar o painel da viagem anterior
+  await abrirAdicionar();
   confere('viagem sem domingo: diz que não abre e deixa pôr mesmo assim', await espera(p.getByText('Não abre nos dias dessa viagem.')) && await p.getByRole('button', { name: 'Adicionar mesmo assim' }).isVisible());
   await ctx.close();
 
