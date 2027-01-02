@@ -102,7 +102,7 @@ export function Cidade() {
 
   const nome = destino?.nome ?? '';
   const onde = destino ? [destino.regiao_nome ?? destino.regiao, NOME_PAIS[destino.pais] ?? destino.pais].filter(Boolean).join(' · ') : '';
-  const resumo = ORDEM.filter((t) => t !== 'famoso' && contagem.get(t)).slice(0, 3).map((t) => `${contagem.get(t)} ${t === 'gratis' ? 'grátis' : NOME_FILTRO[t].toLowerCase()}`);
+  const resumo = ORDEM.filter((t) => t !== 'famoso' && contagem.get(t)).slice(0, 3).map((t) => { const n = contagem.get(t)!; const nome = t === 'gratis' ? 'grátis' : t === 'noite' ? 'à noite' : n === 1 ? ROTULO_TIPO[t].toLowerCase() : NOME_FILTRO[t].toLowerCase(); return `${n} ${nome}`; });
 
   return (
     <main className="tela cidade" data-tela="cidade" data-real="cidade">
