@@ -40,6 +40,11 @@ ok('Sem conta NÃO grava item de cardápio', (await anon('/rest/v1/cardapio', { 
 ok('Bia NÃO grava item de cardápio', (await B('/rest/v1/cardapio', { method: 'POST', body: JSON.stringify(itemFalso) })).status >= 400);
 ok('Bia NÃO recalcula a faixa de preço', (await B('/rest/v1/rpc/cardapio_faixa_do_lugar', { method: 'POST', body: JSON.stringify({ p_lugar: 'cur-poa-sakaes' }) })).status >= 400);
 ok('Sem conta lê o cardápio', ((await anon('/rest/v1/cardapio?lugar_id=eq.cur-poa-sakaes&select=nome')).corpo ?? []).length > 0);
+// D-199: lugares do Carnaval. Só leitura com conta (como eventos_destino); ninguém grava pelo app.
+ok('Com conta lê lugares de evento', ((await B('/rest/v1/evento_lugares?select=lugar_id&limit=1')).corpo ?? []).length === 1);
+ok('Sem conta NÃO lê lugares de evento', vazio(await anon('/rest/v1/evento_lugares?select=lugar_id')));
+ok('Bia NÃO grava lugar de evento', (await B('/rest/v1/evento_lugares', { method: 'POST', body: JSON.stringify({ evento_id: 1, lugar_id: 'osm-w34306743', papel: 'bloco', nota: 'falso' }) })).status >= 400);
+ok('Bia NÃO muda nota de evento', vazio(await B('/rest/v1/evento_lugares?evento_id=eq.1&lugar_id=eq.osm-w34306743', { method: 'PATCH', body: JSON.stringify({ nota: 'falso' }) })));
 // D-198: o que a pessoa pediu só é gravado pelo dono da avaliação.
 const itemPedido = { avaliacao_id: '00000000-0000-4000-8000-000000000000', nome: 'Teste', preco_centavos: 100 };
 ok('Sem conta NÃO grava item consumido', (await anon('/rest/v1/avaliacao_itens', { method: 'POST', body: JSON.stringify(itemPedido) })).status >= 400);
