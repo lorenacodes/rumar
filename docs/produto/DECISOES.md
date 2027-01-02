@@ -2254,3 +2254,8 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
 - 1ª rodada: 18 lugares em 4 cidades (Rio 7, Salvador 6, Recife 3, Olinda 2) de 208. Preço novo: Paço do Frevo R$ 10
   (terça grátis). Ficou de fora: abadás e camarotes (preço muda por lote e dia; o que achamos vem de matéria, não do
   lugar) e ensaios de quadra sem preço publicado.
+- Lugares com vídeo e sem preço (fundadora, 02/01: "muito lugar com vídeo e sem valor"): eram 34 de 105. Procurei cada
+  um no TikTok (busca grátis) e na imprensa. Entraram: Confeitaria Colombo (3 itens), Hao Sushi Itaim (rodízio sem
+  promoção), Elevador Lacerda (estava "grátis"; tarifa é R$ 1, grátis com SalvadorCard) e Pedra do Sal marcada como
+  grátis (praça pública). Ficam 27 sem preço: os vídeos e as buscas mostram o lugar, mas não dizem valor, ou só dizem
+  preço de promoção (Oriente Fast, casal). Sem fonte, a tela continua sem valor; não inventamos faixa.
