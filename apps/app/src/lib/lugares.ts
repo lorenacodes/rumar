@@ -76,6 +76,12 @@ export interface LugarBase {
   preco_max_centavos: number | null;
   preco_moeda: string | null;
   preco_fonte: string | null;
+  /** 02/01/2027 (D-195): data do preço; com preco_fonte = 'vídeo', a fonte é video_url. Mais de 12 meses: não mostra. */
+  preco_em?: string | null;
+  /** Vídeo público mais curtido sobre o lugar (TikTok), data e curtidas: o "em alta nas redes". */
+  video_url?: string | null;
+  video_em?: string | null;
+  redes_curtidas?: number | null;
   gratuito: boolean | null;
   foto: string | null;
   foto_pagina: string | null;
@@ -178,7 +184,25 @@ export const NOME_PAIS: Record<string, string> = { BR: 'Brasil', FR: 'França', 
 export const NOME_TIPO_DESTINO: Record<string, string> = { praia: 'Praia', historica: 'Histórica', natureza: 'Natureza', gastronomia: 'Gastronomia', cultural: 'Cultural', rural: 'Rural', aventura: 'Aventura', entretenimento: 'Diversão' };
 
 // ---------------------------------------------------------------- lugares
-const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
+/** D-195: preço com data só vale por 12 meses (preço sem data, de antes, continua valendo). */
+export function precoVigente(b: Pick<LugarBase, 'preco_min_centavos' | 'preco_em'>, hoje = new Date()): boolean {
+  if (b.preco_min_centavos == null) return false;
+  if (!b.preco_em) return true;
+  const limite = new Date(hoje); limite.setFullYear(limite.getFullYear() - 1);
+  return new Date(b.preco_em + 'T12:00:00') >= limite;
+}
+/** "out/2026" a partir de "2026-10-03". */
+export function mesAno(data: string): string {
+  const [a, m] = data.split('-');
+  return `${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(m) - 1] ?? m}/${a}`;
+}
+/** Id do vídeo do TikTok no link público (só aceita o formato gravado pela pesquisa). */
+export function idVideoTiktok(url: string | null | undefined): string | null {
+  return url?.match(/^https:\/\/www\.tiktok\.com\/@[A-Za-z0-9._-]+\/video\/(\d{8,25})$/)?.[1] ?? null;
+}
+/** A partir de quantas curtidas o lugar ganha o selo "Em alta nas redes". */
+export const CURTIDAS_EM_ALTA = 1000;
+const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, preco_em, video_url, video_em, redes_curtidas, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
 const bases = new Map<string, LugarBase>();
 export const basePorId = (id: string) => bases.get(id) ?? null;
 
@@ -482,6 +506,26 @@ export async function muralGeral(ids: string[], pagina: number, categoria?: Cate
   const itens = embaralhar((data ?? []) as ItemFeed[], GIRO + pagina);
   guardar(itens);
   return { itens, fim: itens.length < 12 };
+}
+
+/** D-195: o que está em alta nas redes na cidade (curtidas do vídeo público mais curtido de cada lugar). */
+export async function lugaresEmAlta(destino: string, pagina: number, porPagina = 12): Promise<{ itens: ItemFeed[]; fim: boolean }> {
+  const { data } = await supabase.from('lugares').select(COLS).eq('destino_id', destino).not('redes_curtidas', 'is', null)
+    .eq('ativo', true).is('duplicado_de', null).order('redes_curtidas', { ascending: false }).range(pagina * porPagina, pagina * porPagina + porPagina - 1);
+  const itens = (data ?? []) as ItemFeed[];
+  guardar(itens);
+  return { itens, fim: itens.length < porPagina };
+}
+const comEmAlta = new Map<string, Promise<boolean>>();
+/** A cidade já tem algum lugar com o dado das redes? (uma consulta por cidade, guardada) */
+export function temEmAlta(destino: string): Promise<boolean> {
+  let p = comEmAlta.get(destino);
+  if (!p) {
+    p = Promise.resolve(supabase.from('lugares').select('id').eq('destino_id', destino).not('redes_curtidas', 'is', null).limit(1))
+      .then(({ data }) => !!data?.length, () => false);
+    comEmAlta.set(destino, p);
+  }
+  return p;
 }
 
 /** Lugares curiosos (catacumbas, criptas, ruínas, grutas…), de algumas cidades ou de todas (D-038). */

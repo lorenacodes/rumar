@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 
 import '../../styles/feed.css';
 import { DESTINO_CURADORIA, horarioLegivel, LUGARES } from '../../lib/catalogo';
-import { basePorId, capasPorCategoria, type CategoriaLugar, CATEGORIAS_LUGAR, type Destino, feedLugares, type LugarBase, baralhoMisto, lugaresCuriosos, muralGeral, nomeTipo, ORDEM_CATEGORIAS, paraLugar } from '../../lib/lugares';
+import { basePorId, capasPorCategoria, type CategoriaLugar, CATEGORIAS_LUGAR, type Destino, feedLugares, type LugarBase, baralhoMisto, lugaresCuriosos, lugaresEmAlta, muralGeral, nomeTipo, ORDEM_CATEGORIAS, paraLugar } from '../../lib/lugares';
 import { afinidade, filtrar, NOME_CATEGORIA, type Lugar } from '../../lib/planejador';
 import { listarViagens } from '../../lib/viagens';
 import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
@@ -214,9 +214,9 @@ function Mosaico<T>({ itens, chave, render }: { itens: T[]; chave: (t: T) => str
  * e selo, verso com o porquê e o endereço), "Quero ir" carimba o postal, rolagem sem fim.
  * Só fotos livres de verdade (Wikimedia Commons); lugar sem foto aparece como o verso do postal.
  */
-export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = null, selos = false }: { destino: Destino; aoAbrir: (id: string) => void; viagem: string | null; categoria?: CategoriaLugar | 'curiosos' | null; selos?: boolean }) {
+export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = null, selos = false }: { destino: Destino; aoAbrir: (id: string) => void; viagem: string | null; categoria?: CategoriaLugar | 'curiosos' | 'em-alta' | null; selos?: boolean }) {
   const { preferencias } = useViajante();
-  const [categoria, setCategoria] = useState<CategoriaLugar | 'curiosos' | null>(inicial);
+  const [categoria, setCategoria] = useState<CategoriaLugar | 'curiosos' | 'em-alta' | null>(inicial);
   const [posts, setPosts] = useState<Post[]>([]);
   const [pagina, setPagina] = useState(0);
   const [fim, setFim] = useState(false);
@@ -243,7 +243,7 @@ export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = nul
     if (fim) return;
     let vivo = true;
     setCarregando(true);
-    void (categoria === 'curiosos' ? lugaresCuriosos([destino.id], pagina) : feedLugares(destino.id, pagina, categoria)).then(async ({ itens, fim: acabou }) => {
+    void (categoria === 'curiosos' ? lugaresCuriosos([destino.id], pagina) : categoria === 'em-alta' ? lugaresEmAlta(destino.id, pagina) : feedLugares(destino.id, pagina, categoria)).then(async ({ itens, fim: acabou }) => {
       // Sem foto do Commons: usa a foto aprovada de quem foi (D-034).
       const semFoto = itens.filter((i) => !i.foto).map((i) => i.id);
       const enviadas = semFoto.length ? await fotosAprovadas(semFoto) : new Map();
@@ -255,7 +255,8 @@ export function FeedLugares({ destino, aoAbrir, viagem, categoria: inicial = nul
       });
       if (pagina === 0 && destino.id === DESTINO_CURADORIA && !categoria) novos = [...LUGARES.filter((l) => temFoto(l.id)).map(deCuradoria), ...novos];
       // Dentro de cada página, o que mais combina com o jeito de viajar vem antes (fotos primeiro).
-      if (preferencias) {
+      // Em alta: a ordem é a das curtidas (D-195), não a do jeito de viajar.
+      if (preferencias && categoria !== 'em-alta') {
         // "Para você": o que a pessoa não come ou não quer (D-041) não aparece.
         if (!categoria) novos = novos.filter((x) => !x.lugar || filtrar([x.lugar], preferencias).length > 0);
         const pontos = (x: Post) => (x.lugar ? afinidade(x.lugar, preferencias).pontos : 0) + (x.foto || x.curadoria ? 100 : 0);

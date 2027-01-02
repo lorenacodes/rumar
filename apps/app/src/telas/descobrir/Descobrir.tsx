@@ -10,7 +10,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PRECOS from '../../dados/precos-paris.json';
 import { DESTINO_CURADORIA, LUGARES, OSM_DA_CURADORIA } from '../../lib/catalogo';
 import {
-  basePorId, buscarLugares, cidadesEmDestaque, candidatosRoteiro, CATEGORIAS_LUGAR, cobertura, destinoPorId, lugaresPorIds, nomeTipo, ORDEM_CATEGORIAS, pedirCidade, rotuloDestino,
+  basePorId, buscarLugares, cidadesEmDestaque, candidatosRoteiro, CATEGORIAS_LUGAR, cobertura, destinoPorId, lugaresPorIds, nomeTipo, ORDEM_CATEGORIAS, pedirCidade, precoVigente, rotuloDestino, temEmAlta,
   type CategoriaLugar, type Cobertura, type Destino, type LugarBase,
 } from '../../lib/lugares';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
@@ -48,7 +48,7 @@ interface Item { id: string; nome: string; rotulo: string; detalhe: string; lat?
 const deCuradoria = (l: Lugar): Item => ({ id: l.id, nome: l.nome, rotulo: NOME_CATEGORIA[l.categoria], detalhe: [l.area, l.custo === 0 ? 'grátis' : null, 'curadoria Voalar'].filter(Boolean).join(' · '), lat: l.lat, lon: l.lon, verificado: true });
 const deBase = (b: LugarBase): Item => ({
   id: b.id, nome: b.nome, rotulo: [nomeTipo(b.tipo), faixaDoLugar(b) ? NOME_FAIXA[faixaDoLugar(b)!] : null].filter(Boolean).join(' · '),
-  detalhe: [b.cozinha, b.bairro, b.estrelas ? `${b.estrelas} estrelas` : null, b.gratuito ? 'grátis' : null, b.preco_min_centavos != null && b.preco_moeda ? dinheiro(b.preco_min_centavos, b.preco_moeda) : null].filter(Boolean).join(' · '),
+  detalhe: [b.cozinha, b.bairro, b.estrelas ? `${b.estrelas} estrelas` : null, b.gratuito ? 'grátis' : null, precoVigente(b) && b.preco_moeda ? dinheiro(b.preco_min_centavos!, b.preco_moeda) : null].filter(Boolean).join(' · '),
   lat: b.lat, lon: b.lon, verificado: b.verificado,
 });
 
@@ -71,7 +71,7 @@ function LinhaItem({ it, aoAbrir, gasto }: { it: Item; aoAbrir: () => void; gast
   );
 }
 
-type Filtro = 'para-voce' | 'todos' | 'salvos' | 'curiosos' | CategoriaLugar;
+type Filtro = 'para-voce' | 'todos' | 'salvos' | 'curiosos' | 'em-alta' | CategoriaLugar;
 
 /** Descobrir: qualquer cidade da base, por categoria, nome, preço e mapa, com a cobertura à vista. */
 /** Convite para montar o roteiro: dados reais da cidade (lugares na base e experiências únicas) e a ação em destaque. */
@@ -209,7 +209,7 @@ export function Descobrir() {
         novos = ordem.slice(0, 24).map((l) => (basePorId(l.id) ? deBase(basePorId(l.id)!) : deCuradoria(l)));
         tot = novos.length;
       } else {
-        const cat = filtro === 'todos' || filtro === 'para-voce' || filtro === 'curiosos' ? null : filtro;
+        const cat = filtro === 'todos' || filtro === 'para-voce' || filtro === 'curiosos' || filtro === 'em-alta' ? null : filtro;
         const r = await buscarLugares({ destino: destino.id, categoria: cat, termo, precoMin: centavos(min), precoMax: centavos(max), soGratis: gratis, pagina, cozinhas: fil.cozinhas, dieta: fil.dieta, faixa: fil.faixa, bemAvaliados: fil.bemAvaliados, escondidos: fil.escondidos, porPagina: fil.faixa ? 80 : 30 });
         const daBase = r.lugares.filter((b) => !OSM_DA_CURADORIA.has(`https://www.openstreetmap.org/${b.fonte_id}`)).map(deBase);
         // Paris: os lugares da curadoria (com preço conferido) entram junto, filtrados igual.
@@ -240,9 +240,13 @@ export function Descobrir() {
   const mudarFiltro = (f: Filtro) => setParams((p) => { const n = new URLSearchParams(p); n.set('ver', f); return n; }, { replace: true });
   const dadosDe = (cob ?? []).map((c) => c.dados_de).filter(Boolean).sort()[0];
 
+  const [emAlta, setEmAlta] = useState(false);
+  useEffect(() => { let vivo = true; setEmAlta(false); if (destino) void temEmAlta(destino.id).then((t) => { if (vivo) setEmAlta(t); }); return () => { vivo = false; }; }, [destino?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const dadosCidade = useDadosCidade(destino?.id ?? null, cob?.reduce((t, c) => t + c.quantidade, 0) ?? null);
   const chips: { id: Filtro; nome: string }[] = [
     { id: 'para-voce', nome: 'Para você' },
+    // D-195: o que mais aparece nas redes, só onde a pesquisa já chegou.
+    ...(emAlta ? [{ id: 'em-alta' as Filtro, nome: 'Em alta' }] : []),
     { id: 'todos', nome: 'Tudo' },
     { id: 'salvos', nome: `Quero ir${salvos.length ? ` (${salvos.length})` : ''}` },
     // 26/12: uma fileira só de filtros (antes o feed tinha outra, com selos); Curiosos veio de lá.
@@ -396,7 +400,8 @@ export function Descobrir() {
             ) : null}
 
             {feed && preferencias?.networking ? <BlocoNetworking destinoId={destino.id} cidade={destino.nome} area={preferencias.area} /> : null}
-            {feed ? <Experiencias destino={destino} cidade={destino.nome} preferencias={preferencias ?? null} /> : null}
+            {/* Em alta (D-195): a lista vem primeiro, sem o bloco de experiências na frente. */}
+            {feed && filtro !== 'em-alta' ? <Experiencias destino={destino} cidade={destino.nome} preferencias={preferencias ?? null} /> : null}
             {/* Comida no mural (26/12): o convite a cadastrar fica antes, porque o mural rola sem fim. */}
             {feed && destino && (filtro === 'restaurantes' || filtro === 'bares' || filtro === 'cafes') ? (
               <p style={{ margin: '10px 0 0', fontSize: '15px', color: 'var(--texto-sec)' }}>

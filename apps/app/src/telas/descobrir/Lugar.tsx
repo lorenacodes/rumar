@@ -15,7 +15,7 @@ import type { Precos } from '../../lib/orcamento';
 import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
-import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE } from '../../lib/lugares';
+import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA } from '../../lib/lugares';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
 import { linkWhatsApp } from '../../lib/whatsapp';
@@ -25,6 +25,7 @@ import { useViajante } from '../../state/viajante';
 import { FotoLugar, useFotosEnviadas } from '../../ui/foto';
 import { Voltar } from '../../ui/pecas';
 import { Info } from '../../ui/info';
+import { VideoTiktok } from '../../ui/videoTiktok';
 import { abreNoPeriodo, encaixeNaViagem } from '../../lib/horario';
 import { feriadosDoDestino } from '../../lib/feriados';
 import { gastosDosLugares, type GastoLugar } from '../../lib/avaliacoes';
@@ -275,9 +276,12 @@ function LugarDaBase() {
   const [exp, setExp] = React.useState<Experiencia | null>(null);
   React.useEffect(() => { void experienciaDoLugar(id).then(setExp); }, [id]);
   const linha = (rotulo: string, valor: React.ReactNode) => (<><dt style={{ fontWeight: 600 }}>{rotulo}</dt><dd style={{ margin: 0 }}>{valor}</dd></>);
-  const preco = b.preco_min_centavos != null && b.preco_moeda
-    ? `${dinheiro(b.preco_min_centavos, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}${b.preco_fonte ? ` (${b.preco_fonte})` : ''}`
+  // D-195: preço visto em vídeo leva a data ("visto em vídeo, out/2026") e some depois de 12 meses.
+  const doVideo = b.preco_fonte === 'vídeo' && !!b.preco_em && !!b.video_url;
+  const preco = precoVigente(b) && b.preco_moeda
+    ? `${dinheiro(b.preco_min_centavos!, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}${doVideo ? ` · visto em vídeo, ${mesAno(b.preco_em!)}` : b.preco_fonte ? ` (${b.preco_fonte})` : ''}`
     : b.gratuito ? 'Grátis' : null;
+  const emAlta = (b.redes_curtidas ?? 0) >= CURTIDAS_EM_ALTA;
   const fone = (b.telefone ?? '').split(/[;,]/).map((t) => t.trim()).filter(Boolean)[0] ?? null;
   const zap = fone ? linkWhatsApp(fone, b.destino_id.startsWith('br')) : null;
   const site = linkSeguro(b.site);
@@ -312,6 +316,7 @@ function LugarDaBase() {
           <p style={{ margin: '4px 0 0', font: "500 14px/18px 'Inter'", color: 'var(--texto-sec)' }}>{[cidade, nomeTipo(b.tipo)].filter(Boolean).join(' · ')}</p>
         </>}
         {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? <span className="lugar-selo">{SELO_POPULARIDADE[b.popularidade]}</span> : null}
+        {emAlta ? <span className="lugar-selo" style={{ marginLeft: b.popularidade && SELO_POPULARIDADE[b.popularidade] ? '6px' : 0 }}>Em alta nas redes</span> : null}
         {b.selo ? (
           <p className="selo-curadoria" style={{ margin: '10px 0 0' }}>
             <span className="selo-texto">{b.selo}</span>
@@ -333,6 +338,7 @@ function LugarDaBase() {
           {opcoes ? fato(<IconeFicha d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zM5 19l7-7" />, opcoes) : null}
           {b.estrelas ? fato(<IconeFicha d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />, `Hotel ${b.estrelas} estrelas`) : null}
         </ul>
+        {b.video_url ? <VideoTiktok url={b.video_url} data={b.video_em ?? null} likes={b.redes_curtidas ?? null} preco={null} /> : null}
         <nav className="lugar-acoes" aria-label="Ações">
           <a href={comoChegar} target="_blank" rel="noreferrer" aria-label={`Ir até ${b.nome} com o Google Maps`}><span><IconeFicha d="M3 11l18-8-8 18-2-8-8-2z" /></span>Como chegar</a>
           {fone ? <a href={`tel:${fone.replace(/[^\d+]/g, '')}`}><span><IconeFicha d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" /></span>Ligar</a> : null}

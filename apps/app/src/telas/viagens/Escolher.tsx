@@ -5,7 +5,7 @@ import { encaixeNaViagem } from '../../lib/horario';
 import { feriadosDoDestino } from '../../lib/feriados';
 import { DESTINO_CURADORIA, horarioLegivel, lugarPorId, lugaresDoDestino } from '../../lib/catalogo';
 import { mesclar } from '../../lib/grupo';
-import { basePorId, candidatosRoteiro, lugaresPerto, SELO_POPULARIDADE } from '../../lib/lugares';
+import { basePorId, candidatosRoteiro, lugaresPerto, precoVigente, SELO_POPULARIDADE } from '../../lib/lugares';
 import { afinidade, distanciaKm, NOME_CATEGORIA, textoDistancia, type Lugar } from '../../lib/planejador';
 import { notasDosLugares } from '../../lib/avaliacoes';
 import { NOME_COZINHA } from '../../lib/comida';
@@ -336,7 +336,7 @@ function Detalhes({ l, v, cidade, nota, previsao, motivo, fechar, pular, quero, 
   const b = basePorId(l.id);
   const hosp = v.hospedagem && temCoord(v.hospedagem) ? v.hospedagem : null;
   const km = hosp && temCoord(l) ? distanciaKm(hosp, l) : null;
-  const preco = b?.gratuito || l.custo === 0 ? 'Grátis' : b?.preco_min_centavos != null ? `A partir de ${(b.preco_min_centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: b.preco_moeda ?? 'BRL' })}` : null;
+  const preco = b?.gratuito || l.custo === 0 ? 'Grátis' : b && precoVigente(b) ? `A partir de ${(b.preco_min_centavos! / 100).toLocaleString('pt-BR', { style: 'currency', currency: b.preco_moeda ?? 'BRL' })}` : null;
   const linhas = [
     previsao ? { r: 'No seu roteiro', t: previsao } : null,
     motivo ? { r: 'Para você', t: motivo.replace('Combina com você: ', '') } : null,
