@@ -2165,6 +2165,13 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   só com vídeo), Salvador 2 (Jhun Restaurante, novo; Bar de Neuzão ganhou vídeo). Limite encontrado: a busca "Salvador" no
   TikTok traz quase só El Salvador, e em Salvador nenhum restaurante está marcado como vegetariano no OpenStreetMap (os 121
   "veg" são lugares com opção vegetariana). Próximo passo: buscar pelo nome de cada restaurante da base e por "Salvador Bahia".
+  02/01/2027, segundo lote (cidade sempre com o estado na busca, pedido dela): Rio 3 japoneses novos (Katsuo, Umai,
+  Hot da Negona), Brasília Sunsaki e Curitiba Taisho com vídeo e preço, Salvador Oriente Fast e 3 de frutos do mar
+  (Vila do Caranguejo com preço, Mr. Blue, Cantinho dos Assados). Recife temáticos: Beco Mágico (Harry Potter),
+  Central Coffee (Friends) e Vila Amizade. Ficaram de fora por falta de endereço exato: Jappa da Quitanda, Acarajé
+  da Drica (só a avenida), Cia do Croissant Poço da Panela (rua não achada no mapa), Pôr do Sol no Solar do Unhão.
+  Cozinhas da base (restaurantes ativos): pizza 2.425, hambúrguer 1.998, regional 1.944, italiana 1.137,
+  japonesa 658 (+365 sushi), chinesa 562, churrasco 662, frutos do mar 241, vegetariano/vegano quase sem marcação.
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
