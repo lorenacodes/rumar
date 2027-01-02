@@ -12,6 +12,8 @@
 - Nenhum serviço pago sem perguntar e mostrar o custo. Nenhuma chave no repositório.
 - LGPD e segurança são requisitos (seção 8 da especificação).
 - Português do Brasil. Decisões: `docs/produto/DECISOES.md`.
+- **Respostas sempre em português (02/01/2027, permanente).** Toda resposta à fundadora, inclusive resumos, perguntas
+  e botões, em português do Brasil. Nunca em inglês.
 
 ## Modo de trabalho pedido pela fundadora (16/11/2026) — obrigatório
 - **Sinceridade total.** Se uma ideia, decisão ou caminho não for bom, dizer claramente e explicar por quê. Não agradar, não "passar pano".
