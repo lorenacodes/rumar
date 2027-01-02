@@ -34,6 +34,12 @@ ok('Sem conta NÃO lê viagens', vazio(await anon(`/rest/v1/trips?select=id&limi
 ok('Sem conta NÃO lê preferências', vazio(await anon(`/rest/v1/travel_preferences?select=user_id&limit=1`)));
 ok('Bia NÃO lê preferências da Ana', vazio(await B(`/rest/v1/travel_preferences?user_id=eq.${ana.id}&select=dieta`)));
 ok('Bia NÃO lê o perfil completo da Ana (e-mail, nascimento)', vazio(await B(`/rest/v1/profiles?user_id=eq.${ana.id}&select=*`)));
+// D-198: cardápio é leitura pública; ninguém de fora grava item nem mexe na faixa de preço.
+const itemFalso = { lugar_id: 'cur-poa-sakaes', secao: 'prato', nome: 'Teste segurança', preco_centavos: 100, fonte_url: 'https://exemplo.com', visto_em: '2026-12-01' };
+ok('Sem conta NÃO grava item de cardápio', (await anon('/rest/v1/cardapio', { method: 'POST', body: JSON.stringify(itemFalso) })).status >= 400);
+ok('Bia NÃO grava item de cardápio', (await B('/rest/v1/cardapio', { method: 'POST', body: JSON.stringify(itemFalso) })).status >= 400);
+ok('Bia NÃO recalcula a faixa de preço', (await B('/rest/v1/rpc/cardapio_faixa_do_lugar', { method: 'POST', body: JSON.stringify({ p_lugar: 'cur-poa-sakaes' }) })).status >= 400);
+ok('Sem conta lê o cardápio', ((await anon('/rest/v1/cardapio?lugar_id=eq.cur-poa-sakaes&select=nome')).corpo ?? []).length > 0);
 ok('Bia NÃO lê consentimentos da Ana', vazio(await B(`/rest/v1/consents?user_id=eq.${ana.id}&select=*`)));
 ok('preferencias_do_grupo_v2 não revela nada a quem não participa', vazio(await B('/rest/v1/rpc/preferencias_do_grupo_v2', { method: 'POST', body: JSON.stringify({ t: trip }) })));
 

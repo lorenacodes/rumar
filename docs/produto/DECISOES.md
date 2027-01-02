@@ -2209,3 +2209,6 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
 - Fonte: legenda de vídeo com o preço (sem promoção) ou curadoria com link. Nada inventado.
 - Começo: 8 lugares, 21 itens (Sakae's, Paparoto, Boca de Sacola, Pod Poke, Vila do Caranguejo, Coisas de Bamba,
   Katsuo, Taisho). Daqui em diante, toda legenda com preço de item vira linha do cardápio.
+- 02/01 (fundadora: "incongruência entre o valor mínimo e o máximo"): com cardápio, a faixa de preço do lugar sai
+  dele, calculada no banco (gatilho em `cardapio`, migração `20270102080000_cardapio_faixa.sql`). Menor e maior item,
+  por pessoa quando o prato diz quantas serve; bebidas não entram. Assim o topo e o cardápio nunca se contradizem.
