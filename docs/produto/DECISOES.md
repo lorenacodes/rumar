@@ -2159,3 +2159,15 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   (a legenda falava do Farol). Rede com várias unidades: só a unidade citada.
 - Cobertura em 02/01/2027 (2 de 208 cidades): Salvador 22 lugares com vídeo, 10 com preço, 8 novos; Rio de Janeiro 22 com vídeo, 12 com preço, 18 novos (10 buscas).
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
+
+## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
+- **Pedido da fundadora:** "Nenhuma pessoa sem login deveria conseguir entrar no app". Entre fechar tudo, prévia ou
+  manter, ela escolheu **login com prévia**. Revê a regra de 28/12 (D-128: sem conta navegava e montava viagem).
+- **Sem conta fica aberto:** a porta (`/comecar`), o site no computador (`/site`), o baralho do Início (D-185), entrar e
+  criar conta, idade, termos, privacidade, convite e sessão encerrada.
+- **Prévia:** o link que alguém mandou (`/lugar/`, `/r/`, `/cidade/`) abre, só ele, com a barra fixa "Crie sua conta
+  para ver tudo". Qualquer outra tela leva à porta e, depois da conta, volta para onde a pessoa queria ir.
+- **Custo de produto (dito a ela):** menos gente explora antes de decidir; busca do Google não vê o conteúdo. Medir a
+  taxa de cadastro depois do lançamento.
+- **Também em 02/01:** a foto de quem avaliou aparece ao lado do @ (`avaliacoes_do_lugar_v3`; o `user_id` só vai para
+  quem tem conta, como as fotos de perfil) e o Como chegar virou ícone ao lado do nome do lugar.

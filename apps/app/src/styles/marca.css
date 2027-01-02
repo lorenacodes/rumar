@@ -906,3 +906,8 @@ html[data-tema='escuro'] .viagem-preparar > * + * { border-color: var(--linha) !
 .lugar-capa-texto .lugar-ir { background: rgba(255,255,255,.92); color: #A8432F; }
 [data-tema='escuro'] .lugar-ir { background: #3A2A26; color: #F0B8A8; }
 [data-tema='escuro'] .lugar-capa-texto .lugar-ir { background: rgba(255,255,255,.92); color: #A8432F; }
+/* 02/01/2027 (fundadora, login com prévia): link aberto sem conta mostra só ele, com este convite fixo embaixo. */
+.barra-previa { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 16px; background: var(--superficie, #fff); border: 1px solid var(--linha); box-shadow: 0 8px 24px rgba(0,0,0,.14); font: 600 15px/20px 'Inter'; color: var(--texto); }
+.barra-previa span { flex: 1; min-width: 0; }
+.barra-previa-btn { flex: none; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--acao); color: #fff; font: 600 15px 'Inter'; cursor: pointer; }
+body:has(.barra-previa) .tela { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

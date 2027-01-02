@@ -19,7 +19,14 @@ import { PainelConta, Site } from './telas/site/Site';
 import { guardarDepoisDaConta, temDepoisDaConta, tomarDepoisDaConta } from './lib/rascunhoViagem';
 
 /** Rotas que abrem sem conta (D-128; 28/12: o app abre sem conta e pede a conta ao salvar a viagem). */
-const PUBLICAS = ['/inicio', '/descobrir', '/mapinha', '/lugar', '/destinos', '/para-onde-da', '/curiosos', '/idiomas', '/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev', '/r', '/cidade'];
+// 02/01/2027 (fundadora, "login com prévia"): sem conta só a porta, o baralho do Início, entrar/criar conta,
+// termos e privacidade. Um link que alguém mandou (lugar, roteiro, cidade, convite) abre como prévia, só ele:
+// qualquer outra tela pede conta. Substitui a regra de 28/12 (navegar e montar viagem sem conta).
+const PUBLICAS = ['/inicio', '/site', '/comecar', '/entrar', '/conta', '/idade', '/menor-de-18', '/convite', '/privacidade', '/termos', '/sessao-terminou', '/dev'];
+const PREVIA = ['/lugar/', '/r/', '/cidade/'];
+/** Tela em que o app abriu (o link recebido). Só ela vale como prévia sem conta. */
+const ENTRADA = typeof window === 'undefined' ? '' : (window.location.hash.slice(1).split('?')[0] || '/');
+export const ehPrevia = (pathname: string) => pathname === ENTRADA && PREVIA.some((r) => pathname.startsWith(r));
 import { perfilCompleto, temNascimento } from './lib/perfilCompleto';
 
 /** Raiz: links dos e-mails e sessão que terminou sozinha (28.7). */
@@ -39,9 +46,9 @@ function Raiz() {
       if (rota) navegar(rota, { replace: true });
     }
   }, [sessaoRaiz, pathname, navegar]);
-  // D-128 revisto em 28/12 (fundadora): sem conta dá para navegar e montar a viagem; perfil, amigos, avisos e viagens salvas pedem conta.
+  // D-128 revisto de novo em 02/01/2027 (fundadora): sem conta, só a porta, o baralho e a prévia do link recebido.
   // Quem chega por um link (ex.: um lugar) volta para ele depois de entrar.
-  const livre = PUBLICAS.some((r) => pathname === r || pathname.startsWith(r + '/')) || pathname === '/' || pathname === '/viagens' || pathname === '/viagens/nova';
+  const livre = PUBLICAS.some((r) => pathname === r || pathname.startsWith(r + '/')) || pathname === '/' || ehPrevia(pathname);
   useEffect(() => {
     if (sessaoRaiz === null && !livre) {
       if (pathname !== '/inicio') guardarDepoisDaConta(pathname + search);
@@ -82,6 +89,12 @@ function Raiz() {
       <Suspense fallback={<main className="tela" aria-busy="true" />}>
         {livre || sessaoRaiz ? <Outlet /> : <main className="tela" aria-busy="true" />}
       </Suspense>
+      {sessaoRaiz === null && ehPrevia(pathname) ? (
+        <div className="barra-previa" role="region" aria-label="Crie sua conta">
+          <span>Crie sua conta para ver tudo</span>
+          <button type="button" className="barra-previa-btn" onClick={() => { guardarDepoisDaConta(pathname + search); navegar('/comecar'); }}>Criar conta</button>
+        </div>
+      ) : null}
       <AvisoAtualizar />
       <SemInternet />
       <InstalarApp />
