@@ -9,6 +9,7 @@ import { enviarFoto } from '../../lib/fotosEnviadas';
 import { dinheiro } from '../../lib/moedas';
 import '../../styles/perfil.css';
 import { EscolherEstrelas, Estrelas } from '../../ui/estrelas';
+import { Avatar } from '../../ui/avatar';
 
 const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '');
 const MAX_MIDIAS = 10;
@@ -242,6 +243,10 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
             const meta = [a.wifi ? (a.wifi === 'sim' ? 'Wi-Fi livre' : 'Sem Wi-Fi livre') : null, a.acessivel ? NOME_ACESSIVEL[a.acessivel] : null, a.gasto_centavos != null && a.gasto_moeda ? `gastou ${dinheiro(a.gasto_centavos, a.gasto_moeda)} por pessoa` : null].filter(Boolean);
             return (
               <li key={a.id} className="av-item">
+                {/* 02/01 (fundadora): foto de quem avaliou ao lado do @ (só com conta; sem conta, a inicial). */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <Avatar userId={(a.minha ? sessao?.user.id : a.user_id) ?? ''} nome={a.usuario ?? (a.minha ? 'Você' : 'Viajante')} tamanho={36} />
+                <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' }}>
                   <b style={{ fontSize: '15px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.minha ? 'Você' : a.usuario ? `@${a.usuario}` : 'Viajante'}</b>
                   {a.minha && !aberto ? (
@@ -252,6 +257,8 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
                   ) : <span style={{ flex: 'none', fontSize: '13px', color: 'var(--texto-sec)' }}>{dataBR(a.created_at)}</span>}
                 </div>
                 <div style={{ marginTop: '2px' }}><Estrelas nota={a.nota} tamanho={14} /></div>
+                </div>
+                </div>
                 {a.comentario ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '22px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{a.comentario}</p> : null}
                 {fotos.length ? (
                   <div style={{ display: 'flex', gap: '6px', marginTop: '10px', overflowX: 'auto', scrollbarWidth: 'none' }}>

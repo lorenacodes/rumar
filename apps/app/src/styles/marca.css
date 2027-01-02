@@ -898,3 +898,11 @@ html[data-tema='escuro'] .viagem-preparar > * + * { border-color: var(--linha) !
 .lugar-ficha .lugar-acoes a span { width: 40px; height: 40px; }
 .lugar-ficha .lugar-resumo { margin-top: 14px; }
 .lugar-ficha .lugar-selo { margin-top: 10px; }
+/* 02/01 (fundadora): Como chegar como ícone ao lado do nome do lugar. */
+.lugar-nome-linha { display: flex; align-items: center; gap: 12px; }
+.lugar-nome-linha h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lugar-ir { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #F6E3DC; color: #A8432F; }
+.lugar-ir:active { transform: scale(.92); }
+.lugar-capa-texto .lugar-ir { background: rgba(255,255,255,.92); color: #A8432F; }
+[data-tema='escuro'] .lugar-ir { background: #3A2A26; color: #F0B8A8; }
+[data-tema='escuro'] .lugar-capa-texto .lugar-ir { background: rgba(255,255,255,.92); color: #A8432F; }

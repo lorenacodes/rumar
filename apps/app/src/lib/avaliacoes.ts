@@ -7,6 +7,8 @@ export type Wifi = 'sim' | 'nao';
 export interface Avaliacao {
   id: string; nota: number; comentario: string | null; acessivel: Acessivel | null; wifi?: Wifi | null; gasto_centavos: number | null; gasto_moeda: string | null;
   visitou_em: string | null; usuario: string | null; created_at: string; minha: boolean;
+  /** Só vem para quem tem conta (fotos de perfil são só para contas). */
+  user_id?: string | null;
 }
 /** Com qual objetivo a pessoa foi (28/12, fundadora). */
 export type Objetivo = 'lazer' | 'networking' | 'trabalho' | 'comer' | 'cultura' | 'natureza' | 'compras' | 'familia' | 'romance';
@@ -21,6 +23,8 @@ export async function meuObjetivo(placeId: string): Promise<Objetivo | null> {
 export const NOME_ACESSIVEL: Record<Acessivel, string> = { sim: 'Acessível', em_parte: 'Acessível em parte', nao: 'Não acessível' };
 
 export async function avaliacoesDoLugar(placeId: string): Promise<Avaliacao[]> {
+  const v3 = await supabase.rpc('avaliacoes_do_lugar_v3', { p: placeId });
+  if (!v3.error) return (v3.data ?? []) as Avaliacao[];
   const { data, error } = await supabase.rpc('avaliacoes_do_lugar_v2', { p: placeId });
   if (!error) return (data ?? []) as Avaliacao[];
   const velho = await supabase.rpc('avaliacoes_do_lugar', { p: placeId });

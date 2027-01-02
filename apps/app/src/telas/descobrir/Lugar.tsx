@@ -311,6 +311,8 @@ function LugarDaBase() {
     </span>
   );
   const fato = (icone: React.ReactNode, texto: React.ReactNode) => <li>{icone}<span>{texto}</span></li>;
+  // 02/01 (fundadora): Como chegar vira ícone ao lado do nome do lugar.
+  const irAte = <a className="lugar-ir" href={comoChegar} target="_blank" rel="noreferrer" aria-label={`Como chegar a ${b.nome}`} title="Como chegar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z" /></svg></a>;
   return (
     <main className="tela lugar-ficha" data-tela="lugar" data-real="lugar">
       {/* 29/12 (fundadora: "dá pra melhorar"): foto grande com o nome por cima, Quero ir como coração, ações em ícones. */}
@@ -322,14 +324,14 @@ function LugarDaBase() {
             {coracao}
           </div>
           <div className="lugar-capa-texto">
-            <h1>{b.nome}</h1>
+            <div className="lugar-nome-linha"><h1>{b.nome}</h1>{irAte}</div>
             <p>{[cidade, nomeTipo(b.tipo)].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
       ) : <><div style={{ padding: 'calc(20px + env(safe-area-inset-top)) 20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><Voltar />{coracao}</div><CapaAlternativa placeId={id} nome={b.nome} /></>}
       <div style={{ padding: '16px 20px 28px' }}>
         {b.foto || fotosDeQuemFoi?.length ? null : <>
-          <h1 style={{ margin: '0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{b.nome}</h1>
+          <div className="lugar-nome-linha"><h1 style={{ margin: '0', font: "600 26px/31px 'Inter'", letterSpacing: '-0.02em' }}>{b.nome}</h1>{irAte}</div>
           <p style={{ margin: '4px 0 0', font: "500 14px/18px 'Inter'", color: 'var(--texto-sec)' }}>{[cidade, nomeTipo(b.tipo)].filter(Boolean).join(' · ')}</p>
         </>}
         {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? <span className="lugar-selo">{SELO_POPULARIDADE[b.popularidade]}</span> : null}
@@ -369,12 +371,11 @@ function LugarDaBase() {
           {b.estrelas ? fato(<IconeFicha d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />, `Hotel ${b.estrelas} estrelas`) : null}
         </ul>
         {b.video_url ? <VideoTiktok url={b.video_url} data={b.video_em ?? null} likes={b.redes_curtidas ?? null} preco={null} /> : null}
-        <nav className="lugar-acoes" aria-label="Ações">
-          <a href={comoChegar} target="_blank" rel="noreferrer" aria-label={`Ir até ${b.nome} com o Google Maps`}><span><IconeFicha d="M3 11l18-8-8 18-2-8-8-2z" /></span>Como chegar</a>
+        {fone || zap || site ? <nav className="lugar-acoes" aria-label="Ações">
           {fone ? <a href={`tel:${fone.replace(/[^\d+]/g, '')}`}><span><IconeFicha d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" /></span>Ligar</a> : null}
           {zap ? <a href={zap} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${b.nome}`}><span><IconeFicha d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1l-4 1z" /></span>WhatsApp</a> : null}
           {site ? <a href={site} target="_blank" rel="noreferrer"><span><IconeFicha d="M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" /></span>Site</a> : null}
-        </nav>
+        </nav> : null}
         {/* 02/01 (fundadora: "não dá visibilidade às avaliações"): o que os viajantes dizem vem antes do mapa e do planejar. */}
         <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
         <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
