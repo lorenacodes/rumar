@@ -2198,3 +2198,14 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
 - **Limite dito a ela:** o total fica menor que o real enquanto muitos lugares não têm preço. "Falta somar" continua
   com passagem, hospedagem e alimentação, mas não lista mais passeios sem preço.
 - **Corrigido junto:** entrada grátis no Brasil aparecia em euro ("€ 0"); faixa em reais mostrava só o mínimo.
+
+## D-198 — Cardápio de cada restaurante, fechado na ficha (02/01/2027)
+Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobremesa, guardado e escondido.
+- Tabela `cardapio` (migração `20270102070000_cardapio.sql`, só acrescenta): seção (rodízio, entrada, prato,
+  sobremesa, bebida), nome, preço em centavos, quantas pessoas serve, link da fonte e data. Leitura pública, escrita só
+  por SQL. Item com mais de 12 meses some, como o preço (D-195).
+- Na ficha: linha "Ver cardápio · N itens" dentro do bloco de preço, fechada; um toque abre por seção. Com cardápio,
+  o texto solto de detalhe do preço deixa de aparecer (não repete).
+- Fonte: legenda de vídeo com o preço (sem promoção) ou curadoria com link. Nada inventado.
+- Começo: 8 lugares, 21 itens (Sakae's, Paparoto, Boca de Sacola, Pod Poke, Vila do Caranguejo, Coisas de Bamba,
+  Katsuo, Taisho). Daqui em diante, toda legenda com preço de item vira linha do cardápio.

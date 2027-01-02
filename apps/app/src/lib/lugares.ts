@@ -595,6 +595,16 @@ export async function fontesDoLugar(id: string): Promise<{ url: string; titulo: 
   return (data ?? []) as { url: string; titulo: string | null; tipo: string }[];
 }
 
+/** D-198 (fundadora, 02/01/2027): cardápio com o preço de cada item. Item visto há mais de 12 meses some. */
+export type ItemCardapio = { secao: 'entrada' | 'prato' | 'rodizio' | 'bebida' | 'sobremesa'; nome: string; preco_centavos: number; serve_pessoas: number | null };
+export const SECOES_CARDAPIO: [ItemCardapio['secao'], string][] = [['rodizio', 'Rodízio e buffet'], ['entrada', 'Entradas'], ['prato', 'Pratos'], ['sobremesa', 'Sobremesas'], ['bebida', 'Bebidas']];
+export async function cardapioDoLugar(id: string): Promise<ItemCardapio[]> {
+  const limite = new Date(); limite.setFullYear(limite.getFullYear() - 1);
+  const { data } = await supabase.from('cardapio').select('secao, nome, preco_centavos, serve_pessoas')
+    .eq('lugar_id', id).gte('visto_em', limite.toISOString().slice(0, 10)).order('preco_centavos').limit(80);
+  return (data ?? []) as ItemCardapio[];
+}
+
 /**
  * Baralho do Descobrir (29/12, fundadora): a cada 5 cartas, 3 do Brasil e 2 de fora, e cada uma de um tema:
  * praia, arte e cultura, natureza, muito visitado e lugar curioso. As 2 vagas de fora giram a cada bloco,

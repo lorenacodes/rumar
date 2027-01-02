@@ -16,7 +16,7 @@ import type { Precos } from '../../lib/orcamento';
 import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
-import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente, refeicoesTexto } from '../../lib/lugares';
+import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente, refeicoesTexto, cardapioDoLugar, SECOES_CARDAPIO, type ItemCardapio } from '../../lib/lugares';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
 import { linkWhatsApp } from '../../lib/whatsapp';
@@ -275,6 +275,8 @@ function LugarDaBase() {
   React.useEffect(() => { let vivo = true; void destinoPorId(b.destino_id).then((d) => { if (vivo) setCidade(d?.nome ?? null); }); return () => { vivo = false; }; }, [b.destino_id]);
   React.useEffect(() => { if (b.popularidade || b.destaque || b.fonte === 'pesquisa') void fontesDoLugar(id).then(setFontes); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   // 26/12: o que torna o lugar especial, quando ele é uma experiência pesquisada (ex.: Feira de São Joaquim).
+  const [cardapio, setCardapio] = React.useState<ItemCardapio[]>([]);
+  React.useEffect(() => { let vivo = true; setCardapio([]); if (COMIDA.includes(b.categoria)) void cardapioDoLugar(id).then((c) => { if (vivo) setCardapio(c); }); return () => { vivo = false; }; }, [id, b.categoria]);
   const [exp, setExp] = React.useState<Experiencia | null>(null);
   React.useEffect(() => { void experienciaDoLugar(id).then(setExp); }, [id]);
   const linha = (rotulo: string, valor: React.ReactNode) => (<><dt style={{ fontWeight: 600 }}>{rotulo}</dt><dd style={{ margin: 0 }}>{valor}</dd></>);
@@ -361,7 +363,9 @@ function LugarDaBase() {
                 {dividir ? <span className="lugar-gratis-dia lugar-dividir"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>{dividir.texto}: {dividir.cada}</span> : null}
               </span>
             ) : null}
-            {detalheVigente(b) && b.preco_detalhe ? <span className="lugar-preco-detalhe">{b.preco_detalhe}</span> : null}
+            {/* D-198: com cardápio, o detalhe solto dá lugar a ele (fechado; abre com um toque). */}
+            {cardapio.length ? <Cardapio itens={cardapio} moeda={b.preco_moeda ?? 'BRL'} />
+              : detalheVigente(b) && b.preco_detalhe ? <span className="lugar-preco-detalhe">{b.preco_detalhe}</span> : null}
           </>) : null}
           {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <><HorarioDaFicha b={b} /></>) : null}
           {b.melhor_horario ? fato(<IconeFicha d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />, `Melhor hora: ${b.melhor_horario}`) : null}
@@ -433,6 +437,26 @@ function BotaoAdicionar({ placeId, slots, destinoId, horario, nome }: { placeId:
           </div>
         </div>, document.body) : null}
     </>
+  );
+}
+
+/** D-198 (fundadora): cardápio guardado, fechado por padrão; um toque mostra cada item com o preço. */
+function Cardapio({ itens, moeda }: { itens: ItemCardapio[]; moeda: string }) {
+  return (
+    <details className="lugar-cardapio">
+      <summary>Ver cardápio <small>{itens.length} {itens.length === 1 ? 'item' : 'itens'}</small></summary>
+      {SECOES_CARDAPIO.map(([secao, titulo]) => {
+        const da = itens.filter((i) => i.secao === secao);
+        return da.length ? (
+          <div key={secao} className="lugar-cardapio-secao">
+            <b>{titulo}</b>
+            <ul>{da.map((i) => (
+              <li key={i.nome}><span>{i.nome}{i.serve_pessoas ? <small> · serve {i.serve_pessoas}</small> : null}</span><span>{dinheiro(i.preco_centavos, moeda)}</span></li>
+            ))}</ul>
+          </div>
+        ) : null;
+      })}
+    </details>
   );
 }
 

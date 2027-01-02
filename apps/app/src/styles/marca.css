@@ -548,6 +548,7 @@ html:not(.modo-design) .video-tiktok-tela.video-tiktok-tela[role='dialog'] { bac
 .lugar-dica { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--texto-sec); }
 .lugar-fatos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 21px; }
 .lugar-fatos li { display: flex; gap: 10px; align-items: flex-start; }
+.lugar-fatos li > span:has(> .lugar-cardapio) { flex: 1; min-width: 0; }
 .lugar-fatos svg { flex: none; color: #C8553D; margin-top: 1px; }
 .lugar-fatos b { font-weight: 600; }
 .lugar-gratis { color: var(--verde); }
@@ -557,6 +558,21 @@ html:not(.modo-design) .video-tiktok-tela.video-tiktok-tela[role='dialog'] { bac
 .lugar-economia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .lugar-gratis-dia { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--verde) 12%, transparent); color: var(--verde); font: 600 13px/18px 'Inter'; }
 .lugar-preco-detalhe { display: block; margin-top: 6px; font-size: 14px; line-height: 19px; color: var(--texto-sec); }
+/* D-198: cardápio fechado dentro do bloco de preço; abre com um toque. */
+.lugar-cardapio { display: block; width: 100%; margin-top: 8px; }
+.lugar-cardapio > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; list-style: none; cursor: pointer; color: var(--azul); font: 600 15px 'Inter'; }
+.lugar-cardapio > summary::-webkit-details-marker { display: none; }
+.lugar-cardapio > summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.lugar-cardapio[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+.lugar-cardapio > summary small { color: var(--texto-sec); font-weight: 500; font-size: 13px; }
+.lugar-cardapio-secao { margin-top: 6px; }
+.lugar-cardapio-secao > b { display: block; font: 600 13px 'Inter'; color: var(--texto-sec); text-transform: uppercase; letter-spacing: .04em; }
+.lugar-cardapio-secao ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.lugar-cardapio-secao li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--linha); font-size: 15px; line-height: 20px; color: var(--texto); }
+.lugar-cardapio-secao li:last-child { border-bottom: 0; }
+.lugar-cardapio-secao li > span:first-child { flex: 1; min-width: 0; }
+.lugar-cardapio-secao li > span:last-child { white-space: nowrap; font-weight: 600; text-align: right; }
+.lugar-cardapio-secao li small { color: var(--texto-sec); }
 /* Nota de quem usa o app, logo abaixo do nome (fundadora: "não está dando visibilidade"). */
 .lugar-nota { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--cartao); border: 1px solid var(--linha); color: var(--texto); text-align: left; }
 .lugar-nota > b { font: 700 22px/1 'Inter'; }
