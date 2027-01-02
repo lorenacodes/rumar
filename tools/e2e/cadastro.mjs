@@ -67,7 +67,8 @@ if (await p.getByRole('button', { name: /Continuar/ }).isEnabled()) erros.push('
 await p.locator('#cidade-saida').fill('Aracaju'); await p.getByRole('option').first().waitFor({ timeout: 15000 }); await p.getByRole('option').first().locator('button').click(); await p.waitForTimeout(400);
 if (!(await p.getByRole('button', { name: /Continuar/ }).isEnabled())) { await p.locator('#usuario').fill(`e2e.novo${Date.now() % 100000}`); await p.waitForTimeout(1800); }
 await p.getByRole('button', { name: /Continuar/ }).click();
-await p.waitForTimeout(2500); await passo('jeito-de-viajar');
+// Espera a troca de tela (antes, 2,5 s fixos: falhava quando o banco demorava a gravar o @).
+await p.waitForURL(/bem-vindo\/perfil/, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800); await passo('jeito-de-viajar');
 // 31/12 (D-184): depois do @ vem o perfil (data de nascimento, gênero e as perguntas do jeito de viajar).
 // A data já informada antes (tela de idade) não é pedida de novo.
 const naEtapaPerfil = p.url().includes('bem-vindo/perfil');

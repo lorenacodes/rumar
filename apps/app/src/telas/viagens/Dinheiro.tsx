@@ -346,7 +346,7 @@ function LimiteHoje({ v, j, orc }: { v: ViagemCompleta; j: Jornada; orc: Orcamen
       <div style={{ font: "600 26px/32px 'Inter'", letterSpacing: '-0.02em', marginTop: '2px' }}>
         {passou ? `Passou ${f(-l.restanteHoje)} do limite` : `Pode gastar ${f(l.restanteHoje)}`}
       </div>
-      <div style={{ fontSize: '14px', lineHeight: '20px', opacity: 0.9, marginTop: '2px' }}>
+      <div style={{ fontSize: '14px', lineHeight: '20px', marginTop: '2px' }}>
         {passou
           ? (l.limiteAmanha !== null ? `Amanhã o limite fica ${f(l.limiteAmanha)}.` : 'É o último dia da viagem.')
           : `Já gastou ${f(l.gastoHoje)} de ${f(l.limiteHoje)} hoje.`}

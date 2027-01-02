@@ -2202,6 +2202,10 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   promoção: Oriente Fast e Akari Sushi (valores "casal"), Hot da Negona (2 temakis por R$ 45). 38 Restaurante:
   R$ 320 era de um evento de data única. Total: 151 lugares com vídeo têm preço; 63 não, e nesses o vídeo não diz
   valor. Regra daqui em diante: todo vídeo novo passa pelo `tiktok-fala.py` antes de entrar.
+  Aracaju, rodada de 02/01 (tarde): Dom Enzo (hamburgueria, Farolândia, rua sem número no mapa), vídeo do
+  Arrumadinho (41 anos, Industrial) e o passeio das três ilhas do Rio Sergipe de tototó. Coalhada, Tasca, Bico Doce,
+  Cabana do Camarão, Opção, Rancho do Cupim e Rancho Gaúcho já estavam. Fora: Comida Caseira do João e Acarajé da
+  Nete (sem rua), Tropeço (só "perto do farol"), X-Salada de R$ 10 da Dom Enzo (preço de dia de semana, promoção).
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
