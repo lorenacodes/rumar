@@ -2142,6 +2142,10 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   (Nominatim); se só bate a rua, fica `local_preciso = false`, e mapa e "Como chegar" buscam por nome e endereço.
   Se só bate o bairro, não entra.
 - Todo endereço na tela do lugar abre o mapa.
+- Capa e tela cheia (02/01, fundadora): o cartão mostra a capa pelo player oficial parado (carrega quando o cartão
+  entra na tela); o toque abre o vídeo em tela cheia, com a marca numa faixa acima (nunca sobre o vídeo). A capa
+  da busca não é guardada (expira em 1 dia e é de quem gravou). Preço também vem da fala do vídeo (transcrição
+  grátis da Monid); só mínimo dito vira "a partir de". Preço escrito só na imagem não é lido.
 - Conferência (02/01): a legenda cita o lugar pelo nome ou pelo @ e o bairro ou o endereço bate. Na revisão dos 31
   vínculos, o Farol da Barra trocou de vídeo (o antigo era um vlog da Barra) e o Museu Náutico perdeu vídeo e preço
   (a legenda falava do Farol). Rede com várias unidades: só a unidade citada.

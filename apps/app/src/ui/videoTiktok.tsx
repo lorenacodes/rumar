@@ -1,6 +1,8 @@
 /**
- * Vídeo público do TikTok sobre um lugar (D-195). Privacidade (LGPD): nada do TikTok carrega ao abrir a
- * página; a prévia é nossa. Só quando a pessoa toca o player oficial (tiktok.com/player/v1) entra, já tocando.
+ * Vídeo público do TikTok sobre um lugar (D-195). Capa (02/01, fundadora): o player oficial parado
+ * (tiktok.com/player/v1, sem autoplay e sem controles) mostra a capa no cartão. Só carrega quando o cartão
+ * entra na tela (privacidade: a política cita o TikTok, R.1). Não guardamos imagem do vídeo: a capa que a
+ * busca devolve expira em um dia e é de quem gravou. O toque abre a tela cheia, já tocando.
  * Tela cheia (02/01, fundadora): o player abre por cima do app, com a marca numa faixa acima do vídeo
  * (nunca sobre o vídeo: o conteúdo é de quem gravou).
  * O link vem da pesquisa do Voalar e é conferido no banco (formato fixo); o id aqui é conferido de novo.
@@ -29,6 +31,16 @@ export function VideoTiktok({ url, data, likes, preco }: { url: string; data: st
     window.addEventListener('keydown', tecla);
     return () => { document.body.style.overflow = antes; window.removeEventListener('keydown', tecla); };
   }, [aberto]);
+  const cartao = React.useRef<HTMLButtonElement>(null);
+  const [visivel, setVisivel] = React.useState(false);
+  React.useEffect(() => {
+    const el = cartao.current;
+    if (!el || visivel) return;
+    if (typeof IntersectionObserver === 'undefined') { setVisivel(true); return; }
+    const obs = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setVisivel(true); obs.disconnect(); } }, { rootMargin: '200px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [visivel]);
   const player = aberto ? createPortal(
     <div className="video-tiktok-tela" role="dialog" aria-modal="true" aria-label="Vídeo no TikTok">
       <div className="video-tiktok-topo">
@@ -50,9 +62,13 @@ export function VideoTiktok({ url, data, likes, preco }: { url: string; data: st
   return (
     <>
     {player}
-    <button type="button" className="r-btn video-tiktok" onClick={() => setAberto(true)} aria-label={`Ver o vídeo no TikTok${detalhe ? `: ${detalhe}` : ''}`}>
+    <button ref={cartao} type="button" className="r-btn video-tiktok" onClick={() => setAberto(true)} aria-label={`Ver o vídeo no TikTok${detalhe ? `: ${detalhe}` : ''}`}>
       <span className="video-tiktok-quadro" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+        {visivel ? (
+          <iframe className="video-tiktok-capa" title="" tabIndex={-1} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
+            src={`https://www.tiktok.com/player/v1/${id}?autoplay=0&controls=0&play_button=0&progress_bar=0&volume_control=0&fullscreen_button=0&timestamp=0&description=0&music_info=0&rel=0&native_context_menu=0&closed_caption=0`} />
+        ) : null}
+        <svg className="video-tiktok-play" width="26" height="26" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
       </span>
       <span className="video-tiktok-texto">
         <b>Veja no vídeo</b>

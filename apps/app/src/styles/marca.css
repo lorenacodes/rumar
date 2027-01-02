@@ -531,7 +531,10 @@ html:not(.modo-design) .tela button.r-btn.lugar-coracao:active { transform: scal
 .lugar-resumo { margin: 10px 0 0; font-size: 17px; line-height: 25px; }
 /* D-195: vídeo do TikTok (prévia nossa; o player só carrega no toque). */
 .video-tiktok { display: flex; gap: 14px; align-items: center; width: 100%; margin-top: 14px; padding: 10px; border: 1px solid var(--linha); border-radius: 16px; background: var(--superficie); color: var(--texto); text-align: left; cursor: pointer; }
-.video-tiktok-quadro { flex: none; width: 58px; height: 84px; border-radius: 10px; display: grid; place-items: center; background: var(--fundo-escuro); color: #fff; }
+.video-tiktok-quadro { flex: none; position: relative; overflow: hidden; width: 90px; height: 160px; border-radius: 12px; display: grid; place-items: center; background: var(--fundo-escuro); color: #fff; }
+/* Player oficial parado como capa: desenhado em 325x578 e reduzido, sem receber toque (o toque é do cartão). */
+.video-tiktok-capa { position: absolute; top: 0; left: 0; width: 325px; height: 578px; border: 0; transform: scale(.277); transform-origin: 0 0; pointer-events: none; }
+.video-tiktok-play { position: relative; width: 40px; height: 40px; padding: 8px; border-radius: 999px; background: rgba(0,0,0,.45); }
 .video-tiktok-texto { display: grid; gap: 2px; min-width: 0; }
 .video-tiktok-texto b { font: 600 15px/20px 'Inter'; }
 .video-tiktok-texto span { font-size: 14px; line-height: 19px; color: var(--texto); }

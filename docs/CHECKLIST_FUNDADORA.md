@@ -25,7 +25,7 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 | U.3 | Teste num Android de verdade | Só você tem o aparelho | Urgente | `docs/TESTES_ANDROID.md` |
 | H.1 | Horários não confirmados: aprovar a proposta (confirmação por quem foi ao lugar) ou escolher outra | Decisão de produto | Pode esperar | H.1 abaixo |
 | 5.5 | Ligar a publicação de funções pelo GitHub (token) | Credencial sua | Pode esperar | 5.5 abaixo |
-| R.1 | Vídeos do TikTok (D-195): 1) política de privacidade cita o player do TikTok, que só carrega com um toque; 2) confirmar o corte de "Em alta" (1.000 curtidas); 3) decidir se um dia buscamos parceria com criadores para usar imagens | Texto legal e decisão de produto | Importante | D-195 |
+| R.1 | Vídeos do TikTok (D-195): 1) política de privacidade precisa citar o TikTok: a capa do vídeo carrega quando o cartão aparece na tela (antes do toque), então o TikTok recebe a visita; 2) confirmar o corte de "Em alta" (1.000 curtidas); 3) decidir se um dia buscamos parceria com criadores para usar imagens | Texto legal e decisão de produto | Urgente (a capa já está no ar) | D-195 |
 | C.1 | Teste de capacidade do banco Antes: olhar no painel do Supabase (Observability) o uso de CPU e Disk IO de 01/01 23:30 a 02/01 00:15; a bateria teve pausas de 3 a 10 s no banco (D-194). | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
 
 
