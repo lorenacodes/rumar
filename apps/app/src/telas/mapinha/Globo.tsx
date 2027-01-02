@@ -222,7 +222,7 @@ export function Globo({ aoEscolher, foco = null, baixo = false, sobre, zoom = 1.
 
   return (
     <div className={`globo${baixo ? ' globo--baixo' : ''}${foco ? ' globo--foco' : ''}`}>
-      <div ref={caixa} className="globo-mapa" aria-label="Planeta com cidades para escolher" />
+      <div ref={caixa} className="globo-mapa" role="region" aria-label="Planeta com cidades para escolher" />
       {sobre ? <div className="globo-sobre">{sobre}</div> : null}
       {n && !foco ? <p className="globo-dica">Gire o planeta e toque numa cidade</p> : null}
     </div>

@@ -117,7 +117,9 @@ confere('menu com 3 abas (Início é o perfil)', (await p.locator('nav[aria-labe
 confere('botão "No roteiro" (já tem viagem para o Rio)', (await p.getByRole('button', { name: /No roteiro/ }).count()) > 0);
 await p.screenshot({ path: `${OUT}/05-feed-com-conta.png` });
 await p.getByRole('button', { name: /No roteiro/ }).first().click(); await p.waitForTimeout(2000);
-confere('"No roteiro" abre o lugar com a viagem escolhida', /viagem=/.test(p.url()) && (await p.getByText('Adicionar à viagem').count()) > 0);
+// 02/01 (05bf55e): "Adicionar à viagem" abre pelo botão + no alto da página do lugar.
+await p.getByRole('button', { name: /^Adicionar .+ à viagem$/ }).first().click().catch(() => {}); await p.waitForTimeout(800);
+confere('"No roteiro" abre o lugar com a viagem escolhida', /viagem=/.test(p.url()) && (await p.getByRole('dialog', { name: 'Adicionar à viagem' }).count()) > 0);
 
 await apagarViagem(p, rioId);
 console.log('— Amigos dentro do Perfil');

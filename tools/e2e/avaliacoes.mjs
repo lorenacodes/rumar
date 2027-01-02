@@ -41,12 +41,16 @@ await t.waitForTimeout(5000);
 confere('agradece quem conta o valor', (await t.getByText('Seu valor ajuda quem vem depois.', { exact: false }).count()) >= 1);
 await t.getByRole('region', { name: 'Avaliações' }).screenshot({ path: `${OUT}/02-publicada.png` }).catch(() => {});
 confere('a avaliação mostra as 3 fotos', (await t.getByRole('region', { name: 'Avaliações' }).locator('li img').count()) === 3);
-confere('publicada e aparece na lista', (await t.getByText('Teste automático: lindo e gratuito.').count()) === 1 && (await t.getByRole('button', { name: 'Editar minha avaliação' }).count()) === 1);
-console.log('— Outra pessoa (D-128: sem conta não abre o app) vê a avaliação');
+// 02/01: o comentário mais recente aparece também no topo da página; na lista, uma vez só.
+confere('publicada e aparece na lista', (await t.getByRole('region', { name: 'Avaliações' }).getByText('Teste automático: lindo e gratuito.').count()) === 1 && (await t.getByRole('button', { name: 'Editar minha avaliação' }).count()) === 1);
+confere('e no topo da página do lugar', (await t.getByText('Teste automático: lindo e gratuito.').count()) === 2);
+console.log("— Sem conta, pelo link recebido (D-196: prévia), vê a avaliação");
 const a = await pagina(false);
 await a.goto(URL + `#/lugar/${LUGAR}`); await a.waitForTimeout(4000);
 const sec = a.getByRole('region', { name: 'Avaliações' });
-confere('resumo com nota, acessibilidade e gasto', /avalia/.test(await sec.innerText()) && /Acessível em parte/.test(await sec.innerText()) && /Tem Wi-Fi livre/.test(await sec.innerText()) && /Gasto típico/.test(await sec.innerText()));
+// Com 1 avaliação, Wi-Fi, acessibilidade e gasto ficam na própria avaliação (o resumo por contagem vem a partir de 2).
+const txSec = await sec.innerText();
+confere('resumo com nota, acessibilidade e gasto', /1 avaliação/.test(txSec) && /5,0/.test(txSec) && /Acessível em parte/.test(txSec) && /Wi-Fi livre/.test(txSec) && /R\$\s?25 por pessoa/.test(txSec));
 await sec.scrollIntoViewIfNeeded(); await a.screenshot({ path: `${OUT}/02-sem-conta.png` });
 confere('outra pessoa pode avaliar também', (await a.getByRole('button', { name: /^Avaliar/ }).count()) >= 1);
 // Limpa
