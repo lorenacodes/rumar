@@ -2196,6 +2196,12 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   Aracaju: os 38 vídeos sem preço relidos; valor achado em Pizzaria São Judas, Barque Defumados (R$ 25 a porção,
   dito na fala), KM Espetinho (R$ 13 a R$ 28, fala) e Tapioca Jabotiana (nova, a partir de R$ 12). 11 com preço.
   Nos outros, o vídeo não cita valor. Chau-Chau (R$ 13,79 a cada 100 g) fica sem: o app não tem preço por quilo.
+  Outras cidades (02/01, "faça isso em todas as cidades"): os 31 lugares com vídeo e sem preço (Recife, Rio,
+  Salvador, São Paulo) relidos. Ganharam preço: Baía Sunset Bar (cardápio da legenda, pratos para 2), Umai Rio
+  (omakase R$ 490 sem bebida, dito na fala) e Cantinho dos Assados (PF a partir de R$ 17, fala). Fora por ser
+  promoção: Oriente Fast e Akari Sushi (valores "casal"), Hot da Negona (2 temakis por R$ 45). 38 Restaurante:
+  R$ 320 era de um evento de data única. Total: 151 lugares com vídeo têm preço; 63 não, e nesses o vídeo não diz
+  valor. Regra daqui em diante: todo vídeo novo passa pelo `tiktok-fala.py` antes de entrar.
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
