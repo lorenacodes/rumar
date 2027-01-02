@@ -94,6 +94,8 @@ Pedido da fundadora, para não depender do histórico da conversa. Não é só p
   (mediana se houver vários vídeos; sem promoção; vale 12 meses). Nada de foto ou miniatura do vídeo. Lugar novo
   só com nome e endereço na legenda; ponto pelo OpenStreetMap (rua: `local_preciso=false`; só bairro: não entra).
   Todo endereço abre o mapa e o Como chegar tem de funcionar. Anotar a contagem por cidade em D-195.
+  Conferência obrigatória (02/01): a legenda tem de citar o lugar pelo nome ou pelo @ dele, e o bairro ou o endereço
+  tem de bater com o do app. Vlog genérico ("um dia na Barra") não vincula. Outra unidade da mesma rede não vincula.
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito

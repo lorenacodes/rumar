@@ -2142,5 +2142,8 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   (Nominatim); se só bate a rua, fica `local_preciso = false`, e mapa e "Como chegar" buscam por nome e endereço.
   Se só bate o bairro, não entra.
 - Todo endereço na tela do lugar abre o mapa.
-- Cobertura em 02/01/2027 (2 de 208 cidades): Salvador 23 lugares com vídeo, 10 com preço, 8 novos; Rio de Janeiro 8 com vídeo, 5 com preço, 7 novos (5 de 10 buscas processadas).
+- Conferência (02/01): a legenda cita o lugar pelo nome ou pelo @ e o bairro ou o endereço bate. Na revisão dos 31
+  vínculos, o Farol da Barra trocou de vídeo (o antigo era um vlog da Barra) e o Museu Náutico perdeu vídeo e preço
+  (a legenda falava do Farol). Rede com várias unidades: só a unidade citada.
+- Cobertura em 02/01/2027 (2 de 208 cidades): Salvador 22 lugares com vídeo, 10 com preço, 8 novos; Rio de Janeiro 8 com vídeo, 5 com preço, 7 novos (5 de 10 buscas processadas).
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
