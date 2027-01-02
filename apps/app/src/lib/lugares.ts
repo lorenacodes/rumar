@@ -82,6 +82,8 @@ export interface LugarBase {
   divide_item?: string | null;
   divide_centavos?: number | null;
   divide_pessoas?: number | null;
+  /** Em que refeição o lugar se encaixa, visto em vídeo (cafe, almoco, lanche, jantar). */
+  refeicoes?: string[] | null;
   preco_moeda: string | null;
   preco_fonte: string | null;
   /** 02/01/2027 (D-195): data do preço; com preco_fonte = 'vídeo', a fonte é video_url. Mais de 12 meses: não mostra. */
@@ -212,6 +214,13 @@ export function gratisNosDias(dias: number[] | null | undefined): string | null 
 export function detalheVigente(b: Pick<LugarBase, 'preco_em'>, hoje = new Date()): boolean {
   return precoVigente({ preco_min_centavos: 0, preco_em: b.preco_em }, hoje);
 }
+const NOME_REFEICAO: Record<string, string> = { cafe: 'Café da manhã', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar' };
+/** "Almoço e jantar" a partir de ['almoco','jantar'], na ordem do dia (D-195). */
+export function refeicoesTexto(r: string[] | null | undefined): string | null {
+  const l = ['cafe', 'almoco', 'lanche', 'jantar'].filter((x) => r?.includes(x)).map((x, i) => (i ? NOME_REFEICAO[x]!.toLowerCase() : NOME_REFEICAO[x]!));
+  if (!l.length) return null;
+  return l.length === 1 ? l[0]! : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
+}
 /** "out/2026" a partir de "2026-10-03". */
 export function mesAno(data: string): string {
   const [a, m] = data.split('-');
@@ -223,7 +232,7 @@ export function idVideoTiktok(url: string | null | undefined): string | null {
 }
 /** A partir de quantas curtidas o lugar ganha o selo "Em alta nas redes". */
 export const CURTIDAS_EM_ALTA = 1000;
-const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, preco_em, preco_detalhe, gratis_dias, divide_item, divide_centavos, divide_pessoas, video_url, video_em, redes_curtidas, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
+const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, preco_em, preco_detalhe, gratis_dias, divide_item, divide_centavos, divide_pessoas, refeicoes, video_url, video_em, redes_curtidas, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
 const bases = new Map<string, LugarBase>();
 export const basePorId = (id: string) => bases.get(id) ?? null;
 
@@ -489,7 +498,7 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
     tags: r?.tags ?? [], slots: r?.slots ?? ['afternoon'], energia: 1, caminhada: 'low',
     // custo: 0 só quando a fonte diz que é grátis; 1 = "não sabemos" (nunca exibido como preço).
     custo: b.gratuito ? 0 : 1, local: false, lotado: false, lat: b.lat, lon: b.lon,
-    endereco: b.endereco, horario: b.horario, horarioOrigem: origemDoHorario(b), gratisDias: detalheVigente(b) ? b.gratis_dias ?? null : null, site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
+    endereco: b.endereco, horario: b.horario, horarioOrigem: origemDoHorario(b), gratisDias: detalheVigente(b) ? b.gratis_dias ?? null : null, refeicoes: b.refeicoes?.length ? b.refeicoes as import('./planejador').Refeicao[] : undefined, site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
     destino: b.destino_id, ...(r?.ingresso === false ? { ingresso: false } : {}), foto: b.foto, base: true,
     // Lugar bem documentado (foto/Wikidata/horário): tende a ser um dos mais conhecidos.
     destaque: (b.relevancia ?? 0) >= 3 || (b.fama ?? 0) >= 3,

@@ -2145,6 +2145,11 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
 - Economia (02/01, fundadora): `preco_detalhe` (inteira, meia, o que inclui, até 120 letras) e `gratis_dias`
   (0 = domingo) valem com a mesma fonte e data do preço. A tela mostra "Grátis às quartas" junto do preço; o
   roteiro guarda o lugar para o dia grátis quando esse dia ainda vem na viagem.
+- Prato para dividir e refeição (02/01, fundadora): `divide_item`, `divide_centavos`, `divide_pessoas` (prato que
+  serve 2 ou mais, com quanto sai por pessoa) e `refeicoes` (cafe, almoco, lanche, jantar), só pelo que o vídeo diz.
+  Com `refeicoes`, o roteiro põe o lugar só nessas refeições (pastelaria vira lanche, não jantar).
+- Ficha do lugar (02/01, fundadora: "bagunçado", "avaliações sem visibilidade"): blocos do mesmo desenho; nota dos
+  viajantes logo abaixo do nome; avaliações antes do mapa; "+" no alto, ao lado do Quero ir, abre Adicionar à viagem.
 - Capa e tela cheia (02/01, fundadora): o cartão mostra a capa pelo player oficial parado (carrega quando o cartão
   entra na tela); o toque abre o vídeo em tela cheia, com a marca numa faixa acima (nunca sobre o vídeo). A capa
   da busca não é guardada (expira em 1 dia e é de quem gravou). Preço também vem da fala do vídeo (transcrição

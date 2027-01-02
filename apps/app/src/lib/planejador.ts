@@ -43,6 +43,8 @@ export interface Lugar {
   lon?: number;
   endereco?: string | null;
   horario?: string | null;
+  /** Refeições em que o lugar se encaixa, vistas em vídeo (D-195). Vazio: vale a regra pela categoria. */
+  refeicoes?: Refeicao[];
   /** Dias da semana com entrada grátis (0 = domingo), D-195: o roteiro marca a visita nesse dia. */
   gratisDias?: number[] | null;
   /** De onde veio o horário (01/01/2027). */
@@ -405,6 +407,9 @@ export function slotsDoDia(p: Preferencias, tipo: Dia['tipo'], horas: { chegada?
 /** Quais lugares servem para cada papel. */
 function serve(l: Lugar, s: Slot): boolean {
   if (l.soNoite) return s.papel === 'noite';
+  // D-195 (fundadora): com a refeição vista no vídeo, o lugar só entra nela (lanchonete não vira jantar;
+  // pastelaria e acarajé viram lanche).
+  if (l.refeicoes?.length && (s.papel === 'almoco' || s.papel === 'jantar' || s.papel === 'lanche')) return l.refeicoes.includes(s.papel);
   if (s.papel === 'almoco' || s.papel === 'jantar') return l.categoria === 'gastronomia' && l.slots.includes(s.per);
   // (o filtro de lanchonete para quem não é econômico fica no montar, que conhece a pessoa)
   if (s.papel === 'lanche') return l.categoria === 'cafes' && l.slots.includes('afternoon');

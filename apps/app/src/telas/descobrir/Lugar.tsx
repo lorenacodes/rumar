@@ -16,7 +16,7 @@ import type { Precos } from '../../lib/orcamento';
 import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
-import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente } from '../../lib/lugares';
+import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente, refeicoesTexto } from '../../lib/lugares';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
 import { linkWhatsApp } from '../../lib/whatsapp';
@@ -363,6 +363,7 @@ function LugarDaBase() {
           {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <><HorarioDaFicha b={b} /></>) : null}
           {b.melhor_horario ? fato(<IconeFicha d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />, `Melhor hora: ${b.melhor_horario}`) : null}
           {onde ? fato(<IconeFicha d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />, <a href={noMapa} target="_blank" rel="noreferrer" aria-label={`Ver ${onde} no mapa`} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: 'var(--linha)', textUnderlineOffset: '3px' }}>{onde}</a>) : null}
+          {refeicoesTexto(b.refeicoes) ? fato(<IconeFicha d="M4 3v7a3 3 0 003 3v8M7 3v6M10 3v7a3 3 0 01-3 3M17 21V3c-2.5 1.5-3.5 5-3.5 9H17" />, `Bom para ${refeicoesTexto(b.refeicoes)!.toLowerCase()}`) : null}
           {b.cozinha ? fato(<IconeFicha d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3" />, b.cozinha) : null}
           {opcoes ? fato(<IconeFicha d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zM5 19l7-7" />, opcoes) : null}
           {b.estrelas ? fato(<IconeFicha d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />, `Hotel ${b.estrelas} estrelas`) : null}

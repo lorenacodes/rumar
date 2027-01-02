@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gratisNosDias, detalheVigente, precoVigente, idVideoTiktok, mesAno } from './lugares';
+import { gratisNosDias, detalheVigente, precoVigente, idVideoTiktok, mesAno, refeicoesTexto } from './lugares';
 import { planejar, type Lugar, type Preferencias } from './planejador';
 
 describe('D-195: dia grátis, detalhe e vídeo', () => {
@@ -28,5 +28,14 @@ describe('D-195: dia grátis, detalhe e vídeo', () => {
     const dias = planejar([galeria], prefs, { destino: 'x', dataIda: '2027-01-04', noites: 4 } as Parameters<typeof planejar>[2]);
     const dia = dias.find((d) => d.paradas.some((p) => p.lugar?.id === 'galeria'));
     expect(dia?.diaSemana).toMatch(/qua/i);
+  });
+  it('refeição vista no vídeo: lanche não vira almoço nem jantar', () => {
+    expect(refeicoesTexto(['jantar', 'almoco'])).toBe('Almoço e jantar');
+    expect(refeicoesTexto(['cafe', 'lanche'])).toBe('Café da manhã e lanche');
+    const mk = (id: string, refeicoes?: Lugar['refeicoes']): Lugar => ({ id, nome: id, descricao: '', categoria: 'gastronomia', area: 'Centro', tags: ['food_drink'], slots: ['morning', 'afternoon', 'evening', 'night'], energia: 1, caminhada: 'low', custo: 1, local: false, lotado: false, lat: -12.97, lon: -38.51, refeicoes });
+    const prefs: Preferencias = { estilo: 'gastronomico', gostos: ['comer'], ritmo: 'balanced', evitar: [], orcamento: 'economico', gratuitos: false, periodo: 'ambos', local: false, deslocamento: 'ambos', refeicoes: ['almoco', 'lanche', 'jantar'] };
+    const dias = planejar([mk('pastel', ['lanche']), mk('restaurante')], prefs, { destino: 'x', dataIda: '2027-01-04', noites: 2 } as Parameters<typeof planejar>[2]);
+    const papeis = dias.flatMap((d) => d.paradas).filter((p) => p.lugar?.id === 'pastel').map((p) => p.papel);
+    expect(papeis.every((p) => p === 'lanche')).toBe(true);
   });
 });
