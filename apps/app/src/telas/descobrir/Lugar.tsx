@@ -16,7 +16,7 @@ import type { Precos } from '../../lib/orcamento';
 import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
-import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente, refeicoesTexto, cardapioDoLugar, SECOES_CARDAPIO, type ItemCardapio } from '../../lib/lugares';
+import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente, refeicoesTexto, cardapioDoLugar, detalheNoCardapio, SECOES_CARDAPIO, type ItemCardapio } from '../../lib/lugares';
 import { precosPagos } from '../../lib/avaliacoes';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
@@ -365,8 +365,9 @@ function LugarDaBase() {
               </span>
             ) : null}
             {/* D-198: com cardápio, o detalhe solto dá lugar a ele (fechado; abre com um toque). */}
-            {cardapio.length ? <Cardapio itens={cardapio} moeda={b.preco_moeda ?? 'BRL'} />
-              : detalheVigente(b) && b.preco_detalhe ? <span className="lugar-preco-detalhe">{b.preco_detalhe}</span> : null}
+            {/* O detalhe só sai quando todo valor dele já está no cardápio (nada se perde, nada repete). */}
+            {detalheVigente(b) && b.preco_detalhe && !detalheNoCardapio(b.preco_detalhe, cardapio) ? <span className="lugar-preco-detalhe">{b.preco_detalhe}</span> : null}
+            {cardapio.length ? <Cardapio itens={cardapio} moeda={b.preco_moeda ?? 'BRL'} /> : null}
           </>) : null}
           {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <><HorarioDaFicha b={b} /></>) : null}
           {b.melhor_horario ? fato(<IconeFicha d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />, `Melhor hora: ${b.melhor_horario}`) : null}

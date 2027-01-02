@@ -2220,3 +2220,8 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
   junto), grava só o dono, no máximo 30 itens. Na avaliação aparece "Pediu Ramen R$ 58 · ...". No cardápio, se o
   último valor pago por quem foi é diferente, o item mostra esse valor com "quem foi pagou em mês/ano".
   Limite: basta um relato para o valor aparecer; uma avaliação falsa é tirada pela denúncia (some junto).
+- 02/01: cardápio parcial não encolhe mais a faixa do lugar. A faixa é a união da que já existia com a do cardápio
+  (migração `20270102100000_cardapio_faixa_uniao.sql`). O detalhe do preço só some quando todo valor dele já está no
+  cardápio (`detalheNoCardapio`); faixa como "Sanduíche R$ 17 a R$ 23" continua à vista.
+- Cardápio, 02/01: 26 lugares, 49 itens (legendas de vídeo com preço exato + site oficial do Pop Vegan Food).
+  Sites oficiais quase nunca publicam preço (Pop Vegan só 3; Oriente Fast redireciona; Cafélier fora do ar).

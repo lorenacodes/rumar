@@ -598,6 +598,14 @@ export async function fontesDoLugar(id: string): Promise<{ url: string; titulo: 
 /** D-198 (fundadora, 02/01/2027): cardápio com o preço de cada item. Item visto há mais de 12 meses some. */
 export type ItemCardapio = { id: number; secao: 'entrada' | 'prato' | 'rodizio' | 'bebida' | 'sobremesa'; nome: string; preco_centavos: number; serve_pessoas: number | null };
 export const SECOES_CARDAPIO: [ItemCardapio['secao'], string][] = [['rodizio', 'Rodízio e buffet'], ['entrada', 'Entradas'], ['prato', 'Pratos'], ['sobremesa', 'Sobremesas'], ['bebida', 'Bebidas']];
+/** Todo "R$ 12,90" do detalhe já aparece como preço de algum item do cardápio? */
+export function detalheNoCardapio(detalhe: string, itens: { preco_centavos: number }[]): boolean {
+  if (!itens.length) return false;
+  const valores = [...detalhe.matchAll(/R\$\s*([\d.]+(?:,\d{1,2})?)/g)].map((m) => Math.round(Number(m[1]!.replace(/\./g, '').replace(',', '.')) * 100));
+  const precos = new Set(itens.map((i) => i.preco_centavos));
+  return valores.length > 0 && valores.every((v) => precos.has(v));
+}
+
 export async function cardapioDoLugar(id: string): Promise<ItemCardapio[]> {
   const limite = new Date(); limite.setFullYear(limite.getFullYear() - 1);
   const { data } = await supabase.from('cardapio').select('id, secao, nome, preco_centavos, serve_pessoas')
