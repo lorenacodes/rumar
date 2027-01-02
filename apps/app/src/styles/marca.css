@@ -911,3 +911,48 @@ html[data-tema='escuro'] .viagem-preparar > * + * { border-color: var(--linha) !
 .barra-previa span { flex: 1; min-width: 0; }
 .barra-previa-btn { flex: none; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--acao); color: #fff; font: 600 15px 'Inter'; cursor: pointer; }
 body:has(.barra-previa) .tela { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* Tema escuro (02/01/2027, fundadora: "no tema escuro o app está muito ruim"). Blocos que tinham fundo claro fixo
+   (branco/creme) ficavam com o texto claro do tema por cima e sumiam. Aqui eles ganham superfície escura, com o
+   mesmo desenho (picotado, carimbo) em terracota clara. Medido com tools/e2e/acessibilidade.mjs nos dois temas. */
+html[data-tema='escuro']:not(.modo-design) { --escuro-elev: #232834; --escuro-terra: #F0957C; --escuro-picote: rgba(240, 149, 124, .35); }
+html[data-tema='escuro']:not(.modo-design) img.logo-na-tela, html[data-tema='escuro']:not(.modo-design) img.vg-logo { content: url('../assets/marca/voalar-creme.svg'); }
+html[data-tema='escuro']:not(.modo-design) .vg-pilula { background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha); }
+html[data-tema='escuro']:not(.modo-design) .vg-planejar { background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha); }
+html[data-tema='escuro']:not(.modo-design) .vg-planejar-foto { background: var(--escuro-elev); }
+html[data-tema='escuro']:not(.modo-design) .tela button.r-btn.vg-planejar-dinheiro { border-top-color: var(--linha); }
+html[data-tema='escuro']:not(.modo-design) .vg-planejar-t small b { color: var(--escuro-terra); }
+/* Cartão do perfil: escuro, texto claro (desfaz o "sempre claro" de 28/12, que deixava os cartões de dentro ilegíveis). */
+html[data-tema='escuro']:not(.modo-design) .perfil-cartao { --texto: #eef0f4; --texto-sec: #a7aebb; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha); }
+html[data-tema='escuro']:not(.modo-design) .perfil-cartao::after { border-color: var(--escuro-picote); }
+html[data-tema='escuro']:not(.modo-design) .perfil-cartao .perfil-ig-topo > :first-child { outline-color: var(--escuro-terra); }
+html[data-tema='escuro']:not(.modo-design) .tela.perfil-ig .perfil-cartao .perfil-ig-numeros > div { background: var(--escuro-elev); outline-color: var(--escuro-picote); box-shadow: none; }
+html[data-tema='escuro']:not(.modo-design) .tela.perfil-ig .perfil-cartao .perfil-ig-numeros dd { color: var(--escuro-terra); }
+html[data-tema='escuro']:not(.modo-design) .perfil-cartao .perfil-ig-botoes button,
+html[data-tema='escuro']:not(.modo-design) .tela button.r-btn.perfil-olho,
+html[data-tema='escuro']:not(.modo-design) .tela button.r-btn.perfil-cidade,
+html[data-tema='escuro']:not(.modo-design) .tela button.r-btn.perfil-editar { background: var(--escuro-elev) !important; border-color: var(--linha) !important; color: var(--texto) !important; box-shadow: none !important; }
+html[data-tema='escuro']:not(.modo-design) .perfil-cartao .completar-cartoes li { background: var(--escuro-elev); border-color: var(--linha); }
+html[data-tema='escuro']:not(.modo-design) .perfil-carimbo-foto { background: var(--escuro-elev); outline-color: var(--escuro-picote); }
+html[data-tema='escuro']:not(.modo-design) .perfil-carimbo-novo .perfil-carimbo-foto { background: var(--escuro-elev) !important; color: var(--texto); outline-color: var(--linha) !important; }
+/* Aviso de exclusão da conta (estilo no próprio elemento). */
+html[data-tema='escuro']:not(.modo-design) .aviso-exclusao { background: #3A1F1B !important; }
+html[data-tema='escuro']:not(.modo-design) .aviso-exclusao button { background: var(--escuro-elev) !important; }
+/* Menu de baixo: vidro escuro, carimbo em terracota clara. */
+@media (max-width: 1099px) {
+  html[data-tema='escuro']:not(.modo-design) nav.abas[aria-label='Abas'] { background: rgba(27, 32, 41, .92) !important; color: #a7aebb !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .06) !important; }
+  html[data-tema='escuro']:not(.modo-design) nav.abas[aria-label='Abas'] button[aria-current='page'] { color: var(--escuro-terra) !important; }
+  html[data-tema='escuro']:not(.modo-design) nav.abas .aba-indicador.ativo { background: rgba(240, 149, 124, .16); color: var(--escuro-terra); }
+  html[data-tema='escuro']:not(.modo-design) nav.abas .aba-indicador.ativo::before { border-color: rgba(240, 149, 124, .6); }
+}
+/* Escolhas e botões em terracota clara: no escuro, fundo terracota translúcido e texto terracota clara. */
+html[data-tema='escuro']:not(.modo-design) .tela button.r-btn.vg-aba.sel,
+html[data-tema='escuro']:not(.modo-design) .tela button.r-btn.lugar-mais-todos { background: rgba(240, 149, 124, .16) !important; color: var(--escuro-terra) !important; }
+html[data-tema='escuro']:not(.modo-design) .tela button.r-btn.lf-postar { background: var(--superficie) !important; color: var(--texto) !important; border-color: var(--escuro-picote) !important; }
+html[data-tema='escuro']:not(.modo-design) .lugar-passagem { background: #2A1D19; }
+html[data-tema='escuro']:not(.modo-design) .lugar-passagem b { color: var(--escuro-terra); }
+/* Escolha marcada (abas, filtros): terracota da ação, não o azul antigo do tema escuro. Texto branco 4,6:1. */
+html[data-tema='escuro']:not(.modo-design) { --fundo-escuro: #C45038; }
+html[data-tema='escuro']:not(.modo-design) .ajustes-chave i { background: #3a404d; }
+html[data-tema='escuro']:not(.modo-design) .ajustes-chave[aria-checked="true"] i { background: #C9553B; }
+html[data-tema='escuro']:not(.modo-design) :is(.vg-procurando, .num-carregando) { background: linear-gradient(100deg, #232834 30%, #2f3542 50%, #232834 70%); background-size: 300% 100%; }
