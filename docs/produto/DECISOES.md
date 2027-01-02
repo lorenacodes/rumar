@@ -2174,6 +2174,11 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   japonesa 658 (+365 sushi), chinesa 562, churrasco 662, frutos do mar 241, vegetariano/vegano quase sem marcação.
   Porto Alegre (02/01): 4 novos com preço (Sakae's japonês, Boca de Sacola buffet com frutos do mar, Paparoto com peixe,
   Pod Poke). BH: busca de japonês e peixe sem endereço completo na legenda (Nazo, Kinoko, Do Peixe); nada vinculado.
+  Aracaju (02/01, fundadora: "nenhum lugar em alta"): tinha 0 de 789. Agora 15 com vídeo, 3 com preço (Rancho do
+  Cupim rodízio R$ 54,90, Cabana do Camarão R$ 22, Restaurante Opção picanha para 3), 12 novos e 3 da base (Maria
+  Farinha, Chá das Cinco, Pé Sujo). 7 buscas. Fora por falta de rua na legenda: Acarajé da Nete, Dom Enzo (rua
+  cortada), Espetinho do Zé Orla, Tropeço Beach Club, Forneria (rua não achada no mapa). Bar Bico Doce: o ponto da
+  base fica a 1,7 km do Mercado citado no vídeo, não vinculado.
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
