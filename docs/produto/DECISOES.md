@@ -2160,6 +2160,11 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
 - Cobertura em 02/01/2027 (2 de 208 cidades): Rio de Janeiro 26 lugares com vídeo, 15 com preço, 20 novos, 9 de
   vida noturna; Salvador 24 com vídeo, 13 com preço, 9 novos, 4 de vida noturna. Faltam 206 cidades. Fora por
   endereço não achado no OpenStreetMap: Toka do TG Bar (Largo do Gudim) e Bar do Mundial (Garcia), Salvador.
+  Vegetarianos e japoneses (02/01/2027, pedido da fundadora): nenhum tinha vídeo nem preço em cidade nenhuma. Primeiro lote:
+  São Paulo 5 (Pop Vegan Food com preço; Kotay Vila Maria e Hao Vila Mariana com preço do rodízio; Hao Itaim e Akari Mandaqui
+  só com vídeo), Salvador 2 (Jhun Restaurante, novo; Bar de Neuzão ganhou vídeo). Limite encontrado: a busca "Salvador" no
+  TikTok traz quase só El Salvador, e em Salvador nenhum restaurante está marcado como vegetariano no OpenStreetMap (os 121
+  "veg" são lugares com opção vegetariana). Próximo passo: buscar pelo nome de cada restaurante da base e por "Salvador Bahia".
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
