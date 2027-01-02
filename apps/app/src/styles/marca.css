@@ -552,8 +552,18 @@ html:not(.modo-design) .video-tiktok-tela.video-tiktok-tela[role='dialog'] { bac
 .lugar-fatos b { font-weight: 600; }
 .lugar-gratis { color: var(--verde); }
 /* D-195: economia junto do preço. Dia grátis em destaque verde; detalhe (inteira, meia) em texto secundário. */
-.lugar-gratis-dia { display: block; width: fit-content; margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--verde) 12%, transparent); color: var(--verde); font: 600 14px/20px 'Inter'; }
-.lugar-preco-detalhe { display: block; margin-top: 4px; font-size: 14px; line-height: 19px; color: var(--texto-sec); }
+/* 02/01: origem do preço em cinza; economia (dia grátis, prato para dividir) em etiquetas verdes lado a lado. */
+.lugar-preco-origem { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--texto-sec); }
+.lugar-economia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lugar-gratis-dia { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--verde) 12%, transparent); color: var(--verde); font: 600 13px/18px 'Inter'; }
+.lugar-preco-detalhe { display: block; margin-top: 6px; font-size: 14px; line-height: 19px; color: var(--texto-sec); }
+/* Nota de quem usa o app, logo abaixo do nome (fundadora: "não está dando visibilidade"). */
+.lugar-nota { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--cartao); border: 1px solid var(--linha); color: var(--texto); text-align: left; }
+.lugar-nota > b { font: 700 22px/1 'Inter'; }
+.lugar-nota-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lugar-nota-texto small { font-size: 13px; color: var(--texto-sec); }
+.lugar-nota-texto q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--texto); }
+.lugar-nota > svg { flex: none; color: var(--texto-sec); }
 .lugar-acoes { display: flex; gap: 6px; margin-top: 18px; }
 .lugar-acoes a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; font: 600 12px/14px 'Inter'; color: var(--texto); text-decoration: none; }
 .lugar-acoes a span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #F6E3DC; color: #C8553D; }
@@ -875,3 +885,16 @@ html[data-tema='escuro']:not(.modo-design) .tela :is(.ajustes-grupo, button.r-bt
 html[data-tema='escuro'] .ajustes-grupo > * + * { border-top-color: var(--linha); }
 html[data-tema='escuro']:not(.modo-design) .tela .viagem-preparar { background: var(--cartao-1) !important; }
 html[data-tema='escuro'] .viagem-preparar > * + * { border-color: var(--linha) !important; }
+/* 02/01 (fundadora: "sem organização nem coesão"): a ficha vira blocos do mesmo desenho (cartão, canto 16,
+   mesmo respiro). Fatos num cartão só, separados por linhas finas; ações em blocos iguais. */
+.lugar-ficha .lugar-fatos { gap: 0; margin-top: 16px; padding: 2px 16px; border: 1px solid var(--linha); border-radius: 16px; background: var(--superficie); }
+.lugar-ficha .lugar-fatos li { padding: 13px 0; }
+.lugar-ficha .lugar-fatos li + li { border-top: 1px solid var(--linha); }
+.lugar-ficha .lugar-fatos li:first-child b { font: 700 18px/24px 'Inter'; }
+.lugar-ficha .lugar-fatos li > span { flex: 1; min-width: 0; }
+.lugar-ficha .lugar-nota { margin-top: 14px; border: 1px solid var(--linha) !important; background: var(--superficie) !important; box-shadow: none; }
+.lugar-ficha .lugar-acoes { gap: 8px; margin-top: 14px; }
+.lugar-ficha .lugar-acoes a { padding: 12px 4px 10px; border: 1px solid var(--linha); border-radius: 16px; background: var(--superficie); }
+.lugar-ficha .lugar-acoes a span { width: 40px; height: 40px; }
+.lugar-ficha .lugar-resumo { margin-top: 14px; }
+.lugar-ficha .lugar-selo { margin-top: 10px; }

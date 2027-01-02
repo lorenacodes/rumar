@@ -40,6 +40,8 @@ function Camera() {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M9 6l1.5-2h3L15 6" /></svg>;
 }
 
+/** Resumo das avaliações para o topo da página do lugar (sem pedir de novo ao banco). */
+export type ResumoAvaliacoes = { placeId: string; media: number; quantidade: number; trecho: string | null; autor: string | null };
 const PUBLICADA = 'Avaliação publicada. Obrigado!';
 const PUBLICADA_COM_VALOR = 'Avaliação publicada. Seu valor ajuda quem vem depois.';
 export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = false }: { placeId: string; nome: string; moeda: string; comida?: boolean; hospedagem?: boolean }) {
@@ -138,6 +140,13 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
   const todasFotos = (lista ?? []).flatMap((x) => midias.get(x.id) ?? []);
   // Frase de quem foi: a melhor nota com comentário curto (só com 2 ou mais avaliações, para não repetir a lista).
   const destaque = (lista ?? []).length >= 2 ? [...(lista ?? [])].filter((x) => x.comentario && x.nota >= 4).sort((x, y) => y.nota - x.nota)[0]?.comentario?.split(/(?<=[.!?])\s/)[0]?.slice(0, 110) ?? null : null;
+  // 02/01 (fundadora): a nota de quem usa o app aparece também no topo da página do lugar.
+  useEffect(() => {
+    if (!lista) return;
+    const recente = [...lista].filter((x) => x.comentario).sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
+    const d: ResumoAvaliacoes | null = r ? { placeId, media: r.media, quantidade: r.quantidade, trecho: recente?.comentario?.slice(0, 140) ?? null, autor: recente ? (recente.minha ? 'Você' : recente.usuario ? `@${recente.usuario}` : null) : null } : null;
+    window.dispatchEvent(new CustomEvent('avaliacoes-resumo', { detail: d ?? { placeId, media: 0, quantidade: 0, trecho: null, autor: null } }));
+  }, [lista, r?.media, r?.quantidade, placeId]); // eslint-disable-line react-hooks/exhaustive-deps
   const apagarMinha = () => { if (minha && window.confirm('Apagar sua avaliação e as fotos dela?')) void apagarAvaliacao(minha.id).then(() => { setAberto(false); setMsg(null); carregar(); }); };
   const editarMinha = () => { abrir(); window.setTimeout(() => document.getElementById('avaliar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); };
   // Gasto por pessoa (31/12, fundadora): a pergunta segue o que a pessoa marcou. Em restaurante, café e bar vem logo
@@ -151,17 +160,17 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
     </label>
   );
   return (
-    <section aria-label="Avaliações" style={{ marginTop: '24px' }}>
+    <section id="avaliacoes" aria-label="Avaliações" style={{ marginTop: '28px', scrollMarginTop: '16px' }}>
       <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Avaliações</h2>
       {r ? (
         <div className="av-resumo">
           {/* 29/12 (fundadora): a foto aparece só na avaliação de quem postou, não repetida aqui. */}
           {destaque ? <p className="av-destaque">“{destaque}”</p> : null}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <b style={{ font: "600 32px/1 'Inter'" }}>{String(r.media).replace('.', ',')}</b>
+            <b style={{ font: "600 32px/1 'Inter'" }}>{r.media.toFixed(1).replace('.', ',')}</b>
             <span><Estrelas nota={r.media} tamanho={18} /><span style={{ display: 'block', fontSize: '13px', color: 'var(--texto-sec)' }}>{r.quantidade} {r.quantidade === 1 ? 'avaliação' : 'avaliações'}</span></span>
           </div>
-          {fatos.length ? (
+          {fatos.length && r.quantidade >= 2 ? (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
               {fatos.map((f) => <span key={f} className="av-fato">{f}</span>)}
             </div>
@@ -232,7 +241,7 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
             const fotos = midias.get(a.id) ?? [];
             const meta = [a.wifi ? (a.wifi === 'sim' ? 'Wi-Fi livre' : 'Sem Wi-Fi livre') : null, a.acessivel ? NOME_ACESSIVEL[a.acessivel] : null, a.gasto_centavos != null && a.gasto_moeda ? `gastou ${dinheiro(a.gasto_centavos, a.gasto_moeda)} por pessoa` : null].filter(Boolean);
             return (
-              <li key={a.id} style={{ padding: '12px 14px', borderRadius: '14px', border: '1px solid var(--linha)' }}>
+              <li key={a.id} className="av-item">
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' }}>
                   <b style={{ fontSize: '15px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.minha ? 'Você' : a.usuario ? `@${a.usuario}` : 'Viajante'}</b>
                   {a.minha && !aberto ? (
@@ -245,19 +254,15 @@ export function Avaliacoes({ placeId, nome, moeda, comida = false, hospedagem = 
                 <div style={{ marginTop: '2px' }}><Estrelas nota={a.nota} tamanho={14} /></div>
                 {a.comentario ? <p style={{ margin: '6px 0 0', fontSize: '15px', lineHeight: '22px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{a.comentario}</p> : null}
                 {fotos.length ? (
-                  <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
+                  <div style={{ display: 'flex', gap: '6px', marginTop: '10px', overflowX: 'auto', scrollbarWidth: 'none' }}>
                     {fotos.map((m) => <a key={m.id} href={m.url} target="_blank" rel="noopener noreferrer"><Miniatura url={m.url} video={m.tipo === 'video'} /></a>)}
                   </div>
                 ) : null}
-                {fotos.length && !a.minha && sessao ? (
-                  <button type="button" className="r-btn" disabled={denunciadas.includes(`m-${a.id}`)}
-                    onClick={() => { if (window.confirm('Denunciar as fotos desta avaliação?')) void Promise.all(fotos.map((m) => denunciar('foto', m.id, 'avaliação'))).then(() => setDenunciadas((d) => [...d, `m-${a.id}`])); }}
-                    style={{ fontSize: '12px', color: 'var(--texto-sec)', minHeight: '32px', marginRight: '12px' }}>{denunciadas.includes(`m-${a.id}`) ? 'Fotos denunciadas' : 'Denunciar fotos'}</button>
-                ) : null}
                 {meta.length ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '6px' }}>{meta.join(' · ')}</div> : null}
                 {!a.minha && sessao ? (
-                  <button type="button" className="r-btn" disabled={denunciadas.includes(a.id)} onClick={() => void denunciar('avaliacao', a.id).then((ok) => ok && setDenunciadas((d) => [...d, a.id]))}
-                    style={{ fontSize: '12px', color: 'var(--texto-sec)', minHeight: '32px', marginTop: '2px' }}>{denunciadas.includes(a.id) ? 'Denúncia enviada' : 'Denunciar'}</button>
+                  <button type="button" className="r-btn" disabled={denunciadas.includes(a.id)}
+                    onClick={() => { if (!window.confirm(fotos.length ? 'Denunciar esta avaliação e as fotos dela?' : 'Denunciar esta avaliação?')) return; void Promise.all([denunciar('avaliacao', a.id), ...fotos.map((m) => denunciar('foto', m.id, 'avaliação'))]).then((ok) => ok[0] && setDenunciadas((d) => [...d, a.id])); }}
+                    style={{ fontSize: '12px', color: 'var(--texto-sec)', minHeight: '32px', marginTop: '4px' }}>{denunciadas.includes(a.id) ? 'Denúncia enviada' : 'Denunciar'}</button>
                 ) : null}
               </li>
             );

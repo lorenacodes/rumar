@@ -1,5 +1,6 @@
 import { MapaGoogle } from '../../ui/mapaGoogle';
 import React, { useEffect, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { hojeLocal } from '../../lib/datas';
 import { Check } from '../../ui/check';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -29,7 +30,8 @@ import { VideoTiktok } from '../../ui/videoTiktok';
 import { abreNoPeriodo, encaixeNaViagem } from '../../lib/horario';
 import { feriadosDoDestino } from '../../lib/feriados';
 import { gastosDosLugares, type GastoLugar } from '../../lib/avaliacoes';
-import { Avaliacoes } from './Avaliacoes';
+import { Avaliacoes, type ResumoAvaliacoes } from './Avaliacoes';
+import { Estrelas } from '../../ui/estrelas';
 import { experienciaDoLugar, type Experiencia } from '../../lib/experiencias';
 import { CapaAlternativa, FotosDeQuemFoi } from './FotosDoLugar';
 import { useSessao } from '../../conta/servico';
@@ -278,10 +280,15 @@ function LugarDaBase() {
   const linha = (rotulo: string, valor: React.ReactNode) => (<><dt style={{ fontWeight: 600 }}>{rotulo}</dt><dd style={{ margin: 0 }}>{valor}</dd></>);
   // D-195: preço visto em vídeo leva a data ("visto em vídeo, out/2026") e some depois de 12 meses.
   const doVideo = b.preco_fonte === 'vídeo' && !!b.preco_em && !!b.video_url;
+  // 02/01 (fundadora: "bagunçado"): o valor fica sozinho em destaque; a origem vai numa linha cinza embaixo.
   const preco = precoVigente(b) && b.preco_moeda
     // Vídeo que diz só "a partir de": grava sem máximo e mostra assim.
-    ? `${doVideo && b.preco_max_centavos == null ? 'a partir de ' : ''}${dinheiro(b.preco_min_centavos!, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}${doVideo ? ` · visto em vídeo, ${mesAno(b.preco_em!)}` : b.preco_fonte ? ` (${b.preco_fonte})` : ''}`
+    ? `${doVideo && b.preco_max_centavos == null ? 'a partir de ' : ''}${dinheiro(b.preco_min_centavos!, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}`
     : b.gratuito ? 'Grátis' : null;
+  const precoOrigem = preco && doVideo && detalheVigente(b) ? `Visto em vídeo, ${mesAno(b.preco_em!)}` : preco && precoVigente(b) && b.preco_fonte ? b.preco_fonte : null;
+  // D-195 (fundadora): prato que dá para dividir vale ouro em viagem de grupo. Mostra quanto sai por pessoa.
+  const dividir = detalheVigente(b) && b.divide_item && b.divide_centavos && b.divide_pessoas && b.preco_moeda
+    ? { texto: `${b.divide_item} serve ${b.divide_pessoas}`, cada: `${dinheiro(Math.round(b.divide_centavos / b.divide_pessoas), b.preco_moeda)} por pessoa` } : null;
   const emAlta = (b.redes_curtidas ?? 0) >= CURTIDAS_EM_ALTA;
   const fone = (b.telefone ?? '').split(/[;,]/).map((t) => t.trim()).filter(Boolean)[0] ?? null;
   const zap = fone ? linkWhatsApp(fone, b.destino_id.startsWith('br')) : null;
@@ -291,10 +298,17 @@ function LugarDaBase() {
   const comoChegar = `https://www.google.com/maps/dir/?api=1&destination=${b.local_preciso === false && b.endereco ? encodeURIComponent([b.nome, b.endereco, b.bairro, cidade].filter(Boolean).join(', ')) : `${b.lat},${b.lon}`}&dir_action=navigate`;
   const onde = [b.endereco, b.endereco && b.bairro && !b.endereco.includes(b.bairro) ? b.bairro : null].filter(Boolean).join(' · ') || b.bairro;
   const opcoes = b.dieta_opcoes?.length ? b.dieta_opcoes.map((o) => ({ vegetariano: 'vegetariana', vegano: 'vegana', so_vegetariano: 'só vegetariano', so_vegano: 'só vegano', sem_gluten: 'sem glúten' } as Record<string, string>)[o] ?? o).join(' · ') : null;
-  const coracao = paraAvaliar ? null : (
+  const coracaoSo = paraAvaliar ? null : (
               <button type="button" className="r-btn lugar-coracao raio-proprio" aria-pressed={salvo} aria-label={salvo ? `Tirar ${b.nome} do Quero ir` : `Quero ir: ${b.nome}`} onClick={() => void alternarSalvo(id)}>
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" fill={salvo ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
               </button>
+  );
+  // 02/01 (fundadora: "lá embaixo não funciona"): pôr na viagem fica no alto, ao lado do Quero ir, e abre numa aba.
+  const coracao = paraAvaliar ? null : (
+    <span style={{ display: 'flex', gap: '8px' }}>
+      {CATEGORIAS_LUGAR[b.categoria].roteiro ? <BotaoAdicionar placeId={id} slots={l.slots} destinoId={b.destino_id} horario={b.horario} nome={b.nome} /> : null}
+      {coracaoSo}
+    </span>
   );
   const fato = (icone: React.ReactNode, texto: React.ReactNode) => <li>{icone}<span>{texto}</span></li>;
   return (
@@ -320,6 +334,7 @@ function LugarDaBase() {
         </>}
         {b.popularidade && SELO_POPULARIDADE[b.popularidade] ? <span className="lugar-selo">{SELO_POPULARIDADE[b.popularidade]}</span> : null}
         {emAlta ? <span className="lugar-selo" style={{ marginLeft: b.popularidade && SELO_POPULARIDADE[b.popularidade] ? '6px' : 0 }}>Em alta nas redes</span> : null}
+        <NotaDosViajantes placeId={id} />
         {b.selo ? (
           <p className="selo-curadoria" style={{ margin: '10px 0 0' }}>
             <span className="selo-texto">{b.selo}</span>
@@ -335,8 +350,14 @@ function LugarDaBase() {
         <ul className="lugar-fatos">
           {preco ? fato(<IconeFicha d="M3 9V6h18v3a3 3 0 000 6v3H3v-3a3 3 0 000-6z" />, <>
             <b className={b.gratuito && !b.preco_min_centavos ? 'lugar-gratis' : undefined}>{preco}</b>
-            {/* D-195 (fundadora): o que faz economizar aparece junto do preço: meia, inteira e o dia grátis. */}
-            {detalheVigente(b) && gratisNosDias(b.gratis_dias) ? <span className="lugar-gratis-dia">{gratisNosDias(b.gratis_dias)}</span> : null}
+            {precoOrigem ? <span className="lugar-preco-origem">{precoOrigem}</span> : null}
+            {/* D-195 (fundadora): o que faz economizar aparece junto do preço: dia grátis, prato para dividir, meia. */}
+            {(detalheVigente(b) && gratisNosDias(b.gratis_dias)) || dividir ? (
+              <span className="lugar-economia">
+                {detalheVigente(b) && gratisNosDias(b.gratis_dias) ? <span className="lugar-gratis-dia">{gratisNosDias(b.gratis_dias)}</span> : null}
+                {dividir ? <span className="lugar-gratis-dia lugar-dividir"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>{dividir.texto}: {dividir.cada}</span> : null}
+              </span>
+            ) : null}
             {detalheVigente(b) && b.preco_detalhe ? <span className="lugar-preco-detalhe">{b.preco_detalhe}</span> : null}
           </>) : null}
           {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <><HorarioDaFicha b={b} /></>) : null}
@@ -353,17 +374,18 @@ function LugarDaBase() {
           {zap ? <a href={zap} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${b.nome}`}><span><IconeFicha d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1l-4 1z" /></span>WhatsApp</a> : null}
           {site ? <a href={site} target="_blank" rel="noreferrer"><span><IconeFicha d="M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" /></span>Site</a> : null}
         </nav>
+        {/* 02/01 (fundadora: "não dá visibilidade às avaliações"): o que os viajantes dizem vem antes do mapa e do planejar. */}
+        <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
+        <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
         {/* 28/12 (fundadora): quem chega para postar ou avaliar não vê planejar nem Quero ir. */}
         {paraAvaliar ? null : <>
           <PassagemAte destinoId={b.destino_id} />
-          {CATEGORIAS_LUGAR[b.categoria].roteiro ? <AdicionarAViagem placeId={id} slots={l.slots} destinoId={b.destino_id} cidade={null} horario={b.horario} /> : b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
+          {b.categoria === 'hospedagem' ? <p style={{ fontSize: '13px', color: 'var(--texto-sec)', marginTop: '12px' }}>Reserve pela aba Hospedagem da sua viagem.</p> : null}
         </>}
         {/* 27/12: mapa do Google dentro do app; "Como chegar" abre o Google Maps já navegando. */}
         {b.local_preciso !== false
           ? <div style={{ marginTop: '18px' }}><MapaGoogle ponto={{ lat: b.lat, lon: b.lon }} titulo={`Mapa: ${b.nome}`} altura="200px" plano /></div>
           : b.endereco ? <div style={{ marginTop: '18px' }}><MapaGoogle busca={[b.nome, b.endereco, cidade].filter(Boolean).join(', ')} titulo={`Mapa: ${b.nome}`} altura="200px" plano /></div> : null}
-        <Avaliacoes placeId={id} nome={b.nome} comida={COMIDA.includes(b.categoria)} hospedagem={b.categoria === 'hospedagem'} moeda={paisPorCodigo(b.destino_id.slice(0, 2).toUpperCase())?.moeda ?? 'BRL'} />
-        <FotosDeQuemFoi placeId={id} nome={b.nome} comida={['restaurantes', 'bares', 'cafes', 'mercados', 'vida-noturna'].includes(b.categoria)} />
         {paraAvaliar ? null : <MaisNaCidade destinoId={b.destino_id} cidade={cidade} fora={id} />}
         <Info style={{ marginTop: '16px' }} rotulo="Fonte">
           {b.foto && b.foto_pagina ? <><a href={b.foto_pagina} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>Foto: {b.foto_credito ?? 'Wikimedia Commons'}</a> (autor e licença). </> : null}
@@ -375,6 +397,62 @@ function LugarDaBase() {
         </Info>
       </div>
     </main>
+  );
+}
+
+/** Botão "+" no alto da ficha: abre a escolha de viagem, dia e horário numa aba de baixo. */
+function BotaoAdicionar({ placeId, slots, destinoId, horario, nome }: { placeId: string; slots: string[]; destinoId: string; horario: string | null; nome: string }) {
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    if (!aberto) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAberto(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [aberto]);
+  return (
+    <>
+      <button type="button" className="r-btn lugar-coracao raio-proprio" aria-haspopup="dialog" aria-label={`Adicionar ${nome} à viagem`} onClick={() => setAberto(true)}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+      </button>
+      {aberto ? createPortal(
+        <div className="fav-fundo" onClick={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
+          <div className="fav-painel lugar-aba" role="dialog" aria-modal="true" aria-label="Adicionar à viagem">
+            <div className="fav-topo" style={{ marginBottom: 0 }}>
+              <b>{nome}</b>
+              <button type="button" className="r-btn" aria-label="Fechar" autoFocus onClick={() => setAberto(false)} style={{ width: '40px', height: '40px', display: 'grid', placeItems: 'center', color: 'var(--texto)' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+              </button>
+            </div>
+            {/* Dentro de .tela para herdar os mesmos botões e campos da ficha. */}
+            <div className="tela" style={{ height: 'auto', display: 'block', overflow: 'visible', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+              <AdicionarAViagem placeId={placeId} slots={slots} destinoId={destinoId} cidade={null} horario={horario} />
+            </div>
+          </div>
+        </div>, document.body) : null}
+    </>
+  );
+}
+
+/** Nota de quem usa o app, logo abaixo do nome; um toque leva às avaliações. Sem avaliação, não aparece. */
+function NotaDosViajantes({ placeId }: { placeId: string }) {
+  const [r, setR] = useState<ResumoAvaliacoes | null>(null);
+  useEffect(() => {
+    setR(null);
+    const ouvir = (e: Event) => { const d = (e as CustomEvent<ResumoAvaliacoes>).detail; if (d.placeId === placeId) setR(d.quantidade ? d : null); };
+    window.addEventListener('avaliacoes-resumo', ouvir);
+    return () => window.removeEventListener('avaliacoes-resumo', ouvir);
+  }, [placeId]);
+  if (!r) return null;
+  return (
+    <button type="button" className="r-btn lugar-nota" onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+      aria-label={`Nota ${String(r.media).replace('.', ',')} de 5, ${r.quantidade} ${r.quantidade === 1 ? 'avaliação' : 'avaliações'}. Ver avaliações`}>
+      <b>{r.media.toFixed(1).replace('.', ',')}</b>
+      <span className="lugar-nota-texto">
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Estrelas nota={r.media} tamanho={14} /><small>{r.quantidade} {r.quantidade === 1 ? 'avaliação' : 'avaliações'} no Voalar</small></span>
+        {r.trecho ? <q>{r.trecho}</q> : null}
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </button>
   );
 }
 

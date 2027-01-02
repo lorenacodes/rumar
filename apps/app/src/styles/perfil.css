@@ -343,7 +343,7 @@ html:not(.modo-design) .tela button.r-btn.mf-publicar:disabled { opacity: .45; }
 html:not(.modo-design) .tela .mf-mini button.r-btn { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0 !important; border-radius: 50% !important; background: rgba(0, 0, 0, .55); color: #fff; }
 html:not(.modo-design) .tela button.r-btn.mf-mais { aspect-ratio: 1; display: grid; place-items: center; padding: 0 !important; border-radius: 10px !important; border: 2px dashed #E3C9B8; background: #FBF4EE; color: #A74630; }
 /* 28/12: avaliações com fotos no topo e lápis/lixeira na minha. */
-.av-resumo { margin-top: 8px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 2px 12px rgba(80, 50, 30, .08); }
+.av-resumo { margin-top: 10px; padding: 14px 16px; border-radius: 16px; background: var(--superficie, #fff); border: 1px solid var(--linha); }
 .av-tira { display: flex; gap: 6px; overflow-x: auto; margin: -2px -2px 12px; padding: 2px; scrollbar-width: none; }
 .av-tira::-webkit-scrollbar { display: none; }
 .av-tira a { flex: none; width: 132px; height: 132px; border-radius: 12px; overflow: hidden; background: #F1E6D7; }
@@ -482,3 +482,8 @@ html:not(.modo-design) .tela button.r-btn.pst-publicar { width: 100%; max-width:
 .completar-cartoes li b { font-size: 13px; line-height: 17px; }
 .completar-cartoes li small { font-size: 12px; line-height: 15px; min-height: 30px; }
 .completar-cartoes li button.r-btn { min-height: 32px; font-size: 13px; border-radius: 9px; }
+/* 02/01 (fundadora: "bagunçado"): cada avaliação num cartão igual ao resumo; nada passa da borda. */
+.av-item { min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--superficie, #fff); border: 1px solid var(--linha); }
+html[data-tema='escuro'] .av-item { background: var(--cartao-2); box-shadow: none; }
+.lugar-nota { background: #fff !important; border-color: transparent !important; box-shadow: 0 2px 12px rgba(80, 50, 30, .08); }
+html[data-tema='escuro'] .lugar-nota { background: var(--cartao-2) !important; box-shadow: none; }

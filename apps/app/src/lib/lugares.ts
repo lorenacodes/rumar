@@ -78,6 +78,10 @@ export interface LugarBase {
   preco_detalhe?: string | null;
   /** Dias da semana com entrada grátis (0 = domingo). */
   gratis_dias?: number[] | null;
+  /** Prato que serve várias pessoas, visto em vídeo (D-195): nome, preço do prato inteiro e quantas pessoas. */
+  divide_item?: string | null;
+  divide_centavos?: number | null;
+  divide_pessoas?: number | null;
   preco_moeda: string | null;
   preco_fonte: string | null;
   /** 02/01/2027 (D-195): data do preço; com preco_fonte = 'vídeo', a fonte é video_url. Mais de 12 meses: não mostra. */
@@ -219,7 +223,7 @@ export function idVideoTiktok(url: string | null | undefined): string | null {
 }
 /** A partir de quantas curtidas o lugar ganha o selo "Em alta nas redes". */
 export const CURTIDAS_EM_ALTA = 1000;
-const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, preco_em, preco_detalhe, gratis_dias, video_url, video_em, redes_curtidas, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
+const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, preco_em, preco_detalhe, gratis_dias, divide_item, divide_centavos, divide_pessoas, video_url, video_em, redes_curtidas, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
 const bases = new Map<string, LugarBase>();
 export const basePorId = (id: string) => bases.get(id) ?? null;
 
