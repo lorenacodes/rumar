@@ -2191,6 +2191,11 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   Rodada seguinte (02/01): Otto, Forneria, Acarajé da Kaline, KM Espetinho, Cordel e vídeo na Tapiocaria do
   Jatobá; Aracaju com 45 lugares com vídeo. Fora por rua ausente no OpenStreetMap: Costela Prime, Tempero da
   Mira, Cheiro Verde. Peruano do Centro: legenda sem o nome da casa.
+  Preço na fala (02/01, fundadora: "em todos o vídeo deve ter essa análise"): a página pública do vídeo traz a
+  legenda inteira (a busca corta) e a fala transcrita pelo TikTok; `tools/dados/tiktok-fala.py` lê as duas.
+  Aracaju: os 38 vídeos sem preço relidos; valor achado em Pizzaria São Judas, Barque Defumados (R$ 25 a porção,
+  dito na fala), KM Espetinho (R$ 13 a R$ 28, fala) e Tapioca Jabotiana (nova, a partir de R$ 12). 11 com preço.
+  Nos outros, o vídeo não cita valor. Chau-Chau (R$ 13,79 a cada 100 g) fica sem: o app não tem preço por quilo.
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
