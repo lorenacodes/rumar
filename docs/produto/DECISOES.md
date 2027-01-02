@@ -2186,8 +2186,11 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   aba "À noite". Che Music Bar: endereço de guia e Sympla (sem vídeo, não vira "Em alta"). Pedidos dela ainda fora:
   Pub Baco (R. Simão Dias, 525, Centro; sem vídeo) e Fênix Haus (Av. Melício Machado, 699, Atalaia; vídeo da
   própria casa, 5.803 curtidas): endereços dados pela fundadora em 02/01, ponto na rua (local_preciso=false).
-  Baladas jovens (Che, Baco, Fênix): experiência só com estilo `agitado` e "público jovem" no resumo; quem evita
-  festas não recebe. O app não pergunta idade (decisão de produto pendente).
+  Baladas (Che, Baco, Fênix): experiência com estilo `agitado`; quem evita festas não recebe. Nada por idade
+  (fundadora, 02/01: "não quero limitar nada a idade pra não parecer etarista"): sem "público jovem" nos textos.
+  Rodada seguinte (02/01): Otto, Forneria, Acarajé da Kaline, KM Espetinho, Cordel e vídeo na Tapiocaria do
+  Jatobá; Aracaju com 45 lugares com vídeo. Fora por rua ausente no OpenStreetMap: Costela Prime, Tempero da
+  Mira, Cheiro Verde. Peruano do Centro: legenda sem o nome da casa.
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
