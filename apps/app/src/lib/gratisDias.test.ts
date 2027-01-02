@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { gratisNosDias, detalheVigente, precoVigente, idVideoTiktok, mesAno } from './lugares';
+import { planejar, type Lugar, type Preferencias } from './planejador';
+
+describe('D-195: dia grátis, detalhe e vídeo', () => {
+  it('escreve os dias grátis em português, de segunda a domingo', () => {
+    expect(gratisNosDias([3])).toBe('Grátis às quartas');
+    expect(gratisNosDias([0, 2])).toBe('Grátis às terças e aos domingos');
+    expect(gratisNosDias([])).toBeNull();
+    expect(gratisNosDias(null)).toBeNull();
+  });
+  it('preço e detalhe do vídeo valem 12 meses', () => {
+    const hoje = new Date('2027-01-02T12:00:00');
+    expect(precoVigente({ preco_min_centavos: 2000, preco_em: '2026-10-01' }, hoje)).toBe(true);
+    expect(precoVigente({ preco_min_centavos: 2000, preco_em: '2025-12-01' }, hoje)).toBe(false);
+    expect(detalheVigente({ preco_em: '2025-12-01' }, hoje)).toBe(false);
+    expect(mesAno('2026-10-03')).toBe('out/2026');
+  });
+  it('só aceita link de vídeo do TikTok', () => {
+    expect(idVideoTiktok('https://www.tiktok.com/@a.b/video/7686478099197725972')).toBe('7686478099197725972');
+    expect(idVideoTiktok('https://exemplo.com/video/123')).toBeNull();
+  });
+  it('o roteiro põe o lugar no dia em que a entrada é grátis', () => {
+    const base = { descricao: '', categoria: 'cultura' as const, area: 'Centro', tags: ['museums_art'], slots: ['morning', 'afternoon'] as Lugar['slots'], energia: 1, caminhada: 'low' as const, custo: 1, local: false, lotado: false, lat: -12.97, lon: -38.51, destaque: true };
+    const galeria: Lugar = { ...base, id: 'galeria', nome: 'Galeria', gratisDias: [3] } as Lugar;
+    const prefs: Preferencias = { estilo: 'cultural', gostos: ['museus'], ritmo: 'balanced', evitar: [], orcamento: 'intermediario', gratuitos: false, periodo: 'ambos', local: false, deslocamento: 'ambos' };
+    // 04/01/2027 é segunda; a viagem tem a quarta 06/01.
+    const dias = planejar([galeria], prefs, { destino: 'x', dataIda: '2027-01-04', noites: 4 } as Parameters<typeof planejar>[2]);
+    const dia = dias.find((d) => d.paradas.some((p) => p.lugar?.id === 'galeria'));
+    expect(dia?.diaSemana).toMatch(/qua/i);
+  });
+});

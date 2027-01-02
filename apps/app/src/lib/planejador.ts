@@ -43,6 +43,8 @@ export interface Lugar {
   lon?: number;
   endereco?: string | null;
   horario?: string | null;
+  /** Dias da semana com entrada grátis (0 = domingo), D-195: o roteiro marca a visita nesse dia. */
+  gratisDias?: number[] | null;
   /** De onde veio o horário (01/01/2027). */
   horarioOrigem?: import('./lugares').OrigemHorario | null;
   site?: string | null;
@@ -448,6 +450,10 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
   const passeios = candidatos.filter((c) => c.pontos > 0 && c.l.categoria !== 'gastronomia' && c.l.categoria !== 'bares' && temCoord(c.l));
   const regioes = regioesDosDias(passeios, diasCheios);
   const regiaoPrincipal = regioes[0] ?? regioesDosDias(passeios, 1)[0] ?? null;
+  // D-195 (fundadora): economizar. Dias da semana que a viagem tem; lugar com dia grátis vai nesse dia se der.
+  const [ia, ma, da] = viagem.dataIda.split('-').map(Number);
+  const dowDoDia = (k: number) => new Date(Date.UTC(ia!, ma! - 1, da! + k - 1)).getUTCDay();
+  const diasDaViagem = new Set(Array.from({ length: total }, (_, i) => dowDoDia(i + 1)));
 
   for (let n = 1; n <= total; n++) {
     const tipo: Dia['tipo'] = n === 1 ? 'chegada' : n === total ? 'partida' : 'cheio';
@@ -466,6 +472,7 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
     const opcHorario = { data: isoDia, feriado: feriadosDoDestino(viagem.destino)(isoDia) };
     // 29/12 (fundadora): confere o horário de funcionamento (OpenStreetMap) no dia da semana e na hora da parada.
     const abre = (l: Lugar, sl: Slot) => abertoEm(l.horario, dow, sl.hora, sl.papel === 'almoco' || sl.papel === 'jantar' ? 75 : 90, opcHorario) !== false;
+    const diasFuturos = new Set(Array.from({ length: total - n }, (_, i) => dowDoDia(n + 1 + i)));
     const centro = tipo === 'cheio' ? regioes[n - 2] ?? null : viagem.inicio ?? regiaoPrincipal;
 
     for (const slot of slots) {
@@ -474,6 +481,8 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
       // Todo mundo come: refeição não precisa "combinar com o estilo", só não pode ser o que a pessoa evita.
       const opcoes = candidatos
         .filter((c) => !usados.has(c.l.id) && !usados.has(nomeChave(c.l.nome)) && serve(c.l, slot) && abre(c.l, slot) && (refeicao || c.pontos > 0))
+        // D-195: lugar com entrada grátis num dia que ainda vem na viagem espera por esse dia.
+        .filter((c) => !c.l.gratisDias?.length || c.l.gratisDias.includes(dow) || !c.l.gratisDias.some((d) => diasFuturos.has(d)))
         // 26/12 (fundadora): ninguém viaja só para ver museu. No máximo 1 museu e 2 de cultura por dia.
         .filter((c) => refeicao || !((c.l.tags.includes('museums_art') && (noDia.get('museu') ?? 0) >= 1) || (c.l.categoria === 'cultura' && (noDia.get('cultura') ?? 0) >= 2) || (c.l.tags.includes('beach') && (noDia.get('praia') ?? 0) >= 1 && p.estilo !== 'praia')))
         // Lanchonete (hot dog, fast food) não é almoço nem jantar de viagem, salvo no econômico.
@@ -484,10 +493,12 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
             - 4 * (noDia.get(c.l.categoria) ?? 0) - 1 * (naViagem.get(c.l.categoria) ?? 0)
             + ((c.l as Lugar & { destaque?: boolean }).destaque ? 2 : 0)
             - 2.5 * Math.max(0, ...(c.l.cozinhas ?? []).map((z) => cozinhaNaViagem.get(z) ?? 0));
+          const gratisHoje = !!c.l.gratisDias?.includes(dow);
+          const gratisOutroDia = !gratisHoje && !!c.l.gratisDias?.some((d) => diasDaViagem.has(d));
           const longe = centro && temCoord(c.l) ? distanciaKm(centro, c.l) : 0;
           // Pulo grande no meio do dia (atravessar a cidade) pesa muito mais que alguns quarteirões.
           const pulo = km !== null ? Math.max(0, km - (p.deslocamento === 'transporte' ? 5 : 3)) * 3 : 0;
-          return { ...c, km, total: c.pontos + ajuste - pulo - longe * pesoDistancia * (anterior ? 0.6 : 1.2) };
+          return { ...c, km, gratisHoje, total: c.pontos + ajuste - pulo - longe * pesoDistancia * (anterior ? 0.6 : 1.2) + (gratisHoje ? 4 : gratisOutroDia ? -3 : 0) };
         })
         .sort((a, b) => b.total - a.total || a.l.id.localeCompare(b.l.id));
       // 26/12 (fundadora): passeio é o que faz alguém ir até ali. Primeiro os reconhecidos (destaque, experiência,
@@ -508,6 +519,7 @@ export function planejar(catalogo: Lugar[], p: Preferencias, viagem: Viagem): Di
       for (const z of escolha.l.cozinhas ?? []) cozinhaNaViagem.set(z, (cozinhaNaViagem.get(z) ?? 0) + 1);
       bairro ??= escolha.l.area || null;
       const motivos = [...escolha.motivos];
+      if (escolha.gratisHoje) motivos.unshift('a entrada é grátis neste dia');
       if (doHotel && escolha.km !== null && escolha.km <= 1.5) motivos.push(`${fmtKm(escolha.km)} do hotel`);
       else if (escolha.km !== null && escolha.km <= 1.5 && anterior) motivos.push(`${fmtKm(escolha.km)} da anterior`);
       else if (anterior && escolha.l.area === anterior.area) motivos.push('mesmo bairro');

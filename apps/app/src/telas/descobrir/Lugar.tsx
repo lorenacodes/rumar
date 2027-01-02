@@ -15,7 +15,7 @@ import type { Precos } from '../../lib/orcamento';
 import { adicionarItem, listarViagens, type Viagem } from '../../lib/viagens';
 
 import { CATEGORIAS, DESTINO_CURADORIA, enderecoCurto, horarioLegivel, lugarPorId, OSM_ATUALIZADO_EM } from '../../lib/catalogo';
-import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA } from '../../lib/lugares';
+import { basePorId, CATEGORIAS_LUGAR, destinoPorId, fontesDoLugar, ID_DA_BASE, lugaresPorIds, nomeTipo, origemDoHorario, SELO_POPULARIDADE, precoVigente, mesAno, CURTIDAS_EM_ALTA, gratisNosDias, detalheVigente } from '../../lib/lugares';
 import { dinheiro, paisPorCodigo } from '../../lib/moedas';
 import { linkSeguro } from '../../lib/seguro';
 import { linkWhatsApp } from '../../lib/whatsapp';
@@ -333,7 +333,12 @@ function LugarDaBase() {
         {b.historia ? <p className="lugar-dica">{b.historia}</p> : null}
         <GastoDeQuemFoi placeId={id} comida={COMIDA.includes(b.categoria)} />
         <ul className="lugar-fatos">
-          {preco ? fato(<IconeFicha d="M3 9V6h18v3a3 3 0 000 6v3H3v-3a3 3 0 000-6z" />, <b className={b.gratuito && !b.preco_min_centavos ? 'lugar-gratis' : undefined}>{preco}</b>) : null}
+          {preco ? fato(<IconeFicha d="M3 9V6h18v3a3 3 0 000 6v3H3v-3a3 3 0 000-6z" />, <>
+            <b className={b.gratuito && !b.preco_min_centavos ? 'lugar-gratis' : undefined}>{preco}</b>
+            {/* D-195 (fundadora): o que faz economizar aparece junto do preço: meia, inteira e o dia grátis. */}
+            {detalheVigente(b) && gratisNosDias(b.gratis_dias) ? <span className="lugar-gratis-dia">{gratisNosDias(b.gratis_dias)}</span> : null}
+            {detalheVigente(b) && b.preco_detalhe ? <span className="lugar-preco-detalhe">{b.preco_detalhe}</span> : null}
+          </>) : null}
           {b.horario ? fato(<IconeFicha d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />, <><HorarioDaFicha b={b} /></>) : null}
           {b.melhor_horario ? fato(<IconeFicha d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />, `Melhor hora: ${b.melhor_horario}`) : null}
           {onde ? fato(<IconeFicha d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />, <a href={noMapa} target="_blank" rel="noreferrer" aria-label={`Ver ${onde} no mapa`} style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: 'var(--linha)', textUnderlineOffset: '3px' }}>{onde}</a>) : null}

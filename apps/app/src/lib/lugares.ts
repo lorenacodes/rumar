@@ -74,6 +74,10 @@ export interface LugarBase {
   estrelas: number | null;
   preco_min_centavos: number | null;
   preco_max_centavos: number | null;
+  /** Detalhe curto do preço (inteira, meia, o que inclui), mesma fonte e data do preço (D-195). */
+  preco_detalhe?: string | null;
+  /** Dias da semana com entrada grátis (0 = domingo). */
+  gratis_dias?: number[] | null;
   preco_moeda: string | null;
   preco_fonte: string | null;
   /** 02/01/2027 (D-195): data do preço; com preco_fonte = 'vídeo', a fonte é video_url. Mais de 12 meses: não mostra. */
@@ -191,6 +195,19 @@ export function precoVigente(b: Pick<LugarBase, 'preco_min_centavos' | 'preco_em
   const limite = new Date(hoje); limite.setFullYear(limite.getFullYear() - 1);
   return new Date(b.preco_em + 'T12:00:00') >= limite;
 }
+const DIAS_PLURAL = ['aos domingos', 'às segundas', 'às terças', 'às quartas', 'às quintas', 'às sextas', 'aos sábados'];
+/** "Grátis às quartas" / "Grátis às terças e aos domingos" (D-195). */
+export function gratisNosDias(dias: number[] | null | undefined): string | null {
+  const d = [...new Set((dias ?? []).filter((x) => x >= 0 && x <= 6))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  if (!d.length) return null;
+  if (d.length === 7) return 'Grátis todos os dias';
+  const t = d.map((x) => DIAS_PLURAL[x]);
+  return `Grátis ${t.length === 1 ? t[0] : `${t.slice(0, -1).join(', ')} e ${t[t.length - 1]}`}`;
+}
+/** Detalhe e dia grátis valem enquanto o preço vale (12 meses da data). */
+export function detalheVigente(b: Pick<LugarBase, 'preco_em'>, hoje = new Date()): boolean {
+  return precoVigente({ preco_min_centavos: 0, preco_em: b.preco_em }, hoje);
+}
 /** "out/2026" a partir de "2026-10-03". */
 export function mesAno(data: string): string {
   const [a, m] = data.split('-');
@@ -202,7 +219,7 @@ export function idVideoTiktok(url: string | null | undefined): string | null {
 }
 /** A partir de quantas curtidas o lugar ganha o selo "Em alta nas redes". */
 export const CURTIDAS_EM_ALTA = 1000;
-const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, preco_em, video_url, video_em, redes_curtidas, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
+const COLS = 'id, destino_id, fonte, fonte_id, nome, categoria, tipo, relevancia, lat, lon, endereco, bairro, telefone, site, horario, horario_fonte, horario_url, horario_em, horario_tipo, horario_nota, cozinha, estrelas, preco_min_centavos, preco_max_centavos, preco_moeda, preco_fonte, preco_em, preco_detalhe, gratis_dias, video_url, video_em, redes_curtidas, gratuito, foto, foto_pagina, foto_credito, verificado, dados_de, fama, curioso, dieta_opcoes, popularidade, destaque, historia, melhor_horario, local_preciso, selo, selo_fonte, porque, porque_url';
 const bases = new Map<string, LugarBase>();
 export const basePorId = (id: string) => bases.get(id) ?? null;
 
@@ -468,7 +485,7 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
     tags: r?.tags ?? [], slots: r?.slots ?? ['afternoon'], energia: 1, caminhada: 'low',
     // custo: 0 só quando a fonte diz que é grátis; 1 = "não sabemos" (nunca exibido como preço).
     custo: b.gratuito ? 0 : 1, local: false, lotado: false, lat: b.lat, lon: b.lon,
-    endereco: b.endereco, horario: b.horario, horarioOrigem: origemDoHorario(b), site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
+    endereco: b.endereco, horario: b.horario, horarioOrigem: origemDoHorario(b), gratisDias: detalheVigente(b) ? b.gratis_dias ?? null : null, site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
     destino: b.destino_id, ...(r?.ingresso === false ? { ingresso: false } : {}), foto: b.foto, base: true,
     // Lugar bem documentado (foto/Wikidata/horário): tende a ser um dos mais conhecidos.
     destaque: (b.relevancia ?? 0) >= 3 || (b.fama ?? 0) >= 3,
