@@ -9,11 +9,12 @@ describe('D-195: dia grátis, detalhe e vídeo', () => {
     expect(gratisNosDias([])).toBeNull();
     expect(gratisNosDias(null)).toBeNull();
   });
-  it('preço e detalhe do vídeo valem 12 meses', () => {
-    const hoje = new Date('2027-01-02T12:00:00');
-    expect(precoVigente({ preco_min_centavos: 2000, preco_em: '2026-10-01' }, hoje)).toBe(true);
-    expect(precoVigente({ preco_min_centavos: 2000, preco_em: '2025-12-01' }, hoje)).toBe(false);
-    expect(detalheVigente({ preco_em: '2025-12-01' }, hoje)).toBe(false);
+  it('preço e detalhe não somem por idade', () => {
+    expect(precoVigente({ preco_min_centavos: 2000, preco_em: '2026-10-01' })).toBe(true);
+    // 02/01/2027 (fundadora): preço antigo não some; aparece com o mês em que foi visto.
+    expect(precoVigente({ preco_min_centavos: 2000, preco_em: '2025-12-01' })).toBe(true);
+    expect(detalheVigente({ preco_em: '2025-12-01' })).toBe(true);
+    expect(precoVigente({ preco_min_centavos: null, preco_em: '2026-10-01' })).toBe(false);
     expect(mesAno('2026-10-03')).toBe('out/2026');
   });
   it('só aceita link de vídeo do TikTok', () => {

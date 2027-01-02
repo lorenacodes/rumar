@@ -84,12 +84,12 @@ const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const GOSTO_TAG: Record<Gosto, string[]> = { museus: ['museums_art', 'history_culture'], comer: ['food_drink'], cafes: ['food_drink'], noite: ['nightlife'], parques: ['nature_outdoors'], compras: ['shopping'], fotos: ['photography'], feiras: ['local_markets'], gente: ['meet_people'], lgbt: ['lgbtqia'] };
 const temCoord = (l?: Lugar | null): l is Lugar & { lat: number; lon: number } => typeof l?.lat === 'number';
 
-/** Preço de cada lugar da viagem fora da curadoria: visto em vídeo (vale 12 meses) ou gasto mediano de quem foi. */
+/** Preço de cada lugar da viagem fora da curadoria: visto em vídeo (com a data) ou gasto mediano de quem foi. */
 function precosDosLugares(lugares: Lugar[], gastos: Map<string, GastoLugar>): Precos['lugares'] {
   const r: Precos['lugares'] = {};
   for (const l of lugares) {
     const pv = l.precoVideo;
-    if (pv && (pv.moeda === 'BRL' || pv.moeda === 'EUR')) r[l.id] = { min: pv.min, max: pv.max ?? pv.min, selo: 'estimativa', fonte: 'Preço recente (até 12 meses)', url: '', moeda: pv.moeda };
+    if (pv && (pv.moeda === 'BRL' || pv.moeda === 'EUR')) r[l.id] = { min: pv.min, max: pv.max ?? pv.min, selo: 'estimativa', fonte: 'Preço visto no lugar, com a data', url: '', moeda: pv.moeda };
     else { const g = gastos.get(l.id); if (g && (g.moeda === 'BRL' || g.moeda === 'EUR')) r[l.id] = { min: g.mediana_centavos, max: g.mediana_centavos, selo: 'estimativa', fonte: `Gasto de quem foi (${g.quantidade} ${g.quantidade === 1 ? 'pessoa' : 'pessoas'})`, url: '', moeda: g.moeda }; }
   }
   return r;

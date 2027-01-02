@@ -86,7 +86,7 @@ export interface LugarBase {
   refeicoes?: string[] | null;
   preco_moeda: string | null;
   preco_fonte: string | null;
-  /** 02/01/2027 (D-195): data do preço; com preco_fonte = 'vídeo', a fonte é video_url. Mais de 12 meses: não mostra. */
+  /** 02/01/2027 (D-195): data do preço; com preco_fonte = 'vídeo', a fonte é video_url. Não some por idade. */
   preco_em?: string | null;
   /** Vídeo público mais curtido sobre o lugar (TikTok), data e curtidas: o "em alta nas redes". */
   video_url?: string | null;
@@ -194,12 +194,10 @@ export const NOME_PAIS: Record<string, string> = { BR: 'Brasil', FR: 'França', 
 export const NOME_TIPO_DESTINO: Record<string, string> = { praia: 'Praia', historica: 'Histórica', natureza: 'Natureza', gastronomia: 'Gastronomia', cultural: 'Cultural', rural: 'Rural', aventura: 'Aventura', entretenimento: 'Diversão' };
 
 // ---------------------------------------------------------------- lugares
-/** D-195: preço com data só vale por 12 meses (preço sem data, de antes, continua valendo). */
-export function precoVigente(b: Pick<LugarBase, 'preco_min_centavos' | 'preco_em'>, hoje = new Date()): boolean {
-  if (b.preco_min_centavos == null) return false;
-  if (!b.preco_em) return true;
-  const limite = new Date(hoje); limite.setFullYear(limite.getFullYear() - 1);
-  return new Date(b.preco_em + 'T12:00:00') >= limite;
+/** Fundadora, 02/01/2027: preço nunca some por idade. Fica na tela com o mês em que foi visto ("Preço de ago/2026");
+ *  o que troca o valor é um preço mais novo (vídeo, site ou quem foi), não o calendário. */
+export function precoVigente(b: Pick<LugarBase, 'preco_min_centavos' | 'preco_em'>): boolean {
+  return b.preco_min_centavos != null;
 }
 const DIAS_PLURAL = ['aos domingos', 'às segundas', 'às terças', 'às quartas', 'às quintas', 'às sextas', 'aos sábados'];
 /** "Grátis às quartas" / "Grátis às terças e aos domingos" (D-195). */
@@ -210,9 +208,9 @@ export function gratisNosDias(dias: number[] | null | undefined): string | null 
   const t = d.map((x) => DIAS_PLURAL[x]);
   return `Grátis ${t.length === 1 ? t[0] : `${t.slice(0, -1).join(', ')} e ${t[t.length - 1]}`}`;
 }
-/** Detalhe e dia grátis valem enquanto o preço vale (12 meses da data). */
-export function detalheVigente(b: Pick<LugarBase, 'preco_em'>, hoje = new Date()): boolean {
-  return precoVigente({ preco_min_centavos: 0, preco_em: b.preco_em }, hoje);
+/** Detalhe e dia grátis também não somem por idade (02/01/2027). */
+export function detalheVigente(_b: Pick<LugarBase, 'preco_em'>): boolean {
+  return true;
 }
 const NOME_REFEICAO: Record<string, string> = { cafe: 'Café da manhã', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar' };
 /** "Almoço e jantar" a partir de ['almoco','jantar'], na ordem do dia (D-195). */
@@ -595,7 +593,7 @@ export async function fontesDoLugar(id: string): Promise<{ url: string; titulo: 
   return (data ?? []) as { url: string; titulo: string | null; tipo: string }[];
 }
 
-/** D-198 (fundadora, 02/01/2027): cardápio com o preço de cada item. Item visto há mais de 12 meses some. */
+/** D-198 (fundadora, 02/01/2027): cardápio com o preço de cada item. Nenhum item some por idade. */
 export type ItemCardapio = { id: number; secao: 'entrada' | 'prato' | 'rodizio' | 'bebida' | 'sobremesa'; nome: string; preco_centavos: number; serve_pessoas: number | null };
 export const SECOES_CARDAPIO: [ItemCardapio['secao'], string][] = [['rodizio', 'Rodízio e buffet'], ['entrada', 'Entradas'], ['prato', 'Pratos'], ['sobremesa', 'Sobremesas'], ['bebida', 'Bebidas']];
 /** Todo "R$ 12,90" do detalhe já aparece como preço de algum item do cardápio? */
@@ -607,9 +605,8 @@ export function detalheNoCardapio(detalhe: string, itens: { preco_centavos: numb
 }
 
 export async function cardapioDoLugar(id: string): Promise<ItemCardapio[]> {
-  const limite = new Date(); limite.setFullYear(limite.getFullYear() - 1);
   const { data } = await supabase.from('cardapio').select('id, secao, nome, preco_centavos, serve_pessoas')
-    .eq('lugar_id', id).gte('visto_em', limite.toISOString().slice(0, 10)).order('preco_centavos').limit(80);
+    .eq('lugar_id', id).order('preco_centavos').limit(80);
   return (data ?? []) as ItemCardapio[];
 }
 

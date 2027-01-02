@@ -281,7 +281,7 @@ function LugarDaBase() {
   const [exp, setExp] = React.useState<Experiencia | null>(null);
   React.useEffect(() => { void experienciaDoLugar(id).then(setExp); }, [id]);
   const linha = (rotulo: string, valor: React.ReactNode) => (<><dt style={{ fontWeight: 600 }}>{rotulo}</dt><dd style={{ margin: 0 }}>{valor}</dd></>);
-  // D-195: preço visto em vídeo leva a data ("visto em vídeo, out/2026") e some depois de 12 meses.
+  // D-195: preço visto em vídeo leva a data ("Preço de out/2026"); não some por idade (02/01/2027).
   const doVideo = b.preco_fonte === 'vídeo' && !!b.preco_em && !!b.video_url;
   // 02/01 (fundadora: "bagunçado"): o valor fica sozinho em destaque; a origem vai numa linha cinza embaixo.
   const preco = precoVigente(b) && b.preco_moeda

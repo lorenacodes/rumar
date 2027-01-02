@@ -2230,4 +2230,11 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
   Urich, Empório do Galeto, Zinga (Rio); Cantinho da Amara, The People, Budega do Meu Lindo (Recife); Império do
   Camarão (Porto de Galinhas); Savassi Oriental, Dona Gê (BH); Ioiô Petiscaria (Fortaleza). Fora: menu de festival,
   Restaurant Week, combo de casal, preço "a partir de" sem prato, legenda sem rua.
+- Cardápio, 02/01 (3ª rodada): 53 lugares, 184 itens. Novos: Taôri, Delícia (POA); Vassoura Voadora (café temático),
+  Seika Oriental, Dhoo Sushi (Curitiba); Lilás Cozinha (SSA).
+- **Preço não some por idade (fundadora, 02/01/2027: "não quero que os valores sumam").** Substitui o "vale 12 meses"
+  de D-195 e D-198: preço, detalhe, dia grátis e item de cardápio ficam na tela com o mês em que foram vistos
+  ("Preço de ago/2026"); quem troca o valor é um preço mais novo. `precoVigente` só pede que exista preço; o cardápio e
+  a faixa calculada pelo banco (migração 20270102110000) não filtram mais por data. Os 12 meses de "quem foi" (gasto
+  anotado por viajantes) continuam: é outra regra, de privacidade e amostra.
   Sites oficiais quase nunca publicam preço (Pop Vegan só 3; Oriente Fast redireciona; Cafélier fora do ar).

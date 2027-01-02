@@ -93,7 +93,8 @@ Pedido da fundadora, para não depender do histórico da conversa. Não é só p
   Monid, `sft /free/tiktok/search`, limite de 200 buscas por dia e 50 por hora) 200 lugares em vídeo por dia somando
   as cidades (escolha dela, 02/01), 20 a 30 buscas por cidade, das mais visitadas para as menores. Todo lugar que entra por vídeo aparece como "Em alta nas
   redes": por isso só entra vídeo com 1.000 curtidas ou mais. Guardar só link, data, curtidas e preço da legenda
-  (mediana se houver vários vídeos; sem promoção; vale 12 meses). Nada de foto ou miniatura do vídeo. Lugar novo
+  (mediana se houver vários vídeos; sem promoção). Preço nunca some por idade: fica com o mês em que foi visto
+  e só é trocado por um preço mais novo (fundadora, 02/01/2027). Nada de foto ou miniatura do vídeo. Lugar novo
   só com nome e endereço na legenda; ponto pelo OpenStreetMap (rua: `local_preciso=false`; só bairro: não entra).
   Todo endereço abre o mapa e o Como chegar tem de funcionar. Anotar a contagem por cidade em D-195.
   Conferência obrigatória (02/01): a legenda tem de citar o lugar pelo nome ou pelo @ dele, e o bairro ou o endereço
