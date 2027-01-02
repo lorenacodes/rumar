@@ -2181,8 +2181,10 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   Antônio Franco, onde o vídeo o mostra (local_preciso=false). Fora por falta de rua na legenda: Acarajé da Nete,
   Dom Enzo, Mi Piace, Espetinho do Zé Orla, Tropeço, Âncora e Duna Beach Club, Brittos. La Taipa fica na Barra dos
   Coqueiros (outra cidade). Vila do Natal e Vila da Criança: eventos que já acabaram.
-  Noite em Aracaju (02/01, fundadora: "passeios noturnos igual nas outras cidades"): 3 experiências `noite` (Forró
-  na Feira do Turista, Rock de sexta no Mirante da 13, Noite na Orla de Atalaia), que abrem a aba "À noite".
+  Noite em Aracaju (02/01, fundadora: "passeios noturnos igual nas outras cidades"): 4 experiências `noite` (Forró
+  na Feira do Turista, Rock de sexta no Mirante da 13, Noite na Orla de Atalaia, Festa no Che Music Bar), que abrem a
+  aba "À noite". Che Music Bar: endereço de guia e Sympla (sem vídeo, não vira "Em alta"). Pedidos dela ainda fora:
+  Pub Baco (não achado em vídeo nem na web) e Fênix Haus (vídeo da casa sem rua; só "Orla de Atalaia").
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
