@@ -87,6 +87,13 @@ Pedido da fundadora, para não depender do histórico da conversa. Não é só p
   depende dela e a urgência (Urgente / Importante / Pode esperar). Não parar o resto do trabalho por isso. Lembrar nos
   relatórios quando o item ficar necessário. Nunca marcar como resolvido sem a confirmação dela. Não repetir pergunta
   que ela já adiou.
+- **Em alta nas redes, todas as cidades (02/01/2027, permanente, D-195).** Meta: pesquisar no TikTok (busca grátis da
+  Monid, `sft /free/tiktok/search`, limite de 200 buscas por dia e 50 por hora) até 200 lugares em vídeo por dia,
+  cidade por cidade, das mais visitadas para as menores. Todo lugar que entra por vídeo aparece como "Em alta nas
+  redes": por isso só entra vídeo com 1.000 curtidas ou mais. Guardar só link, data, curtidas e preço da legenda
+  (mediana se houver vários vídeos; sem promoção; vale 12 meses). Nada de foto ou miniatura do vídeo. Lugar novo
+  só com nome e endereço na legenda; ponto pelo OpenStreetMap (rua: `local_preciso=false`; só bairro: não entra).
+  Todo endereço abre o mapa e o Como chegar tem de funcionar. Anotar a contagem por cidade em D-195.
 - Plano vigente: `docs/PLANO_DE_ACAO.md`.
 - **Pendências da fundadora (19/11/2026):** tudo o que só ela pode fazer fica em `docs/CHECKLIST_FUNDADORA.md`.
   Quando ela perguntar "o que falta pra mim?" (ou parecido), ler esse arquivo, conferir o que já foi feito
