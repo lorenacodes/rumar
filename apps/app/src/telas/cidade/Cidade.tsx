@@ -7,6 +7,8 @@ import { destinoPorId, NOME_PAIS, type Destino } from '../../lib/lugares';
 import { colocarNaViagem, fotoPequena, fraseDoLugar, guardarPendentes, lugaresDoMapinha, NOME_FILTRO, ROTULO_TIPO, type LugarMapinha, type TipoMapinha } from '../../lib/mapinha';
 import { listarViagens, type Viagem } from '../../lib/viagens';
 import { hojeLocal } from '../../lib/datas';
+import { festaDaCidade, type FestaDaCidade } from '../../lib/eventos';
+import { dinheiro } from '../../lib/moedas';
 import { desenhoDoLugar } from '../../lib/desenhos';
 import { FotosQuePassam } from '../../ui/FotosQuePassam';
 import { Voltar } from '../../ui/pecas';
@@ -45,11 +47,15 @@ export function Cidade() {
   // 01/01/2027 (integração): "Quero conhecer" direto na cidade. Mesma lista de destinos favoritos do Início, do
   // Descobrir (cartões de passagem), do "Quando dá para ir" e da ideia do "Planejar nova viagem" (lib/queroConhecer).
   const [todos, setTodos] = useState(false);
+  // D-199: grande evento chegando (Carnaval etc.): o que fazer nele, em cartões com foto.
+  const [festa, setFesta] = useState<FestaDaCidade | null>(null);
 
   useEffect(() => {
     let vivo = true;
     void destinoPorId(id).then((d) => vivo && setDestino(d));
     void lugaresDoMapinha(id).then((l) => vivo && setLugares(l));
+    setFesta(null);
+    void festaDaCidade(id, hojeLocal()).then((f) => vivo && setFesta(f)).catch(() => undefined);
     void supabase.from('experiencias').select('id, titulo, dica, preco_fonte, preco_fonte_url, place_id').eq('destino_id', id).eq('ativo', true).not('dica', 'is', null).limit(40)
       .then(({ data }) => vivo && setDicas(((data ?? []) as { id: string; titulo: string; dica: string; preco_fonte: string | null; preco_fonte_url: string | null; place_id: string | null }[])
         .map((e) => ({ id: e.id, titulo: e.titulo, dica: e.dica, fonte: e.preco_fonte, url: e.preco_fonte_url, lugar: e.place_id }))));
@@ -112,6 +118,8 @@ export function Cidade() {
       </div>
 
       <div className="cidade-folha">
+        {festa?.lugares.length ? <Festa festa={festa} /> : null}
+
         <section>
           <div className="cidade-cab">
             <h2>Imperdíveis{lugares?.length ? <span className="qtd">{lugares.length}</span> : null}</h2>
@@ -201,6 +209,41 @@ export function Cidade() {
         </div>
       </div>
     </main>
+  );
+}
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const PAPEL: Record<string, string> = { ensaio: 'Ensaio', camarote: 'Camarote', bloco: 'Rua', museu: 'Para entender', comer: 'Comer', fugir: 'Descansar' };
+
+/** D-199: "Carnaval 2027" na cidade. Datas, quanto falta e os lugares da festa; tocar abre o lugar. */
+function Festa({ festa }: { festa: FestaDaCidade }) {
+  const { evento } = festa;
+  const [ai = 0, am = 1, ad = 1] = evento.inicio.split('-').map(Number);
+  const [, fm = 1, fd = 1] = evento.fim.split('-').map(Number);
+  const quando = evento.inicio === evento.fim ? `${ad} de ${MESES[am - 1]}` : am === fm ? `${ad} a ${fd} de ${MESES[am - 1]}` : `${ad}/${am} a ${fd}/${fm}`;
+  const falta = Math.round((new Date(evento.inicio + 'T12:00:00').getTime() - new Date(hojeLocal() + 'T12:00:00').getTime()) / 86400000);
+  const titulo = /\d{4}/.test(evento.nome) ? evento.nome : `${evento.nome} ${ai}`;
+  return (
+    <section className="cidade-festa" aria-label={titulo}>
+      <div className="cidade-cab"><h2>{titulo}</h2>{falta > 0 ? <span className="cidade-festa-falta">faltam {falta} {falta === 1 ? 'dia' : 'dias'}</span> : <span className="cidade-festa-falta agora">agora</span>}</div>
+      <div className="cidade-sub linha">
+        <span>{quando}{evento.precisao === 'mes' ? ' (a confirmar)' : ''}. Para viver antes e durante.</span>
+        <Info>Fontes: <a href={evento.fonte_url} target="_blank" rel="noreferrer">datas</a>{festa.lugares.filter((f) => f.fonte_url).map((f) => <span key={f.lugar.id}>, <a href={f.fonte_url!} target="_blank" rel="noreferrer">{f.lugar.nome}</a></span>)}. Sem fonte, a nota diz só o que o lugar é.</Info>
+      </div>
+      <div className="cidade-festa-lista">
+        {festa.lugares.map(({ lugar: l, papel, nota }) => (
+          <Link key={l.id} to={`/lugar/${l.id}`} className={`cidade-festa-cartao ${papel}`}>
+            {l.foto ? <img src={fotoPequena(l.foto)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : null}
+            <span className="cidade-festa-papel">{PAPEL[papel]}</span>
+            <span className="cidade-festa-txt">
+              <b>{l.nome}</b>
+              <span>{nota}</span>
+              {l.preco_min_centavos != null && l.preco_moeda ? <em>{dinheiro(l.preco_min_centavos, l.preco_moeda)}</em> : l.gratuito ? <em>Grátis</em> : null}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 

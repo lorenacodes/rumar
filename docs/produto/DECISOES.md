@@ -2241,3 +2241,16 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
   a faixa calculada pelo banco (migração 20270102110000) não filtram mais por data. Os 12 meses de "quem foi" (gasto
   anotado por viajantes) continuam: é outra regra, de privacidade e amostra.
   Sites oficiais quase nunca publicam preço (Pop Vegan só 3; Oriente Fast redireciona; Cafélier fora do ar).
+
+## D-199 — Carnaval na página da cidade (02/01/2027)
+- Pedido da fundadora: "faça o Carnaval em Salvador, Recife e Rio". Quando a cidade tem um grande evento que começa em
+  até 75 dias (tabela `eventos_destino`, D-130), a página da cidade abre com ele: nome, datas, "faltam N dias" e cartões
+  com foto dos lugares da festa (ensaio, rua, "para entender"). Tocar abre o lugar, onde fica o "+" do roteiro.
+- Tabela nova `evento_lugares` (evento, lugar, papel, nota curta até 80 letras, fonte, ordem). Leitura só com conta,
+  como `eventos_destino`; escrita só por SQL da curadoria. Código genérico por `destino_id`: vale para qualquer evento
+  de qualquer cidade que ganhar lugares na tabela.
+- Nota com data ou preço só com fonte (Riotur, Diário do Rio, A Tarde, Folha de Pernambuco), listada no ⓘ da seção.
+  Nota sem fonte diz só o que o lugar é. Nada de "aberto no Carnaval" sem fonte.
+- 1ª rodada: 18 lugares em 4 cidades (Rio 7, Salvador 6, Recife 3, Olinda 2) de 208. Preço novo: Paço do Frevo R$ 10
+  (terça grátis). Ficou de fora: abadás e camarotes (preço muda por lote e dia; o que achamos vem de matéria, não do
+  lugar) e ensaios de quadra sem preço publicado.

@@ -202,3 +202,11 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   com o banco ocupado, 1 s vira mais de 3 s e o anônimo recebe 500 (D-192, `lugares_capa_globo`).
 - Efeitos de lista (ex.: Descobrir) só dependem do que usam: dado do perfil que chega depois (salvos, preferências)
   refaz a busca inteira se estiver nas dependências (D-192).
+
+## Evento na cidade (D-199)
+- `lib/eventos.ts` `festaDaCidade(destino, hoje)`: pega em `eventos_destino` o evento que não acabou e começa em até 75
+  dias; junta `evento_lugares` com `lugares` (só ativos). O primeiro evento que tiver lugares ganha a seção.
+- Tela: `Festa` em `telas/cidade/Cidade.tsx`, estilo `.cidade-festa-*` em `styles/cidade.css` (texto branco sobre
+  degradê escuro da foto: serve nos dois temas). Sem evento ou sem lugares, nada aparece.
+- Manutenção: nova festa = linha em `eventos_destino` + linhas em `evento_lugares` (SQL). Nota curta; data ou preço
+  só com `fonte_url`.
