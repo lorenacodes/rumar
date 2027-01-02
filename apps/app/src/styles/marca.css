@@ -991,3 +991,10 @@ html[data-tema='escuro']:not(.modo-design) :is(.vg-procurando, .num-carregando) 
 .aqui-sim:disabled { opacity: .7; }
 .aqui-nao { flex: none; min-height: 44px; padding: 0 8px; color: var(--texto); font: 600 15px 'Inter'; }
 .aqui-fechar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--texto-sec); }
+
+/* 02/01/2027 (fundadora: "imagens muito pequenas, não criam desejo"): no Descobrir e na revista da viagem, cartões
+   maiores e em pé (4:5). Mostra um cartão e meio, para convidar a arrastar. A tela 25 (Perto de você) segue o design. */
+.vit-fileira .perto-cartao, .revista .perto-cartao { width: 244px; }
+.vit-fileira .perto-cartao .perto-foto, .revista .perto-cartao .perto-foto { width: 244px; height: 305px; border-radius: 16px; }
+.vit-fileira .perto-cartao b, .revista .perto-cartao b { margin-top: 10px; font-size: 17px; line-height: 22px; }
+.vit-fileira .perto-cartao small, .revista .perto-cartao small { font-size: 14px; line-height: 19px; }
