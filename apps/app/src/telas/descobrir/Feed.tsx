@@ -13,7 +13,9 @@ import { useNavigate } from 'react-router-dom';
 
 import '../../styles/feed.css';
 import { DESTINO_CURADORIA, horarioLegivel, LUGARES } from '../../lib/catalogo';
-import { basePorId, capasPorCategoria, type CategoriaLugar, CATEGORIAS_LUGAR, type Destino, feedLugares, type LugarBase, baralhoMisto, lugaresCuriosos, lugaresEmAlta, muralGeral, nomeTipo, ORDEM_CATEGORIAS, paraLugar } from '../../lib/lugares';
+import { basePorId, capasPorCategoria, type CategoriaLugar, CATEGORIAS_LUGAR, type Destino, feedLugares, type LugarBase, baralhoMisto, lugaresCuriosos, lugaresEmAlta, muralGeral, nomeTipo, ORDEM_CATEGORIAS, paraLugar, precoVigente } from '../../lib/lugares';
+import { dinheiro } from '../../lib/moedas';
+import { curtidas } from '../../ui/videoTiktok';
 import { afinidade, filtrar, NOME_CATEGORIA, type Lugar } from '../../lib/planejador';
 import { listarViagens } from '../../lib/viagens';
 import { curiosidades, type Curiosidade } from '../../lib/curiosidades';
@@ -44,12 +46,17 @@ interface Post {
   lat?: number;
   lon?: number;
   lugar: Lugar | null;
+  /** D-195: curtidas do vídeo público mais visto e preço dito nele (só se ainda vale). */
+  curtidas?: number | null;
+  precoVideo?: string | null;
 }
 
 const deBase = (b: LugarBase): Post => ({
   id: b.id, nome: nomeLugar(b.nome), tipo: nomeTipo(b.tipo), bairro: b.bairro, foto: b.foto, fotoPagina: b.foto_pagina, curioso: b.curioso ?? null, curadoria: false, categoria: b.categoria,
   gratuito: b.gratuito === true, horario: b.horario, cozinha: b.cozinha, lat: b.lat, lon: b.lon, lugar: paraLugar(b),
   ilustrativa: b.foto || !ILUSTRATIVAS_LIGADAS ? null : (fotoIlustrativa(b)?.arquivo ?? null),
+  curtidas: b.redes_curtidas ?? null,
+  precoVideo: b.preco_fonte === 'vídeo' && b.preco_min_centavos != null && b.preco_moeda && precoVigente(b) ? dinheiro(b.preco_min_centavos, b.preco_moeda) : null,
 });
 const deCuradoria = (l: Lugar): Post => ({
   id: l.id, nome: l.nome, tipo: NOME_CATEGORIA[l.categoria], bairro: l.area || null, foto: null, fotoPagina: null, curadoria: true, categoria: null,
@@ -93,6 +100,8 @@ function Postal({ p, cidade, aoAbrir, viagemDoDestino, someSemFoto = false }: { 
   if (fotoFalhou) return null;
   const selo = (p.categoria && SELO[p.categoria]) || 'Lugar';
   const fatos = [
+    p.curtidas ? `${curtidas(p.curtidas)} no TikTok` : null,
+    p.precoVideo ? `a partir de ${p.precoVideo}` : null,
     p.cozinha ? `Cozinha ${p.cozinha.replace(/_/g, ' ').replace(/;/g, ', ')}` : null,
     p.gratuito ? 'Grátis' : null,
     p.horario ? `Abre ${horarioLegivel(p.horario)}` : null,

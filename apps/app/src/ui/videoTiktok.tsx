@@ -6,7 +6,7 @@
 import React from 'react';
 import { idVideoTiktok, mesAno } from '../lib/lugares';
 
-function curtidas(n: number): string {
+export function curtidas(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi curtidas`;
   if (n >= 1000) return `${Math.round(n / 1000).toLocaleString('pt-BR')} mil curtidas`;
   return `${n} curtidas`;
