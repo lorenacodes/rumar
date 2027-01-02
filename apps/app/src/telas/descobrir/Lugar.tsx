@@ -279,7 +279,8 @@ function LugarDaBase() {
   // D-195: preço visto em vídeo leva a data ("visto em vídeo, out/2026") e some depois de 12 meses.
   const doVideo = b.preco_fonte === 'vídeo' && !!b.preco_em && !!b.video_url;
   const preco = precoVigente(b) && b.preco_moeda
-    ? `${dinheiro(b.preco_min_centavos!, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}${doVideo ? ` · visto em vídeo, ${mesAno(b.preco_em!)}` : b.preco_fonte ? ` (${b.preco_fonte})` : ''}`
+    // Vídeo que diz só "a partir de": grava sem máximo e mostra assim.
+    ? `${doVideo && b.preco_max_centavos == null ? 'a partir de ' : ''}${dinheiro(b.preco_min_centavos!, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}${doVideo ? ` · visto em vídeo, ${mesAno(b.preco_em!)}` : b.preco_fonte ? ` (${b.preco_fonte})` : ''}`
     : b.gratuito ? 'Grátis' : null;
   const emAlta = (b.redes_curtidas ?? 0) >= CURTIDAS_EM_ALTA;
   const fone = (b.telefone ?? '').split(/[;,]/).map((t) => t.trim()).filter(Boolean)[0] ?? null;

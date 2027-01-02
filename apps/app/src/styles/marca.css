@@ -536,9 +536,12 @@ html:not(.modo-design) .tela button.r-btn.lugar-coracao:active { transform: scal
 .video-tiktok-texto b { font: 600 15px/20px 'Inter'; }
 .video-tiktok-texto span { font-size: 14px; line-height: 19px; color: var(--texto); }
 .video-tiktok-texto small { font-size: 12px; line-height: 16px; color: var(--texto-sec); }
-.video-tiktok-player { position: relative; margin: 14px auto 0; width: 100%; max-width: 325px; aspect-ratio: 325 / 578; border-radius: 16px; overflow: hidden; background: #000; }
-.video-tiktok-player iframe { width: 100%; height: 100%; border: 0; display: block; }
-.video-tiktok-fechar { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; }
+.video-tiktok-tela { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: #000; }
+/* O estilo geral de diálogo (creme, cantos) não vale para o vídeo em tela cheia. */
+html:not(.modo-design) .video-tiktok-tela.video-tiktok-tela[role='dialog'] { background: #000 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
+.video-tiktok-topo { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px 16px; }
+.video-tiktok-tela iframe { flex: 1; width: 100%; min-height: 0; border: 0; display: block; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.video-tiktok-fechar { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #fff; }
 .lugar-dica { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--texto-sec); }
 .lugar-fatos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 21px; }
 .lugar-fatos li { display: flex; gap: 10px; align-items: flex-start; }
