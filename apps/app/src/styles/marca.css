@@ -978,3 +978,16 @@ html[data-tema='escuro']:not(.modo-design) { --fundo-escuro: #C45038; }
 html[data-tema='escuro']:not(.modo-design) .ajustes-chave i { background: #3a404d; }
 html[data-tema='escuro']:not(.modo-design) .ajustes-chave[aria-checked="true"] i { background: #C9553B; }
 html[data-tema='escuro']:not(.modo-design) :is(.vg-procurando, .num-carregando) { background: linear-gradient(100deg, #232834 30%, #2f3542 50%, #232834 70%); background-size: 300% 100%; }
+
+/* D-200: "Você está aqui?" (durante a viagem, app aberto). */
+.aqui-cartao { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 10px 10px 10px; border-radius: 16px; background: var(--cartao-2); border: 1px solid var(--linha); }
+.aqui-convite { padding-left: 14px; }
+.aqui-foto { width: 56px; height: 56px; flex: none; border-radius: 12px; overflow: hidden; }
+.aqui-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.aqui-texto b { font: 600 16px 'Inter'; letter-spacing: -0.01em; }
+.aqui-texto span { font-size: 14px; line-height: 18px; color: var(--texto-sec); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aqui-ok { display: inline-flex; align-items: center; gap: 6px; color: var(--verde); }
+.aqui-sim { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--acao); color: #fff; font: 600 15px 'Inter'; }
+.aqui-sim:disabled { opacity: .7; }
+.aqui-nao { flex: none; min-height: 44px; padding: 0 8px; color: var(--texto); font: 600 15px 'Inter'; }
+.aqui-fechar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--texto-sec); }

@@ -52,6 +52,7 @@ import { IconeCusto, Rosca } from './Rosca';
 import { Conversa, ListaDoGrupo, Mural, useConversa } from './Grupo';
 import { hospedagensPerto, textoKm, type HospedagemPerto } from '../../lib/hospedagemPerto';
 import { FotoLugar, temFoto } from '../../ui/foto';
+import { VoceEstaAqui } from './VoceEstaAqui';
 import { Mapa, type Ponto } from '../../ui/Mapa';
 import { Aviso, BotaoContorno, BotaoPrincipal, Voltar } from '../../ui/pecas';
 import { AvisoPassagemDaViagem } from '../s25/AvisoPassagem';
@@ -323,6 +324,15 @@ export function Viagem() {
           <button type="button" className="r-btn viagem-subvoltar" onClick={() => irPara('roteiro')}>‹ {aba === 'etapas' ? 'Preparar a viagem' : 'Onde ficar'}</button>
         ) : null}
         {aba === 'roteiro' && registrada ? <LugaresOndeFui v={v} itens={itens} pode={pode} recarregar={recarregar} /> : null}
+        {/* D-200: "Você está aqui?" durante a viagem, só com o app aberto. */}
+        {aba === 'roteiro' && !registrada && viajando && pode ? <VoceEstaAqui tripId={v.viagem.id} diaDeHoje={Math.round((Date.parse(`${hojeLocal()}T12:00:00Z`) - Date.parse(`${v.viagem.data_ida}T12:00:00Z`)) / 864e5) + 1} itens={itens} recarregar={recarregar} /> : null}
+        {/* D-200: no fim da viagem, o mapa do que a pessoa marcou como feito. */}
+        {aba === 'roteiro' && !registrada && terminou && itens.filter(({ it }) => it.feito).length >= 2 ? (
+          <section aria-label="Sua viagem no mapa" style={{ marginTop: '14px' }}>
+            <h2 style={{ margin: 0, font: "600 18px 'Inter'", letterSpacing: '-0.02em' }}>Sua viagem no mapa</h2>
+            <MapaOndeEstive v={v} itens={itens.filter(({ it }) => it.feito)} />
+          </section>
+        ) : null}
         {aba === 'roteiro' && !registrada ? <EventosNaViagem destinoId={v.viagem.destino_id} ida={v.viagem.data_ida} volta={dataMais(v.viagem.data_ida, v.viagem.noites)} /> : null}
         {aba === 'roteiro' && !registrada ? <AbaRoteiro v={v} dia={dia} itens={itens} pode={pode} grupo={grupo} recarregar={recarregar} clima={clima} gastos={gastosQuemFoi} /> : null}
         {aba === 'mapa' ? (registrada ? <MapaOndeEstive v={v} itens={itens} /> : <AbaMapa v={v} dia={dia} itens={itens} setDia={setDia} />) : null}

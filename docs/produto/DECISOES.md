@@ -2259,3 +2259,13 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
   promoção), Elevador Lacerda (estava "grátis"; tarifa é R$ 1, grátis com SalvadorCard) e Pedra do Sal marcada como
   grátis (praça pública). Ficam 27 sem preço: os vídeos e as buscas mostram o lugar, mas não dizem valor, ou só dizem
   preço de promoção (Oriente Fast, casal). Sem fonte, a tela continua sem valor; não inventamos faixa.
+
+## D-200 — "Você está aqui?" durante a viagem, sem rastrear (02/01/2027)
+- Fundadora mostrou um app que rastreia a viagem em segundo plano e aprovou a versão sem rastreio.
+- Durante a viagem, na aba Roteiro: se a pessoa está a até 250 m de uma parada ainda não feita, aparece
+  "Você está aqui?" com foto e nome. "Sim" marca como feita e oferece "Avaliar"; "Não" esconde aquela parada.
+- Localização só com o app aberto, ao abrir a viagem e ao voltar para o app (`ondeEstou`, só na memória,
+  nada vai para o servidor). Sem permissão dada, um convite discreto ("Ligar" ou fechar); fechado, não volta.
+- No fim da viagem, "Sua viagem no mapa" mostra as paradas marcadas como feitas (2 ou mais).
+- Não fizemos rastreio em segundo plano: Google Play exige justificativa e costuma recusar; a web não permite;
+  risco de LGPD e bateria. Teste: `tools/e2e/voce-esta-aqui.mjs`.

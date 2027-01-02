@@ -210,3 +210,9 @@ função `voos` (serviço externo). 40 pessoas ao mesmo tempo abrindo sem parar 
   degradê escuro da foto: serve nos dois temas). Sem evento ou sem lugares, nada aparece.
 - Manutenção: nova festa = linha em `eventos_destino` + linhas em `evento_lugares` (SQL). Nota curta; data ou preço
   só com `fonte_url`.
+
+## "Você está aqui?" (D-200)
+`telas/viagens/VoceEstaAqui.tsx`. Usa `lib/localizacao.ts` (posição só na memória, 5 min de cache) e
+`marcarFeito`. Preferências só no aparelho: `bovair.aqui.ligado` ('1' ligado, '0' recusou o convite) e
+`bovair.aqui.recusadas` (ids de parada com "Não", até 200). Raio 250 m; prefere paradas do dia de hoje.
+Não pede permissão sozinho: só depois do "Ligar" ou se o navegador já tiver permissão.
