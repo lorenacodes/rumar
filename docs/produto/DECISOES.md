@@ -2172,6 +2172,8 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   da Drica (só a avenida), Cia do Croissant Poço da Panela (rua não achada no mapa), Pôr do Sol no Solar do Unhão.
   Cozinhas da base (restaurantes ativos): pizza 2.425, hambúrguer 1.998, regional 1.944, italiana 1.137,
   japonesa 658 (+365 sushi), chinesa 562, churrasco 662, frutos do mar 241, vegetariano/vegano quase sem marcação.
+  Porto Alegre (02/01): 4 novos com preço (Sakae's japonês, Boca de Sacola buffet com frutos do mar, Paparoto com peixe,
+  Pod Poke). BH: busca de japonês e peixe sem endereço completo na legenda (Nazo, Kinoko, Do Peixe); nada vinculado.
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
