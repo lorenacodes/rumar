@@ -2184,7 +2184,10 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   Noite em Aracaju (02/01, fundadora: "passeios noturnos igual nas outras cidades"): 4 experiências `noite` (Forró
   na Feira do Turista, Rock de sexta no Mirante da 13, Noite na Orla de Atalaia, Festa no Che Music Bar), que abrem a
   aba "À noite". Che Music Bar: endereço de guia e Sympla (sem vídeo, não vira "Em alta"). Pedidos dela ainda fora:
-  Pub Baco (não achado em vídeo nem na web) e Fênix Haus (vídeo da casa sem rua; só "Orla de Atalaia").
+  Pub Baco (R. Simão Dias, 525, Centro; sem vídeo) e Fênix Haus (Av. Melício Machado, 699, Atalaia; vídeo da
+  própria casa, 5.803 curtidas): endereços dados pela fundadora em 02/01, ponto na rua (local_preciso=false).
+  Baladas jovens (Che, Baco, Fênix): experiência só com estilo `agitado` e "público jovem" no resumo; quem evita
+  festas não recebe. O app não pergunta idade (decisão de produto pendente).
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
