@@ -2224,4 +2224,10 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
   (migração `20270102100000_cardapio_faixa_uniao.sql`). O detalhe do preço só some quando todo valor dele já está no
   cardápio (`detalheNoCardapio`); faixa como "Sanduíche R$ 17 a R$ 23" continua à vista.
 - Cardápio, 02/01: 26 lugares, 49 itens (legendas de vídeo com preço exato + site oficial do Pop Vegan Food).
+- Cardápio, 02/01 (2ª rodada): 47 lugares, 151 itens em 9 de 208 cidades (SP, Rio, Salvador, Recife, BH, Fortaleza,
+  Ipojuca e outras já com curadoria). Novos: Cantinho do Coreano, Pôr do Sol do Unhão (SSA); Limoni, Pastíssimo,
+  Buteco do Jotta, John's Burguer, Lemon, Seen, No Carvão, Izakaya Kazu, Fábrica de Dengo (SP); Lu Ternanu, Casa
+  Urich, Empório do Galeto, Zinga (Rio); Cantinho da Amara, The People, Budega do Meu Lindo (Recife); Império do
+  Camarão (Porto de Galinhas); Savassi Oriental, Dona Gê (BH); Ioiô Petiscaria (Fortaleza). Fora: menu de festival,
+  Restaurant Week, combo de casal, preço "a partir de" sem prato, legenda sem rua.
   Sites oficiais quase nunca publicam preço (Pop Vegan só 3; Oriente Fast redireciona; Cafélier fora do ar).
