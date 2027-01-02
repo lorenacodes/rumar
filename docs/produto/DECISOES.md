@@ -2157,7 +2157,9 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
 - Conferência (02/01): a legenda cita o lugar pelo nome ou pelo @ e o bairro ou o endereço bate. Na revisão dos 31
   vínculos, o Farol da Barra trocou de vídeo (o antigo era um vlog da Barra) e o Museu Náutico perdeu vídeo e preço
   (a legenda falava do Farol). Rede com várias unidades: só a unidade citada.
-- Cobertura em 02/01/2027 (2 de 208 cidades): Salvador 22 lugares com vídeo, 10 com preço, 8 novos; Rio de Janeiro 22 com vídeo, 12 com preço, 18 novos (10 buscas).
+- Cobertura em 02/01/2027 (2 de 208 cidades): Rio de Janeiro 26 lugares com vídeo, 15 com preço, 20 novos, 9 de
+  vida noturna; Salvador 24 com vídeo, 13 com preço, 9 novos, 4 de vida noturna. Faltam 206 cidades. Fora por
+  endereço não achado no OpenStreetMap: Toka do TG Bar (Largo do Gudim) e Bar do Mundial (Garcia), Salvador.
 - Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
 
 ## D-196 — Login com prévia: o app é fechado para quem não tem conta (02/01/2027)
@@ -2171,3 +2173,14 @@ Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
   taxa de cadastro depois do lançamento.
 - **Também em 02/01:** a foto de quem avaliou aparece ao lado do @ (`avaliacoes_do_lugar_v3`; o `user_id` só vai para
   quem tem conta, como as fotos de perfil) e o Como chegar virou ícone ao lado do nome do lugar.
+
+## D-197 — Preço do lugar no roteiro e nos custos, só o valor (02/01/2027)
+- **Pedido da fundadora:** a faixa por pessoa no cartão do roteiro dá confiança; os valores de restaurantes, lazer e
+  passeios entram na aba Custos; nenhum valor diz que veio de vídeo; a lista de custos mostra só o que tem valor.
+- **Ordem da fonte:** preço oficial da curadoria; depois o preço recente do lugar (até 12 meses, D-195); depois a
+  mediana do gasto de quem foi (avaliações). Restaurante e café vão para Alimentação; passeio e bar, para Lazer.
+- **Na tela:** só o valor ("R$ 29 a R$ 48"). Na página do lugar, a linha cinza diz "Preço de out/2026". Em Custos, o
+  selo "Estimativa · Preço recente (até 12 meses)" e o ⓘ "Como calculamos" avisa que só entra o que tem preço.
+- **Limite dito a ela:** o total fica menor que o real enquanto muitos lugares não têm preço. "Falta somar" continua
+  com passagem, hospedagem e alimentação, mas não lista mais passeios sem preço.
+- **Corrigido junto:** entrada grátis no Brasil aparecia em euro ("€ 0"); faixa em reais mostrava só o mínimo.

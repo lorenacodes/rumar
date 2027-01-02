@@ -45,6 +45,8 @@ export interface Lugar {
   horario?: string | null;
   /** Refeições em que o lugar se encaixa, vistas em vídeo (D-195). Vazio: vale a regra pela categoria. */
   refeicoes?: Refeicao[];
+  /** Preço visto em vídeo ainda válido (D-195), em centavos. max nulo = "a partir de". */
+  precoVideo?: { min: number; max: number | null; moeda: string } | null;
   /** Dias da semana com entrada grátis (0 = domingo), D-195: o roteiro marca a visita nesse dia. */
   gratisDias?: number[] | null;
   /** De onde veio o horário (01/01/2027). */

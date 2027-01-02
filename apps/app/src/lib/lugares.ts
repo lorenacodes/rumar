@@ -498,7 +498,7 @@ export function paraLugar(b: LugarBase & { relevancia?: number }): (Lugar & { de
     tags: r?.tags ?? [], slots: r?.slots ?? ['afternoon'], energia: 1, caminhada: 'low',
     // custo: 0 só quando a fonte diz que é grátis; 1 = "não sabemos" (nunca exibido como preço).
     custo: b.gratuito ? 0 : 1, local: false, lotado: false, lat: b.lat, lon: b.lon,
-    endereco: b.endereco, horario: b.horario, horarioOrigem: origemDoHorario(b), gratisDias: detalheVigente(b) ? b.gratis_dias ?? null : null, refeicoes: b.refeicoes?.length ? b.refeicoes as import('./planejador').Refeicao[] : undefined, site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
+    endereco: b.endereco, horario: b.horario, horarioOrigem: origemDoHorario(b), gratisDias: detalheVigente(b) ? b.gratis_dias ?? null : null, precoVideo: precoVigente(b) && b.preco_min_centavos != null ? { min: b.preco_min_centavos, max: b.preco_max_centavos ?? null, moeda: b.preco_moeda ?? 'BRL' } : null, refeicoes: b.refeicoes?.length ? b.refeicoes as import('./planejador').Refeicao[] : undefined, site: b.site, osm: b.fonte === 'osm' ? `https://www.openstreetmap.org/${b.fonte_id}` : undefined,
     destino: b.destino_id, ...(r?.ingresso === false ? { ingresso: false } : {}), foto: b.foto, base: true,
     // Lugar bem documentado (foto/Wikidata/horário): tende a ser um dos mais conhecidos.
     destaque: (b.relevancia ?? 0) >= 3 || (b.fama ?? 0) >= 3,

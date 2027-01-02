@@ -63,7 +63,7 @@ import { IconeCompartilhar, JanelaStory } from '../../ui/embarque';
 import { MapaGoogle } from '../../ui/mapaGoogle';
 import { numerosDaViagem, textoCarimbo } from '../../lib/numerosViagem';
 import { linkSeguro } from '../../lib/seguro';
-import { minhasNotas, tempoDeVisita } from '../../lib/avaliacoes';
+import { gastosDosLugares, minhasNotas, tempoDeVisita, type GastoLugar } from '../../lib/avaliacoes';
 import { Estrelas } from '../../ui/estrelas';
 import { AlbumDaViagem } from './Album';
 import { OndeFui } from './OndeFui';
@@ -84,11 +84,29 @@ const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const GOSTO_TAG: Record<Gosto, string[]> = { museus: ['museums_art', 'history_culture'], comer: ['food_drink'], cafes: ['food_drink'], noite: ['nightlife'], parques: ['nature_outdoors'], compras: ['shopping'], fotos: ['photography'], feiras: ['local_markets'], gente: ['meet_people'], lgbt: ['lgbtqia'] };
 const temCoord = (l?: Lugar | null): l is Lugar & { lat: number; lon: number } => typeof l?.lat === 'number';
 
-function precoTexto(l: Lugar): { texto: string; reserva: boolean } {
-  const p = P.lugares[l.id];
+/** Preço de cada lugar da viagem fora da curadoria: visto em vídeo (vale 12 meses) ou gasto mediano de quem foi. */
+function precosDosLugares(lugares: Lugar[], gastos: Map<string, GastoLugar>): Precos['lugares'] {
+  const r: Precos['lugares'] = {};
+  for (const l of lugares) {
+    const pv = l.precoVideo;
+    if (pv && (pv.moeda === 'BRL' || pv.moeda === 'EUR')) r[l.id] = { min: pv.min, max: pv.max ?? pv.min, selo: 'estimativa', fonte: 'Preço recente (até 12 meses)', url: '', moeda: pv.moeda };
+    else { const g = gastos.get(l.id); if (g && (g.moeda === 'BRL' || g.moeda === 'EUR')) r[l.id] = { min: g.mediana_centavos, max: g.mediana_centavos, selo: 'estimativa', fonte: `Gasto de quem foi (${g.quantidade} ${g.quantidade === 1 ? 'pessoa' : 'pessoas'})`, url: '', moeda: g.moeda }; }
+  }
+  return r;
+}
+
+function precoTexto(l: Lugar, gasto?: GastoLugar | null): { texto: string; reserva: boolean } {
+  const p0 = P.lugares[l.id];
+  // Preço derivado (vídeo, quem foi) é mostrado com a origem, abaixo; aqui só a curadoria oficial.
+  const p = p0 && !/^(Preço recente|Gasto de quem foi)/.test(p0.fonte) ? p0 : undefined;
   // 26/12: preço de experiência pesquisada vem em reais (moeda BRL); só a curadoria de Paris é em euro.
   const m = (c: number) => ((p as { moeda?: string }).moeda === 'BRL' ? reais(c) : euros(c));
   if (p) return { texto: p.min === 0 ? 'Grátis' : p.min === p.max ? `${m(p.min)} por pessoa` : `${m(p.min)} a ${m(p.max)} por pessoa`, reserva: Boolean(p.reserva) };
+  // 02/01 (fundadora): faixa de preço no cartão dá confiança, só o valor (a origem fica no lugar e em Custos).
+  // Vídeo recente primeiro, depois o gasto de quem foi.
+  const pv = l.precoVideo;
+  if (pv) return { texto: `${pv.max == null ? 'A partir de ' : ''}${dinheiro(pv.min, pv.moeda)}${pv.max && pv.max !== pv.min ? ` a ${dinheiro(pv.max, pv.moeda)}` : ''}`, reserva: false };
+  if (gasto) return { texto: `Cerca de ${dinheiro(gasto.mediana_centavos, gasto.moeda)} por pessoa`, reserva: false };
   if ((l as Lugar & { ingresso?: boolean }).ingresso === false) return { texto: 'Preço do consumo não informado', reserva: false };
   if (l.custo === 0) return { texto: 'Grátis', reserva: false };
   return { texto: 'Preço não confirmado', reserva: false };
@@ -172,7 +190,18 @@ export function Viagem() {
   // Preços das experiências pesquisadas entram no custo, com a fonte (D-090).
   const [precosExp, setPrecosExp] = useState<Precos['lugares']>({});
   useEffect(() => { setPrecosExp({}); if (destinoId && destinoId !== DESTINO_CURADORIA) void precosDeExperiencias(destinoId).then(setPrecosExp); }, [destinoId]);
-  P = destinoId === DESTINO_CURADORIA ? P_PARIS : Object.keys(precosExp).length ? { lugares: precosExp, transporte: {} } : SEM_PRECOS;
+  // Gasto por pessoa que quem foi informou (mediana) de cada lugar da viagem: cartão do roteiro e custos.
+  const [gastosQuemFoi, setGastosQuemFoi] = useState<Map<string, GastoLugar>>(new Map());
+  const idsViagem = [...new Set((v?.itens ?? []).map((i) => i.place_id))].sort().join(',');
+  useEffect(() => {
+    let vivo = true;
+    if (!idsViagem || v?.offline) return;
+    void gastosDosLugares(idsViagem.split(',')).then((m) => { if (vivo) setGastosQuemFoi(m); }, () => undefined);
+    return () => { vivo = false; };
+  }, [idsViagem, v?.offline]); // eslint-disable-line react-hooks/exhaustive-deps
+  const P0 = destinoId === DESTINO_CURADORIA ? P_PARIS : Object.keys(precosExp).length ? { lugares: precosExp, transporte: {} } : SEM_PRECOS;
+  // 02/01 (fundadora): o preço do lugar entra no custo. Fonte oficial primeiro; depois o visto em vídeo; depois quem foi.
+  P = { ...P0, lugares: { ...precosDosLugares(itens.map((x) => x.l), gastosQuemFoi), ...P0.lugares } };
   const orc = useMemo(() => {
     if (!v) return null;
     const entrada = {
@@ -181,12 +210,13 @@ export function Viagem() {
       hospedagem: v.hospedagem && v.hospedagem.fonte !== 'informado por você' ? { nome: v.hospedagem.nome, total: v.hospedagem.total_centavos, moeda: v.hospedagem.moeda, fonte: v.hospedagem.fonte, cotadoEm: v.hospedagem.cotado_em, lat: v.hospedagem.lat, lon: v.hospedagem.lon } : null,
       gastos: v.gastos.map((g) => ({ categoria: g.categoria, descricao: g.descricao, valor: g.valor_centavos, moeda: g.moeda })),
       viajantes: v.viagem.viajantes, noites: v.viagem.noites, euroEmReais: EURO?.venda ?? null, prefereTransporte: grupo?.deslocamento === 'transporte',
+      moedaLocal: destinoId === DESTINO_CURADORIA ? 'EUR' as const : 'BRL' as const,
     };
     const o = calcular(entrada);
     // O orçamento é guardado na moeda de planejamento da viagem; a comparação é feita em reais.
     const limiteBRL = v.viagem.orcamento_centavos ? converter(v.viagem.orcamento_centavos, taxa(v.viagem.moeda_planejamento ?? 'BRL', 'BRL')) : null;
     return { o, limiteBRL, sugestoes: limiteBRL ? sugerirAjustes(entrada, o, limiteBRL) : [] };
-  }, [v, itens, grupo, precosExp]);
+  }, [v, itens, grupo, precosExp, gastosQuemFoi]);
   const j = useMemo(() => (v && orc ? montarJornada(v, orc.o.semCambio ? null : orc.o.provavelBRL, { paisResidencia, paisPassaporte, moedaReferencia, idiomasFalados }, undefined, destino?.pais) : null), [v, orc, paisResidencia, paisPassaporte, moedaReferencia, idiomasFalados, destino]);
 
   if (v === null) return <Navigate to="/viagens" replace />;
@@ -294,7 +324,7 @@ export function Viagem() {
         ) : null}
         {aba === 'roteiro' && registrada ? <LugaresOndeFui v={v} itens={itens} pode={pode} recarregar={recarregar} /> : null}
         {aba === 'roteiro' && !registrada ? <EventosNaViagem destinoId={v.viagem.destino_id} ida={v.viagem.data_ida} volta={dataMais(v.viagem.data_ida, v.viagem.noites)} /> : null}
-        {aba === 'roteiro' && !registrada ? <AbaRoteiro v={v} dia={dia} itens={itens} pode={pode} grupo={grupo} recarregar={recarregar} clima={clima} /> : null}
+        {aba === 'roteiro' && !registrada ? <AbaRoteiro v={v} dia={dia} itens={itens} pode={pode} grupo={grupo} recarregar={recarregar} clima={clima} gastos={gastosQuemFoi} /> : null}
         {aba === 'mapa' ? (registrada ? <MapaOndeEstive v={v} itens={itens} /> : <AbaMapa v={v} dia={dia} itens={itens} setDia={setDia} />) : null}
         {aba === 'hospedagem' ? <AbaHospedagem v={v} itens={itens} pode={pode} recarregar={recarregar} destino={destino} /> : null}
         {aba === 'dinheiro' && orc && j ? <AbaDinheiro v={v} j={j} orc={orc.o} pode={pode} recarregar={recarregar} resumo={<AbaOrcamento v={v} orc={orc} itens={itens} pode={pode} recarregar={recarregar} moeda={j.moedaPlano} cotacao={textoCotacao(j.moedaDestino, j.moedaPlano)} />} /> : null}
@@ -562,7 +592,7 @@ function CafeDaManha({ v, dia, primeira, usados, pode, recarregar, refeicoes }: 
   );
 }
 
-function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: ViagemCompleta; dia: number; itens: { it: Item; l: Lugar }[]; pode: boolean; grupo: ReturnType<typeof mesclar>; recarregar: () => void; clima: Clima | null }) {
+function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima, gastos }: { v: ViagemCompleta; dia: number; itens: { it: Item; l: Lugar }[]; pode: boolean; grupo: ReturnType<typeof mesclar>; recarregar: () => void; clima: Clima | null; gastos: Map<string, GastoLugar> }) {
   const navegar = useNavigate();
   const { alternarSalvo, salvos, preferencias } = useViajante();
   const [trocando, setTrocando] = useState<string | null>(null);
@@ -683,7 +713,7 @@ function AbaRoteiro({ v, dia, itens, pode, grupo, recarregar, clima }: { v: Viag
       <ol aria-label={`Paradas do dia ${dia}`} style={{ listStyle: 'none', margin: '14px 0 0', padding: 0 }}>
         {doDia.map(({ it, l }, i) => {
           const prox = doDia[i + 1]?.l;
-          const preco = precoTexto(l);
+          const preco = precoTexto(l, gastos.get(l.id));
           const precoReal = !/não confirmado|não informado/i.test(preco.texto);
           const motivos = grupo ? afinidade(l, grupo).motivos : [];
           const quem = paraQuem(v.pessoas, (Object.keys(GOSTO_TAG) as Gosto[]).filter((g) => GOSTO_TAG[g].some((t) => l.tags.includes(t))));
@@ -1335,7 +1365,8 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
   const { o, sugestoes } = orc;
   const ativos = v.membros.filter((m) => m.status === 'ativo');
   const limiteC = orc.limiteBRL;
-  const faltaAqui = textoFalta(faltaNoCusto(o, v.gastos));
+  // 02/01 (fundadora): passeio sem preço não aparece nem conta como "falta"; só o que tem valor.
+  const faltaAqui = textoFalta({ ...faltaNoCusto(o, v.gastos), passeiosSemPreco: 0 });
   const total = o.provavelBRL;
   const passa = Boolean(limiteC && total > limiteC);
   const maior = Math.max(1, ...o.categorias.map((c) => meioDe(c.minBRL, c.maxBRL)));
@@ -1365,7 +1396,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
           <Info rotulo="Como calculamos">
             {total ? `Faixa de ${reais(o.minBRL)} a ${reais(o.maxBRL)}; mostramos o meio. ` : ''}
             {cotacao ? `${cotacao} ` : EURO && o.categorias.some((c) => c.linhas.some((l) => l.moeda === 'EUR' && !l.semPreco && l.max > 0)) ? `Euro a R$ ${EURO.venda.toFixed(4).replace('.', ',')} (Banco Central, PTAX de ${EURO.data.split('-').reverse().join('/')}). ` : ''}
-            Sem IOF nem taxas do banco (veja Como levar).
+            Só entra o que tem preço conhecido. Sem IOF nem taxas do banco (veja Como levar).
             {ativos.length > 1 ? ` Divisão igual pelos ${v.viagem.viajantes} viajantes.` : ''}
           </Info>
         </div>
@@ -1400,14 +1431,14 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
           const porMoeda = new Map<string, number>();
           for (const l of c.linhas) if (!l.semPreco && l.moeda !== 'BRL') porMoeda.set(l.moeda, (porMoeda.get(l.moeda) ?? 0) + meioDe(l.min, l.max));
           const original = [...porMoeda.entries()].filter(([, x]) => x > 0).map(([m, x]) => dinheiro(x, m)).join(' + ');
-          const semPreco = c.linhas.some((l) => l.semPreco);
+          const visiveis = c.linhas.map((l, i) => ({ l, i })).filter((x) => !x.l.semPreco);
           return (
             <div key={c.id} style={{ borderTop: ci ? '1px solid var(--linha)' : 0 }}>
               <button type="button" className="r-btn custo-cat" aria-expanded={aberta === c.id} onClick={() => setAberta(aberta === c.id ? null : c.id)}>
                 <IconeCusto id={c.id} />
                 <span className="custo-cat-nome">
                   <b>{c.nome}</b>
-                  {semPreco ? <small style={{ color: 'var(--ambar)' }}>Tem item sem preço</small> : original ? <small>{original}</small> : null}
+                  {original ? <small>{original}</small> : null}
                 </span>
                 <span className="custo-cat-valor">{provavel ? reais(provavel) : '—'}</span>
                 <Seta aberta={aberta === c.id} />
@@ -1416,11 +1447,11 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
               {aberta === c.id ? (
                 <div style={{ paddingBottom: '12px' }}>
                   {c.aviso ? <div style={{ fontSize: '13px', color: 'var(--texto-sec)', marginBottom: '6px' }}>{c.aviso}</div> : null}
-                  {c.linhas.map((l, i) => (
-                    <div key={i} style={{ padding: '8px 0', borderTop: i ? '1px solid var(--linha)' : 0, fontSize: '14px', lineHeight: '20px' }}>
+                  {visiveis.map(({ l, i }, k) => (
+                    <div key={i} style={{ padding: '8px 0', borderTop: k ? '1px solid var(--linha)' : 0, fontSize: '14px', lineHeight: '20px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                         <span>{l.texto}</span>
-                        <b style={{ whiteSpace: 'nowrap' }}>{l.semPreco ? 'sem preço' : l.moeda === 'EUR' ? (l.min === l.max ? euros(l.min) : `${euros(l.min)}–${euros(l.max)}`) : reais(l.min)}</b>
+                        <b style={{ whiteSpace: 'nowrap' }}>{l.moeda === 'EUR' ? (l.min === l.max ? euros(l.min) : `${euros(l.min)}–${euros(l.max)}`) : l.min === l.max ? reais(l.min) : `${reais(l.min)}–${reais(l.max)}`}</b>
                       </div>
                       <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontSize: '13px', color: 'var(--texto-sec)' }}>
                         <Selo tipo={l.selo} /> {linkSeguro(l.url) ? <a href={linkSeguro(l.url)!} target="_blank" rel="noreferrer" style={{ color: 'var(--texto-sec)' }}>{l.fonte}</a> : l.fonte}
@@ -1428,7 +1459,7 @@ function AbaOrcamento({ v, orc, itens, pode, recarregar, moeda, cotacao }: { v: 
                       {c.id === 'outros' && pode ? <button type="button" className="r-btn" onClick={() => void removerGasto(v.viagem.id, v.gastos[i]!.id).then(recarregar)} style={{ color: 'var(--vermelho)', fontSize: '13px', minHeight: '36px' }}>Remover</button> : null}
                     </div>
                   ))}
-                  {!c.linhas.length ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Nada ainda.</div> : null}
+                  {!visiveis.length ? <div style={{ fontSize: '14px', color: 'var(--texto-sec)' }}>Nada ainda.</div> : null}
                 </div>
               ) : null}
             </div>

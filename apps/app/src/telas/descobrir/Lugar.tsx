@@ -285,7 +285,8 @@ function LugarDaBase() {
     // Vídeo que diz só "a partir de": grava sem máximo e mostra assim.
     ? `${doVideo && b.preco_max_centavos == null ? 'a partir de ' : ''}${dinheiro(b.preco_min_centavos!, b.preco_moeda)}${b.preco_max_centavos && b.preco_max_centavos !== b.preco_min_centavos ? ` a ${dinheiro(b.preco_max_centavos, b.preco_moeda)}` : ''}`
     : b.gratuito ? 'Grátis' : null;
-  const precoOrigem = preco && doVideo && detalheVigente(b) ? `Visto em vídeo, ${mesAno(b.preco_em!)}` : preco && precoVigente(b) && b.preco_fonte ? b.preco_fonte : null;
+  // 02/01 (fundadora): nenhum valor diz que veio de vídeo; fica só a data do preço.
+  const precoOrigem = preco && doVideo ? `Preço de ${mesAno(b.preco_em!)}` : preco && precoVigente(b) && b.preco_fonte && b.preco_fonte !== 'vídeo' ? b.preco_fonte : null;
   // D-195 (fundadora): prato que dá para dividir vale ouro em viagem de grupo. Mostra quanto sai por pessoa.
   const dividir = detalheVigente(b) && b.divide_item && b.divide_centavos && b.divide_pessoas && b.preco_moeda
     ? { texto: `${b.divide_item} serve ${b.divide_pessoas}`, cada: `${dinheiro(Math.round(b.divide_centavos / b.divide_pessoas), b.preco_moeda)} por pessoa` } : null;

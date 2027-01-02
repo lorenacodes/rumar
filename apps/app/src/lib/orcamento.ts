@@ -54,6 +54,8 @@ export interface Entrada {
   noites: number;
   euroEmReais: number | null;
   prefereTransporte: boolean;
+  /** Moeda dos valores sem fonte de preço (grátis). Padrão EUR (curadoria de Paris); cidades do Brasil: BRL. */
+  moedaLocal?: 'EUR' | 'BRL';
 }
 
 export interface Orcamento {
@@ -65,6 +67,8 @@ export interface Orcamento {
   semCambio: boolean;
 }
 
+/** Refeição: curadoria marca `refeicao`; na base, restaurante (gastronomia) ou lugar com refeição vista em vídeo. */
+const ehRefeicao = (l: Lugar) => Boolean((l as Lugar & { refeicao?: boolean }).refeicao) || l.categoria === 'gastronomia' || l.categoria === 'cafes';
 const brl = (v: number, moeda: string, cambio: number | null) => (moeda === 'BRL' ? v : cambio ? Math.round(v * cambio) : 0);
 
 export function calcular(e: Entrada): Orcamento {
@@ -84,11 +88,11 @@ export function calcular(e: Entrada): Orcamento {
   // Quem anotou "comida, passeios e transporte por dia" já tem os passeios no total: não somar de novo (D-090).
   const diaADia = e.gastos.some((g) => /passeios/i.test(g.descricao));
   for (const it of e.itens) {
-    if (it.lugar.categoria === 'gastronomia' && (it.lugar as Lugar & { refeicao?: boolean }).refeicao) continue;
+    if (ehRefeicao(it.lugar)) continue;
     const p = P[it.lugar.id];
     if ((it.lugar as Lugar & { ingresso?: boolean }).ingresso === false && !p) continue; // rua, feira, loja: sem ingresso
     if (p) lazer.push({ texto: `${it.lugar.nome} (${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'})`, min: p.min * pessoas, max: p.max * pessoas, moeda: p.moeda ?? 'EUR', selo: p.selo, fonte: diaADia ? `${p.fonte} · já no dia a dia que você anotou` : p.fonte, url: p.url, ...(diaADia ? { semPreco: true } : {}) });
-    else if (it.lugar.custo === 0) lazer.push({ texto: `${it.lugar.nome}`, min: 0, max: 0, moeda: 'EUR', selo: 'referencia', fonte: 'Entrada gratuita' });
+    else if (it.lugar.custo === 0) lazer.push({ texto: `${it.lugar.nome}`, min: 0, max: 0, moeda: e.moedaLocal ?? 'EUR', selo: 'referencia', fonte: 'Entrada gratuita' });
     else lazer.push({ texto: `${it.lugar.nome}`, min: 0, max: 0, moeda: 'EUR', selo: 'estimativa', semPreco: true, fonte: 'Preço não confirmado' });
   }
   cats.push({ id: 'lazer', nome: 'Lazer e passeios', linhas: lazer, minBRL: 0, maxBRL: 0 });
@@ -99,10 +103,10 @@ export function calcular(e: Entrada): Orcamento {
     ? { min: Math.round(restaurantes.reduce((s, r) => s + P[r.id]!.min, 0) / restaurantes.length), max: Math.round(restaurantes.reduce((s, r) => s + P[r.id]!.max, 0) / restaurantes.length) }
     : null;
   const alim: Linha[] = [];
-  const refeicoesComRestaurante = e.itens.filter((it) => (it.lugar as Lugar & { refeicao?: boolean }).refeicao && P[it.lugar.id]);
+  const refeicoesComRestaurante = e.itens.filter((it) => ehRefeicao(it.lugar) && P[it.lugar.id]);
   for (const it of refeicoesComRestaurante) {
     const p = P[it.lugar.id]!;
-    alim.push({ texto: `${it.lugar.nome} · dia ${it.dia} (${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'})`, min: p.min * pessoas, max: p.max * pessoas, moeda: 'EUR', selo: p.selo, fonte: p.fonte, url: p.url });
+    alim.push({ texto: `${it.lugar.nome} · dia ${it.dia} (${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'})`, min: p.min * pessoas, max: p.max * pessoas, moeda: p.moeda ?? 'EUR', selo: p.selo, fonte: p.fonte, url: p.url });
   }
   const refeicoesTotal = dias * 2; // almoço e jantar
   const restantes = Math.max(0, refeicoesTotal - refeicoesComRestaurante.length);
