@@ -2125,3 +2125,22 @@ no registro do servidor; `criar-conta` reprova de propósito (U.2).
 Causa comum: o banco inteiro (123 MB) cabe na memória e o cache acerta ~100%, então não é disco nem consulta sem
 índice. As pausas de 3 a 10 s sob carga contínua apontam para o limite de CPU da máquina pequena; só o painel do
 Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
+
+## D-195 — O que as redes mais procuram, com prova pública (02/01/2027)
+- Pedido da fundadora: a base deve espelhar o que mais se procura nas redes, fácil de achar.
+- Fonte: busca pública do TikTok, pela ferramenta grátis da Monid (limite de 200 buscas por dia, custo zero).
+  Guardamos só o link do vídeo, a data, as curtidas e o preço dito na legenda. Nada de foto nem miniatura do
+  vídeo (direitos de quem criou e termos do TikTok; a miniatura também expira em horas).
+- Tela do lugar: selo "Em alta nas redes" (1.000 curtidas ou mais), preço com "visto em vídeo, mês/ano" e um cartão
+  nosso. O player oficial do TikTok só carrega depois do toque (LGPD: nada do TikTok carrega ao abrir a página).
+- Descobrir: a aba "Em alta" aparece só se a cidade tem algum lugar com vídeo. Vem ordenada por curtidas, sem o
+  bloco de experiências na frente; o verso do cartão mostra as curtidas e o preço.
+- Preço: só preço fixo dito na legenda. Sem promoção de um dia e sem post patrocinado como preço. Vale por 12
+  meses. Com mais de um vídeo sobre o mesmo lugar, grava-se a mediana; a data do preço é a do vídeo mais antigo
+  usado.
+- Cadastro de lugar novo a partir de vídeo: só quando a legenda traz nome e endereço. O ponto vem do OpenStreetMap
+  (Nominatim); se só bate a rua, fica `local_preciso = false`, e mapa e "Como chegar" buscam por nome e endereço.
+  Se só bate o bairro, não entra.
+- Todo endereço na tela do lugar abre o mapa.
+- Cobertura em 02/01/2027: Salvador (1 de 208 cidades): 21 lugares com vídeo, 10 com preço, 8 cadastrados novos.
+- Fora por cuidado: o Blue Praia Bar (estrutura desabou no Réveillon de 2027, com uma morte) não recebe selo.
