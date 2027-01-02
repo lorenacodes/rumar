@@ -25,7 +25,7 @@ Urgência: **Urgente** (trava uso real ou segurança agora) · **Importante** (a
 | U.3 | Teste num Android de verdade | Só você tem o aparelho | Urgente | `docs/TESTES_ANDROID.md` |
 | H.1 | Horários não confirmados: aprovar a proposta (confirmação por quem foi ao lugar) ou escolher outra | Decisão de produto | Pode esperar | H.1 abaixo |
 | 5.5 | Ligar a publicação de funções pelo GitHub (token) | Credencial sua | Pode esperar | 5.5 abaixo |
-| C.1 | Teste de capacidade do banco | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
+| C.1 | Teste de capacidade do banco Antes: olhar no painel do Supabase (Observability) o uso de CPU e Disk IO de 01/01 23:30 a 02/01 00:15; a bateria teve pausas de 3 a 10 s no banco (D-194). | Só depois de acabar a coleta e com a sua autorização (gera carga) | Pode esperar | `tools/capacidade/` |
 
 
 ## URGENTE

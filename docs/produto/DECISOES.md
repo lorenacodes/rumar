@@ -2110,3 +2110,18 @@ O D-189 tratava o sintoma. A `busca_geral` levava 1,2 s em média e até 5,3 s p
   fotos que já não existem. Apagar uma foto não apaga as denúncias dela (proposta em U.5 (d)).
 - Confirmado: a nova tentativa de leitura (D-189) só vale para GET/HEAD e para as 53 funções da lista `SO_LEITURA`;
   nenhuma delas grava (conferido no banco: nenhuma volátil, nenhuma com insert/update/delete).
+
+## D-194 — Bateria de 01/01/2027 (versão atual): pausas do banco sob carga (02/01/2027)
+72 itens (mais os 2 visuais): 66 aprovados de primeira. Os 6 que falharam passaram isolados e cada um foi conferido
+no registro do servidor; `criar-conta` reprova de propósito (U.2).
+- `cidades`: cortado pelo limite de 6 min do script da bateria (leva ~7 min); completo isolado, 85 de 85.
+- `clima-mala`, `feed-viagens`: 4 cancelamentos seguidos (limite de 3 s do anônimo) de uma consulta do Início que
+  leva 34 ms com o banco livre (`BaralhoDestinos`).
+- `salvos-no-roteiro`: no minuto da falha, pedidos de 150 ms levaram 2 a 2,4 s, inclusive o login.
+- `orcamento`: "Voltar a seguir o orçamento" refaz o roteiro em série (apaga, insere, recarrega); com o banco lento
+  passou dos 6 s do teste. É lento também para a pessoa (5 a 7 s com aviso de "refazendo").
+- `experiencias`: bloco não apareceu em 6 s no mesmo período de lentidão.
+- `nomes-acentos` passou nesta bateria.
+Causa comum: o banco inteiro (123 MB) cabe na memória e o cache acerta ~100%, então não é disco nem consulta sem
+índice. As pausas de 3 a 10 s sob carga contínua apontam para o limite de CPU da máquina pequena; só o painel do
+Supabase (Observability: CPU e Disk IO) confirma. Pendência no checklist (C.1).
