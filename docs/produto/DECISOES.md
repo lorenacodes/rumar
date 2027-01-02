@@ -2232,6 +2232,9 @@ Pedido da fundadora: cada restaurante com o preço de cada prato, bebida e sobre
   Restaurant Week, combo de casal, preço "a partir de" sem prato, legenda sem rua.
 - Cardápio, 02/01 (3ª rodada): 53 lugares, 184 itens. Novos: Taôri, Delícia (POA); Vassoura Voadora (café temático),
   Seika Oriental, Dhoo Sushi (Curitiba); Lilás Cozinha (SSA).
+- Cardápio, 02/01 (4ª rodada): 58 lugares, 201 itens em 10 de 208 cidades. Novos: O Paraíba, Galeteria DuChiquinho,
+  Nossa Massa (Natal, cidade nova); Galeto 183, Flutuante, Mondego (Rio). Fora: preço "de R$ 110 por R$ 90"
+  (promoção), Brooklyn (número da rua diferente do app), Jappa da Quitanda (vídeo não diz a unidade), Égua (rede).
 - **Preço não some por idade (fundadora, 02/01/2027: "não quero que os valores sumam").** Substitui o "vale 12 meses"
   de D-195 e D-198: preço, detalhe, dia grátis e item de cardápio ficam na tela com o mês em que foram vistos
   ("Preço de ago/2026"); quem troca o valor é um preço mais novo. `precoVigente` só pede que exista preço; o cardápio e
